@@ -2,12 +2,12 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { ROUTE_LINK_NAME_MAX, ROUTE_LINK_STOPS, gameLinkSegments, plainGameLinks, readGameLink, routeChatLink } from '../public/js/chat-game-links.js?v=458cf8ed';
-import { appendLinkedText, bindChatLinks, setRouteStreetNames } from '../public/js/chat-links.js?v=b4b1e070';
-import { ROUTE_MAX_STOPS, ROUTE_NAME_MAX_LEN, decodeRouteShare, encodeRouteShare } from '../public/js/map-routes.js?v=980e90b2';
-import { chatGameLinksFeature, followChatLink, onPaste } from '../public/js/features/chat-game-links-feature.js?v=fbd2b713';
-import { pendingChatLinks } from '../public/js/chat-game-links.js?v=458cf8ed';
-import { namedPlace } from '../public/js/named-place.js?v=bafcd65e';
+import { ROUTE_LINK_NAME_MAX, ROUTE_LINK_STOPS, gameLinkSegments, plainGameLinks, readGameLink, routeChatLink } from '../public/js/chat-game-links.js?v=f6935cd8';
+import { appendLinkedText, bindChatLinks, setRouteStreetNames } from '../public/js/chat-links.js?v=b227b1a5';
+import { ROUTE_MAX_STOPS, ROUTE_NAME_MAX_LEN, decodeRouteShare, encodeRouteShare } from '../public/js/map-routes.js?v=e17118ab';
+import { chatGameLinksFeature, followChatLink, onPaste } from '../public/js/features/chat-game-links-feature.js?v=d968d955';
+import { pendingChatLinks } from '../public/js/chat-game-links.js?v=f6935cd8';
+import { namedPlace } from '../public/js/named-place.js?v=474630cf';
 import { ROUTE_CARD_TEXT, closeRouteCard, openRouteCard } from '../public/js/ui/route-card.js?v=17630c46';
 import { ARCADE_COTTAGES } from '../public/js/model-home.js?v=ad04b08f';
 
@@ -129,18 +129,17 @@ describe('the click', () => {
 });
 
 describe('the paste', () => {
-  const paste = (text, showing) => {
+  const paste = (text) => {
     chatGameLinksFeature._reset();
     const box = { value: 'go ', selectionStart: 3, selectionEnd: 3, closest: () => box, setRangeText(t) { this.value += t; }, dispatchEvent() {} };
     let stopped = false;
-    onPaste({ target: box, clipboardData: { getData: () => text }, preventDefault() { stopped = true; } }, { showing });
+    onPaste({ target: box, clipboardData: { getData: () => text }, preventDefault() { stopped = true; } });
     return [box.value, stopped, pendingChatLinks().length];
   };
-  it('reads [Route: name] in the box and goes out as the link; an IM and other words are left to the browser', () => {
+  it('reads [Route: name] in the box and goes out as the link, in an IM too (W526); other words are left to the browser', () => {
     const { markup } = routeChatLink([HUMMOCK], 'Meadow round');
-    assert.deepEqual(paste(markup, 'local'), ['go [Route: Meadow round]', true, 1]);
-    assert.deepEqual(paste(markup, 'im:7'), ['go ', false, 0]);
-    assert.deepEqual(paste('hello', 'local'), ['go ', false, 0]);
+    assert.deepEqual(paste(markup), ['go [Route: Meadow round]', true, 1]);
+    assert.deepEqual(paste('hello'), ['go ', false, 0]);
   });
 });
 

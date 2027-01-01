@@ -28,9 +28,9 @@ globalThis.PIXI = testPixi;
 globalThis.Image ??= class { set src(_) {} };
 globalThis.document = { baseURI: 'https://groddle.localhost/', createElement: (t) => new FakeEl(t), createTextNode: (t) => ({ text: t }), head: new FakeEl('head'), body: new FakeEl('body'), getElementById: () => null, querySelector: () => null };
 
-const { neighboursMpFeature, gardenPlotsAt } = await import('../public/js/features/neighbours-mp-feature.js?v=1d0657ec');
-const { visitPlace } = await import('../public/js/features/yard-verbs-mp-feature.js?v=98c81c6c');
-const { refusedBackTarget } = await import('../public/js/features/realtime-feature.js?v=14e5dc42');
+const { neighboursMpFeature, gardenPlotsAt } = await import('../public/js/features/neighbours-mp-feature.js?v=81bda0c7');
+const { visitPlace } = await import('../public/js/features/yard-verbs-mp-feature.js?v=372c7a15');
+const { refusedBackTarget } = await import('../public/js/features/realtime-feature.js?v=ac32596c');
 const { visitGardenPlots } = await import('../public/js/home-live.js?v=40923b85');
 const { readVisitScene } = await import('../public/js/neighbours-mp.js?v=7fc8b78b');
 const { platformsScreen } = await import('../public/js/street-model.js?v=f049b36b');

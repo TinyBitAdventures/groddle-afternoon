@@ -403,7 +403,7 @@ import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playP
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=fcc21d48';
 import { createMailboxSprite, homeMailboxClip } from '../mailbox-art.js?v=973207cc';
 import { fadeInNewNear } from '../poof-fade.js?v=dcaf6ee4';
-import { projectApi } from './street-jobs-feature.js?v=0beca63c';
+import { projectApi } from './street-jobs-feature.js?v=3bc0100f';
 import { createRepairBubbles } from '../repair-bubbles.js?v=2566caba';
 import { TOWER_BOOK_TEXT, moveTowerBook, setTowerBook, towerBookClampX } from '../tower-guestbook.js?v=7d247785';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=435573f9';

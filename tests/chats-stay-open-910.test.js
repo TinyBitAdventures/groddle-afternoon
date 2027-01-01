@@ -12,9 +12,9 @@
 import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { FakeEl, memoryStore, page } from './social-fake-dom.js';
-import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=05ba53e7';
+import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=fdfa4a70';
 import { createNotifier } from '../public/js/notify.js?v=ad1a1b27';
-import * as groups from '../public/js/groups.js?v=ca6292b1';
+import * as groups from '../public/js/groups.js?v=7235b4f2';
 
 const ANSWER = {
   max: 20,

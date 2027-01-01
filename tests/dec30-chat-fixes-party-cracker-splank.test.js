@@ -21,7 +21,7 @@ import {
   eventHallStreet,
   eventStaffStreet,
 } from '../public/js/host-event.js?v=7ed84861';
-import { hostEventFeature } from '../public/js/features/host-event-feature.js?v=6098f026';
+import { hostEventFeature } from '../public/js/features/host-event-feature.js?v=0f5da70a';
 import {
   avatarHeadReach,
   barriersScreen,

@@ -93,7 +93,7 @@ import {
 } from '../snap-darkroom.js?v=bc208165';
 import { HOME_SHOT_COPY, buildingShotState, homeShotState } from '../home-shot.js?v=d093837b';
 import { renderHomeLocation, renderHomeShot } from '../home-shot-render.js?v=e53f0411';
-import { SNAP_SEND_STYLE, SNAP_SEND_TEXT, createSendPanel } from '../snap-send.js?v=7cc6a1b4';
+import { SNAP_SEND_STYLE, SNAP_SEND_TEXT, createSendPanel } from '../snap-send.js?v=41e51375';
 import { analyzeSnapSubjects } from '../snap-subjects.js?v=4cfc3d46';
 
 import { BUDDY_SNAPS_TEXT as BT, buddySnaps, joinSnaps } from '../buddy-snaps.js?v=068dbd46';

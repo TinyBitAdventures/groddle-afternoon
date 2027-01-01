@@ -13,7 +13,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { NAME_COLOUR_NAMES, NAME_PALETTE, YOU_MODERN, nameColourOfRow, nameColourRows, namePick, onNamePicks, playerNameColour, playerNameSlot, setNamePick, setNamePicks } from '../public/js/name-colours.js?v=c625f294';
 import { createNameColours } from '../public/js/features/name-colour-feature.js?v=fb581c93';
-import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=05ba53e7';
+import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=fdfa4a70';
 import { createNotifier } from '../public/js/notify.js?v=ad1a1b27';
 import { memoryStore, page } from './social-fake-dom.js';
 import { GAME_DIR, SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';

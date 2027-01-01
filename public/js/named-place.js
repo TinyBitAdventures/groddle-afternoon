@@ -7,7 +7,7 @@
  * more than one player fits on it (js/private-streets.js), and it is not under construction. A home, a party, a race, a
  * train or a quest's own room is no street of the index, so it has no name here.
  */
-import { locationChatLink } from './chat-game-links.js?v=458cf8ed';
+import { locationChatLink } from './chat-game-links.js?v=f6935cd8';
 import { PUBLIC_HUBS, unlistedStreet } from './map-graph.js?v=66f37f27';
 import { isPrivateStreet } from './private-streets.js?v=e0a38930';
 import { STREET_INDEX } from './street-loader.js?v=59ab0eb2';

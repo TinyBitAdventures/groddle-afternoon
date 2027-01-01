@@ -29,7 +29,8 @@
  *
  * QA: html data-social-big (wide | stack | side), data-big-street (large | small), canvas data socialBig, socialBigRests.
  */
-import { CHAT_MAX_CHARS, bindChatInput } from './chat-input.js?v=7f450e87';
+import { withoutBoldMarks } from '../chat-style.js?v=6bae024a';
+import { CHAT_MAX_CHARS, bindChatInput } from './chat-input.js?v=230c3a36';
 import { bindCommandList } from './command-list.js?v=72205f64';
 import { bindChatPicker } from './chat-picker.js?v=3d4b04e5';
 import { pressLeavesKeys, reconcileChildren } from './keyed-nodes.js?v=9ab4de5c';
@@ -303,7 +304,7 @@ export function mountSocialBig({ root, drawer, storage = null, phone = false, mo
     const p = drawer.presence();
     return p ? `${p.here + 1} here` : '';
   };
-  const lineOf = (l) => (l ? `${l.note ? '' : `${l.mine ? 'You' : l.name || 'Someone'}: `}${l.text}`.replace(/\s+/g, ' ').slice(0, 80) : '');
+  const lineOf = (l) => (l ? `${l.note ? '' : `${l.mine ? 'You' : l.name || 'Someone'}: `}${withoutBoldMarks(l.text || '')}`.replace(/\s+/g, ' ').slice(0, 80) : '');
 
   let listDrawn = '';
   function drawList() {

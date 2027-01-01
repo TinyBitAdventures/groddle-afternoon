@@ -9,7 +9,7 @@ import { execFileSync } from 'node:child_process';
 import { CHAT_EMOJIS, matchEmojis, plainEmojis } from '../public/js/chat-emojis.js?v=f26b0728';
 import { callAt, callsMe, matchNames, mentionSegments } from '../public/js/chat-mentions.js?v=3adc784d';
 import { bindChatPicker, colonAt, pickerFor, putIn } from '../public/js/ui/chat-picker.js?v=3d4b04e5';
-import { appendLinkedText } from '../public/js/chat-links.js?v=b4b1e070';
+import { appendLinkedText } from '../public/js/chat-links.js?v=b227b1a5';
 import { sitePath, skipWithoutSite } from '../tools/repos.mjs';
 import { PHP } from './php.js';
 import { page } from './social-fake-dom.js';

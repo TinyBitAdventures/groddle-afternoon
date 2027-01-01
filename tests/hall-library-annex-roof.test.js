@@ -24,8 +24,8 @@ import { LIBRARY_ANNEX, LIBRARY_ANNEX_ROOFS, LIBRARY_ROOF_PREFIX, libraryAnnexBa
 import { isSolidFromBelow, isStandable, isSteepSide, platformsScreen } from '../public/js/street-model.js?v=f049b36b';
 import { roofUnder } from '../public/js/rooftop.js?v=b2264ed0';
 import { NORMAL_BUFF } from '../public/js/avatar-step.js?v=69c3b8bb';
-import { demoAccount, hallBooksFeature } from '../public/js/features/hall-books-feature.js?v=b87b1b06';
-import { hallLibraryFeature as L } from '../public/js/features/hall-library-feature.js?v=73c865c1';
+import { demoAccount, hallBooksFeature } from '../public/js/features/hall-books-feature.js?v=9290c801';
+import { hallLibraryFeature as L } from '../public/js/features/hall-library-feature.js?v=1d7d75a8';
 import { jumpChain, lineYAt, strandedRuns, sweepJumps, walk } from './jump-sweep.js';
 
 setHallFeatures(true);

@@ -30,7 +30,7 @@
  */
 
 import { PROFILE_PAGE_VERB } from '../profiles.js?v=de7bfb6f';
-import { IM_VERB_ID } from '../player-im.js?v=25050df8';
+import { IM_VERB_ID } from '../player-im.js?v=66db5790';
 import { BUDDY_VERBS } from '../buddies.js?v=b2348885';
 import { BUDDY_PIN_VERBS } from '../buddy-pins.js?v=c29bd31b';
 import { BUDDY_DESTINATION_VERB } from '../buddy-list.js?v=cf1b1f9d';

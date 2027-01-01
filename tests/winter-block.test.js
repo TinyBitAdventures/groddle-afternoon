@@ -19,7 +19,7 @@ import { SNOW_HOUSES, SNOW_HOUSE_PICKS, LOT_HOUSE_MAX_W, MEADOW_HOUSES, isBlockO
 import { HOUSE_LAYOUT_LOT_STYLES, houseLines, houseLot, labQuarterHouseChoices, lotHouse } from '../public/js/home-house.js?v=836c4cca';
 import { normalizeLotHouse } from '../public/js/homes.js?v=d576373e';
 import { visitLotHouse } from '../public/js/neighbours-mp.js?v=7fc8b78b';
-import { frontOf, lotHouseLines, pickedSpot } from '../public/js/features/quarter-feature.js?v=1962aa22';
+import { frontOf, lotHouseLines, pickedSpot } from '../public/js/features/quarter-feature.js?v=4824e5f7';
 import { doorSaleArt } from '../public/js/door-sign-art.js?v=e9759562';
 import { NORMAL_BUFF } from '../public/js/avatar-step.js?v=69c3b8bb';
 import { SNOW_ART, SNOW_SHOW_HOMES, withSnowLook } from '../public/js/snow-homes.js?v=4a804197';
@@ -27,7 +27,7 @@ import { normalizeModelAt } from '../public/js/model-home-scene.js?v=a81cf6b1';
 import { LAB_HOMES, MODEL_HOMES, MODEL_STREET, isLabHome, modelHome, modelHomeEcology } from '../public/js/model-home.js?v=ad04b08f';
 import { TESTER_LAB_LABEL, TESTER_LAB_PROTOTYPES, TESTER_LAB_TSID } from '../public/js/tester-lab.js?v=c52fcb43';
 import { jumpChain, lineYAt, walk } from './jump-sweep.js';
-import { rideFromLab, testerLabFeature } from '../public/js/features/tester-lab-feature.js?v=e2f5e401';
+import { rideFromLab, testerLabFeature } from '../public/js/features/tester-lab-feature.js?v=79b5cd28';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
 import { unlistedStreetWhy } from '../public/js/map-graph.js?v=66f37f27';
 import { isNonCountingStreet } from '../public/js/exploration.js?v=bbcf343c';

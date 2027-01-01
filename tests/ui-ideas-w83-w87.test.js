@@ -13,8 +13,8 @@ import { BADGE_SORTS, badgeProgress, badgeSortId, badgeToGo, loadBadgeSort, save
 import { CRAFTYBOT, buildSequence, canMake, canMakeText, craftybotSpec, createBot, createCraftybotState, finishedJobs, setCraftybotSpecs, sortByCanMake } from '../public/js/craftybot.js?v=b6c0ba8b';
 import { COMMANDS_WITH_WORDS, firstMark, matchCommands, stepMark } from '../public/js/ui/command-list.js?v=72205f64';
 import { commandHelp, staffCommandHelp } from '../public/js/slash-commands.js?v=311e3a14';
-import { ROUTE_TEXT, addRouteStop, createRouteState, setRouteStops } from '../public/js/map-routes.js?v=980e90b2';
-import { pickStopLine } from '../public/js/features/map-routes-feature.js?v=3c0ce6eb';
+import { ROUTE_TEXT, addRouteStop, createRouteState, setRouteStops } from '../public/js/map-routes.js?v=e17118ab';
+import { pickStopLine } from '../public/js/features/map-routes-feature.js?v=5fff82a7';
 import { NOTICE_TIME_CHOICES, createNoticeTime, noticeTiming, parseNoticeTime } from '../public/js/notice-time.js?v=1bc80271';
 import { NOTICE_KEEP_MS, createNotifier } from '../public/js/notify.js?v=ad1a1b27';
 import { GROWL_HOLD_MS, GROWL_KEPT_MS, growlStayMs } from '../public/js/classic/classic-growl.js?v=b7f09bd9';

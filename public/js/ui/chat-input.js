@@ -29,9 +29,9 @@
  * heldAtFocus, editKey) are tested in tests/chat-input.test.js.
  */
 
-import { plainGameLinks } from '../chat-game-links.js?v=458cf8ed';
+import { plainGameLinks } from '../chat-game-links.js?v=f6935cd8';
 import { plainEmojis } from '../chat-emojis.js?v=f26b0728';
-import { withoutBoldMarks } from '../chat-style.js?v=c40a8c13';
+import { withoutBoldMarks } from '../chat-style.js?v=6bae024a';
 import { CHAT_MAX_LINES, chatLines, firstLines, lineCount } from '../chat-lines.js?v=1b7abda1';
 
 /** The box grows to a whole message's lines (it was five before a message could have eight). */

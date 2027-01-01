@@ -119,13 +119,14 @@
  */
 import { colorizeAmounts } from '../notify-view.js?v=8bc5c9cd';
 import { bindContextTrigger, MORE_KEYS_LABEL } from './context-menu.js?v=b9bc25fb';
-import { IM_VERB_ID } from '../player-im.js?v=25050df8';
+import { IM_VERB_ID } from '../player-im.js?v=66db5790';
 import { selectionCovers } from './context-guard.js?v=0f71ac17';
-import { appendLinkedText, linkifyTextNodes, quoteOf, spoilerCommand, withoutBoldMarks } from '../chat-links.js?v=b4b1e070';
+import { expandChatLinks, gameLinkWords, plainGameLinks, rememberChatLink } from '../chat-game-links.js?v=f6935cd8';
+import { appendLinkedText, linkifyTextNodes, quoteOf, spoilerCommand, withoutBoldMarks } from '../chat-links.js?v=b227b1a5';
 import { EXTRAS_TEXT } from '../chat-extras.js?v=7918266b';
 import { isTeam, onNameMarks, statusControl, statusNode, teamMark, webMark } from '../name-marks.js?v=67512463';
 import { NAME_COLOUR_TEXT, nameColourOfRow, nameColourRows, onNamePicks, playerNameSlot } from '../name-colours.js?v=c625f294';
-import { bindChatInput, newLineButton, putSlash } from './chat-input.js?v=7f450e87';
+import { bindChatInput, newLineButton, putSlash } from './chat-input.js?v=230c3a36';
 import { bindCommandList } from './command-list.js?v=72205f64';
 import { bindChatPicker } from './chat-picker.js?v=3d4b04e5';
 import { callsMe, knownNames, myName, noteName, setMyName } from '../chat-mentions.js?v=3adc784d';
@@ -138,7 +139,7 @@ import { buddyFaceUrl } from '../buddy-list.js?v=cf1b1f9d';
 import { avatarOf, createBuddyFaces } from './buddy-face.js?v=21ab86ac';
 import { WHOS_HERE_TEXT, streetOthers, whosHereView } from '../whos-here.js?v=82e3aca7';
 import { DELETE_CONFIRM_FOCUS, DELETE_TEXT, deleteConfirmRows } from '../chat-delete.js?v=c13de035';
-import { EDIT_TEXT, cleanEditText, formatRevisionTime } from '../chat-edit.js?v=c98e2803';
+import { EDIT_TEXT, cleanEditText, formatRevisionTime } from '../chat-edit.js?v=95eaef73';
 import { htmlToText } from '../html-text.js?v=4835aba1';
 import { BUDDY_SORTS, BUDDY_SORT_TEXT } from '../buddies.js?v=b2348885';
 import { APPEAR_OFFLINE_TEXT, appearOfflineSwitch } from '../appear-offline.js?v=0da37e0c';
@@ -230,7 +231,7 @@ export function chatSections(convs) {
 export function lastLineText(lines, { label = '', section = '' } = {}) {
   const l = (lines || []).at(-1);
   if (!l) return '';
-  if (l.note) return String(l.text || '');
+  if (l.note) return plainGameLinks(l.text || '');
   const who = l.mine ? 'You' : String(l.name || 'Someone');
   const said = withoutBoldMarks(l.text || '');
   return section === 'private' && !l.mine && who === label ? said : `${who}: ${said}`;
@@ -781,6 +782,7 @@ export function mountSocialDrawer({
     });
     b.addEventListener('click', () => {
       whoAmI();
+      for (const link of gameLinkWords(line.text).links) rememberChatLink(link);
       input.value = quoteOf(line.mine ? myName() : line.name, line.text) + String(input.value || '');
       input.focus?.({ preventScroll: true });
       input.setSelectionRange?.(input.value.length, input.value.length);
@@ -946,7 +948,9 @@ export function mountSocialDrawer({
     const formEl = el('form', { class: 'line-edit-form', 'data-line-edit-form': String(line.rk) });
     // The words in a box that grows as the chat's own does (I899): Enter saves, Shift+Enter is a new line.
     const field = el('textarea', { class: 'line-edit-input', rows: '1', maxlength: '1000', 'aria-label': EDIT_TEXT.inputLabel });
-    field.value = String(line.text || '');
+    // W526: a link to a place or an item reads "[label]" here, and goes back as its link.
+    const linked = gameLinkWords(line.text);
+    field.value = linked.text;
     const acts = el('div', { class: 'line-edit-acts' });
     const saveBtn = el('button', { type: 'submit', class: 'social-chip line-edit-save' }, EDIT_TEXT.save);
     const cancelBtn = el('button', { type: 'button', class: 'social-chip line-edit-cancel' }, EDIT_TEXT.cancel);
@@ -966,7 +970,7 @@ export function mountSocialDrawer({
     field.addEventListener('keyup', (e) => e.stopPropagation?.());
     formEl.addEventListener('submit', async (e) => {
       e.preventDefault?.();
-      const next = cleanEditText(field.value);
+      const next = cleanEditText(expandChatLinks(field.value, linked.links).text);
       if (!next) {
         errEl.textContent = EDIT_TEXT.blank;
         errEl.hidden = false;
@@ -1040,7 +1044,7 @@ export function mountSocialDrawer({
         const when = formatRevisionTime(rev.at);
         item.append(
           el('div', { class: 'line-rev-meta' }, `${i === 0 ? EDIT_TEXT.original : EDIT_TEXT.editStep(i)}${when ? ` · ${when}` : ''}`),
-          el('div', { class: 'line-rev-text' }, String(rev.text || '')),
+          el('div', { class: 'line-rev-text' }, plainGameLinks(rev.text || '')),
         );
         listEl.append(item);
       });
@@ -1048,7 +1052,7 @@ export function mountSocialDrawer({
       const curWhen = formatRevisionTime(currentAt);
       curItem.append(
         el('div', { class: 'line-rev-meta' }, `${EDIT_TEXT.current}${curWhen ? ` · ${curWhen}` : ''}`),
-        el('div', { class: 'line-rev-text' }, String(currentText || '')),
+        el('div', { class: 'line-rev-text' }, plainGameLinks(currentText || '')),
       );
       listEl.append(curItem);
     };

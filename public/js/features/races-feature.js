@@ -120,9 +120,9 @@ import {
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=71ae6b18';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { challengeGot, withJoinedCount } from '../challenge-count.js?v=2e4746e3';
-import { raceAcceptChatLink } from '../chat-game-links.js?v=458cf8ed';
-import { RACE_CALL_TEXT, farJoinBlock, raceCallLine, raceCalls } from '../race-calls.js?v=280f679d';
-import { openRaceTicketWindow } from '../ui/race-ticket-window.js?v=aab96a48';
+import { raceAcceptChatLink } from '../chat-game-links.js?v=f6935cd8';
+import { RACE_CALL_TEXT, farJoinBlock, raceCallLine, raceCalls } from '../race-calls.js?v=00d6206a';
+import { openRaceTicketWindow } from '../ui/race-ticket-window.js?v=658185ef';
 
 const RACE_ICON_DIR = 'assets/sprites/races/';
 /**

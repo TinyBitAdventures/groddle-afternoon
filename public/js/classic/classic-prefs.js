@@ -28,12 +28,12 @@
  */
 import { CLASSIC, MODERN, onUiModeChange, setUiMode, setUiSize, uiState } from './ui-mode.js?v=22116513';
 import { CLASSIC_MIN_W, CLASSIC_MIN_H } from './classic-layout.js?v=3272ae1f';
-import { installClassicChrome } from './classic-chrome.js?v=75b31e20';
+import { installClassicChrome } from './classic-chrome.js?v=696ff8df';
 import { ZOOM_KEYS_LABEL, ZOOM_KEYS_SWITCH_HINT, clampZoom, onZoomChange, onZoomKeysChange, setWorldZoom, setZoomKeys, worldZoom, worldZoomMin, zoomKeysHint, zoomKeysOn, zoomLabel, zoomValueText } from '../world-zoom.js?v=b7baaa5e';
 import { BAG_PACKING_CHOICES, BAG_PACKING_LABEL, bagPackingMode, onBagPackingChange, setBagPacking } from '../bag-packing.js?v=96fcfb56';
 import { NOTICE_TIME_CHOICES, NOTICE_TIME_LABEL, noticeTime } from '../notice-time.js?v=1bc80271';
 import { CHAT_SWEARS_CHOICES, CHAT_SWEARS_FAILED, CHAT_SWEARS_HINT, CHAT_SWEARS_LABEL, CHAT_SWEARS_NOTE, chatSwears } from '../chat-swears.js?v=fd38a349';
-import { RACE_CALLS_HINT, RACE_CALLS_LABEL, raceCalls } from '../race-calls.js?v=280f679d';
+import { RACE_CALLS_HINT, RACE_CALLS_LABEL, raceCalls } from '../race-calls.js?v=00d6206a';
 import { ROUTE_PREF_CHOICES, ROUTE_PREF_LABEL, onRoutePrefChange, routePrefNow, setRoutePref } from '../route-pref.js?v=3db01881';
 import { NIGHT_TINT_HINT, NIGHT_TINT_LABEL, nightTintOn, onNightTintChange, setNightTint } from '../night-tint.js?v=f9f7e5f2';
 import { SKY_ORB_HINT, SKY_ORB_LABEL, onSkyOrbChange, setSkyOrb, skyOrbOn } from '../sky-orb-setting.js?v=85bf37d6';
@@ -62,7 +62,7 @@ import {
 } from '../simple-graphics.js?v=e9076e8c';
 import { BACKGROUND_SOUND_HINT, BACKGROUND_SOUND_LABEL, backgroundSoundOn, onBackgroundSoundChange, setBackgroundSound } from '../background-sound.js?v=f795781f';
 import { focusBack } from '../ui/focus-return.js?v=da190597';
-import { FOCUS_FOLLOWS_MOUSE_HINT, FOCUS_FOLLOWS_MOUSE_LABEL, focusFollowsMouseOn, onFocusFollowsMouseChange, setFocusFollowsMouse } from '../ui/social-drawer.js?v=05ba53e7';
+import { FOCUS_FOLLOWS_MOUSE_HINT, FOCUS_FOLLOWS_MOUSE_LABEL, focusFollowsMouseOn, onFocusFollowsMouseChange, setFocusFollowsMouse } from '../ui/social-drawer.js?v=fdfa4a70';
 import { CLICK_WALK_HINT, CLICK_WALK_LABEL, clickWalk } from '../click-walk.js?v=51f8f102';
 
 export const PREFS_TITLE = 'Preferences';

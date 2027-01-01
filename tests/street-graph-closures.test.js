@@ -33,7 +33,7 @@ import {
   streetsLeadingTo,
   worldRoads,
 } from '../public/js/street-graph.js?v=f8e1e050';
-import { createRouteState, enterStreet, planRoute, routeStep } from '../public/js/map-routes.js?v=980e90b2';
+import { createRouteState, enterStreet, planRoute, routeStep } from '../public/js/map-routes.js?v=e17118ab';
 
 const root = join(import.meta.dirname, '..');
 const PUB = join(root, 'public');

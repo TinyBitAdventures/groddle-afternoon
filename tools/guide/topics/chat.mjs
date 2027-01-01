@@ -68,6 +68,7 @@ export default {
         'Type `:` and the start of a word for little pictures, such as `:heart:`, `:shrug:` or `:piggy:`. Pick one from the list with the arrow keys and `Enter`, or click it.',
         'The camera beside **Send** shows your Snaps. Pick one and its link goes into your line, where everyone sees the picture. A private Snap asks you first.',
         'A YouTube link alone on a line becomes a small card: press it and the video plays over the game. With any word beside it, it stays a plain link.',
+        'A place or an item can go into any chat as a link, in IMs too. On the Map, click a street and pick **Create Link for Chat**. In your pack, click an item and pick **Create link for chat**. Whoever presses it sees the place on the Map, or what the item is.',
         '`Up` and `Down` in the box bring back things you said before.',
         'Three small dots over a player mean they are typing.',
         '**Away** dozes your character off, so people know you have stepped out. Walk to wake up.',

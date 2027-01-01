@@ -64,7 +64,7 @@ import { pickFront } from '../pick.js?v=0402aa8c';
 import { TOOL_CONDITION_CATALOG, fullChargeCopyTags, keepsOnlyLook, plainCopies, pickToolCopies, plainCopiesLast, receiveToolCopies, syncToolCopies, takeFullChargeCopies } from '../tools.js?v=4c56dd02';
 import { copyNote } from '../copy-picks.js?v=651bb9e3';
 import { FREE_TEXT, dressPriceDialog } from '../hall-free-box.js?v=9a795c32';
-import { normalizeAbout } from '../hall-sign-about.js?v=6b2975b9';
+import { normalizeAbout } from '../hall-sign-about.js?v=038c6ee8';
 import { STORAGE_TEXT, cabinetDef, isStorageClass, newOpId, normalizeContents } from '../home-storage.js?v=d3661ed9';
 import { isTrophyCaseClass } from '../old-house-storage.js?v=6b1142ab';
 import { stackMaxOf } from '../pack-slots.js?v=faee49b7';
@@ -154,7 +154,7 @@ import {
 import { makeWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { hallRoomJob as machineRoomJob, hallRoomTsid as machineRoomTsid } from '../group-hall-room.js?v=bd836a40';
 import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=5c4eb206';
-import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=c6a5b6d7';
+import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=52730219';
 import { HALL_HUT_ART } from '../group-hall-upgrades.js?v=39c307d6';
 import { enterHall, leaveToLot } from './group-hall-street-feature.js?v=65703a78';
 import { loadStreetData } from '../street-loader.js?v=59ab0eb2';

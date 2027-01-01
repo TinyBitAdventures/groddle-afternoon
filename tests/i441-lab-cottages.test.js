@@ -16,7 +16,7 @@ import { join } from 'node:path';
 import { ARCADE_COTTAGES, MODEL_HOMES, isLabHome, isModelHome, modelHomeCard, modelHomeEcology } from '../public/js/model-home.js?v=ad04b08f';
 import { LAB_ART } from '../public/js/cottages.js?v=26835ce9';
 import { TESTER_LAB_ARRIVE_SCREEN, TESTER_LAB_LABEL, TESTER_LAB_PROTOTYPES, TESTER_LAB_TSID } from '../public/js/tester-lab.js?v=c52fcb43';
-import { enterLabHome, leaveTesterLab, returnFromWeirdRoom, testerLabFeature } from '../public/js/features/tester-lab-feature.js?v=e2f5e401';
+import { enterLabHome, leaveTesterLab, returnFromWeirdRoom, testerLabFeature } from '../public/js/features/tester-lab-feature.js?v=79b5cd28';
 import { mapSearchStreets, unlistedStreetWhy } from '../public/js/map-graph.js?v=66f37f27';
 import { isNonCountingStreet } from '../public/js/exploration.js?v=bbcf343c';
 import { streetRows } from '../public/js/builder/api.js?v=86da755c';

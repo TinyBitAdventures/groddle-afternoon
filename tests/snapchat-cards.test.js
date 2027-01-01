@@ -21,7 +21,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 
-import { appendLinkedText, bindChatLinks, HOME_HOSTS } from '../public/js/chat-links.js?v=b4b1e070';
+import { appendLinkedText, bindChatLinks, HOME_HOSTS } from '../public/js/chat-links.js?v=b227b1a5';
 import {
   SNAP_BATCH_MAX, SNAP_CARDS_MAX, SNAP_FETCH_MAX, SNAP_OPEN_EVENT, SNAP_TEXT,
   cardsUrl, cleanCard, createSnapCardLoader, fillSnapCard, isSnapPicture, readSnapLink, setSnapCardLoader, snapCardElement, snapHostsFor,

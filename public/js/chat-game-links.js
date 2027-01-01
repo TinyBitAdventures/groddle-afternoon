@@ -24,10 +24,10 @@
  * game's own name for the item or street where it knows it, so a link's words cannot pass one thing off
  * as another; the label in the line is only a fallback.
  *
- * Where links are made: Local chat, the party, Global and the other channels and groups (the one chat
- * box, #local-chat-input, and Classic's Local Chat field that passes its words to it). Never in an IM:
- * a link asked for while an IM is open goes to Local, and "[label]" typed in an IM stays words. A line
- * that holds the wire text (an IM included) still draws its links, as every client drew them.
+ * Where links are made: every chat, IMs too (W526, Austin 2027-01-01; they went to Local instead until then):
+ * the drawer's box, the second one of the large Social and Classic's Local Chat field. A place typed by hand as
+ * "[<street> in <region>]" is drawn as its link where the game is there to know the name (js/chat-links.js
+ * setPlaceFinder). A box that shows a line again (an edit, a quote) shows "[label]", never the wire text (gameLinkWords).
  *
  * Pure parts are tested in tests/chat-game-links.test.js; js/chat-links.js draws the segments,
  * features/chat-game-links-feature.js makes and follows them.
@@ -179,6 +179,23 @@ export function plainGameLinks(text) {
   return gameLinkSegments(text).map((seg) => seg.text).join('');
 }
 
+/**
+ * PURE: a sent line as its box had it, to edit or quote it: { text, links }, each link its "[label]" and `links` what
+ * expandChatLinks needs to put them back.
+ */
+export function gameLinkWords(text) {
+  const links = [];
+  const words = String(text ?? '').replace(WRAPPED, (markup, inner) => {
+    const [kind, id, ...rest] = inner.split('|');
+    const label = cleanLinkLabel(rest.join(' '));
+    if (!label) return '';
+    if (!readGameLink(kind, id)) return label;
+    links.push({ display: `[${label}]`, markup });
+    return `[${label}]`;
+  });
+  return { text: words, links };
+}
+
 /** PURE: an item's link: { display: "[Apple]", markup }, or null. */
 export function itemChatLink(classTsid, label) {
   const words = cleanLinkLabel(label);
@@ -198,21 +215,28 @@ export function locationChatLink(hubId, tsid, streetLabel, hubLabel = '') {
 /**
  * PURE: what the chat box holds, with each "[label]" a link was asked for turned into its wire text
  * (InputField.as text 315-333: the first time it appears, any letter case). A link that would carry the
- * line past `max` characters stays "[label]". Returns { text, used } (the links turned).
+ * line past `max` characters stays "[label]". Returns { text, used, left }: the links turned, and the ones not.
  */
 export function expandChatLinks(text, pending, { max = 1000 } = {}) {
   let out = String(text ?? '');
   let used = 0;
+  const left = [];
   for (const p of Array.isArray(pending) ? pending : []) {
     if (!p?.display || !p?.markup) continue;
     const i = out.toLowerCase().indexOf(p.display.toLowerCase());
-    if (i < 0) continue;
+    if (i < 0) {
+      left.push(p);
+      continue;
+    }
     const next = out.slice(0, i) + p.markup + out.slice(i + p.display.length);
-    if (next.length > max) continue;
+    if (next.length > max) {
+      left.push(p);
+      continue;
+    }
     out = next;
     used += 1;
   }
-  return { text: out, used };
+  return { text: out, used, left };
 }
 
 // ---------------------------------------------------------------------------
@@ -234,7 +258,7 @@ export function rememberChatLink(link) {
   if (pending.length > 20) pending.splice(0, pending.length - 20);
 }
 
-/** Forget them (a line sent, or the box emptied: InputField.as 344-347, 388-392). */
-export function forgetChatLinks() {
-  pending = [];
+/** Forget them (InputField.as 344-347), all but the ones in `keep`: two chats can each hold a line not sent yet. */
+export function forgetChatLinks(keep = []) {
+  pending = keep.slice();
 }

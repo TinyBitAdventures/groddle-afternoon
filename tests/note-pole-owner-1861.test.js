@@ -16,9 +16,9 @@ import { bindToolInventory, copyTags, createToolConditionState, setCopyTag } fro
 import { PACK_CAPACITY } from '../public/js/pack-slots.js?v=faee49b7';
 import { NOTE_POLE_STAGE, POLE_SIGNS, POLE_SIZES, POLE_STYLES, besidePole, carriedFromPole, normalizeHomeStreetSlice, normalizePole, poleConfig, poleLayout, poleNoteFrom, poleVerbs } from '../public/js/home-street-mp.js?v=df47a555';
 import { NOTE_POLE_CONTAINERS, NOTE_POLE_PARTS, NOTE_POLE_SIGN_Y } from '../public/js/note-pole-art.js?v=2689e40e';
-import { carriedNoteList, giveCarriedNote, streetFurnitureFeature } from '../public/js/features/street-furniture-feature.js?v=cf1d0229';
-import { POLE_ART_W, homeStreetMpFeature } from '../public/js/features/home-street-mp-feature.js?v=c0d07623';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=c6a5b6d7';
+import { carriedNoteList, giveCarriedNote, streetFurnitureFeature } from '../public/js/features/street-furniture-feature.js?v=2a8ace8e';
+import { POLE_ART_W, homeStreetMpFeature } from '../public/js/features/home-street-mp-feature.js?v=8d11eb63';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=52730219';
 import { visitSceneTsid } from '../public/js/neighbours-mp.js?v=7fc8b78b';
 import { sitePath, skipWithoutSite } from '../tools/repos.mjs';
 import { PHP, phpSkip } from './php.js';

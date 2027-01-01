@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { LOCATION_LINK, locationLinkLabel } from '../public/js/ui/topbar.js?v=37541fa5';
+import { LOCATION_LINK, locationLinkLabel } from '../public/js/ui/topbar.js?v=25b7965c';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (f) => readFileSync(join(root, f), 'utf8');

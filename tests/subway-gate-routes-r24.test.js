@@ -12,10 +12,10 @@ import { describe, it, before, after, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { ROUTE_TEXT, createRouteState, isRide, planRoute, routeGraph, routeRides, subwayRides } from '../public/js/map-routes.js?v=980e90b2';
+import { ROUTE_TEXT, createRouteState, isRide, planRoute, routeGraph, routeRides, subwayRides } from '../public/js/map-routes.js?v=e17118ab';
 import { SUBWAY_STREETS } from '../public/js/street-jobs.js?v=a45bfb57';
 import { DUBIOUS_BUFF, PAPERS_BADGE, TEXT, gateFor, gateRefusal, gateTerms } from '../public/js/subway.js?v=0e5cd8a5';
-import { mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=3c0ce6eb';
+import { mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=5fff82a7';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
 import { applyStreetIndex } from '../public/js/street-loader.js?v=59ab0eb2';
 

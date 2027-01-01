@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { siteNav } from '../changelog/build.mjs';
 import { keyOf, sharedLink } from '../module-keys/build.mjs';
 import { imageDims } from '../image-size.mjs';
-import { chatBlocks, styleRanges } from '../../public/js/chat-style.js?v=c40a8c13';
+import { chatBlocks, styleRanges } from '../../public/js/chat-style.js?v=6bae024a';
 import { GROUPS, loadTopics } from './topics/index.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');

@@ -24,6 +24,8 @@
  * ("f-*u*-..."): joinsWords() leaves such a mark as typed.
  */
 
+import { gameLinkWords, plainGameLinks } from './chat-game-links.js?v=f6935cd8';
+
 const WORD = /[\p{L}\p{N}]/u;
 /** What a styled run needs in it: a letter, a digit, an emoji, or a link (OPAQUE). */
 const SOMETHING = /[\p{L}\p{N}\p{Extended_Pictographic}\uFFFC]/u;
@@ -123,7 +125,7 @@ export function withoutQuotes(text) {
  */
 export function quoteOf(name, text) {
   // Their @ goes: a quote calls nobody again.
-  let words = withoutQuotes(text).replace(/```/g, ' ').replace(/(^|\s)@(?=\S)/g, '$1').replace(/\s+/g, ' ').trim();
+  let words = withoutQuotes(gameLinkWords(text).text).replace(/```/g, ' ').replace(/(^|\s)@(?=\S)/g, '$1').replace(/\s+/g, ' ').trim();
   if (words.length > QUOTE_CHARS) {
     words = coverSpoilers(words).slice(0, QUOTE_CHARS);
     words = `${words.slice(0, Math.max(words.lastIndexOf(' '), QUOTE_CHARS / 2)).trim()}…`;
@@ -345,10 +347,10 @@ export function chatBlocks(text) {
 /**
  * PURE: a line where only one plain style can be drawn (the speech bubble over a player, a list's one-line
  * preview): the double stars of bold words go, *waves* and the rest stay as typed. A spoiler is covered there,
- * and the words a line answers are left out.
+ * and the words a line answers are left out. A link to an item or a place is its name (js/chat-game-links.js).
  */
 export function withoutBoldMarks(text) {
-  const s = coverSpoilers(withoutQuotes(text));
+  const s = coverSpoilers(withoutQuotes(plainGameLinks(text)));
   if (!/\*\*|__/.test(s)) return s;
   return s.split('\n').map((line) => {
     const gone = runsOf(line).filter((r) => styleOf(r.open.mark).bold).flatMap((r) => [r.open, r.close]).sort((x, y) => x.a - y.a);

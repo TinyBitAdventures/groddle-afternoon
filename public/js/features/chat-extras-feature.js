@@ -6,7 +6,7 @@
  * Multiplayer only. A site from before them answers 404: the chats look as they did.
  */
 import { createMinnAccount } from '../minn-account.js?v=d29d2312';
-import { appendLinkedText } from '../chat-links.js?v=b4b1e070';
+import { appendLinkedText } from '../chat-links.js?v=b227b1a5';
 import { createExtras } from '../chat-extras.js?v=7918266b';
 
 export const CHAT_EXTRAS_FEATURE_ID = 'chat-extras';

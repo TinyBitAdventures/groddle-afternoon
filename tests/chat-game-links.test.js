@@ -2,7 +2,7 @@
  * Links to an item or a place in chat (js/chat-game-links.js, js/chat-links.js, features/chat-game-links-feature.js):
  * Glitch's client links (RightSideManager.as CLIENT_LINK_WRAP, createClientLink, parseClientLink), the
  * verbs that make them (GetInfoDialog.as "Create link for chat", InteractionMenuController.as "Create Link
- * for Chat"), sending them in Local, channels and the party but never an IM, drawing them as links named
+ * for Chat"), sending them in every chat, IMs too, drawing them as links named
  * by the game, and what a click opens. The client's lines are read when glitch-client is beside the repo.
  */
 import { afterEach, describe, it } from 'node:test';
@@ -19,15 +19,17 @@ import {
   forgetChatLinks,
   gameLinkMarkup,
   gameLinkSegments,
+  gameLinkWords,
   itemChatLink,
   locationChatLink,
   pendingChatLinks,
   plainGameLinks,
   readGameLink,
-} from '../public/js/chat-game-links.js?v=458cf8ed';
-import { GAME_LINK_EVENT, appendLinkedText, bindChatLinks, setGameLinkLabels } from '../public/js/chat-links.js?v=b4b1e070';
-import { chatBubbleText } from '../public/js/ui/chat-input.js?v=7f450e87';
-import { chatGameLinksFeature, expandForSend, followChatLink, insertChatLink } from '../public/js/features/chat-game-links-feature.js?v=fbd2b713';
+  rememberChatLink,
+} from '../public/js/chat-game-links.js?v=f6935cd8';
+import { GAME_LINK_EVENT, appendLinkedText, bindChatLinks, quoteOf, setGameLinkLabels, setPlaceFinder, withoutBoldMarks } from '../public/js/chat-links.js?v=b227b1a5';
+import { chatBubbleText } from '../public/js/ui/chat-input.js?v=230c3a36';
+import { chatGameLinksFeature, expandForSend, findPlace, followChatLink, insertChatLink } from '../public/js/features/chat-game-links-feature.js?v=d968d955';
 import { page } from './social-fake-dom.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -82,8 +84,8 @@ describe('the wire text (RightSideManager.as 76, 1332-1376)', () => {
 describe('sending (InputField.as 315-360)', () => {
   it('turns each asked-for [label] into its link, staying under the length', () => {
     const p = [itemChatLink('apple', 'Apple')];
-    assert.deepEqual(expandChatLinks('an [apple] please', p), { text: `an ${APPLE} please`, used: 1 });
-    assert.deepEqual(expandChatLinks('nothing here', p), { text: 'nothing here', used: 0 });
+    assert.deepEqual(expandChatLinks('an [apple] please', p), { text: `an ${APPLE} please`, used: 1, left: [] });
+    assert.deepEqual(expandChatLinks('nothing here', p), { text: 'nothing here', used: 0, left: p });
     assert.equal(expandChatLinks('x'.repeat(990) + ' [Apple]', p).used, 0, 'past 1,000 it stays [Apple]');
   });
 
@@ -102,14 +104,34 @@ describe('sending (InputField.as 315-360)', () => {
     assert.equal(expandForSend(input.value, social).text, `look ${APPLE}`);
   });
 
-  it('never in an IM: the link goes to Local, and an IM\'s words go as typed', () => {
+  it('goes into the IM on show, and is sent there as a link (W526)', () => {
     const { doc, input } = page();
     globalThis.document = doc;
+    forgetChatLinks();
     const social = { showing: 'im:7', revealInput() {}, select(id) { this.showing = id; } };
     insertChatLink(itemChatLink('apple', 'Apple'), { doc, social });
-    assert.equal(social.showing, 'local');
+    assert.equal(social.showing, 'im:7');
     assert.equal(input.value, '[Apple]');
-    assert.deepEqual(expandForSend('[Apple]', { showing: 'im:7' }), { text: '[Apple]', used: 0 });
+    assert.deepEqual(expandForSend('[Apple]'), { text: APPLE, used: 1, left: [] });
+  });
+
+  it('a link asked for in one chat\'s box waits while the other chat sends', () => {
+    const [apple, track] = [itemChatLink('apple', 'Apple'), locationChatLink('56', 'GA5101HF7F429V5', 'Hechey Track', 'Groddle Forest')];
+    const out = expandChatLinks('an [Apple]', [apple, track]);
+    assert.deepEqual([out.used, out.left], [1, [track]]);
+    rememberChatLink(apple);
+    forgetChatLinks(out.left);
+    assert.deepEqual(pendingChatLinks(), [track]);
+    forgetChatLinks();
+  });
+
+  it('a sent line is edited and quoted in words, and goes back as it was', () => {
+    const line = `${APPLE} and ${APPLE} by ${HECHEY}!`;
+    const { text, links } = gameLinkWords(line);
+    assert.equal(text, '[Apple] and [Apple] by [Hechey Track in Groddle Forest]!');
+    assert.equal(expandChatLinks(text, links).text, line);
+    assert.equal(quoteOf('Ada', HECHEY), '> Ada: [Hechey Track in Groddle Forest]\n');
+    assert.equal(withoutBoldMarks(`**go** to ${HECHEY}`), 'go to Hechey Track in Groddle Forest');
   });
 
   it('the Map\'s street menu makes "<street> in <region>"', () => {
@@ -135,6 +157,27 @@ describe('drawing and following a link', () => {
       ['location', '56#GA5101HF7F429V5', 'Hechey Track in Groddle Forest'],
     ]);
     assert.equal(links[0].getAttribute('href'), '#', 'the game follows it, never the browser');
+  });
+
+  it('a listed place typed as "[street in region]" is its link; other words, code and [link](address) are not (W526)', () => {
+    const { doc } = page();
+    const streets = { GA5101HF7F429V5: { label: 'Hechey Track', hubId: '56', hubName: 'Groddle Forest' }, GZZZZZZZZZZZZ1: { label: 'Hidden', hubId: '56', hubName: 'Groddle Forest', unlisted: true } };
+    setPlaceFinder((words) => findPlace(words, null, streets));
+    const draw = (text) => {
+      const li = doc.createElement('li');
+      appendLinkedText(li, text, { doc });
+      return [li.querySelectorAll('a').map((a) => a.getAttribute('data-game-id')), li.textContent];
+    };
+    try {
+      assert.deepEqual(draw('see [hechey track in Groddle Forest], now')[0], ['56#GA5101HF7F429V5']);
+      assert.deepEqual(draw(`${APPLE} [Hechey Track in Groddle Forest]`)[0], ['apple', '56#GA5101HF7F429V5']);
+      for (const text of ['[Hidden in Groddle Forest]', '[one in a million]', '[Apple]', '`[Hechey Track in Groddle Forest]`']) {
+        assert.deepEqual(draw(text), [[], text.replaceAll('`', '')]);
+      }
+      assert.deepEqual(draw('[Hechey Track in Groddle Forest](https://groddleafternoon.com/)')[0], [null]);
+    } finally {
+      setPlaceFinder(null);
+    }
   });
 
   it('a click sends the game the link', () => {

@@ -9,7 +9,7 @@
 
 import { LOT_CLASS } from '../group-hall-lot.js?v=69600f67';
 import { hallDemo } from '../hall-demo.js?v=5c4eb206';
-import { GROUP_REPORT_WHY_MAX, SIGN_TEXT as T, SIGN_VERBS as V, signCut, signNote, signVerbs } from '../hall-sign-about.js?v=6b2975b9';
+import { GROUP_REPORT_WHY_MAX, SIGN_TEXT as T, SIGN_VERBS as V, signCut, signNote, signVerbs } from '../hall-sign-about.js?v=038c6ee8';
 import { closeNoteView, noteViewOpen, openNoteView, openReportView } from '../note-view.js?v=2c43f4c5';
 
 export const HALL_SIGN_ABOUT_FEATURE_ID = 'hall-sign-about';

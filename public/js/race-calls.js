@@ -8,7 +8,7 @@
  * character save (js/synced-prefs.js). Settings shows it once an online server that takes such calls was met
  * (offer()).
  */
-import { raceAcceptChatLink } from './chat-game-links.js?v=458cf8ed';
+import { raceAcceptChatLink } from './chat-game-links.js?v=f6935cd8';
 
 export const RACE_CALLS_STORAGE_KEY = 'groddle.raceCalls';
 export const RACE_CALLS_LABEL = 'Race calls in Global Chat';

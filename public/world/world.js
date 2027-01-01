@@ -1422,6 +1422,17 @@ function readHash() {
   const raw = decodeURIComponent(location.hash.replace(/^#/, ''));
   if (!raw) return false;
   const bySlug = (x) => streets.findIndex((s) => s.slug === x);
+  // A place from the website's chat: #place=<hub>:<street> in <region>; a street not on this map shows its region.
+  const place = /^place=(\d{1,4}):(.*)$/.exec(raw);
+  if (place) {
+    const at = regions.findIndex((x) => String(x.hub) === place[1]);
+    if (at < 0) return false;
+    const said = place[2].toLowerCase();
+    const i = streets.findIndex((s) => s.region === at && `${s.name} in ${regions[at].name}`.toLowerCase() === said);
+    if (i >= 0) chooseStreet(i);
+    else focusRegion(at);
+    return true;
+  }
   const [a, b] = raw.split('/');
   if (b !== undefined && bySlug(a) >= 0 && bySlug(b) >= 0) { combos.from.set(bySlug(a)); combos.to.set(bySlug(b)); runRoute(); return true; }
   const r = regions.findIndex((x) => x.id === a);

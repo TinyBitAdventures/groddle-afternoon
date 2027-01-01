@@ -58,7 +58,7 @@
  * administrator sent you to, once there); window.groddleRealtime in multiplayer.
  */
 
-import { chatBubbleText, putSlash } from '../ui/chat-input.js?v=7f450e87';
+import { chatBubbleText, putSlash } from '../ui/chat-input.js?v=230c3a36';
 import { createMinnAccount } from '../minn-account.js?v=d29d2312';
 import { EMOTES, bindPageLifecycle, createRealtimeClient, createTrack, pushSample, sampleTrack } from '../realtime-client.js?v=53adae5d';
 import { DANCE_POSE, danceStep, danceStill } from '../dance.js?v=3984a4c4';
@@ -73,7 +73,7 @@ import { HOME_APARTMENT_TSID, HOME_INTERIOR_TSID, HOME_STREET_TSID, HOME_TREEHOU
 import { homeRoomKey, readRoomStreet } from '../home-rooms.js?v=6bb87bd6';
 import { HALL_STREET_JOBS } from '../group-hall-street.js?v=22ed396c';
 import { hallRoomJob } from '../group-hall-social.js?v=45a0611b';
-import { appendLinkedText } from '../chat-links.js?v=b4b1e070';
+import { appendLinkedText } from '../chat-links.js?v=b227b1a5';
 import { lineKey } from '../chat-reactions.js?v=e2534d9c';
 import { isPhoneDevice, isTabletDevice } from '../touch-controls.js?v=c7f6f301';
 import { playOverlay } from '../overlays.js?v=2689b768';

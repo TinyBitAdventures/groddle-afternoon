@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { describe, it } from 'node:test';
 import { readVideoLink, videoPage, videoPlayer } from '../public/js/chat-video.js?v=b3914998';
-import { appendLinkedText, bindChatLinks } from '../public/js/chat-links.js?v=b4b1e070';
+import { appendLinkedText, bindChatLinks } from '../public/js/chat-links.js?v=b227b1a5';
 import { sitePath, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 import { page } from './social-fake-dom.js';

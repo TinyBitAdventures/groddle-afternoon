@@ -4,7 +4,7 @@
  * look of js/buddy-chats.js. go(everybody) runs on Challenge; alone: nobody else is on the street, so only a
  * challenge to everybody can go out.
  */
-import { RACE_CALL_TEXT as T } from '../race-calls.js?v=280f679d';
+import { RACE_CALL_TEXT as T } from '../race-calls.js?v=00d6206a';
 
 export function openRaceTicketWindow({ title, text, icon = '', alone = false, go }) {
   document.querySelector('[data-race-ticket-window]')?.close();

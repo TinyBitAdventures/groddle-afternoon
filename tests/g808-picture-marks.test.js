@@ -11,7 +11,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { MARKS, MARK_COLOURS, MARK_TEXT, clampRing, createMarkBook, dragRing, isTap, paintRings, ringKey, ringPlace, ringStroke, tapRing } from '../public/js/ui/picture-marks.js?v=a804bc6e';
 import { openLightbox } from '../public/js/ui/picture-lightbox.js?v=abac309d';
-import { mountReportsSheet } from '../public/js/ui/reports-sheet.js?v=83065282';
+import { mountReportsSheet } from '../public/js/ui/reports-sheet.js?v=8d81ced2';
 
 const root = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

@@ -16,13 +16,13 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { sitePath, skipWithoutSite } from '../tools/repos.mjs';
-import { EDIT_TEXT, applyLineEdit, cleanEditText, editableChannel, editableIm, formatRevisionTime, imLineIdOf, mayEdit } from '../public/js/chat-edit.js?v=c98e2803';
+import { EDIT_TEXT, applyLineEdit, cleanEditText, editableChannel, editableIm, formatRevisionTime, imLineIdOf, mayEdit } from '../public/js/chat-edit.js?v=95eaef73';
 import { createMinnAccount } from '../public/js/minn-account.js?v=d29d2312';
-import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=05ba53e7';
+import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=fdfa4a70';
 import { createNotifier } from '../public/js/notify.js?v=ad1a1b27';
-import { chatLine } from '../public/js/groups.js?v=ca6292b1';
-import { drawerLine as imDrawerLine, normalLine as imNormalLine } from '../public/js/player-im.js?v=25050df8';
-import { replyLine } from '../public/js/features/chat-threads-feature.js?v=9b642515';
+import { chatLine } from '../public/js/groups.js?v=7235b4f2';
+import { drawerLine as imDrawerLine, normalLine as imNormalLine } from '../public/js/player-im.js?v=66db5790';
+import { replyLine } from '../public/js/features/chat-threads-feature.js?v=314cd868';
 import { memoryStore, page } from './social-fake-dom.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

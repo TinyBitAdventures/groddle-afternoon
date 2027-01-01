@@ -13,11 +13,11 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { SIGN_ARMS, createRouteState, doorToward, findRoute, isRide, planRoute, routeGraph, signpostToward, subwayRides } from '../public/js/map-routes.js?v=980e90b2';
+import { SIGN_ARMS, createRouteState, doorToward, findRoute, isRide, planRoute, routeGraph, signpostToward, subwayRides } from '../public/js/map-routes.js?v=e17118ab';
 import { SUBWAY_STREETS, closedStreets, initializeStreetJobs, normalizeStreetJobState } from '../public/js/street-jobs.js?v=a45bfb57';
 import { stationByTsid } from '../public/js/subway.js?v=0e5cd8a5';
 import { reachRoutes, reachStreet, streetTargets } from '../public/js/builder/reach-graph.js?v=3bb07b06';
-import { pickSignHop } from '../public/js/features/map-routes-feature.js?v=3c0ce6eb';
+import { pickSignHop } from '../public/js/features/map-routes-feature.js?v=5fff82a7';
 import { postReachY } from '../public/js/street-model.js?v=f049b36b';
 import { applyWorld } from '../public/js/street-jobs-mp.js?v=0ca1646d';
 import { streetGraph } from '../public/js/street-graph.js?v=f8e1e050';
@@ -264,14 +264,15 @@ describe('#516: two posts to one neighbour, the GPS walks to the one on your flo
     return ids.map((id) => targets.find((g) => g.id === id));
   };
 
-  it('68 such pairs on 46 streets', () => {
+  it('77 such pairs on 49 streets', () => {
     // #1139 (signs1139): the Doon Way Treehouses 1100, 1200, 1300 and 1400 blocks have an exit to Doon Way at each end; since 2026-12-22 the four
     // one-block treehouse streets have one to their street at each too.
     // #1203 (apttree1203): Apt Tree's two trunks each carry a post up and a post down, so the Lobby, Floor 1,
     // Floor 2 and the Basement have six pairs between them.
     // 2026-12-27 (W184): quarter blocks now link from both ends (Marylpole Mount, Mien Evoke, Isalan Interval, Alakol Estates); +5 blocks on 2026-12-28, +2 on 2026-12-29, +2 on 2026-12-30.
-    assert.equal(pairs.length, 68);
-    assert.equal(new Set(pairs.map((p) => p.t)).size, 46);
+    // 2027-01-01 (W524): Snowfall Quarter's model street and its two blocks, each with a sign to the others at both ends.
+    assert.equal(pairs.length, 77);
+    assert.equal(new Set(pairs.map((p) => p.t)).size, 49);
   });
 
   it('standing by either post, the GPS picks that post', () => {

@@ -29,14 +29,15 @@
  * draws a line; bindChatLinks(root) answers clicks on the links under root.
  */
 
-import { gameLinkSegments, hasGameLink, routeLinkText } from './chat-game-links.js?v=458cf8ed';
+import { gameLinkSegments, hasGameLink, readGameLink, routeLinkText } from './chat-game-links.js?v=f6935cd8';
 import { appendEmojiText, hasChatEmoji } from './chat-emojis.js?v=f26b0728';
 import { mentionSegments } from './chat-mentions.js?v=3adc784d';
-import { OPAQUE, chatBlocks, styleRanges } from './chat-style.js?v=c40a8c13';
+import { OPAQUE, chatBlocks, styleRanges } from './chat-style.js?v=6bae024a';
 import { SNAP_CARDS_MAX, SNAP_OPEN_EVENT, SNAP_TEXT, readSnapLink, snapCardElement, snapCardLoader, snapHostsFor, watchSnapCard } from './snap-links.js?v=c4348ddc';
 export { plainEmojis } from './chat-emojis.js?v=f26b0728'; // the same previews
 export { callsMe, noteName, setMyName } from './chat-mentions.js?v=3adc784d'; // the website's names, in the one copy this file reads
-export { SPOILER_WORD, coverSpoilers, quoteOf, spoilerCommand, withoutBoldMarks, withoutQuotes } from './chat-style.js?v=c40a8c13'; // the website's one-line previews (community/chat-app.js)
+export { SPOILER_WORD, coverSpoilers, quoteOf, spoilerCommand, withoutBoldMarks, withoutQuotes } from './chat-style.js?v=6bae024a'; // the website's one-line previews (community/chat-app.js)
+export { expandChatLinks, gameLinkWords } from './chat-game-links.js?v=f6935cd8'; // the website's edit box
 import { VIDEO_OPEN_EVENT, takeVideos, videoCardElement } from './chat-video.js?v=b3914998';
 export { appendPostSnaps } from './snap-links.js?v=c4348ddc'; // the site's board posts
 
@@ -203,11 +204,41 @@ function appendSnapCards(parent, found, doc) {
 /** PURE: whether only spaces and Snap links are left of a line's pieces from `i` on (the cards stand for those). */
 const restIsSnaps = (segs, i, hosts) => segs.slice(i).every((s) => !s.game && (s.href ? Boolean(readSnapLink(s.href, { hosts })) : !String(s.text).trim()));
 
+/**
+ * W526: the place a typed "[Snullin Ballin in Nottis]" names, as the link's markup makes it ({ hubId, tsid }), or null
+ * (set once by features/chat-game-links-feature.js). The website has no street names here, and draws the words.
+ */
+let placeFinder = null;
+export function setPlaceFinder(fn) {
+  placeFinder = typeof fn === 'function' ? fn : null;
+}
+/** Square brackets that are not the words of a [link](address). */
+const BRACKETED = /\[([^[\]\n]{3,80})\](?!\()/g;
+
+/** A piece of words cut at the places named in it; `typed` is what stands there in code. */
+function typedPlaces(seg) {
+  if (!placeFinder || seg.href || !seg.text.includes('[')) return [seg];
+  const out = [];
+  let at = 0;
+  for (const m of seg.text.matchAll(BRACKETED)) {
+    const place = placeFinder(m[1]);
+    const link = place && readGameLink('location', `${place.hubId}#${place.tsid}`);
+    if (!link) continue;
+    if (m.index > at) out.push({ ...seg, text: seg.text.slice(at, m.index) });
+    out.push({ text: m[1], game: { text: m[1], link }, typed: m[0] });
+    at = m.index + m[0].length;
+  }
+  if (!at) return [seg];
+  if (at < seg.text.length) out.push({ ...seg, text: seg.text.slice(at) });
+  return out;
+}
+
 /** A line's pieces in order: words, addresses (linkSegments) and links to an item or a place ({ text, game }). */
 function linePieces(text, homeHosts) {
-  if (!hasGameLink(text)) return linkSegments(text, { homeHosts });
+  const words = (s) => linkSegments(s, { homeHosts }).flatMap(typedPlaces);
+  if (!hasGameLink(text)) return words(text);
   return gameLinkSegments(text).flatMap((seg) => {
-    if (!seg.link) return linkSegments(seg.text, { homeHosts });
+    if (!seg.link) return words(seg.text);
     const game = seg.link.kind === 'route' ? knownRoute(seg) : seg;
     return [game ? { text: game.text, game } : { text: seg.typed }];
   });
@@ -379,6 +410,10 @@ function drawPieces(line, segs, { doc, homeHosts, gameLabel, snapHosts, found: c
     } else if (!style) box = null;
     const parent = box?.into || cover?.words || line;
     // Links to an item or a place (js/chat-game-links.js): their wire text is drawn as the link.
+    if (seg.game && seg.typed && (seg.code || seg.plain)) {
+      parent.append(doc.createTextNode(seg.typed));
+      continue;
+    }
     if (seg.game) {
       parent.append(gameLinkElement(doc, seg.game, gameLabel));
       n += 1;

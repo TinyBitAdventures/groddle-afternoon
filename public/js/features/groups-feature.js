@@ -121,14 +121,14 @@ import {
   oldestLid,
   tabOrder,
   writeMemory,
-} from '../groups.js?v=ca6292b1';
+} from '../groups.js?v=7235b4f2';
 import { webMark } from '../name-marks.js?v=67512463';
 import { OWNED_TEXT, hallFeatures, hallStreetOpen } from '../group-hall-lot.js?v=69600f67';
-import { appendLinkedText } from '../chat-links.js?v=b4b1e070';
+import { appendLinkedText } from '../chat-links.js?v=b227b1a5';
 import { lineKey as reactKey, normalReactions } from '../chat-reactions.js?v=e2534d9c';
 import { DELETE_TEXT, deletableChannel, lineLidOf, mayDelete } from '../chat-delete.js?v=c13de035';
 import { chatSwears } from '../chat-swears.js?v=fd38a349';
-import { EDIT_TEXT, applyLineEdit, deleteOwnUntil, editableChannel, mayDeleteOwn, mayEdit } from '../chat-edit.js?v=c98e2803';
+import { EDIT_TEXT, applyLineEdit, deleteOwnUntil, editableChannel, mayDeleteOwn, mayEdit } from '../chat-edit.js?v=95eaef73';
 import { HELPER_TEXT, dressSlow, mayHide, slowOf, slowUntil } from '../chat-helpers.js?v=531880be';
 import { createPlaces } from '../chat-places.js?v=529a564d';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
