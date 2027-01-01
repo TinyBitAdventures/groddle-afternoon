@@ -25,8 +25,8 @@ import {
   setStreetEcologyCatalog,
   shrinePlacementRequest,
   streetReservedSpots,
-} from '../public/js/street-ecology.js?v=9729efcc';
-import { SHRINE_SPOTS } from '../public/js/shrine-spots-data.js?v=95895eac';
+} from '../public/js/street-ecology.js?v=70b96171';
+import { SHRINE_SPOTS } from '../public/js/shrine-spots-data.js?v=24c0d655';
 import { platformYAt, platformsScreen, streetWidth } from '../public/js/street-model.js?v=f049b36b';
 import { NUDGE_PX, SEAT_PX, seatOnFloor, standsOnReserved } from '../tools/snap-placements/shrine-pictures.mjs';
 import { placementRequests } from '../tools/build-realtime-objects.mjs';
@@ -64,9 +64,9 @@ describe('shrine spots from the 2012 street pictures', () => {
       if (pictures.unread[tsid]) assert.match(pictures.unread[tsid].why, /^(no 2012 picture survives|its picture shows no shrine)$/, row.label);
       else assert.match(source[tsid].picture, /^[a-z-]+\/L[A-Z0-9]+_main_\d+\.jpg$/, row.label);
     }
-    assert.equal(Object.keys(SHRINE_SPOTS).length, 297);
-    // #1272: Moti Peral (Folivoria, a snap region) from its 2012 snap, for its planned shrine stood on a Sloth's Knocker.
-    assert.deepEqual(Object.keys(snaps), ['GDOGVQ4M32R2COS']);
+    assert.equal(Object.keys(SHRINE_SPOTS).length, 298);
+    // #1272: Moti Peral (Folivoria) & Groddle Forest Junction (Groddle Forest) from their 2012 snaps.
+    assert.deepEqual(Object.keys(snaps).sort(), ['GDOGVQ4M32R2COS', 'GLI3272LOTD1B1F']);
     for (const row of Object.values(snaps)) assert.match(row.snap, /^[A-Za-z ]+\/cleops\/[A-Za-z0-9 ]+_cleops\.png$/, row.label);
     assert.equal(Object.keys(pictures.unread).length, 48);
   });
@@ -106,6 +106,7 @@ describe('shrine spots from the 2012 street pictures', () => {
     // Lane pins2: up on the mound behind the stalagmite, and on the snowy shelf, as 2012 shows.
     if (byLabel['Arisi Amble']) assert.ok(at('Arisi Amble')[1] < 520 && Math.abs(at('Arisi Amble')[0] - 1320) <= 25, 'Arisi Amble: on the upper mound');
     if (byLabel['Stenina Jora']) assert.ok(Math.abs(at('Stenina Jora')[0] - 1010) <= 25 && at('Stenina Jora')[1] < 720, 'Stenina Jora: on the shelf at the left');
+    assert.ok(Math.abs(at('Groddle Forest Junction')[0] - 3028) <= 25 && at('Groddle Forest Junction')[1] < 860, 'Groddle Forest Junction: Shrine to Friendly up on the central rock');
   });
 
   it('a spot on a measured node, a mailbox or in a doorway is refused (standsOnReserved)', () => {
