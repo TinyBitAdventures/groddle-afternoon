@@ -24,11 +24,11 @@ import {
   overlayLines,
   shardAmount,
   splitScores,
-} from '../public/js/races-mp.js?v=4531b30c';
+} from '../public/js/races-mp.js?v=cf62a9e8';
 import { raceData } from '../tools/build-realtime-races.mjs';
 import { RACE_COURSE_IDS, raceCourse } from '../public/js/race-courses.js?v=cf27faf7';
-import { quoinGrabWinner } from '../public/js/races.js?v=060fe935';
-import { sharedStreet } from '../public/js/features/realtime-feature.js?v=cf5b5e76';
+import { quoinGrabWinner } from '../public/js/races.js?v=9f77d5be';
+import { sharedStreet } from '../public/js/features/realtime-feature.js?v=f3b0fdd5';
 import { HAS_SERVER, serverPath, skipWithoutServer } from '../tools/repos.mjs';
 
 const root = join(import.meta.dirname, '..');
@@ -184,7 +184,7 @@ describe('the shared street of a race scene', () => {
   });
 
   it('races-feature answers only in a multiplayer match', async () => {
-    const { racesFeature } = await import('../public/js/features/races-feature.js?v=7da5bdca');
+    const { racesFeature } = await import('../public/js/features/races-feature.js?v=46023c2d');
     assert.equal(racesFeature.realtimeStreet({ inScene: () => true }), null, 'no match: nothing shared');
     // No hub line: getLoadingInfo sends instances no hub_name (locations/location.js 3311).
     assert.deepEqual(racesFeature.labelFor('RACE_00000000000000A1'), { street: 'A race', hub: '', hubId: 'scene' });

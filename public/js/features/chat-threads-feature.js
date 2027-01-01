@@ -27,7 +27,7 @@
  */
 import { applyLineEdit } from '../chat-edit.js?v=95eaef73';
 import { THREAD_TEXT, replyFrame, siteKey, threadTarget } from '../chat-threads.js?v=6357fce1';
-import { chatLine } from '../groups.js?v=7235b4f2';
+import { chatLine } from '../groups.js?v=6e197b84';
 import { drawerLine, normalLine } from '../player-im.js?v=66db5790';
 import { imKey, lineKey, normalReactions } from '../chat-reactions.js?v=e2534d9c';
 import { createMinnAccount } from '../minn-account.js?v=d29d2312';

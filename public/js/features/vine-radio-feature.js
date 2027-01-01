@@ -48,13 +48,13 @@
 import { getAmbientMusicConfig } from '../ambient-music.js?v=e3e11f77';
 import { MUSICBLOCK_CATALOG } from '../musicblocks.js?v=738a59f1';
 import { musicblocksInPack } from '../crabs.js?v=b830ce0f';
-import { standOnFeet } from '../sprite-feet.js?v=71ae6b18';
-import { textureFromUrl } from '../textures.js?v=fd83a729';
+import { standOnFeet } from '../sprite-feet.js?v=c11b1587';
+import { textureFromUrl } from '../textures.js?v=11bd5173';
 import { sharedPoint } from '../hall-radio.js?v=04fb95d2';
 import { makeWorldLabel, markWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { SIDE_SHEET_IDS, bindTabs, selectTab } from '../ui/panel-shell.js?v=a6c63bd6';
-import { homeStreetName, possessive, visitSceneTsid, houseName } from '../neighbours-mp.js?v=173e8813';
-import { visitorHomeScene, visitorHomeState } from './homes-feature.js?v=bc2fc103';
+import { homeStreetName, possessive, visitSceneTsid, houseName } from '../neighbours-mp.js?v=666848e3';
+import { visitorHomeScene, visitorHomeState } from './homes-feature.js?v=949d390c';
 import {
   PREVIEW_MS,
   RADIO_ART,

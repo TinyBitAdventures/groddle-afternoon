@@ -15,9 +15,9 @@ import {
   footprint,
   homeStreetLayout,
   normalizeCultivationState,
-} from '../public/js/home-cultivation.js?v=731b0d05';
+} from '../public/js/home-cultivation.js?v=3d46dfbf';
 import { MOVABLE_FIXTURES, fixtureFits } from '../public/js/home-street-fixtures.js?v=db14c1f3';
-import { HOUSE_STYLE_KEYS, houseDoorway, houseFixtureX } from '../public/js/features/homes-feature.js?v=bc2fc103';
+import { HOUSE_STYLE_KEYS, houseDoorway, houseFixtureX } from '../public/js/features/homes-feature.js?v=949d390c';
 
 const atFor = (layout, style) => {
   const house = houseFixtureX(layout, style);

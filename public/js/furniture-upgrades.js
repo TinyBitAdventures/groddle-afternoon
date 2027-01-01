@@ -49,7 +49,7 @@ import { WALL_POSTER_UPGRADES } from './wall-posters.js?v=e8b5644c';
 import { DECOR_SIZE_UPGRADES } from './decor-sizes.js?v=9c0bc1b3';
 import { GALLERY_FURNITURE_UPGRADES } from './gallery-furniture.js?v=e61f2257';
 import { TESTER_LAB_EXTRA_FURNITURE_LIST } from './tester-lab-furniture-data.js?v=b995b9e0';
-import { hiddenCatalogUpgradeTier } from './tester-lab.js?v=c52fcb43';
+import { hiddenCatalogUpgradeTier } from './tester-lab.js?v=6200c5ef';
 
 /**
  * The 25 uncataloged CC0 Glitch furniture SWFs for The Testers' Lab Tiers 3 & 4, assigned numeric

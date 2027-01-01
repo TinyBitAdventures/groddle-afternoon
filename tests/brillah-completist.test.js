@@ -14,9 +14,9 @@ import {
   applyAchievementProgress,
   getAchievementProgress,
   unlockAchievement,
-} from '../public/js/achievements.js?v=5a4b9e58';
-import { loadContentCatalogsFromDir, getAchievementCatalog } from '../public/js/content-catalogs.js?v=77ef8470';
-import { applyStreetVisit, availableHubStreets, topUpCompletists } from '../public/js/exploration.js?v=bbcf343c';
+} from '../public/js/achievements.js?v=9a1f495c';
+import { loadContentCatalogsFromDir, getAchievementCatalog } from '../public/js/content-catalogs.js?v=437f0451';
+import { applyStreetVisit, availableHubStreets, topUpCompletists } from '../public/js/exploration.js?v=9d8dfabe';
 import { ACHIEVEMENT_CONDITION_OVERRIDES, withAchievementOverrides } from '../tools/achievement-overrides.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));

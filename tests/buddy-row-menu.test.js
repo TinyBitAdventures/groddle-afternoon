@@ -11,9 +11,9 @@ import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { memoryStore, page } from './social-fake-dom.js';
-import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=fdfa4a70';
+import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=f68dde9e';
 import { createNotifier } from '../public/js/notify.js?v=ad1a1b27';
-import { LONG_PRESS_MS } from '../public/js/ui/context-menu.js?v=b9bc25fb';
+import { LONG_PRESS_MS } from '../public/js/ui/context-menu.js?v=774eaf44';
 
 const src = (p) => readFileSync(new URL(`../public/${p}`, import.meta.url), 'utf8');
 

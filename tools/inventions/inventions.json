@@ -10270,7 +10270,7 @@
     },
     {
       "id": "info-icon-svg",
-      "title": "A drawn vector \"i\" icon (blue circle, white shine) for the item menu's icon-only Info button",
+      "title": "A drawn open book for the item menu's icon-only Info button, in a small paper square over the menu's top right corner",
       "kind": "UI",
       "status": "kept",
       "where": [
@@ -10284,7 +10284,7 @@
         }
       ],
       "why": "The pack popover's Info button took too much room with its word; the 15 px Tiny Speck making-info picture blurred when scaled up and was too small at half size. Glitch's pack menu had no Info button (its item info came from the Get Info verb). Ours: an 18 px SVG drawn for the button, sharp at any size; the word stays as its aria-label and tooltip.",
-      "ruling": "Austin 2026-11-30: \"Maybe you should just design a custom illustrated icon\"",
+      "ruling": "Austin 2026-11-30: \"Maybe you should just design a custom illustrated icon\"; 2027-01-01, from five looks: \"Let's do E, the little book.\"",
       "rows": []
     },
     {
@@ -20085,6 +20085,34 @@
       "rows": []
     },
     {
+      "id": "guests-may-take",
+      "title": "Guests may take this: a switch that lets guests pick up a thing set on your table",
+      "kind": "feature",
+      "where": [
+        {
+          "file": "public/js/guests-may-take.js",
+          "symbol": "GUESTS_TEXT guestsMayTakeRow withGuestsRow"
+        },
+        {
+          "file": "public/js/home-floor-share.js",
+          "symbol": "ownRowToSharedFloor"
+        },
+        {
+          "file": "public/js/features/drops-mp-feature.js",
+          "symbol": "guests turnGuests backHome"
+        },
+        {
+          "file": "public/js/features/homes-feature.js",
+          "symbol": "guestsSwitch openStackHost"
+        }
+      ],
+      "why": "Idea I1613, a player's ask: food for an open house had to lie on the floor, because in Glitch what stood on furniture was locked to the owner (house_lock).",
+      "noCompare": "A switch in a menu and on a card while decorating.",
+      "status": "kept",
+      "ruling": "Austin 2027-01-01: marked \"build\" on the idea sheet, the smaller version.",
+      "rows": []
+    },
+    {
       "id": "rainbow-sounds-once",
       "title": "A rainbow's sound plays once and the next ones stay quiet until it ends",
       "kind": "behaviour",
@@ -20398,16 +20426,51 @@
         },
         {
           "file": "public/js/features/model-home-feature.js",
-          "symbol": "hangHatch, throughHatch"
-        },
-        {
-          "file": "public/js/features/quarter-feature.js",
-          "symbol": "snowRoofOut, climbOnRoof"
+          "symbol": "hangHatch, throughHatch, takeSnowWay"
         }
       ],
-      "why": "Idea I1390. The castle is ours to walk into (winter-block); its hatch follows the one every flat-roofed house has (roof-hatch).",
+      "why": "Idea I1390. The castle is ours to walk into (winter-block); its hatch follows the one every flat-roofed house has (roof-hatch). Since I1620 it opens on the castle's own roof over the rooms, not on the street.",
       "noCompare": "Glitch had no such house.",
       "ruling": "Austin 2026-12-31 (I1390): \"Yes, add a hatch from the Snow Castle's top room to its roof.\"",
+      "rows": []
+    },
+    {
+      "id": "snow-castle-roof",
+      "title": "From inside, the Snow Castle has battlements, a corner tower and a turret of its own to stand on",
+      "kind": "visual",
+      "status": "kept",
+      "where": [
+        {
+          "file": "public/js/snow-homes.js",
+          "symbol": "CASTLE, SNOW_CASTLE_STRIPS"
+        },
+        {
+          "file": "tools/snow-home/art.mjs",
+          "symbol": "castleTop"
+        }
+      ],
+      "why": "Idea I1620. It had the igloo's round roof over its rooms. Drawn in code, filled with kukubee_misc's snow (CC0), as the rest of the house.",
+      "noCompare": "Glitch had no such house.",
+      "ruling": "Austin 2027-01-01 (I1620): \"maybe we need a flat area for the chimney. Move chimney back over to the left. Remove ladder. Folks can just jump up.\"",
+      "rows": []
+    },
+    {
+      "id": "snow-chimney-way",
+      "title": "Climb down the chimney of an Igloo, a Snow Castle or a Log Cabin, out by the fireplace in a puff of smoke",
+      "kind": "behaviour",
+      "status": "kept",
+      "where": [
+        {
+          "file": "public/js/snow-chimney.js"
+        },
+        {
+          "file": "public/js/snow-hatch.js",
+          "symbol": "snowWays, SNOW_CHIMNEY_TEXT"
+        }
+      ],
+      "why": "Idea I1619. Down only. The smoke is the piggy's smoke_puff (CC0), made less pink.",
+      "noCompare": "Glitch had no chimney to climb down.",
+      "ruling": "Austin 2027-01-01 (I1619): the smaller version, down only.",
       "rows": []
     },
     {
@@ -21377,6 +21440,63 @@
       ],
       "why": "Glitch linked addresses in chat and played none. A link with words beside it stays a link, so the card is the writer's choice.",
       "ruling": "Austin 2027-01-01 (W523)",
+      "rows": []
+    },
+    {
+      "id": "race-ticket-back-before-go",
+      "title": "A race or Game of Crowns that ends before GO gives its ticket back",
+      "kind": "behaviour",
+      "status": "kept",
+      "where": [
+        {
+          "file": "public/js/races-mp.js"
+        },
+        {
+          "file": "public/js/features/races-feature.js"
+        },
+        {
+          "file": "public/js/features/crowns-feature.js"
+        }
+      ],
+      "why": "Glitch kept the ticket once a match was made, even when somebody else left before the start. Whoever used it gets it back here unless they left or never clicked to start.",
+      "ruling": "Austin 2027-01-01 (I1605)",
+      "rows": []
+    },
+    {
+      "id": "speak-as-a-giant",
+      "title": "An administrator speaks as a Giant to everyone online",
+      "kind": "feature",
+      "status": "kept",
+      "where": [
+        {
+          "file": "public/js/giant-love.js",
+          "symbol": "giantSaysScreen GIANT_SAYS_MAX"
+        },
+        {
+          "file": "public/js/features/shrine-hint-feature.js",
+          "symbol": "giantSaysHold hearGiant giantSaysStep"
+        }
+      ],
+      "why": "Glitch's Giant screen answered gifts and \"I love you\". Here the team can also send a few words to everyone at once; each page waits until what its player is doing is over, and a click brings the words up early.",
+      "ruling": "Austin 2027-01-01 (I928)",
+      "rows": []
+    },
+    {
+      "id": "crowd-names",
+      "title": "In a crowd, a player's name is drawn only where it touches no other",
+      "kind": "UI",
+      "status": "kept",
+      "where": [
+        {
+          "file": "public/js/crowd-names.js"
+        },
+        {
+          "file": "public/js/features/realtime-feature.js",
+          "symbol": "drawNames nameRows pointedPlayer"
+        }
+      ],
+      "why": "With many players in one place the names were drawn over each other and none could be read. Party and buddies come first, then the nearest; the rest show when pointed at or tapped.",
+      "ruling": "Austin 2027-01-01 (I1479)",
       "rows": []
     }
   ]

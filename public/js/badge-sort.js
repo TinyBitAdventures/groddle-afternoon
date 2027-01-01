@@ -8,7 +8,7 @@
  *
  * The choice lives in localStorage['groddle.badgeSort'] and follows the character (js/synced-prefs.js).
  */
-import { achievementOutOfReach } from './achievements.js?v=5a4b9e58';
+import { achievementOutOfReach } from './achievements.js?v=9a1f495c';
 
 export const BADGE_SORT_KEY = 'groddle.badgeSort';
 export const BADGE_SORT_DEFAULT = 'unlocked';

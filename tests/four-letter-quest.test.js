@@ -16,7 +16,7 @@ import {
   spinFourLetterBlock,
   startFourLetterPuzzle,
 } from '../public/js/four-letter-quest.js?v=1f99ccdd';
-import { BLOCKS, FLOOR, LEDGES, MR_BLOCK, SPAWN, TEA, TEA_PARTY, playroom, teaSeats } from '../public/js/quest-rooms/kids-room.js?v=46c33618';
+import { BLOCKS, FLOOR, LEDGES, MR_BLOCK, SPAWN, TEA, TEA_PARTY, playroom, teaSeats } from '../public/js/quest-rooms/kids-room.js?v=011637f1';
 import { fakePixi } from './fake-scene.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));

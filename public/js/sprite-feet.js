@@ -18,7 +18,7 @@
  *   `anchor.set(0.5, 1)` (or a hand-guessed 0.9x foot) anywhere in the game.
  */
 import { SPRITE_FEET } from './sprite-feet-data.js?v=8dfae53b';
-import { askedUrl } from './textures.js?v=fd83a729';
+import { askedUrl } from './textures.js?v=11bd5173';
 
 /** Why a thing keeps its plain bottom centre (anchorBottomCentre's `why`). */
 export const BOTTOM_CENTRE = Object.freeze({

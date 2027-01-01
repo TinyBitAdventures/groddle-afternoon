@@ -15,8 +15,8 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { GAME_DIR, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
-import { SDB_CLASS, STORAGE_TEXT, sdbSelling, sdbVerbs, setSdbPrice } from '../public/js/home-storage.js?v=d3661ed9';
-import { sdbHoverLabel } from '../public/js/enter-chooser.js?v=c2da94a1';
+import { SDB_CLASS, STORAGE_TEXT, sdbSelling, sdbVerbs, setSdbPrice } from '../public/js/home-storage.js?v=a388d856';
+import { sdbHoverLabel } from '../public/js/enter-chooser.js?v=693d90ae';
 
 const twigBox = () => ({ classTsid: SDB_CLASS, display: { classTsid: 'greeter_twig', count: 1, plural: 'Greeter Twigs' }, selling: true, price: 5 });
 const appleBox = () => ({ classTsid: SDB_CLASS, display: { classTsid: 'apple', count: 2, plural: 'Apples' }, selling: true, price: 3 });

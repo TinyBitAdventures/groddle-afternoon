@@ -13,7 +13,7 @@ import {
 import { enqueueBake } from '../public/js/avatar-compositor.js?v=55f39a94';
 import { MAX_ACTIVE_BURSTS, newUrPartyFeature } from '../public/js/features/new-ur-party-feature.js?v=f516ec09';
 import { addItem, createInventory } from '../public/js/inventory.js?v=f2b875a0';
-import { EAGER_LOOKUP_MAX, profilesFeature } from '../public/js/features/profiles-feature.js?v=498ba814';
+import { EAGER_LOOKUP_MAX, profilesFeature } from '../public/js/features/profiles-feature.js?v=5fd5fc3b';
 
 describe('crowd perf: adaptive move cadence and jitter-tolerant interpolation', () => {
   it('moveEveryForCrowd scales up cadence on crowded streets', () => {

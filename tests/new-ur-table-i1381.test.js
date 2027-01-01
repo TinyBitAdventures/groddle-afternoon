@@ -91,7 +91,7 @@ const PIXI = g.PIXI;
 globalThis.PIXI = PIXI;
 const { installPixiFixes } = await import('../public/js/pixi-fixes.js?v=61fd7b8a');
 installPixiFixes(PIXI);
-const { newUrTableFeature: feature } = await import('../public/js/features/new-ur-table-feature.js?v=2f6a3872');
+const { newUrTableFeature: feature } = await import('../public/js/features/new-ur-table-feature.js?v=76386595');
 
 function rig({ mode = 'solo', date = '2026-12-31', street = PARTY_TABLE_STREET } = {}) {
   const heard = {};

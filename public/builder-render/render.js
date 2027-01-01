@@ -19,16 +19,16 @@
  * with every emitter puffing (2.2 s in); the `effects` overlay marks each emitter (its id, kind and
  * plume height) and names the rumble. The output is at most 4096 px a side (the scale shrinks to fit).
  */
-import { buildStreetView, loadDecoManifest, loadSignpostTextures } from '../js/street-render.js?v=1a041418';
+import { buildStreetView, loadDecoManifest, loadSignpostTextures } from '../js/street-render.js?v=921c27c3';
 import { navigableSignposts, streetWidth, streetHeight, worldToScreen } from '../js/street-model.js?v=f049b36b';
-import * as textureUrls from '../js/textures.js?v=fd83a729';
+import * as textureUrls from '../js/textures.js?v=11bd5173';
 import { installPixiFixes } from '../js/pixi-fixes.js?v=61fd7b8a';
 import { installHiresDecos } from '../js/deco-hires.js?v=947abcac';
 import { installNewArt, withNewArt } from '../js/builder/new-art.js?v=3e6eb835';
 import { spotGroup } from '../js/builder/editor-zone.js?v=f2452076';
-import { drawGeometryOverlay, drawReachOverlay, drawArrivals, OVERLAY_COLOURS } from '../js/builder/overlays.js?v=76f14ad2';
-import { createMapCreatures } from '../js/map-creatures.js?v=2460e722';
-import { createStreetEffects, normaliseEmitter, emitterAnchor, EFFECT_WORDS } from '../js/street-effects.js?v=611da4a2';
+import { drawGeometryOverlay, drawReachOverlay, drawArrivals, OVERLAY_COLOURS } from '../js/builder/overlays.js?v=e0afc140';
+import { createMapCreatures } from '../js/map-creatures.js?v=ac21a92d';
+import { createStreetEffects, normaliseEmitter, emitterAnchor, EFFECT_WORDS } from '../js/street-effects.js?v=6b4e4b54';
 
 export const MAX_SIDE = 4096;
 export const WIDE = Object.freeze({ w: 960, h: 408 });

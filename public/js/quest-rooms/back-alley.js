@@ -47,11 +47,11 @@
  */
 
 import { autoplayLog, runOutcome } from '../autoplay-log.js?v=55bb4823';
-import { onLoaded, textureFromUrl } from '../textures.js?v=fd83a729';
-import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=1b604155';
+import { onLoaded, textureFromUrl } from '../textures.js?v=11bd5173';
+import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=41a46319';
 import { STATION_FLOOR, stationArrival, stationByTsid, stationScreen, surfaceStation } from '../subway.js?v=0e5cd8a5';
-import { ALLEY, SHADY, alleyPlatforms, drawAlley, inEnteredBox } from './back-alley-set.js?v=8aa2c70c';
-import { standOnFeet } from '../sprite-feet.js?v=71ae6b18';
+import { ALLEY, SHADY, alleyPlatforms, drawAlley, inEnteredBox } from './back-alley-set.js?v=93f4b42b';
+import { standOnFeet } from '../sprite-feet.js?v=c11b1587';
 
 export { ALLEY, alleyPlatforms };
 

@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { REPAIR_BUBBLE, createRepairBubbles, repairView, spreadBubbles } from '../public/js/repair-bubbles.js?v=2566caba';
+import { REPAIR_BUBBLE, createRepairBubbles, repairView, spreadBubbles } from '../public/js/repair-bubbles.js?v=0bf2e5cb';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

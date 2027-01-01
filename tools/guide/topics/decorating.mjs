@@ -148,6 +148,7 @@ export default {
         '**A Door stays once its new floor is being built.** It slides left and right, but it can’t be put away.',
         '**Putting a piece away keeps its style.** It goes to your furniture storage, not your pack, and waits in the tray.',
         '**Things from your pack** (a cubimal, an apple, a trophy) are on the **Pack** tab. Drag them onto a shelf or a table, and back onto the pack to pick them up.',
+        '**To share something on your table**, click it and turn on **Guests may take this**. The first guest to pick it up keeps it.',
         '**On a phone**, swipe the tray down by its handle to see the whole room, and drag the bare floor to look along it.',
       ],
     },

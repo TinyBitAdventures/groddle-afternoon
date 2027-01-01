@@ -46,7 +46,7 @@ import { addItem, ensureItem, ITEM_CATALOG, removeItem } from '../inventory.js?v
 import { DROP_ITEMS, rollDropTable } from '../drop-tables.js?v=e2bd83de';
 import { engineCollectionOwnedCounter } from '../collection-trophies.js?v=a67c4657';
 import { canUseTool, useToolCondition, TOOL_CONDITION_CATALOG } from '../tools.js?v=b7d8e78e';
-import { OVERLAY_USES, playOverlay } from '../overlays.js?v=2689b768';
+import { OVERLAY_USES, playOverlay } from '../overlays.js?v=fdf747d6';
 import {
   ALL_ARTIFACT_CLASSES,
   ARRIVE_DELAY_MS,
@@ -527,6 +527,7 @@ export const artifactsFeature = {
     }
     return check.tools.map((tool, i) => ({
       id: `crack:${tool}`,
+      sortVerb: 'crack', // I1617: the pick's name hid the verb from the sort, and Put in came first
       label: `Crack with ${TOOL_CONDITION_CATALOG[tool]?.label || labelOf(tool)}`,
       enabled: !crack,
       reason: crack ? 'You are already cracking a rock.' : '',

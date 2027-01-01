@@ -14,12 +14,12 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { REFUEL_COUNT_TITLE, machineTank, refuelCount, roomMachineVerbs } from '../public/js/machine-rooms.js?v=36ba5e90';
-import { normalizeMachine, placedMachineVerbs } from '../public/js/home-machines.js?v=e219c540';
+import { REFUEL_COUNT_TITLE, machineTank, refuelCount, roomMachineVerbs } from '../public/js/machine-rooms.js?v=6c431fe7';
+import { normalizeMachine, placedMachineVerbs } from '../public/js/home-machines.js?v=51d2de2e';
 import { refuelMachine } from '../public/js/machines.js?v=ad21af71';
 import { createInventory, countItem } from '../public/js/inventory.js?v=f2b875a0';
 import { createToolConditionState, getToolCondition } from '../public/js/tools.js?v=b7d8e78e';
-import { supplyFeature } from '../public/js/features/supply-feature.js?v=6c20a941';
+import { supplyFeature } from '../public/js/features/supply-feature.js?v=0d7b5aff';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (rel) => readFileSync(join(root, 'public', rel), 'utf8');
@@ -62,7 +62,8 @@ describe('#557: Refuel asks how many before a Fuel Cell goes in', () => {
 
   it("a machine in the pack asks too (the pack's How many, not cut to the one machine)", () => {
     supplyFeature._reset();
-    const engine = { inv: createInventory({ woodworker: 1, fuel_cell: 3 }), pc: { energy: 100 }, toolState: createToolConditionState({ condition: { woodworker: { remaining: 0 } } }), learnedSkills: [], param: () => null };
+    const counted = [];
+    const engine = { inv: createInventory({ woodworker: 1, fuel_cell: 3 }), pc: { energy: 100 }, toolState: createToolConditionState({ condition: { woodworker: { remaining: 0 } } }), learnedSkills: [], param: () => null, achievement: (...row) => counted.push(row) };
     const verbs = supplyFeature.packVerbs('woodworker', engine);
     const refuel = verbs.find((v) => v.id === 'refuel');
     assert.deepEqual(refuel.count, { max: 3, verb: 'Refuel', plural: 'Fuel Cells', idPrefix: 'refuel', ofStack: false });
@@ -70,6 +71,8 @@ describe('#557: Refuel asks how many before a Fuel Cell goes in', () => {
     assert.equal(supplyFeature.runPackVerb('woodworker', 'refuel:2', engine), true);
     assert.equal(countItem(engine.inv, 'fuel_cell'), 1);
     assert.equal(getToolCondition(engine.toolState, 'woodworker').remaining, 100);
+    // I1609: two Fuel Cells are one refuel for Gas Guzzler (blockmaker.js 547).
+    assert.deepEqual(counted, [['machines:refueled', 1]]);
   });
 
   it('game.js opens the count for a verb row with count, and the pack counts a machine\'s cells', () => {

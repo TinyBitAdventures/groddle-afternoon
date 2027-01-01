@@ -27,10 +27,10 @@ import {
 import { COURIER } from '../mail-courier.js?v=bb683bcb';
 import { createTrack, pushSample, sampleTrack } from '../realtime-client.js?v=53adae5d';
 import { sharedStreet } from '../shared-street.js?v=db8ffbbe';
-import { isLoaded } from '../textures.js?v=fd83a729';
-import { rubeVisitorArt } from './rube-feature.js?v=e106ffcc';
-import { jujuVisitorArt } from './juju-bandits-feature.js?v=87e12911';
-import { frogVisitorArt } from './mail-courier-feature.js?v=554add03';
+import { isLoaded } from '../textures.js?v=11bd5173';
+import { rubeVisitorArt } from './rube-feature.js?v=5a5326ab';
+import { jujuVisitorArt } from './juju-bandits-feature.js?v=697696ed';
+import { frogVisitorArt } from './mail-courier-feature.js?v=ebe22733';
 
 export const STREET_VISITORS_FEATURE_ID = 'street-visitors';
 const ART = { rube: rubeVisitorArt, juju: jujuVisitorArt, frog: frogVisitorArt };

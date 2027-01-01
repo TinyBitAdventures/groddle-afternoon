@@ -31,7 +31,7 @@
  *   verb menus, 829). 1149-1153: placed in the middle of the location view.
  */
 
-import { LOCK_ICON } from './ui/verb-menu.js?v=b15bc77b';
+import { LOCK_ICON } from './ui/verb-menu.js?v=87d91eac';
 
 export const ENTER_CHOOSER_TITLE = 'Choose the thing you want to interact with:';
 

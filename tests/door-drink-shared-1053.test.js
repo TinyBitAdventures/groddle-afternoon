@@ -16,7 +16,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { DOOR_DRINK, DOOR_DRINK_COPY, DOOR_DRINK_USES, applyServerUse, normalizePortalGroup, retireSoloDoors, sharedDoor } from '../public/js/door-drink.js?v=3e487ea2';
-import { doorDrinkFeature, completePour } from '../public/js/features/door-drink-feature.js?v=a88a742c';
+import { doorDrinkFeature, completePour } from '../public/js/features/door-drink-feature.js?v=2c303865';
 import { ANSWER_WAIT_FALLBACK_MS } from '../public/js/online-request.js?v=5fa7a635';
 import { SERVER_DIR, SITE_DIR, skipWithoutServer, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
@@ -99,7 +99,48 @@ describe('#1053 the doors online are the world\'s', () => {
     assert.equal(first[0].reason, `${DOOR_DRINK_COPY.noDestination} ${DOOR_DRINK_COPY.linkDoors}`);
     doorDrinkFeature._enterDoor(engine, 's4');
     assert.deepEqual(calls.entered, [[B, { spawnX: 900, spawnY: -60, teleport: true }]], 'the trip is this page\'s own teleport');
-    assert.equal(client.sent.length, 0, 'entering asks nothing of the server');
+    assert.deepEqual(client.sent, [{ t: 'portal_open', street: A, id: 4 }], 'the others are told (I1604); nothing is asked');
+  });
+
+  it('I1604: a door somebody else goes through swings open here, and stays open for the next one', () => {
+    const { engine, client, calls } = rig();
+    arrive(engine, client, [{ id: 4, x: 120, y: -40, target: { street: B, x: 1, y: 2 } }]);
+    const v = { mode: 'closed', modeAt: 0, closeAt: 0, travel: null };
+    doorDrinkFeature._state().views.set('s4', v);
+    const opened = (m) => client.emit('msg:portal_opened', { t: 'portal_opened', street: A, id: 4, ...m });
+    opened({ street: B });
+    opened({ id: 9 });
+    opened({ id: 'x' });
+    assert.equal(v.mode, 'closed', 'another street\'s door, or none here, opens nothing');
+    opened();
+    assert.equal(v.mode, 'opening');
+    assert.equal(v.travel, null, 'nobody here goes anywhere');
+    v.mode = 'open';
+    v.closeAt = 1;
+    opened();
+    assert.equal(v.mode, 'open');
+    assert.ok(v.closeAt > Date.now(), 'it shuts 2 s after the last of them (items/portal.js 84)');
+    v.mode = 'closing';
+    opened();
+    assert.equal(v.mode, 'opening');
+    // Going through yourself at the same moment: your own trip stands.
+    doorDrinkFeature._enterDoor(engine, 's4');
+    const trip = v.travel;
+    assert.equal(trip.tsid, B);
+    const at = v.modeAt;
+    opened();
+    assert.deepEqual([v.mode, v.modeAt, v.travel], ['opening', at, trip]);
+    assert.equal(calls.entered.length, 0);
+    assert.equal(client.sent.filter((m) => m.t === 'portal_open').length, 1, 'hearing of a door tells nobody');
+  });
+
+  it('I1604: a door that leads nowhere, and one opened offline or solo, tells nobody', () => {
+    const { engine, client } = rig();
+    arrive(engine, client, [{ id: 5, x: 800, y: -40 }, { id: 4, x: 120, y: -40, target: { street: B, x: 1, y: 2 } }]);
+    doorDrinkFeature._enterDoor(engine, 's5');
+    client.state = 'reconnecting';
+    doorDrinkFeature._enterDoor(engine, 's4');
+    assert.equal(client.sent.length, 0);
   });
 
   it('a frame for another street is not drawn, and a new street starts with none until the server says', () => {

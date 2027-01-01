@@ -164,7 +164,7 @@ import { KEPT_TEXT, isKept, isKeptBag, keptFree, keptFreeCopies, keptReason, nor
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';
 import { BAG_NOT_FOUND, noteBagAction } from '../bag-trail.js?v=fe9c0e14';
 import { BAG_LOOK_TEXT, bagLookView } from '../bag-look.js?v=933fec04';
-import { openListDialog } from '../ui/storage-windows.js?v=f52ae7a4';
+import { openListDialog } from '../ui/storage-windows.js?v=b9714882';
 import { ARRIVAL_NAME_MS, bagArrivals, noteArrivalLine } from '../pack-arrivals.js?v=1b996635';
 import { filterText } from '../word-filter.js?v=bbb92ee0';
 import { sanitizeObjectName, strippedNameNotice } from '../object-names.js?v=7bf96d88';
@@ -288,7 +288,7 @@ bagPacking.onChange((mode, why) => {
 
 /** Keep this (js/kept-items.js): the row on every item's and bag's menu, a switch that leaves the menu open. */
 export const KEEP_VERB = 'bags_keep';
-const keepVerb = (on, bag) => ({ id: KEEP_VERB, label: bag ? KEPT_TEXT.bag : KEPT_TEXT.keep, enabled: true, reason: '', on, sortTail: true, tooltip: bag ? (on ? KEPT_TEXT.tipBagOn : KEPT_TEXT.tipBagOff) : on ? KEPT_TEXT.tipOn : KEPT_TEXT.tipOff });
+const keepVerb = (on, bag) => ({ id: KEEP_VERB, label: bag ? KEPT_TEXT.bag : KEPT_TEXT.keep, enabled: true, reason: '', on, sortGroup: 'keep', tooltip: bag ? (on ? KEPT_TEXT.tipBagOn : KEPT_TEXT.tipBagOff) : on ? KEPT_TEXT.tipOn : KEPT_TEXT.tipOff });
 const anyKept = () => slice.kept.cls.length > 0 || Object.keys(slice.kept.bags).length > 0;
 let peekCache = null;
 
@@ -1900,7 +1900,7 @@ export const bagsFeature = {
       // #1771: an empty Greeter Badge may hang on the Key Ring (js/key-ring.js).
       if (keyRingPack(engine)?.takes(cls)) {
         const box = Object.values(layout.bags).find((b) => b.cls === cls);
-        if (box) out.push({ id: 'bags_ring', label: KEY_RING_TEXT.putAway, enabled: !box.used, reason: box.used ? KEY_RING_TEXT.badgeFull : '', tooltip: KEY_RING_TEXT.putAwayTip });
+        if (box) out.push({ id: 'bags_ring', sortGroup: 'put', label: KEY_RING_TEXT.putAway, enabled: !box.used, reason: box.used ? KEY_RING_TEXT.badgeFull : '', tooltip: KEY_RING_TEXT.putAwayTip });
       }
       const mine = bagKeyFor(layout, cls);
       if (mine) out.push(keepVerb(isKeptBag(slice.kept, mine), true));
@@ -1914,7 +1914,7 @@ export const bagsFeature = {
     const out = [];
     const inPack = places.some((p) => p.container === 'pack');
     // The Key Ring takes a door key or a ticket out of its slot (js/key-ring.js).
-    if (keyRingPack(engine)?.takes(cls)) out.push({ id: 'bags_ring', label: KEY_RING_TEXT.putAway, enabled: true, reason: '', tooltip: KEY_RING_TEXT.putAwayTip });
+    if (keyRingPack(engine)?.takes(cls)) out.push({ id: 'bags_ring', sortGroup: 'put', label: KEY_RING_TEXT.putAway, enabled: true, reason: '', tooltip: KEY_RING_TEXT.putAwayTip });
     // #2050: a stack in a bag goes straight to another bag too, not only out to the pack first (a full pack had no way).
     // Each bag's button names its fill, so two Bigger Bags read apart. Our own menu (Glitch had drag
     // only, PackDisplayManager.as 725). #829 (Austin 2026-11-30): a bag that takes only one kind
@@ -1922,12 +1922,12 @@ export const bagsFeature = {
     // bags with room. Every bag that can take it is offered, on the second level of one row, "Put in…"
     // (Austin 2026-12-28; before, the first three had rows of their own). A single bag is named on the row itself.
     const rows = putInRows(layout, cls, inPack ? '' : onlyBagOf(places));
-    out.push(...(rows.length > 1 ? [putInRow(rows)] : rows.map(({ bag, ...row }) => row)));
+    out.push(...(rows.length > 1 ? [{ ...putInRow(rows), sortGroup: 'put' }] : rows.map(({ bag, ...row }) => ({ ...row, sortGroup: 'put' }))));
     for (const p of places) {
       if (p.container === 'pack' || out.some((v) => v.id === `bags_take:${p.container}`)) continue;
       const box = layout.bags[p.container];
       const full = layout.free <= 0;
-      out.push({ id: `bags_take:${p.container}`, label: `Take out of ${box.label}`, enabled: !full, reason: full ? TAKE_OUT_FULL(box.label) : '', tooltip: PACK_COPY.moveHere });
+      out.push({ id: `bags_take:${p.container}`, sortGroup: 'put', label: `Take out of ${box.label}`, enabled: !full, reason: full ? TAKE_OUT_FULL(box.label) : '', tooltip: PACK_COPY.moveHere });
     }
     out.push(keepVerb(isKept(slice.kept, cls), false));
     return out;

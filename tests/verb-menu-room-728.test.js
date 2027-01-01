@@ -17,7 +17,7 @@
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { MIN_DETAIL_BOX, MIN_ROWS_BOX, fitVerbMenuRows, lockVerbMenuSize, menuFitCaps } from '../public/js/ui/verb-menu.js?v=b15bc77b';
+import { MIN_DETAIL_BOX, MIN_ROWS_BOX, fitVerbMenuRows, lockVerbMenuSize, menuFitCaps } from '../public/js/ui/verb-menu.js?v=87d91eac';
 
 /** A box whose height is its content's, capped by its own max-height (as a browser lays it out). */
 function box(natural, extra = {}) {

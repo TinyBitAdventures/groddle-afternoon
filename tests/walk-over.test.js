@@ -154,7 +154,8 @@ describe('the walk (moveAvatarToLIVandDoVerbOrAction, AvatarController.beginPath
 
 describe('game.js wiring', () => {
   it('a menu choice, the pack picker and a mailbox click ask requestVerb', () => {
-    assert.match(game, /closeVerbMenu\(\);\s*requestVerb\(target, v\);/);
+    // I1613: a switch row (Guests may take this) is turned from where you stand; every other row walks over.
+    assert.ok(/closeVerbMenu\(\);[^;]*if \(typeof v\.on === 'boolean'\) beginVerbAction\(target, v\);\s*else requestVerb\(target, v\);/.test(game));
     assert.match(game, /return requestVerb\(target, \{\s*id: counted/);
     assert.match(game, /requestVerb\(best, \{ id: 'view_inbox'/);
   });

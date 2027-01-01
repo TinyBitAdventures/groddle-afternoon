@@ -120,17 +120,17 @@
 
 import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=1acc430c';
 import { runOutcome } from '../autoplay-log.js?v=55bb4823';
-import { frameTexture, holdSource, isLoaded, onFailed, onLoaded, releaseTexture, textureFromUrl } from '../textures.js?v=fd83a729';
+import { frameTexture, holdSource, isLoaded, onFailed, onLoaded, releaseTexture, textureFromUrl } from '../textures.js?v=11bd5173';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
 import { gainMetabolic, loseEnergy } from '../metabolics.js?v=48f784bf';
 import { ESQUIBETH_ART, ESQUIBETH_GLYPHS, ESQUIBETH_STAFFS } from './esquibeth-art.js?v=69de54da';
-import { standOnFeet } from '../sprite-feet.js?v=71ae6b18';
+import { standOnFeet } from '../sprite-feet.js?v=c11b1587';
 import { CONCH, conchPlayReward, conchVerbsOpen } from '../conch.js?v=846ffad2';
 import { measuredView } from '../measured-room.js?v=7f9b2b6e';
 import { LAYOUT as EAST_ART } from './esquibeth-east-art.js?v=9e046b91';
 import { LAYOUT as WEST_ART } from './esquibeth-west-art.js?v=705bd4d1';
 import { LAYOUT as CLIMB_ART } from './esquibeth-climb-art.js?v=6a7260b0';
-import { holdMoreOverlay, playOverlay } from '../overlays.js?v=2689b768';
+import { holdMoreOverlay, playOverlay } from '../overlays.js?v=fdf747d6';
 
 export const ROOM_ID = 'esquibeth';
 export const MAIN = 'last_pilgrimage_of_esquibeth';
@@ -2168,6 +2168,7 @@ export const room = {
       const favor = pc.giantFavor || pc.favor;
       if (favor && typeof favor === 'object') favor.grendaline = (Number(favor.grendaline) || 0) + CONCH.blowFavor;
       engine.playCue?.(`${SFX}CONCH.mp3`, { volume: 0.6 });
+      engine.showMusicblockFx?.('conch', { durationMs: CONCH.musicMs }); // conch.js 456-500, as Play's
       engine.pushActivity(`You blew the Conch. +${CONCH.blowXp} iMG, +${CONCH.blowFavor} Grendaline favor.`);
       engine.floatText?.(engine.player?.x || 0, (engine.player?.y || 0) - 110, `+${CONCH.blowXp} iMG`, '#ffffff');
       engine.updateHud();
@@ -2185,6 +2186,8 @@ export const room = {
       // blow's Esquibeth reward above is no_bonus, conch.js 507).
       const xp = reward.xp ? grantMoodXp(pc, reward.xp) : 0;
       engine.playCue?.(`${SFX}CONCH.mp3`, { volume: 0.6 });
+      // I1009, conch.js 318-362: the Conch and its notes over you, the small cloud over you for everyone else.
+      engine.showMusicblockFx?.('conch', { durationMs: CONCH.musicMs });
       engine.pushActivity(`You played the Conch.${reward.msg ? ` ${reward.msg}` : ''}${xp ? ` +${xp} iMG` : ''}${moodGained ? ` +${moodGained} mood` : ''}`);
       engine.updateHud();
       wctx.save();

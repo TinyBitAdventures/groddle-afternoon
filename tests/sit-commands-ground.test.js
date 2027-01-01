@@ -12,13 +12,13 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { GROUND_LIE_HALF, GROUND_LIE_POSE, GROUND_LIE_RISE, GROUND_POSE, GROUND_SEAT_ID, SIT_LIE_TEXT, STREET_TABLE_LINES, groundLie, groundSeat, groundSitBlock, lyingOnGround, seatCommand, seatTaken, turnedGroundLie } from '../public/js/sit-lie.js?v=fce82f81';
+import { GROUND_LIE_HALF, GROUND_LIE_POSE, GROUND_LIE_RISE, GROUND_POSE, GROUND_SEAT_ID, SIT_LIE_TEXT, STREET_TABLE_LINES, groundLie, groundSeat, groundSitBlock, lyingOnGround, seatCommand, seatTaken, turnedGroundLie } from '../public/js/sit-lie.js?v=bcc41322';
 import { platformsScreen } from '../public/js/street-model.js?v=f049b36b';
 import { POSE_FRAMES, GROUND_SINK, groundRest, solvePose } from '../public/js/avatar-poses.js?v=4606154a';
 import { ANIMS, POSE_STATES, SHEET_FRAMES, poseSheetFor } from '../public/js/avatar-anims.js?v=6f84ecbc';
 import { decodeAnim, encodeAnim } from '../public/js/realtime-client.js?v=53adae5d';
 import { expandRig, mergeIdleRig } from '../public/js/avatar-rig.js?v=c3559f28';
-import { SLASH_TEXT, commandHelp, commandHelpLines, slashPlan } from '../public/js/slash-commands.js?v=311e3a14';
+import { SLASH_TEXT, commandHelp, commandHelpLines, slashPlan } from '../public/js/slash-commands.js?v=953b66ca';
 import { commandsGuide, guideCommands } from '../tools/encyclopedia/commands.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -240,7 +240,7 @@ describe('the commands in chat, /help and the guide', () => {
 });
 
 describe('the seats feature runs the commands (features/seats-feature.js seatCommand)', async () => {
-  const { seatsFeature } = await import('../public/js/features/seats-feature.js?v=a2fda7f9');
+  const { seatsFeature } = await import('../public/js/features/seats-feature.js?v=2072b3ab');
 
   function fakeEngine(body = STILL, { reach = () => true } = {}) {
     class Node { constructor() { this.children = []; this.destroyed = false; } addChild(c) { this.children.push(c); return c; } destroy() { this.destroyed = true; } }

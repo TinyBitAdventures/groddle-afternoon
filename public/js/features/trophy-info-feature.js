@@ -10,10 +10,10 @@
  * box over each one placed in your own house while you are not decorating, as
  * home-storage-feature does for cabinets, so a click gives its menu.
  */
-import { ITEM_INFO_TEXT } from '../item-info.js?v=8b4f86e9';
+import { ITEM_INFO_TEXT } from '../item-info.js?v=81fa8431';
 import { TROPHY_DECOR, badgeOfTrophy, isTrophyDecor } from '../home-trophies.js?v=32b2753f';
-import { furnitureSize } from '../home-decor.js?v=62689f0d';
-import { homesFeature } from './homes-feature.js?v=bc2fc103';
+import { furnitureSize } from '../home-decor.js?v=4a327967';
+import { homesFeature } from './homes-feature.js?v=949d390c';
 
 export const TROPHY_INFO_ID = 'trophy-info';
 export const CLASS_TROPHY = 'home_trophy';

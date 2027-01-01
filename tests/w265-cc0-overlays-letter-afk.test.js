@@ -16,7 +16,7 @@ import {
   normalizeBlockLetter,
   withBlockLetterTag,
 } from '../public/js/letter-block.js?v=fd0c8619';
-import { OVERLAY_USES, machineOutputOverlayKey } from '../public/js/overlays.js?v=2689b768';
+import { OVERLAY_USES, machineOutputOverlayKey } from '../public/js/overlays.js?v=fdf747d6';
 import { BUDDY_TEXT, applyPresence, applyStatus } from '../public/js/buddies.js?v=b2348885';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

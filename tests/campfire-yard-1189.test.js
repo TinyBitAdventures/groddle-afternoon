@@ -22,11 +22,11 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import vm from 'node:vm';
 
-import { OUTDOOR_POOL } from '../public/js/home-night.js?v=3b95c056';
+import { OUTDOOR_POOL } from '../public/js/home-night.js?v=9f1e9808';
 import { OUTDOOR_STYLES, YARD_PIECE_TEXT, goesOutdoors, isYardPiece, overYard, yardSpan, yardStyleFor, yardX } from '../public/js/home-campfire.js?v=70227af3';
 import {
   fitYardPieces, furnitureSize, moveFurniture, normalizeHomeDecorState, placeFurniture, restLines, snapPlacement, yardRestY,
-} from '../public/js/home-decor.js?v=62689f0d';
+} from '../public/js/home-decor.js?v=4a327967';
 import { FURNITURE_UPGRADES } from '../public/js/furniture-upgrades-data.js?v=73f8e49c';
 import { TREEHOUSE, treehouseBackGate, treehouseYard } from '../public/js/treehouse.js?v=8ade2f1d';
 import { SITE_DIR, HAS_SITE } from '../tools/repos.mjs';

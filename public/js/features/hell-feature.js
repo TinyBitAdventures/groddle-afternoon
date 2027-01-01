@@ -67,12 +67,12 @@ import {
 import { getGameDayKey } from '../game-day.js?v=fbd5cf0d';
 import { energyMax, forceMetabolic, moodMax } from '../metabolics.js?v=48f784bf';
 import { countItem, removeItem } from '../inventory.js?v=f2b875a0';
-import { frameTexture, sourceFromUrl } from '../textures.js?v=fd83a729';
-import { standOnFeet } from '../sprite-feet.js?v=71ae6b18';
-import { vpSequence } from '../quest-rooms/vp-overlay.js?v=506cc7df';
+import { frameTexture, sourceFromUrl } from '../textures.js?v=11bd5173';
+import { standOnFeet } from '../sprite-feet.js?v=c11b1587';
+import { vpSequence } from '../quest-rooms/vp-overlay.js?v=9f970ab8';
 import { GENTLE_ISLAND_TSIDS } from '../newxp.js?v=b19ee811';
 import { croakPrompt } from '../mourn-ask.js?v=f03f9dd1';
-import { namedPlace } from '../named-place.js?v=474630cf';
+import { namedPlace } from '../named-place.js?v=717b83f1';
 import { publicStreet, sharedStreet } from '../shared-street.js?v=db8ffbbe';
 
 const GRAPE_SCALE = 0.8;

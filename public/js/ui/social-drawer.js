@@ -117,8 +117,8 @@
  * socialChats (the list's ids in order), socialUnread (id:n,... for every tab and conversation with
  * news, chats:n the Chats total); window.groddleSocial.
  */
-import { colorizeAmounts } from '../notify-view.js?v=8bc5c9cd';
-import { bindContextTrigger, MORE_KEYS_LABEL } from './context-menu.js?v=b9bc25fb';
+import { colorizeAmounts } from '../notify-view.js?v=8c23c09e';
+import { bindContextTrigger, MORE_KEYS_LABEL } from './context-menu.js?v=774eaf44';
 import { IM_VERB_ID } from '../player-im.js?v=66db5790';
 import { selectionCovers } from './context-guard.js?v=0f71ac17';
 import { expandChatLinks, gameLinkWords, plainGameLinks, rememberChatLink } from '../chat-game-links.js?v=f6935cd8';
@@ -127,7 +127,7 @@ import { EXTRAS_TEXT } from '../chat-extras.js?v=7918266b';
 import { isTeam, onNameMarks, statusControl, statusNode, teamMark, webMark } from '../name-marks.js?v=67512463';
 import { NAME_COLOUR_TEXT, nameColourOfRow, nameColourRows, onNamePicks, playerNameSlot } from '../name-colours.js?v=c625f294';
 import { bindChatInput, newLineButton, putSlash } from './chat-input.js?v=230c3a36';
-import { bindCommandList } from './command-list.js?v=72205f64';
+import { bindCommandList } from './command-list.js?v=95998c6c';
 import { bindChatPicker } from './chat-picker.js?v=3d4b04e5';
 import { callsMe, knownNames, myName, noteName, setMyName } from '../chat-mentions.js?v=3adc784d';
 import { WORLD_SELECTOR } from './focus-return.js?v=da190597';

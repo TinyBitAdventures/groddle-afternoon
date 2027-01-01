@@ -222,6 +222,9 @@ export function makeVerbRow(doc, row) {
   if (typeof row.current === 'boolean') {
     btn.setAttribute('role', 'menuitemradio');
     btn.setAttribute('aria-checked', String(row.current));
+  } else if (typeof row.on === 'boolean') {
+    btn.setAttribute('role', 'menuitemcheckbox');
+    btn.setAttribute('aria-checked', String(row.on));
   } else {
     btn.setAttribute('role', 'menuitem');
   }

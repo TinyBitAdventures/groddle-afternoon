@@ -26,7 +26,7 @@ import { rollSoilDropTable } from '../public/js/patches.js?v=febacdfb';
 import { selectSpinningWheelReward, startSpinningWheel, createSpinningWheelState } from '../public/js/spinning-wheel.js?v=a59a2152';
 import { rollDropTable as rollStreetJobDropTable } from '../public/js/street-jobs.js?v=a45bfb57';
 import { applyKinshipDrop } from '../public/js/animal-husbandry.js?v=09db64ee';
-import { artifactsFeature, finishCrack } from '../public/js/features/artifacts-feature.js?v=52a6b5d9';
+import { artifactsFeature, finishCrack } from '../public/js/features/artifacts-feature.js?v=1509b529';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const STREET_JOBS_JSON = JSON.parse(readFileSync(join(ROOT, 'public/assets/content/street-jobs.json'), 'utf8'));

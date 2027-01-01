@@ -27,6 +27,8 @@ export const MP_RACE_TEXT = Object.freeze({
   leave: 'Leave',
   leaveGame: 'Leave the Game',
   calledOff: (name) => (name ? `${name} left the game, so it is over.` : 'The game is over.'),
+  // I1605 (ours): a game that ended before GO through no doing of whoever used the ticket.
+  ticketBack: 'Your ticket is back in your pack.',
   confirmLeave: (title) => `Leave ${title}? The game ends for everyone.`,
 });
 
@@ -140,6 +142,27 @@ export function endOutcome(msg, myId) {
   const w = ref(msg?.winner);
   if (!w) return { outcome: 'called_off', winnerName: '', leftName: ref(msg?.left)?.name || '' };
   return { outcome: w.id === myId ? 'won' : 'lost', winnerName: w.name, leftName: '' };
+}
+
+/** Matches whose ticket came back, kept in the save: far more than can wait unacked. */
+const TICKETS_BACK_KEPT = 20;
+
+/** The list of matches whose ticket came back, cleaned (a save's, or none). */
+export function ticketsBackList(list) {
+  return (Array.isArray(list) ? list : []).filter((id) => typeof id === 'string' && ID_RE.test(id)).slice(-TICKETS_BACK_KEPT);
+}
+
+/**
+ * I1605: the ticket a race_end or crown_end gives back to this player ({ refund: true, ticket }, sent to
+ * its holder alone: races.go and crowns.go ticketBack), once a match: { ticket, done } with `done` the
+ * list to keep, or null when there is none or this save has it already. The ledger took one credit for it.
+ */
+export function ticketBack(msg, done) {
+  const match = String(msg?.match || '');
+  const ticket = String(msg?.ticket || '');
+  if (msg?.refund !== true || !ID_RE.test(match) || !/^race_ticket[a-z_]{0,32}$/.test(ticket)) return null;
+  const list = ticketsBackList(done);
+  return list.includes(match) ? null : { ticket, done: ticketsBackList([...list, match]) };
 }
 
 /** Whether a grab claim may go again: one in flight per quoin, retried after `retryMs`. */

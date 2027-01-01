@@ -11,9 +11,9 @@
  *
  * Pure rules and words. No DOM. features/places-signpost-feature.js draws it.
  */
-import { doorGnomeSpot, frontDoorsOf } from './door-gnome.js?v=457d9044';
+import { doorGnomeSpot, frontDoorsOf } from './door-gnome.js?v=e6e8ded7';
 import { SIGN_BOARDS } from './places-marks.js?v=0626b16c';
-import { testerLabAllowed } from './tester-lab.js?v=c52fcb43';
+import { testerLabAllowed } from './tester-lab.js?v=6200c5ef';
 import { ABODE_TEXT } from './ui/abode-slots.js?v=6583e136';
 
 export const PLACES_SIGNPOST_ID = 'places-signpost';

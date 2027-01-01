@@ -37,8 +37,8 @@
  * then stands as an iMG quoin: that rule is the remake's.
  */
 
-import { onLoaded } from '../textures.js?v=fd83a729';
-import { standOnFeet } from '../sprite-feet.js?v=71ae6b18';
+import { onLoaded } from '../textures.js?v=11bd5173';
+import { standOnFeet } from '../sprite-feet.js?v=c11b1587';
 
 export const STREET = 'GIFM4BD43383DKV';
 const BOUNDS = { l: -2000, t: -1000 };

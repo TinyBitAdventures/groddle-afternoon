@@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { MODEL_HOMES } from '../public/js/model-home.js?v=ad04b08f';
+import { MODEL_HOMES } from '../public/js/model-home.js?v=44e54204';
 import { QUARTERS, WAITING_QUARTERS } from '../public/js/quarter.js?v=9da78b9f';
 import { avatarGround } from '../public/js/avatar-step.js?v=69c3b8bb';
 import { assertStreetGeometry, platformsScreen } from '../public/js/street-model.js?v=f049b36b';

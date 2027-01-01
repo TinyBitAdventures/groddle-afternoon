@@ -19,7 +19,7 @@
  * plain objects; `collectHomeLayout(engine)` is the game's call.
  */
 import { PUBLIC_HIDE } from './public-picture.js?v=1a0b03fa';
-import { buildHomeLayout, describeHomeThing, homeViewFrame, splitFrameToSheet } from './home-layout.js?v=2bd40a9d';
+import { buildHomeLayout, describeHomeThing, homeViewFrame, splitFrameToSheet } from './home-layout.js?v=8902cba6';
 import { sceneViewCap } from './location-view.js?v=7a9d78de';
 
 /** The URL a texture source was loaded from (or its static still fallback for composited canvases, #1829), or ''. */

@@ -12,11 +12,11 @@ import { after, before, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { setHallFeatures } from '../public/js/group-hall-lot.js?v=69600f67';
-import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=20d2ba38';
-import { hallGoalsFeature as goals } from '../public/js/features/hall-goals-feature.js?v=30526097';
-import { gameWeek } from '../public/js/hall-goals.js?v=6f2fb5d8';
-import * as hallStreet from '../public/js/group-hall-street.js?v=22ed396c';
+import { setHallFeatures } from '../public/js/group-hall-lot.js?v=12bd1d08';
+import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=3cb5eb1b';
+import { hallGoalsFeature as goals } from '../public/js/features/hall-goals-feature.js?v=c9a716d6';
+import { gameWeek } from '../public/js/hall-goals.js?v=ad7399ec';
+import * as hallStreet from '../public/js/group-hall-street.js?v=e3313d1f';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 
 const SPIKE = join(dirname(fileURLToPath(import.meta.url)), '..');

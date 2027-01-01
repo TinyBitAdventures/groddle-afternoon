@@ -69,7 +69,7 @@
  * spiritReminisceLast.
  */
 
-import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=fcc21d48';
+import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=c1e7c6b1';
 import { nearestSurfaceY, walkSurfaceY } from '../walk-surface.js?v=b3938bb1';
 import { STREET_SPIRIT_SPEECH_OFFSET } from '../speech-placement.js?v=0371ea0c';
 import {
@@ -126,11 +126,11 @@ import {
   setCurrentState,
 } from '../conversations.js?v=8b5536cc';
 import { pcLabel } from '../pc-label.js?v=d54da634';
-import { acceptOffer, npcQuestOffers, questStatus } from '../quest-offers.js?v=86ea986d';
-import { getQuestCatalog } from '../content-catalogs.js?v=77ef8470';
-import { questRoomConverse } from './quest-instances-feature.js?v=13b50a94';
-import { SPIRIT_REMINISCE_TEXT, isStreetSpiritClass, spiritReminisceOffers, withReminisceVerb } from '../spirit-reminisce.js?v=63f9f15b';
-import { questDoneAt } from '../quests.js?v=cae63d9c';
+import { acceptOffer, npcQuestOffers, questStatus } from '../quest-offers.js?v=438a1411';
+import { getQuestCatalog } from '../content-catalogs.js?v=437f0451';
+import { questRoomConverse } from './quest-instances-feature.js?v=878ef7a9';
+import { SPIRIT_REMINISCE_TEXT, isStreetSpiritClass, spiritReminisceOffers, withReminisceVerb } from '../spirit-reminisce.js?v=30dd118c';
+import { questDoneAt } from '../quests.js?v=059b8f90';
 import { APRIL_TALK, aprilFirstOn, aprilRole, createAprilTalk, stepAprilTalk } from '../april-first.js?v=8f703a85';
 
 export const STREET_SPIRITS_FEATURE_ID = 'street-spirits';

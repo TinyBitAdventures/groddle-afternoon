@@ -17,7 +17,9 @@
  *    (portal_poured) settles the bottle, and a refusal or no answer takes the
  *    door away and puts the pour back. Each street's doors come from the server
  *    (portal_doors) and entering one is this page's own teleport to the street
- *    and spot it leads to. The save's own doors from before are cleared on the
+ *    and spot it leads to. Going through tells the server (portal_open), and
+ *    everyone else there sees the door swing open and shut (portal_opened,
+ *    I1604). The save's own doors from before are cleared on the
  *    first connect (retireSoloDoors). Solo, and a site with no realtime, keep
  *    the doors here as before.
  *
@@ -32,7 +34,7 @@
  */
 
 import { ITEM_CATALOG, ensureItem } from '../inventory.js?v=f2b875a0';
-import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=fd83a729';
+import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=11bd5173';
 import {
   CLOSE_AFTER_MS,
   DOOR_DRINK,
@@ -58,8 +60,8 @@ import {
   useDoorDrink,
 } from '../door-drink.js?v=3e487ea2';
 import { NO_REALTIME_STATES, answerWaitMs, offlineLine, sharedOffline } from '../online-request.js?v=5fa7a635';
-import { standOnFeet } from '../sprite-feet.js?v=71ae6b18';
-import { attachItemAnim, detachItemAnim, itemAnimState, tickItemAnims } from '../item-anim.js?v=459916d1';
+import { standOnFeet } from '../sprite-feet.js?v=c11b1587';
+import { attachItemAnim, detachItemAnim, itemAnimState, tickItemAnims } from '../item-anim.js?v=7cde0b43';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
 import { sharedStreet } from '../shared-street.js?v=db8ffbbe';
 
@@ -190,6 +192,7 @@ function attachMp(engine, c) {
   mpEngine = engine;
   c.on?.('msg:portal_doors', (m) => onDoors(mpEngine, m));
   c.on?.('msg:portal_poured', (m) => onPoured(mpEngine, m));
+  c.on?.('msg:portal_opened', (m) => onOpened(mpEngine, m));
   // A street joined (or joined again after a reconnect): its doors come next, if it has any.
   // #2287: roster frames also fire when other players join/leave the same street; keep current doors.
   c.on?.('roster', ({ street } = {}) => {
@@ -232,6 +235,19 @@ function onDoors(engine, m) {
   }
   syncDoors(engine);
   publish(engine);
+}
+
+/**
+ * I1604: somebody went through a door here (items/portal.js openDoor 66-86): it swings open, and shuts
+ * 2 s after the last of them. A door you are going through yourself keeps its own opening.
+ */
+function onOpened(engine, m) {
+  if (!engine || !m || String(m.street || '') !== engine.streetTsid) return;
+  const v = views.get(`s${Number(m.id)}`);
+  if (!v) return;
+  const now = Date.now();
+  if (v.mode === 'open') v.closeAt = now + CLOSE_AFTER_MS;
+  else if (v.mode !== 'opening') setMode(v, 'opening', now);
 }
 
 /** The doors on this street: the server's (and a pour still asking), or the save's own. */
@@ -390,6 +406,8 @@ function enterDoor(engine, id) {
   if (!check.ok) return say(engine, check.msg, false, check.hint), true;
   const v = views.get(id);
   const now = Date.now();
+  // I1604: the others here see it open too (before the trip, while the server still has you on this street).
+  if (mpOn() && mpc.state === 'online' && /^s\d+$/.test(id)) mpc.send('portal_open', { street: sharedStreet(engine), id: Number(id.slice(1)) });
   if (v && v.mode !== 'open') {
     setMode(v, 'opening', now);
     v.travel = check.target;

@@ -16,7 +16,7 @@ import { after, before, describe, it } from 'node:test';
 import { join } from 'node:path';
 import { readFileSync } from 'node:fs';
 import { ACT_CHOOSE_LABEL, ACT_LOCKED_LABEL, actMenuLook } from '../public/js/touch-controls.js?v=c7f6f301';
-import { actVerbMenu, verbMenuLocked } from '../public/js/ui/verb-menu.js?v=b15bc77b';
+import { actVerbMenu, verbMenuLocked } from '../public/js/ui/verb-menu.js?v=87d91eac';
 import { fakeControls } from './touch-fake-dom.js';
 
 const root = join(import.meta.dirname, '..');

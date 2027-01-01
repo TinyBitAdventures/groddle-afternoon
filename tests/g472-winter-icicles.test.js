@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { reachStreet } from '../public/js/builder/reach-graph.js?v=3bb07b06';
+import { reachStreet } from '../public/js/builder/reach-graph.js?v=506831c4';
 import {
   ICICLE_CHIME,
   ICICLE_CHIME_VERB,
@@ -27,7 +27,7 @@ import {
   underIcicle,
 } from '../public/js/winter-icicles.js?v=5d9616ef';
 import { GLITCH_ONE_CLICK, oneClickChoice } from '../public/js/world-context-menu.js?v=d1719b0d';
-import { rebuiltRoomsFeature, tapIcicle } from '../public/js/features/rebuilt-rooms-feature.js?v=b55a0c53';
+import { rebuiltRoomsFeature, tapIcicle } from '../public/js/features/rebuilt-rooms-feature.js?v=9449b92c';
 import { WINTER_WALK_FLOOR_Y, WINTER_WALK_ICICLES, WINTER_WALK_PILLARS, winterWalkFloorAt, winterWalkStreet } from '../public/js/winter-walk-streets.js?v=b00dd0c7';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

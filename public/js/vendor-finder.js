@@ -18,7 +18,7 @@
 import { STORE_CATALOG } from './store-catalog.js?v=45414817';
 import { STORE_OVERRIDES, streetVendors } from './street-vendors.js?v=dd6cbcb2';
 import { storeIconUrl } from './store-icons.js?v=94487095';
-import { PUBLIC_HUBS, unlistedStreet } from './map-graph.js?v=66f37f27';
+import { PUBLIC_HUBS, unlistedStreet } from './map-graph.js?v=ea41167f';
 import { isPrivateStreet } from './private-streets.js?v=e0a38930';
 
 /** The panel's words (the remake's own). */

@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { PACK_MENU_SELECTORS, floorAbovePackMenus, noticeTakesTaps } from '../public/js/notify-view.js?v=8bc5c9cd';
+import { PACK_MENU_SELECTORS, floorAbovePackMenus, noticeTakesTaps } from '../public/js/notify-view.js?v=8c23c09e';
 
 const root = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

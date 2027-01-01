@@ -12,10 +12,10 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { mapGeometry, mapPictureHeight, snapshotStreetView, toMap } from '../public/js/ui/street-minimap.js?v=ab5a217e';
+import { mapGeometry, mapPictureHeight, snapshotStreetView, toMap } from '../public/js/ui/street-minimap.js?v=98065056';
 import { APARTMENT } from '../public/js/apartment.js?v=fc07f816';
 import { TREEHOUSE } from '../public/js/treehouse.js?v=8ade2f1d';
-import { INTERIOR } from '../public/js/home-decor.js?v=62689f0d';
+import { INTERIOR } from '../public/js/home-decor.js?v=4a327967';
 
 const root = join(import.meta.dirname, '..');
 

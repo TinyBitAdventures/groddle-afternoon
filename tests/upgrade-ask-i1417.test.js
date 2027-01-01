@@ -2,7 +2,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { ASK_COST, REDEAL_ASK, upgradeAsk } from '../public/js/features/imagination-feature.js?v=b2007de6';
+import { ASK_COST, REDEAL_ASK, upgradeAsk } from '../public/js/features/imagination-feature.js?v=d331ffe1';
 
 const src = readFileSync(new URL('../public/js/features/imagination-feature.js', import.meta.url), 'utf8');
 const body = (name) => src.match(new RegExp(`function ${name}\\([\\s\\S]*?\\n}\\n`))[0];

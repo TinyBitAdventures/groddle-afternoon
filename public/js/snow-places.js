@@ -5,7 +5,7 @@
  * features/seasons-feature.js draws it, out of doors only.
  */
 import { isSnowStreet } from './quarter.js?v=9da78b9f';
-import { SNOW_MODEL_STREET, isSnowFile } from './snow-homes.js?v=4a804197';
+import { SNOW_MODEL_STREET, isSnowFile } from './snow-homes.js?v=2b7b128e';
 
 /** Out of season a spell is this much of itself: flurries, never a full fall. */
 export const GENTLE = 0.5;

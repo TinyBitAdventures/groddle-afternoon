@@ -43,9 +43,9 @@ test.describe('integration playtest regressions', () => {
   });
 
   test('the Magic Rock waits out rook attacks, Naraka and meditation', async () => {
-    const { createFeatureHost } = await import('../public/js/feature-host.js?v=b970334f');
-    const { rookAttackFeature } = await import('../public/js/features/rook-attack-feature.js?v=7856f1f2');
-    const { hellFeature } = await import('../public/js/features/hell-feature.js?v=1e9164e0');
+    const { createFeatureHost } = await import('../public/js/feature-host.js?v=658580e9');
+    const { rookAttackFeature } = await import('../public/js/features/rook-attack-feature.js?v=d378087a');
+    const { hellFeature } = await import('../public/js/features/hell-feature.js?v=6ff6414d');
     const { createRookAttack } = await import('../public/js/rook-attack.js?v=ece35313');
     const host = createFeatureHost([rookAttackFeature, hellFeature]);
     rookAttackFeature.restore({ active: createRookAttack({ tsid: 'L1', now: Date.now() }) });
@@ -81,7 +81,7 @@ test.describe('integration playtest regressions', () => {
   });
 
   test('closed roads refuse signposts, doors and teleports, not other ways in (ticket 37)', async () => {
-    const { createFeatureHost } = await import('../public/js/feature-host.js?v=b970334f');
+    const { createFeatureHost } = await import('../public/js/feature-host.js?v=658580e9');
     const seen = [];
     const host = createFeatureHost([{ id: 'probe', travelGate: (tsid, engine, meta) => { seen.push(meta); return meta.via === 'signpost' ? { ok: false } : null; } }]);
     assert.equal(host.travelGate('L1', {}, { via: 'signpost' }).ok, false);

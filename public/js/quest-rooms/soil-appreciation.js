@@ -42,8 +42,8 @@ import {
   SOIL_TSID,
   practiceScreen,
 } from '../practice-streets.js?v=35465121';
-import { textureFromUrl } from '../textures.js?v=fd83a729';
-import { addFlamingo, addPickup, clearDialogs, pickupVerbs, takePickup, taken, tickExit, tickFlamingo } from './practice-kit.js?v=f5d1a880';
+import { textureFromUrl } from '../textures.js?v=11bd5173';
+import { addFlamingo, addPickup, clearDialogs, pickupVerbs, takePickup, taken, tickExit, tickFlamingo } from './practice-kit.js?v=43f2cd87';
 import { runOutcome } from '../autoplay-log.js?v=55bb4823';
 
 export const QUEST = 'soilappreciation_1';

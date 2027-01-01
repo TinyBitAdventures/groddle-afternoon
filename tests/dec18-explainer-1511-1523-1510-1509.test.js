@@ -16,18 +16,18 @@ import {
   applyUpgrade,
   listUpgrades,
   pieceOwns,
-} from '../public/js/furniture-upgrades.js?v=42aaecab';
+} from '../public/js/furniture-upgrades.js?v=c996f0ee';
 import {
   closeUpgradePicker,
   openUpgradePicker,
-} from '../public/js/furniture-upgrade-picker.js?v=1c84a6d2';
+} from '../public/js/furniture-upgrade-picker.js?v=90e97682';
 import { stylesSection } from '../tools/catalog/styles.mjs';
 import { GUIDES } from '../tools/encyclopedia/guides.mjs';
 
-import { TESTER_LAB_KEEPSAKE_META } from '../public/js/tester-lab.js?v=c52fcb43';
-import '../public/js/features/tester-lab-feature.js?v=fd58864e';
+import { TESTER_LAB_KEEPSAKE_META } from '../public/js/tester-lab.js?v=6200c5ef';
+import '../public/js/features/tester-lab-feature.js?v=e43da680';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=f2b875a0';
-import { itemInfoCard } from '../public/js/item-info.js?v=8b4f86e9';
+import { itemInfoCard } from '../public/js/item-info.js?v=81fa8431';
 
 import {
   HAIR_AGE_ROWS,
@@ -59,7 +59,7 @@ import {
   normalizeEventDecor,
   validateEventPlan,
 } from '../public/js/host-event.js?v=7ed84861';
-import { hostEventFeature } from '../public/js/features/host-event-feature.js?v=0f5da70a';
+import { hostEventFeature } from '../public/js/features/host-event-feature.js?v=4951f529';
 import { page } from './social-fake-dom.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

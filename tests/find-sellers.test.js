@@ -11,8 +11,8 @@ import { describe, it, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { page } from './social-fake-dom.js';
-import { FIND_SELLERS_TEXT, alreadyThere, canSeekSellers, matchItems, normalizeSellers, saleLine } from '../public/js/find-sellers.js?v=4d7b4e5b';
-import { createFindSellersWindow } from '../public/js/ui/find-sellers-window.js?v=85aae098';
+import { FIND_SELLERS_TEXT, alreadyThere, canSeekSellers, matchItems, normalizeSellers, saleLine } from '../public/js/find-sellers.js?v=bc677d9a';
+import { createFindSellersWindow } from '../public/js/ui/find-sellers-window.js?v=4dbd43e4';
 
 const answer = (over = {}) => normalizeSellers({
   class: 'apple', page: 1, per: 10, total: 3, more: false,
@@ -165,7 +165,7 @@ describe('Find Sellers: where it is reached (features/find-sellers-feature.js)',
     assert.match(readFileSync(new URL('../public/js/features/index.js', import.meta.url), 'utf8'), /import \{ findSellersFeature \} from '\.\/find-sellers-feature\.js\?v=[0-9a-f]{8}'; FEATURES\.push\(findSellersFeature\);/);
   });
   it('the pack popover: on online, off in solo with the reason', () => {
-    assert.match(src, /return \[\{ id: FIND_SELLERS_VERB, label: T\.title, enabled: on, reason: on \? '' : T\.solo, tooltip: on \? T\.tip : T\.solo \}\];/);
+    assert.match(src, /return \[\{ id: FIND_SELLERS_VERB, sortGroup: 'look', label: T\.title, enabled: on, reason: on \? '' : T\.solo, tooltip: on \? T\.tip : T\.solo \}\];/);
     assert.match(FIND_SELLERS_TEXT.solo, /online/);
   });
   it('asks the site, and Visit goes through the home visit', () => {

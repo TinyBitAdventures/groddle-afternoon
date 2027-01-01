@@ -61,7 +61,7 @@ export default {
         '**Create link for chat** puts its name in the chat box, so others can click it and see what you mean.',
         '**Keep this** stops something you treasure being sold, donated, traded, given or dropped by mistake. A small ribbon marks it, and you can still eat and use it. A bag has it too, for everything inside.',
         '**Find Sellers** looks for other players who sell it. It works when you play online.',
-        'The blue **i** in the corner opens the item\'s own card.',
+        'The little **book** on the corner opens the item\'s own card.',
       ],
       demo: {
         q: `bagdemo=hero&${QUIET}`,
@@ -121,8 +121,8 @@ export default {
       id: 'the-item-card',
       h: 'What is this thing?',
       p: [
-        'The blue **i** in a menu opens the item\'s card: what it is, what it is for, what it is worth, and how many fit in a slot. **Where to find it** names the nearest street that has one, and can set your route there.',
-        'Animals, trees, patches and rocks have a blue **i** in their menu too, with what they are and what they give.',
+        'The little **book** on the corner of a menu opens the item\'s card: what it is, what it is for, what it is worth, and how many fit in a slot. **Where to find it** names the nearest street that has one, and can set your route there.',
+        'Animals, trees, patches and rocks have the book on their menu too, with what they are and what they give.',
         'Names with a line under them open another card. **Back** takes you to the one before.',
       ],
       demo: {

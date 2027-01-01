@@ -21,6 +21,10 @@
  * `into` names the like shared stack it was set on (drops.go "Merging": it joins it up to its pile, no stack limit at home);
  * `merge: false` sets it down on its own (HandOfDecorator.as shouldMerge 1656-1670 sent no_merge off a stack).
  *
+ * `open` (I1613, ours): "Guests may take this" on a thing set on a piece of furniture. It goes the same way but
+ * stays where it lies, for the first guest to pick up; `home` is its place in the save, for the drop's answer to
+ * set it back there if the server will not take it.
+ *
  * `features` is the game's feature host (js/feature-host.js query), `engine` what the hooks take.
  */
 import { dropInventoryStack, pickupDroppedStack } from './world-items.js?v=db0b7e34';
@@ -38,7 +42,7 @@ export function packToSharedFloor(features, engine, { classTsid, count, x, y, fl
  * { ok: false, reason: 'own' (stays in the save) | 'full' (the pack has no room) | 'gone' }.
  * `now`: the clock, for a stack put back where it lay.
  */
-export function ownRowToSharedFloor(features, engine, { state, key, inv, id, x, y, into = null, merge = true } = {}) {
+export function ownRowToSharedFloor(features, engine, { state, key, inv, id, x, y, into = null, merge = true, open = false } = {}) {
   const rows = state?.streets?.[String(key ?? '')];
   const row = Array.isArray(rows) ? rows.find((r) => r.id === id) : null;
   if (!row) return { ok: false, reason: 'gone' };
@@ -50,9 +54,10 @@ export function ownRowToSharedFloor(features, engine, { state, key, inv, id, x, 
   const room = features.query('packRoom', cls, n, engine);
   if (room != null && room < n) return { ok: false, reason: 'full' };
   const was = { x: row.x, y: row.y, on: row.on, decor: row.decor === true, droppedAt: row.droppedAt };
+  const home = open ? { tsid: String(key ?? ''), on: row.on ?? null, rot: row.rot, flip: row.flip, band: row.band } : null;
   const lifted = pickupDroppedStack(state, inv, key, id, Infinity);
   if (!lifted.ok) return { ok: false, reason: 'gone' };
-  if (features.query('sharedDrop', { classTsid: cls, count: lifted.count, x, y, copy: null, into, merge }, engine)) {
+  if (features.query('sharedDrop', { classTsid: cls, count: lifted.count, x, y, copy: null, into, merge, ...(open ? { open: true, home } : {}) }, engine)) {
     return { ok: true, shared: true, count: lifted.count };
   }
   // Not taken after all: back down where it lay, as it was.

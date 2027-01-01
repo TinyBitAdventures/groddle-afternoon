@@ -23,11 +23,11 @@ import { fileURLToPath } from 'node:url';
 import { applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../../public/js/street-loader.js?v=59ab0eb2';
 import { platformsScreen, streetWidth } from '../../public/js/street-model.js?v=f049b36b';
 import { ecologyForStreet, planStreetPlacements, populationForStreet, setStreetEcologyCatalog, streetReservedSpots, vendorPaceBlock } from '../../public/js/street-ecology.js?v=9729efcc';
-import { HALL_STREETS, LOT_ART, LOT_PLACEMENT, floorYAt, lotBuilding, lotFit, lotFitPieces, lotFitScale, lotHits, lotLayout, lotRun } from '../../public/js/group-hall-lot.js?v=69600f67';
+import { HALL_STREETS, LOT_ART, LOT_PLACEMENT, floorYAt, lotBuilding, lotFit, lotFitPieces, lotFitScale, lotHits, lotLayout, lotRun } from '../../public/js/group-hall-lot.js?v=12bd1d08';
 import { LOT_BLOCK_KEYS, lotBlocks } from '../../public/js/group-hall-lot-blocks.js?v=cab8bfbb';
-import { HALL_ART_BUILDINGS } from '../../public/js/group-hall-upgrades.js?v=39c307d6';
-import { HALL_DEMO_JOB, HALL_DEMO_SPOTS } from '../../public/js/hall-demo.js?v=f443da5e';
-import { BATTERFLY_GROUP } from '../../public/js/features/animal-husbandry-feature.js?v=ef75a403';
+import { HALL_ART_BUILDINGS } from '../../public/js/group-hall-upgrades.js?v=cbf0c053';
+import { HALL_DEMO_JOB, HALL_DEMO_SPOTS } from '../../public/js/hall-demo.js?v=9831479c';
+import { BATTERFLY_GROUP } from '../../public/js/features/animal-husbandry-feature.js?v=826f7479';
 import { floorRun } from '../../public/js/street-spirits.js?v=4f233f1d';
 import { creatureRequests, setCreatureEcology } from '../build-realtime-objects.mjs';
 

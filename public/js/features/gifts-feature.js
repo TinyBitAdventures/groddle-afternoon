@@ -58,7 +58,7 @@ import { createMinnAccount } from '../minn-account.js?v=d29d2312';
 import { createItemPicker } from '../ui/item-picker.js?v=a142da40';
 import { countStart } from '../ui/count-chooser.js?v=aa3089ab';
 // The same key as features/index.js: one module instance holds the carried notes.
-import { carriedNoteList, giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=6699bd21';
+import { carriedNoteList, giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=7169d5fc';
 import { noteDropWire } from '../ground-notes.js?v=ecf380c9';
 import {
   BOX_KEEP,
@@ -1322,7 +1322,7 @@ export const giftsFeature = {
     const reason = session.table ? giveReason(c, session.table, ITEM_CATALOG[c]?.tags, engine.questState) : '';
     if (!reason) {
       const here = hasPlayersHere();
-      out.push({ id: 'gift_give_to', label: GIFT_TEXT.packVerb, enabled: here, reason: here ? '' : GIFT_TEXT.nobody, tooltip: GIFT_TEXT.verbTip });
+      out.push({ id: 'gift_give_to', sortGroup: 'letgo', label: GIFT_TEXT.packVerb, enabled: here, reason: here ? '' : GIFT_TEXT.nobody, tooltip: GIFT_TEXT.verbTip });
     }
     return out;
   },

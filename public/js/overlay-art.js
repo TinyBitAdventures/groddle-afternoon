@@ -43,7 +43,7 @@
  */
 
 import { fetchRetry } from './load-retry.js?v=477aa7a7';
-import { frameTexture, holdSource, releaseTexture, sourceFromUrl, whenLoaded } from './textures.js?v=fd83a729';
+import { frameTexture, holdSource, releaseTexture, sourceFromUrl, whenLoaded } from './textures.js?v=11bd5173';
 import { queueUpload, uploadSource } from './upload-pump.js?v=93c3c2ff';
 
 export const OVERLAY_BASE = 'assets/sprites/overlays/';

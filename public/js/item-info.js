@@ -32,7 +32,8 @@ export const ITEM_INFO_ART = Object.freeze({
   // #861: the burst behind a new item's picture (TSEngineAssets item_info_burst.swf shape 1, exported as SVG).
   burst: 'assets/ui/item-info/item_info_burst.svg',
   // Ours (Austin 2026-11-30): a vector "i" for the icon-only button, sharp at any size.
-  info_icon: 'assets/ui/item-info/info-icon.svg',
+  // Austin 2027-01-01 (picked E of five looks): an open book, as it opens facts about the thing.
+  info_icon: 'assets/ui/item-info/info-book.svg',
 });
 
 /** The window's words (GetInfoDialog.as, ItemInfoUI.as, TrophyGetInfoDialog.as). */

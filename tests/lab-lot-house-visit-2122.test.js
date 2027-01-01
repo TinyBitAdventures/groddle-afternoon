@@ -17,13 +17,13 @@ import { fileURLToPath } from 'node:url';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 import { changedHomeKinds, homeLiveParts, homeLivePrints } from '../public/js/home-live.js?v=40923b85';
-import { visitLotHouse } from '../public/js/neighbours-mp.js?v=173e8813';
+import { visitLotHouse } from '../public/js/neighbours-mp.js?v=666848e3';
 import { houseLot, shownHouse } from '../public/js/home-house.js?v=836c4cca';
 import { openHousePicker } from '../public/js/ui/house-picker.js?v=252ab433';
-import { APT_MARK_CLASS, homeStreetMpFeature } from '../public/js/features/home-street-mp-feature.js?v=a6403b0f';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=bc2fc103';
-import { visitSceneTsid } from '../public/js/neighbours-mp.js?v=173e8813';
-import { pointInHitBox, spriteWorldHitBox } from '../public/js/pick.js?v=0402aa8c';
+import { APT_MARK_CLASS, homeStreetMpFeature } from '../public/js/features/home-street-mp-feature.js?v=3afec428';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=949d390c';
+import { visitSceneTsid } from '../public/js/neighbours-mp.js?v=666848e3';
+import { pointInHitBox, spriteWorldHitBox } from '../public/js/pick.js?v=a6de310b';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

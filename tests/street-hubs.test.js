@@ -16,8 +16,8 @@ import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 
 import { convertLocationXml } from '../public/js/location-xml.js?v=cf8168ae';
-import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=22ed396c';
-import { ARCADE_COTTAGES, MODEL_HOMES, modelHome } from '../public/js/model-home.js?v=ad04b08f';
+import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=e3313d1f';
+import { ARCADE_COTTAGES, MODEL_HOMES, modelHome } from '../public/js/model-home.js?v=44e54204';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const LOCATIONS = join(ROOT, '../streets/mnt/stos/location_data');

@@ -20,9 +20,9 @@ import { reducedMotion } from '../furniture-anim-core.js?v=940ad4a7';
 import { shiftMetabolic } from '../metabolics.js?v=48f784bf';
 import { landingY, nearestSurfaceY } from '../walk-surface.js?v=b3938bb1';
 import { offlineLine } from '../online-request.js?v=5fa7a635';
-import { onLoaded, textureFromUrl } from '../textures.js?v=fd83a729';
+import { onLoaded, textureFromUrl } from '../textures.js?v=11bd5173';
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
-import { createCatView } from '../cat-fetch-view.js?v=4c42af73';
+import { createCatView } from '../cat-fetch-view.js?v=ed7be268';
 import {
   CAT_FETCH,
   CAT_FETCH_DECOS,

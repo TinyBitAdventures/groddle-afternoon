@@ -5,7 +5,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { lockVerbMenuSize } from '../public/js/ui/verb-menu.js?v=b15bc77b';
+import { lockVerbMenuSize } from '../public/js/ui/verb-menu.js?v=87d91eac';
 
 const root = join(import.meta.dirname, '..');
 const game = readFileSync(join(root, 'public/game.js'), 'utf8');

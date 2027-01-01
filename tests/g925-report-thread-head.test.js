@@ -3,7 +3,7 @@
 // Run: node --test tests/g925-report-thread-head.test.js
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { mountReportsSheet } from '../public/js/ui/reports-sheet.js?v=8d81ced2';
+import { mountReportsSheet } from '../public/js/ui/reports-sheet.js?v=a91c1540';
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 

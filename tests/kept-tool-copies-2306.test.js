@@ -43,7 +43,7 @@ import {
   takeCopies,
   unkeptCopyPicks,
 } from '../public/js/copy-picks.js?v=ef920ff5';
-import { bagsFeature } from '../public/js/features/bags-feature.js?v=a32967eb';
+import { bagsFeature } from '../public/js/features/bags-feature.js?v=55279b47';
 
 // —— Minimal fake DOM for Auctions & Mail feature tests ——
 function fakeEl(tag = 'div') {
@@ -291,7 +291,7 @@ describe('#2306 Auctions end-to-end with kept Toolbox + unkept pack Hoe', () => 
       }
       return new Response(JSON.stringify(out), { status: 200, headers: { 'content-type': 'application/json' } });
     };
-    ({ auctionsFeature } = await import('../public/js/features/auctions-feature.js?v=e5287ce4'));
+    ({ auctionsFeature } = await import('../public/js/features/auctions-feature.js?v=ba85698e'));
   });
 
   async function mountAuctions(engine) {

@@ -3,8 +3,8 @@
  */
 
 import { noteCurrants } from './currants-note.js?v=413baa0a';
-import { getAchievementCatalog } from './content-catalogs.js?v=77ef8470';
-import { applyRewards } from './quests.js?v=cae63d9c';
+import { getAchievementCatalog } from './content-catalogs.js?v=437f0451';
+import { applyRewards } from './quests.js?v=059b8f90';
 import { achievementRewardModifier, scaleRewards } from './imagination-effects.js?v=97efb054';
 import { ACHIEVEMENT_CONDITION_WORDS } from './achievement-words.js?v=6064c689';
 import { BADGE_HUB_STREETS, BADGE_PART_GROUPS } from './badge-parts-data.js?v=7564461c';
@@ -181,6 +181,20 @@ export function worldVerbAchievementCounters(classTsid, verbId, result = null) {
     }
   }
   return [];
+}
+
+/**
+ * I1609, wood_tree.js 983 and 993 (wood_tree_enchanted.js 973, 983): a Wood Tree petted or watered
+ * counts trants_petted / trants_watered like any tree, for the twelve tree badges. Badge progress
+ * only (applyAchievementProgress, never a game event): quests, Feats and hall goals already count
+ * the same care as wood_tree:pet and wood_tree:water. null for anything else.
+ */
+export function woodTreeCareBadge(target, verbId) {
+  if (target?.classId !== 'wood_tree' && target?.classId !== 'wood_tree_enchanted') return null;
+  const group = { pet: 'trants_petted', water: 'trants_watered' }[String(verbId || '').split(':')[0]];
+  if (!group) return null;
+  const enchanted = target.classId === 'wood_tree_enchanted' || target.state?.enchanted === true;
+  return achievementCounter(group, enchanted ? 'wood_tree_enchanted' : 'wood_tree');
 }
 
 /** The ores a rock gives (each rock_*.js classProps rock_type). */

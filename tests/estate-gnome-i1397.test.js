@@ -11,8 +11,8 @@ import { join } from 'node:path';
 
 import { SITE_DIR } from '../tools/repos.mjs';
 import { PHP, phpSkip } from './php.js';
-import { DOOR_REACH, doorGnomeSpot, doorPlace, doorPlaceState, gnomesComingHome, hallDoorsOf } from '../public/js/door-gnome.js?v=457d9044';
-import { gnomePlaceFor, gnomesHere, normalizeVisitGnomes } from '../public/js/garden-gnome.js?v=a21adaf1';
+import { DOOR_REACH, doorGnomeSpot, doorPlace, doorPlaceState, gnomesComingHome, hallDoorsOf } from '../public/js/door-gnome.js?v=e6e8ded7';
+import { gnomePlaceFor, gnomesHere, normalizeVisitGnomes } from '../public/js/garden-gnome.js?v=cf16ce99';
 import { LOT_HOUSE_DOORS } from '../public/js/lot-houses.js?v=27435189';
 
 const BLOCKS = ['GQRAM1100BLOCK1', 'GQRAM1200BLOCK1', 'GQRAM2100BLOCK1', 'GQRAM2200BLOCK1'];

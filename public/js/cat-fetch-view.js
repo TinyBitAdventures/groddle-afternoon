@@ -5,7 +5,7 @@
  * Units are the drawing's own (991 x 399, y down); the root stands on the scenery's foot, at its size.
  */
 import { WORLD_FONT_FAMILY } from './world-text.js?v=965e337a';
-import { onLoaded, textureFromUrl } from './textures.js?v=fd83a729';
+import { onLoaded, textureFromUrl } from './textures.js?v=11bd5173';
 import { CAT_FETCH } from './cat-fetch.js?v=0bd67d82';
 
 export const CAT_SHEET = 'assets/sprites/cat-fetch/cat.webp';

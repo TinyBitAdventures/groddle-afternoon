@@ -31,9 +31,9 @@
  *
  * Pure: no DOM, no Pixi.
  */
-import { gadgetReach } from '../map-gadgets.js?v=9f318223';
+import { gadgetReach } from '../map-gadgets.js?v=970376ff';
 import { longReach } from '../map-long.js?v=dbdf1f02';
-import { normaliseCreature } from '../map-creatures.js?v=2460e722';
+import { normaliseCreature } from '../map-creatures.js?v=ac21a92d';
 import { platformsScreen, barriersScreen, wallsScreen, isStandable, platformYAt, resolveGround, ladderTopDeck, worldToScreen, streetWidth, streetHeight, navigableSignposts, isBuriedSignpost, blockBarrierCrossing, LADDER_GRAB_BELOW, avatarHeadReach } from '../street-model.js?v=f049b36b';
 import { stepAvatar, avatarGround, steerAccel, steerBody, FLOOR_ACCEL_ADD, NORMAL_BUFF, JUMP_SPEED, WALK_MAX, OFF_LADDER_RATIO, UNDER_LINE_SLACK, FOOT_RADIUS, STREET_END_FEET } from '../avatar-step.js?v=69c3b8bb';
 import { ladderTopSignpostLadder } from '../ladder-top-signposts.js?v=b6ead779';

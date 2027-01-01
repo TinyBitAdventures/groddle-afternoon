@@ -9,7 +9,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { CUBIMAL_LIKENESS, CUBIMAL_QUEST, cubimalGiftProgress, questVerbsFeature } from '../public/js/features/quest-verbs-feature.js?v=689d916c';
+import { CUBIMAL_LIKENESS, CUBIMAL_QUEST, cubimalGiftProgress, questVerbsFeature } from '../public/js/features/quest-verbs-feature.js?v=9b65e688';
 import { itemName } from '../public/js/item-names.js?v=02574403';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

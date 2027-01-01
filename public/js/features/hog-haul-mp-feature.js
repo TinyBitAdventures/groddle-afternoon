@@ -33,11 +33,12 @@ import {
   pigPose,
   touches,
 } from '../hog-haul-mp.js?v=67f873fe';
-import { HOG_HAUL_SPLASH, splashFor } from '../game-splash.js?v=e4438981';
+import { MP_RACE_TEXT } from '../races-mp.js?v=cf62a9e8';
+import { HOG_HAUL_SPLASH, splashFor } from '../game-splash.js?v=4dd928b7';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
-import { playCountdownArt } from '../overlays.js?v=2689b768';
+import { playCountdownArt } from '../overlays.js?v=fdf747d6';
 import { HOG_HAUL_STREET_ID } from '../hog-haul.js?v=50d2e072';
-import { standOnFeet } from '../sprite-feet.js?v=71ae6b18';
+import { standOnFeet } from '../sprite-feet.js?v=c11b1587';
 
 const HOLD = 'hog-haul-mp';
 const BAIT_ICON = 'assets/sprites/icons/pig_bait.webp'; // the races/ copy's pixels, with a 3x render
@@ -318,7 +319,17 @@ function onEvent(engine, msg) {
   publish(engine);
 }
 
+/** Whether this match is the haul on screen or being entered (races-feature gives its ticket back, I1605). */
+export function hogHaulMpHas(match) {
+  return Boolean(match) && (mp?.match === match || pending?.match === match);
+}
+
 function onEnd(engine, msg) {
+  // Off while its street was still loading: told once it stands (onStreetEnter), not lost.
+  if (pending && msg.match === pending.match) {
+    pending.ended = msg;
+    return;
+  }
   if (!mp || msg.match !== mp.match || mp.status === 'done') return;
   const me = myId();
   for (const r of Array.isArray(msg.scores) ? msg.scores : []) if (Number(r?.id) > 0) mp.scores.set(Number(r.id), Math.floor(Number(r.score) || 0));
@@ -365,11 +376,13 @@ function onEnd(engine, msg) {
     // global_game.js cancel after playerLeft: the logo splash and Leave the Game, no reward (2153-2177).
     mp.outcome = 'forfeit';
     const left = msg.left?.name ? String(msg.left.name) : '';
-    hud.ready.querySelector('[data-hog-mp-ready-text]').textContent = left ? `${left} left the game, so it is over.` : 'The game is over.';
+    // I1605: ended before GO and the ticket was yours: races-feature has put it back.
+    const line = `${MP_RACE_TEXT.calledOff(left)}${msg.refund === true ? ` ${MP_RACE_TEXT.ticketBack}` : ''}`;
+    hud.ready.querySelector('[data-hog-mp-ready-text]').textContent = line;
     hud.ready.querySelector('[data-hog-mp-ready-btn]').textContent = 'Leave the Game';
     hud.ready.dataset.mode = 'leave';
     hud.ready.hidden = false;
-    engine.pushActivity(left ? `${left} left the game, so it is over.` : 'The game is over.');
+    engine.pushActivity(line);
   }
   engine.updateHud?.();
   engine.save();
@@ -574,6 +587,7 @@ export const hogHaulMpFeature = {
       engine.pushActivity(`${HOG_MP_TEXT.title}: ${HOG_MP_TEXT.splash}`);
       renderHud();
       publish(engine);
+      if (game.ended) onEnd(engine, game.ended);
       return;
     }
     if (mp && street.tsid !== mp.home) {

@@ -80,7 +80,7 @@ import {
 } from '../follow-mp.js?v=e25ed4bd';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { sharedStreet } from '../shared-street.js?v=db8ffbbe';
-import { isHallClubOrLibStreet, readAnyHomeStreet } from '../neighbours-mp.js?v=173e8813';
+import { isHallClubOrLibStreet, readAnyHomeStreet } from '../neighbours-mp.js?v=666848e3';
 
 export const FOLLOW_MP_FEATURE_ID = 'follow-mp';
 

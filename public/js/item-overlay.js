@@ -30,11 +30,11 @@
  * players' mining bubbles played the same pick sheet here).
  */
 
-import { OVERLAY_FADE, overlayAlpha, overlayLifeMs, trackOverlay } from './overlay-art.js?v=1b604155';
-import { cutPackedFrames, packedFrameAt } from './packed-sheets.js?v=04c1565a';
-import { upgradeSource } from './sprite-hires.js?v=96f7e608';
-import { loadOwnTexture, loadTexture, releaseTexture, whenLoaded } from './textures.js?v=fd83a729';
-import { anchorBottomCentre } from './sprite-feet.js?v=71ae6b18';
+import { OVERLAY_FADE, overlayAlpha, overlayLifeMs, trackOverlay } from './overlay-art.js?v=41a46319';
+import { cutPackedFrames, packedFrameAt } from './packed-sheets.js?v=5c8b0d1a';
+import { upgradeSource } from './sprite-hires.js?v=8e0d2c0c';
+import { loadOwnTexture, loadTexture, releaseTexture, whenLoaded } from './textures.js?v=11bd5173';
+import { anchorBottomCentre } from './sprite-feet.js?v=c11b1587';
 
 /** Decoded sheets kept after their overlay ends. */
 export const KEEP_SHEETS = 2;

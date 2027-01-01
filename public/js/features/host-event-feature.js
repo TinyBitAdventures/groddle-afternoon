@@ -9,18 +9,18 @@
 import { asWritten } from '../html-text.js?v=4835aba1';
 import { createDiscoLight } from '../disco-light.js?v=c86cd5ad';
 import { bindEventDrag } from '../host-event-drag.js?v=2c23ec31';
-import { attachFurnitureAnim } from '../furniture-anim.js?v=d83a1eac';
+import { attachFurnitureAnim } from '../furniture-anim.js?v=534c1033';
 import { reducedMotion } from '../furniture-anim-core.js?v=940ad4a7';
 import { noteCurrants } from '../currants-note.js?v=413baa0a';
-import { onLoaded, textureFromUrl } from '../textures.js?v=fd83a729';
+import { onLoaded, textureFromUrl } from '../textures.js?v=11bd5173';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { createMinnAccount } from '../minn-account.js?v=d29d2312';
-import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=71ae6b18';
+import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=c11b1587';
 import { FURNITURE_PLATS } from '../furniture-plats-data.js?v=c15fdb7d';
 import { INTERROGATION_FALLBACK } from '../interrogation-room.js?v=f621c3b9';
 import { PARTY_SPACES } from '../party-spaces.js?v=d3bbc51d';
 import { normalizeRadio, radioSeekSec } from '../birthday-party.js?v=2505079e';
-import { testerLabAllowed, testerLabPreview } from '../tester-lab.js?v=c52fcb43';
+import { testerLabAllowed, testerLabPreview } from '../tester-lab.js?v=6200c5ef';
 import { EVENT_LINK_EVENT } from '../chat-links.js?v=b227b1a5';
 import {
   EVENT_ATM_OPTIONS,

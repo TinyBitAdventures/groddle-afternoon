@@ -13,10 +13,10 @@
  */
 import {
   PLACES_SIGNPOST_ID, PLACES_SIGN_LOOK, PLACES_SIGN_TEXT as T, PLACE_DOORS, outsideDoor, placeList, placesSignChoice, placesSignEnabled, setPlacesSignChoice,
-} from '../places-signpost.js?v=3b68c898';
+} from '../places-signpost.js?v=83cc3c34';
 import { HUNG_BOARDS, HUNG_SCALE, OVER_DOOR, SIGN_MARK, SIGN_SCALE, SIGN_TILT, boardFile, markFile, overDoorLayout, signLayout } from '../places-marks.js?v=0626b16c';
-import { openPlacesMap } from '../ui/places-map.js?v=eead7372';
-import { textureFromUrl } from '../textures.js?v=fd83a729';
+import { openPlacesMap } from '../ui/places-map.js?v=00a0ce59';
+import { textureFromUrl } from '../textures.js?v=11bd5173';
 
 const CLASS = 'places_signpost';
 const LOOK_MS = 300;

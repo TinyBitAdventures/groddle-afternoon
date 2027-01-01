@@ -2,8 +2,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
-import { STYLE_GROUP_TEXT as T, applyGroupStyle, groupButtonText, groupQuote, matchingPieces } from '../public/js/furniture-style-group.js?v=c4eea3aa';
-import { listUpgrades } from '../public/js/furniture-upgrades.js?v=42aaecab';
+import { STYLE_GROUP_TEXT as T, applyGroupStyle, groupButtonText, groupQuote, matchingPieces } from '../public/js/furniture-style-group.js?v=486789a6';
+import { listUpgrades } from '../public/js/furniture-upgrades.js?v=c996f0ee';
 
 const SDB = 'bag_furniture_sdb';
 const box = (id, more = {}) => ({ id, classTsid: SDB, slot: 'wall', x: id * 80, y: 300, upgradeId: '', upgradeHistory: [], ...more });

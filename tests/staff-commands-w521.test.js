@@ -1,9 +1,9 @@
 /** W521 (Austin 2027-01-01): an administrator's own commands in the "/" list over the chat box, and nobody else's. */
 import assert from 'node:assert/strict';
 import { afterEach, describe, it } from 'node:test';
-import { codeAllowed } from '../public/js/code-mode.js?v=f8669aaa';
-import { commandHelp, commandHelpLines, misplacedCommand, slipCommand, staffCommandHelp, strayLetterCommand } from '../public/js/slash-commands.js?v=311e3a14';
-import { KEY_WORDS, listedCommands, matchCommands } from '../public/js/ui/command-list.js?v=72205f64';
+import { codeAllowed } from '../public/js/code-mode.js?v=8b00bea9';
+import { commandHelp, commandHelpLines, misplacedCommand, slipCommand, staffCommandHelp, strayLetterCommand } from '../public/js/slash-commands.js?v=953b66ca';
+import { KEY_WORDS, listedCommands, matchCommands } from '../public/js/ui/command-list.js?v=95998c6c';
 
 const names = (rows) => rows.map(([cmd]) => cmd);
 const STAFF = ['/tp', '/fireworks', '/code'];

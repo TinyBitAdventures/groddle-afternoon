@@ -48,7 +48,7 @@
  */
 
 import { ROOM_KINDS } from './home-kinds.js?v=c82a73fb';
-import { hallFeatures } from './group-hall-lot.js?v=69600f67';
+import { hallFeatures } from './group-hall-lot.js?v=12bd1d08';
 /*
  * /sit, /lie, /nap and /stand are the remake's own (Austin 2026-12-10: "we should add commands like
  * /sit"; Glitch had no sit or lie pose at all). Dead or busy they say so here; the rest (the nearest

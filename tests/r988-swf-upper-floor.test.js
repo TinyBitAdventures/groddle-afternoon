@@ -17,7 +17,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { swfFeature } from '../public/js/features/swf-feature.js?v=44c7db89';
+import { swfFeature } from '../public/js/features/swf-feature.js?v=5144e918';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 

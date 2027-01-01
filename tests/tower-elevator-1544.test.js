@@ -17,7 +17,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 
-import { besideColumn, defaultFloor, elevatorKey, homeTowerFeature } from '../public/js/features/home-tower-feature.js?v=e57d67eb';
+import { besideColumn, defaultFloor, elevatorKey, homeTowerFeature } from '../public/js/features/home-tower-feature.js?v=60e11924';
 import { GLITCH_ONE_CLICK_DOORS, isOneClickDoor, oneClickChoice, oneClickVerbId } from '../public/js/world-context-menu.js?v=d1719b0d';
 
 let chromium = null;

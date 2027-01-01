@@ -18710,7 +18710,9 @@ html[data-social-big="wide"][data-big-street="small"] .screen-transition .screen
 /* What to feed is asked beside the animal; a street too small for the card asks in the middle. */
 html[data-social-big="wide"][data-big-street="large"] #game-root > #feed-picker { position: absolute; }
 html[data-social-big]:not([data-social-big="wide"][data-big-street="large"]) #game-root > #feed-picker .feed-picker-card { left: calc(50% - 150px); top: 20%; bottom: auto; }
-html[data-social-big] .notify-notices { top: 8px; width: min(440px, calc(100% - 24px)); left: 50%; }
+html[data-social-big="wide"][data-big-street="small"] .notify-notices { top: 8px; }
+html[data-social-big]:not([data-social-big="wide"][data-big-street="small"]) .notify-notices { top: calc(8px + var(--safe-t)); }
+html[data-social-big] .notify-notices { width: min(440px, calc(100% - 24px)); left: 50%; }
 
 html[data-social-big] #local-chat-dock.social-drawer,
 html[data-social-big].touch-phone.kbd-up #game-root .local-chat-dock.social-drawer.is-open:focus-within {
@@ -18737,7 +18739,7 @@ html[data-social-big] .big-street { position: absolute; inset: 0; z-index: var(-
 html[data-social-big="wide"] #local-chat-dock.social-drawer { background: none; pointer-events: none; }
 html[data-social-big="wide"] .social-drawer > :is(.social-body, .big-list, .big-side) { position: absolute; bottom: 0; display: flex; flex-direction: column; box-sizing: border-box; min-height: 0; height: auto; pointer-events: auto; background: var(--surface-bright); }
 html[data-social-big="wide"] .social-drawer > .social-body { left: var(--big-list-w); right: var(--big-side-w); top: var(--big-main-pad); width: auto; }
-html[data-social-big="wide"] .big-list { left: 0; top: 0; width: var(--big-list-w); padding: var(--sp-4); border-right: 1px solid var(--border); background: var(--surface-card) !important; }
+html[data-social-big="wide"] .big-list { left: 0; top: 0; width: var(--big-list-w); padding: calc(var(--sp-4) + var(--safe-t)) var(--sp-4) var(--sp-4); border-right: 1px solid var(--border); background: var(--surface-card) !important; }
 html[data-social-big="wide"] .big-side { right: 0; top: var(--big-side-pad); width: var(--big-side-w); border-left: 1px solid var(--border); background: var(--surface-card) !important; }
 html[data-social-big="wide"][data-big-street="small"] #wrap > #game-root { border-radius: var(--radius-lg); }
 /* The list says where you are and leads to every chat, so the drawer's tabs, a chat's own head row and its arrow are not needed. */
@@ -19516,8 +19518,8 @@ html[data-social-big][data-big-drag] #local-chat-dock { box-shadow: var(--shadow
    room from the name (InteractionMenu.as 936-940). */
 #verb-menu .verb-menu-info,
 #pack-popover .pack-pop-info {
-  position: absolute; z-index: var(--z-raised); top: 0; right: 8px; box-sizing: border-box; width: 30px; height: 30px; padding: 0; justify-content: center;
-  transform: translateY(-50%); background: var(--surface-raised); border: 1px solid var(--border-strong); border-radius: var(--radius-round); box-shadow: var(--shadow-1);
+  position: absolute; z-index: var(--z-raised); top: 0; right: 8px; box-sizing: border-box; width: 32px; height: 32px; padding: 0; justify-content: center;
+  transform: translateY(-50%); background: var(--surface-raised); border: 1px solid var(--border-strong); border-radius: 10px; box-shadow: var(--shadow-1);
 }
 #verb-menu .verb-menu-info:hover,
 #pack-popover .pack-pop-info:hover { background: var(--surface-hover); }
@@ -20096,6 +20098,16 @@ html.touch-phone .notify-card .pj-open { min-height: 36px; }
 #game-root .hb-pop .hb-builtin[aria-checked="true"] .hb-switch { background: var(--accent); box-shadow: none; }
 #game-root .hb-pop .hb-builtin[aria-checked="true"] .hb-switch::after { transform: translateX(14px); }
 #game-root .hb-pop .hb-builtin:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+/* I1613: "Guests may take this" on the card of a thing on a table, its line under it. */
+#game-root .hb-pop .hb-guests { flex: 1 0 100%; display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); box-sizing: border-box; min-height: 40px; padding: 2px var(--space-1); border: 0; border-radius: var(--radius-s); background: transparent; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+#game-root .hb-pop .hb-guests :is(.hb-guests-label, .hb-guests-note) { display: block; }
+#game-root .hb-pop .hb-guests .hb-guests-label { font-size: var(--fs-s); font-weight: var(--fw-bold); }
+#game-root .hb-pop .hb-guests .hb-guests-note { color: var(--text-muted); font-size: var(--fs-xs); line-height: var(--lh-snug); }
+#game-root .hb-pop .hb-guests[aria-checked="true"] .hb-switch { background: var(--accent); box-shadow: none; }
+#game-root .hb-pop .hb-guests[aria-checked="true"] .hb-switch::after { transform: translateX(14px); }
+#game-root .hb-pop .hb-guests[aria-disabled="true"] { cursor: default; }
+#game-root .hb-pop .hb-guests[aria-disabled="true"] .hb-switch { opacity: 0.5; }
+#game-root .hb-pop .hb-guests:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
 [data-ui="modern"] #game-root .hb-pop .hb-builtin { font-size: var(--fs-s); font-weight: var(--fw-bold); }
 [data-ui="modern"] #game-root .hb-pop .hb-builtin:hover { background: var(--surface-hover); }
 :root.touch-phone #game-root .hb-pop .hb-builtin { min-height: 40px; }

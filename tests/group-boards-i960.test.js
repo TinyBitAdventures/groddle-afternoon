@@ -7,7 +7,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { SITE_DIR } from '../tools/repos.mjs';
-import { groupBoardHref, normalizeGroups } from '../public/js/groups.js?v=7235b4f2';
+import { groupBoardHref, normalizeGroups } from '../public/js/groups.js?v=6e197b84';
 import { dbSkip, engineDir, runFixture } from './php-db.js';
 
 const NO = 'groddle_community_no_board';

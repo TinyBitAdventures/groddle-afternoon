@@ -31,7 +31,7 @@
  */
 import { withoutBoldMarks } from '../chat-style.js?v=6bae024a';
 import { CHAT_MAX_CHARS, bindChatInput } from './chat-input.js?v=230c3a36';
-import { bindCommandList } from './command-list.js?v=72205f64';
+import { bindCommandList } from './command-list.js?v=95998c6c';
 import { bindChatPicker } from './chat-picker.js?v=3d4b04e5';
 import { pressLeavesKeys, reconcileChildren } from './keyed-nodes.js?v=9ab4de5c';
 import { followEnd } from './follow-end.js?v=eab8cf24';
@@ -73,7 +73,7 @@ export function bigShape({ width, height, phone = false }) {
 
 /**
  * PURE: where the street goes, in CSS px of the window, and the widths of what stands round it. `large`: the street's
- * size; `keys`: what a phone's keyboard leaves over it ({ top, height }), or null; `safeTop`: its status bar.
+ * size; `keys`: what a phone's keyboard leaves over it ({ top, height }), or null; `safeTop`: its status bar (an iPad's too).
  */
 export function bigLayout({ width: W, height: H, phone = false, large = true, keys = null, safeTop = 0 }) {
   const shape = bigShape({ width: W, height: H, phone });
@@ -93,11 +93,13 @@ export function bigLayout({ width: W, height: H, phone = false, large = true, ke
   }
   const list = W <= 1180 ? 220 : 264;
   const side = W <= 1180 ? 320 : 380;
-  const band = px(Math.max(200, Math.min(430, H * 0.37)));
+  // An iPad's status bar lies over the page's top too (#2299): the street goes up behind it, nothing to press does.
+  const bar = px(safeTop);
+  const band = px(Math.max(200, Math.min(430, H * 0.37))) + bar;
   const street = large
     ? { left: list, top: 0, width: W - list, height: band }
-    : { left: W - side + 10, top: 10, width: side - 20, height: 210 };
-  return { shape, street, chat: { left: 0, top: 0, width: W, height: H }, list, side, pad: large ? { main: band, side: band } : { main: 0, side: 230 } };
+    : { left: W - side + 10, top: 10 + bar, width: side - 20, height: 210 };
+  return { shape, street, chat: { left: 0, top: 0, width: W, height: H }, list, side, pad: large ? { main: band, side: band } : { main: bar, side: 230 + bar } };
 }
 
 /** PURE: what letting go of the street's edge at `y` does on a phone: 'game', 'large' or 'small'. */
@@ -451,7 +453,7 @@ export function mountSocialBig({ root, drawer, storage = null, phone = false, mo
     const kbd = phone && html.classList.contains('kbd-up') && dock.contains(doc.activeElement)
       ? { top: parseFloat(cs.getPropertyValue('--kbd-top')) || 0, height: parseFloat(cs.getPropertyValue('--kbd-h')) || 0 } : null;
     const size = `${win.innerWidth} ${win.innerHeight}`;
-    if (size !== safe.at) safe = { at: size, top: phone ? safeTop() : 0 };
+    if (size !== safe.at) safe = { at: size, top: safeTop() };
     const at = bigLayout({ width: win.innerWidth, height: win.innerHeight, phone, large: large(), keys: kbd?.height ? kbd : null, safeTop: safe.top });
     const v = { 'street-l': at.street.left, 'street-t': at.street.top, 'street-w': at.street.width, 'street-h': at.street.height, 'chat-l': at.chat.left, 'chat-t': at.chat.top, 'chat-w': at.chat.width, 'chat-h': at.chat.height, 'list-w': at.list || 0, 'side-w': at.side || 0, 'main-pad': at.pad?.main || 0, 'side-pad': at.pad?.side || 0 };
     const key = JSON.stringify([at.shape, v, large(), Boolean(kbd)]);

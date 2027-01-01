@@ -17,11 +17,11 @@ import { after as afterAll, before as beforeAll, describe, it } from 'node:test'
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { doorsFeature } from '../public/js/features/doors-feature.js?v=7c3439c6';
-import { groupHallSocialFeature } from '../public/js/features/group-hall-social-feature.js?v=dd54201b';
-import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=22ed396c';
-import { HALL_ROOM_TSIDS } from '../public/js/group-hall-room.js?v=bd836a40';
-import { OPEN_HALL_STREETS } from '../public/js/group-hall-lot.js?v=69600f67';
+import { doorsFeature } from '../public/js/features/doors-feature.js?v=85635f3f';
+import { groupHallSocialFeature } from '../public/js/features/group-hall-social-feature.js?v=06c1ae30';
+import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=e3313d1f';
+import { HALL_ROOM_TSIDS } from '../public/js/group-hall-room.js?v=455924f5';
+import { OPEN_HALL_STREETS } from '../public/js/group-hall-lot.js?v=12bd1d08';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const street = (tsid) => JSON.parse(readFileSync(join(root, `public/assets/streets/${tsid}.json`), 'utf8'));

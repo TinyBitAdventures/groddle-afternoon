@@ -17,15 +17,15 @@ import { existsSync, readFileSync } from 'node:fs';
 
 import { Display, FakeEl, chain, fakePixi } from './fake-scene.js';
 import { LIBRARY_FURNITURE_DECOR } from '../public/js/group-hall-furniture.js?v=c772d853';
-import { LIBRARY_ROOM, libraryRoomDecor, libraryTsid } from '../public/js/group-hall-library.js?v=58b8bdea';
-import { HALL_TEXT } from '../public/js/group-hall-social.js?v=2edc4c48';
-import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=22ed396c';
-import { hallGatedFeature, setHallFeatures } from '../public/js/group-hall-lot.js?v=69600f67';
-import { setHallDemo } from '../public/js/hall-demo.js?v=f443da5e';
-import { INTERIOR, createHomeDecorState, furnitureSize, moveFurniture, platLineY, renderOrder, restY } from '../public/js/home-decor.js?v=62689f0d';
-import { BAY_LABEL_Z, hallLibraryFeature as L } from '../public/js/features/hall-library-feature.js?v=28eadb94';
-import { groupHallSocialFeature as F, hallSocialApi, hallSocialState, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=dd54201b';
-import { resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=27a4dbd3';
+import { LIBRARY_ROOM, libraryRoomDecor, libraryTsid } from '../public/js/group-hall-library.js?v=ba75d927';
+import { HALL_TEXT } from '../public/js/group-hall-social.js?v=2e9193d9';
+import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=e3313d1f';
+import { hallGatedFeature, setHallFeatures } from '../public/js/group-hall-lot.js?v=12bd1d08';
+import { setHallDemo } from '../public/js/hall-demo.js?v=9831479c';
+import { INTERIOR, createHomeDecorState, furnitureSize, moveFurniture, platLineY, renderOrder, restY } from '../public/js/home-decor.js?v=4a327967';
+import { BAY_LABEL_Z, hallLibraryFeature as L } from '../public/js/features/hall-library-feature.js?v=37a454f1';
+import { groupHallSocialFeature as F, hallSocialApi, hallSocialState, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=06c1ae30';
+import { resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=9443b22e';
 
 const wait = (ms = 30) => new Promise((r) => setTimeout(r, ms));
 

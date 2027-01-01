@@ -46,17 +46,17 @@
  * lot:<job> | built:<job>), groupHallLevel (how far the hall street's group has built it up).
  */
 
-import { HALL_STREET_JOBS, HALL_STREET_TEXT, hallEntry, hallLabel, hallOwnerOf, hallStreetEcology, hallStreetJob, hallStreetOf } from '../group-hall-street.js?v=22ed396c';
-import { HALL_ROOM_LABEL, hallRoomEcology, hallRoomJob } from '../group-hall-room.js?v=bd836a40';
-import { hallFeatures, hallStreetName, hallStreetOpen, setHallFeatures } from '../group-hall-lot.js?v=69600f67';
-import { hallRoomJob as hallClubJob } from '../group-hall-social.js?v=2edc4c48';
-import { libraryJob } from '../group-hall-library.js?v=58b8bdea';
-import { hallHutAsHall, hallStreetAt, hallUpgradeCounts } from '../group-hall-upgrades.js?v=39c307d6';
-import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=fd83a729';
+import { HALL_STREET_JOBS, HALL_STREET_TEXT, hallEntry, hallLabel, hallOwnerOf, hallStreetEcology, hallStreetJob, hallStreetOf } from '../group-hall-street.js?v=e3313d1f';
+import { HALL_ROOM_LABEL, hallRoomEcology, hallRoomJob } from '../group-hall-room.js?v=455924f5';
+import { hallFeatures, hallStreetName, hallStreetOpen, setHallFeatures } from '../group-hall-lot.js?v=12bd1d08';
+import { hallRoomJob as hallClubJob } from '../group-hall-social.js?v=2e9193d9';
+import { libraryJob } from '../group-hall-library.js?v=ba75d927';
+import { hallHutAsHall, hallStreetAt, hallUpgradeCounts } from '../group-hall-upgrades.js?v=cbf0c053';
+import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=11bd5173';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
-import { HALL_DOOR_BOARD, HALL_PLAQUE, doorBoardFit, hallDoorSigns } from '../group-hall-upgrades.js?v=39c307d6';
-import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoLevel, hallLive } from '../hall-demo.js?v=f443da5e';
+import { HALL_DOOR_BOARD, HALL_PLAQUE, doorBoardFit, hallDoorSigns } from '../group-hall-upgrades.js?v=cbf0c053';
+import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoLevel, hallLive } from '../hall-demo.js?v=9831479c';
 
 export const GROUP_HALL_STREET_FEATURE_ID = 'group-hall-street';
 

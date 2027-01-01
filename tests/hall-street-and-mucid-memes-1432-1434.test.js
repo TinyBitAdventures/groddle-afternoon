@@ -9,11 +9,11 @@ import { describe, it } from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { HALL_STREET_JOBS, hallStreetEcology, hallUpgradePins } from '../public/js/group-hall-street.js?v=22ed396c';
-import { HALL_BOOK_PLACES } from '../public/js/group-hall-books.js?v=6c695e74';
+import { HALL_STREET_JOBS, hallStreetEcology, hallUpgradePins } from '../public/js/group-hall-street.js?v=e3313d1f';
+import { HALL_BOOK_PLACES } from '../public/js/group-hall-books.js?v=83167c6e';
 import { HALL_SHRINE_DAIS_ART, HALL_SHRINE_SPOTS } from '../public/js/group-hall-shrine.js?v=67b64d35';
-import { hallStreetAt, hallUpgradeCounts } from '../public/js/group-hall-upgrades.js?v=39c307d6';
-import { floorYAt, setHallFeatures } from '../public/js/group-hall-lot.js?v=69600f67';
+import { hallStreetAt, hallUpgradeCounts } from '../public/js/group-hall-upgrades.js?v=cbf0c053';
+import { floorYAt, setHallFeatures } from '../public/js/group-hall-lot.js?v=12bd1d08';
 import {
   LIBRARY_ANNEX,
   libraryAnnexBaseY,
@@ -21,7 +21,7 @@ import {
   libraryAnnexRoofLines,
   libraryAnnexX,
   libraryFrontSpot,
-} from '../public/js/group-hall-library.js?v=58b8bdea';
+} from '../public/js/group-hall-library.js?v=ba75d927';
 import { STREET_FIXES, applyStreetFixes, streetFixPlatforms } from '../public/js/street-fixes.js?v=76d733df';
 import { barriersScreen, platformsScreen, streetWidth } from '../public/js/street-model.js?v=f049b36b';
 import { NORMAL_BUFF, WALK_MAX, avatarGround, stepAvatar } from '../public/js/avatar-step.js?v=69c3b8bb';

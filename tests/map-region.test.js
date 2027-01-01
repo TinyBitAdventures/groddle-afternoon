@@ -5,12 +5,12 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { playRegion, regionLines, regionRoads } from '../public/js/map-region.js?v=9f0bd2c5';
-import { buildHubMapView, listHubsFromIndex, PUBLIC_HUBS } from '../public/js/map-graph.js?v=66f37f27';
-import { renderWorldMapSvg, worldRegionList } from '../public/js/map-views.js?v=4dd5f729';
+import { buildHubMapView, listHubsFromIndex, PUBLIC_HUBS } from '../public/js/map-graph.js?v=ea41167f';
+import { renderWorldMapSvg, worldRegionList } from '../public/js/map-views.js?v=05dbcfc3';
 import { _useStreetGraph, addVisitRoads, findRoute, loadStreetGraph, worldRoads } from '../public/js/street-graph.js?v=f8e1e050';
-import { communityMapFeature } from '../public/js/features/community-map-feature.js?v=f099dcc6';
+import { communityMapFeature } from '../public/js/features/community-map-feature.js?v=7aa19ca1';
 import { setCommunityMap } from '../public/js/community-map.js?v=d452f4a4';
-import { playerRefusal } from '../public/js/builder/player-mode.js?v=a28b2d9c';
+import { playerRefusal } from '../public/js/builder/player-mode.js?v=09232b5a';
 
 const A = 'GZAAAAAAAAAAAA1';
 const B = 'GZBBBBBBBBBBBB2';

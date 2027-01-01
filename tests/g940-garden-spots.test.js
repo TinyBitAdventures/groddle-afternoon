@@ -25,9 +25,9 @@ import { platformYAt, platformsScreen, streetWidth } from '../public/js/street-m
 import { GARDEN_SPOTS } from '../public/js/garden-spots-data.js?v=3c5d4164';
 import { CROP_GARDEN_STREETS_2012, gardenBedWidth, isCropGardenStreet, measuredGardenBeds, measuredGardenVendor, pictureGardenBeds } from '../public/js/garden-beds.js?v=04d74264';
 import { BED_KEY_RE, SEED_CATALOG, bedKind, createGarden, harvestLostBeds, streetGardenBeds } from '../public/js/garden.js?v=e14b05cc';
-import { bedKey, parsePlotId, plotId } from '../public/js/shared-gardens.js?v=df1563ef';
+import { bedKey, parsePlotId, plotId } from '../public/js/shared-gardens.js?v=966505cb';
 import { VENDOR_PLACEMENT_KEY, vendorNpcPlacementGroups, vendorNpcsFor } from '../public/js/vendor-npcs.js?v=90b0c123';
-import { normalizeWorldSnapshot } from '../public/js/player-save.js?v=edcefb66';
+import { normalizeWorldSnapshot } from '../public/js/player-save.js?v=dec182e0';
 import { placementRequests } from '../tools/build-realtime-objects.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

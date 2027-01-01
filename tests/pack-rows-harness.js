@@ -1,15 +1,15 @@
 /**
  * The pack popover's rows for one item class, built outside the browser the way game.js
  * renderPackPopover builds them (#1263): the item's own use row (a feature's, a buff item's, a food's), every
- * feature's pack verbs (with their sort hints), Drop at the foot, then sortPackRows. A rested player
+ * feature's pack verbs (with their sort hints), Drop, then sortPackRows. A rested player
  * at level 60 who knows every skill holds five of the item; anything else a feature asks the engine
  * for answers undefined. game.js's own use rows for Cubimal boxes, the Stoot doll and tickets are not modelled.
  */
-import { getBuffItemInfo } from '../public/js/buffs.js?v=ad4cb010';
+import { getBuffItemInfo } from '../public/js/buffs.js?v=073e41bc';
 import { getItemUseInfo } from '../public/js/inventory.js?v=f2b875a0';
-import { listSkills } from '../public/js/skills.js?v=6e342d2d';
+import { listSkills } from '../public/js/skills.js?v=9ad479b2';
 import { TOOL_CONDITION_CATALOG } from '../public/js/tools.js?v=b7d8e78e';
-import { sortPackRows } from '../public/js/pack-verb-order.js?v=19809155';
+import { sortPackRows } from '../public/js/pack-verb-order.js?v=b11e6731';
 
 const SKILLS = listSkills().map((s) => s.classTsid || s.id || s);
 
@@ -83,9 +83,10 @@ export function packRowsUnsorted(host, classTsid, { worn = false, repairUnavaila
       ...(v.sortVerb ? { sortVerb: v.sortVerb } : {}),
       ...(Number.isFinite(v.sortOn) ? { sortOn: v.sortOn } : {}),
       ...(v.first === true ? { first: true } : {}),
+      ...(v.sortGroup ? { sortGroup: v.sortGroup } : {}),
     });
   }
-  rows.push({ label: 'Drop', sortTail: true, source: 'card' });
+  rows.push({ label: 'Drop', sortGroup: 'letgo', source: 'card' });
   return rows;
 }
 

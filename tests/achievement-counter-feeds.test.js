@@ -16,7 +16,7 @@ import { fileURLToPath } from 'node:url';
 import { readFileSync } from 'node:fs';
 
 import { counterFeedReport, DYNAMIC_FEEDS, UNFED, dynamicHolds } from '../tools/achievements/counter-feeds.mjs';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=77ef8470';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=437f0451';
 import {
   applyAchievementProgress,
   browseAchievementLog,
@@ -27,14 +27,15 @@ import {
   syncAchievementGroup,
   timePlayedCounter,
   toolRepairAchievementCounters,
+  woodTreeCareBadge,
   worldVerbAchievementCounters,
-} from '../public/js/achievements.js?v=5a4b9e58';
+} from '../public/js/achievements.js?v=9a1f495c';
 import {
   createCultivationState,
   cultivate,
   depleteCultivation,
   restoreCultivation,
-} from '../public/js/home-cultivation.js?v=731b0d05';
+} from '../public/js/home-cultivation.js?v=3d46dfbf';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const apply = (state, rows, pc = { level: 10 }) => rows.flatMap((r) => applyAchievementProgress(state, r.counter, r.amount, pc));
@@ -42,6 +43,36 @@ const progressOf = (state, id) => getAchievementProgress(state, id).conditions[0
 
 before(async () => {
   await loadContentCatalogsFromDir(join(root, 'public/assets/content'));
+});
+
+describe('Wood Tree care counts for the tree badges (I1609, wood_tree.js 983 and 993)', () => {
+  const care = (state, target, verb) => applyAchievementProgress(state, woodTreeCareBadge(target, verb), 1, { level: 10 });
+  const wood = { classId: 'wood_tree', state: {} };
+  const enchanted = { classId: 'wood_tree', state: { enchanted: true } };
+
+  it('seven pets earn the first Tree Hugger badge and seven waterings the first Precipitator, Enchanted ones too', () => {
+    const state = createAchievementState();
+    for (let i = 0; i < 6; i += 1) care(state, i % 2 ? wood : enchanted, 'pet');
+    assert.equal(progressOf(state, 'okbutneedsimprovement_tree_hugger'), 6);
+    assert.ok(care(state, wood, 'pet').some((u) => u.classTsid === 'okbutneedsimprovement_tree_hugger' && u.unlocked));
+    for (let i = 0; i < 7; i += 1) care(state, enchanted, 'water');
+    assert.ok(state.unlocked.includes('novice_precipitator'));
+    assert.equal(progressOf(state, 'amateur_bean_tree_fondler'), 0, 'only the tree badges, not one kind of tree');
+  });
+
+  it('names the class, and nothing else counts', () => {
+    assert.equal(woodTreeCareBadge(wood, 'pet'), 'trants_petted:wood_tree');
+    assert.equal(woodTreeCareBadge(enchanted, 'water'), 'trants_watered:wood_tree_enchanted');
+    for (const [target, verb] of [[wood, 'harvest'], [{ classId: 'trant_bean' }, 'pet'], [{ classId: 'npc_piggy' }, 'pet'], [null, 'pet']]) assert.equal(woodTreeCareBadge(target, verb), null);
+  });
+
+  it('game.js counts it as badge progress only, so quests, Feats and hall goals still count wood_tree:<verb> once', () => {
+    const game = readFileSync(join(root, 'public/game.js'), 'utf8');
+    assert.match(game, /const woodBadge = woodTreeCareBadge\(target, verbId\);\s*if \(woodBadge\) \{\s*announceAchievementUpdates\(applyAchievementProgressRaw\(achieveState, woodBadge, 1, pc\)\);\s*savePace\.request\(\);/);
+    assert.equal(game.split('woodTreeCareBadge(').length, 2, 'one place counts it');
+    // The badge events stay empty, so the plain wood_tree:pet game event is still sent.
+    assert.deepEqual(worldVerbAchievementCounters('wood_tree', 'pet'), []);
+  });
 });
 
 describe('every badge counter has a feed (R62)', () => {

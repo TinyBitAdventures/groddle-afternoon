@@ -18,8 +18,8 @@
  *   add &questdate=2027-02-01 while the schedule holds it back.
  * Canvas data: makeItYours ("offer-open", "active:<done steps>/<steps>", "done", or "").
  */
-import { acceptOffer } from '../quest-offers.js?v=86ea986d';
-import { parseQuestConversation } from '../quests.js?v=cae63d9c';
+import { acceptOffer } from '../quest-offers.js?v=438a1411';
+import { parseQuestConversation } from '../quests.js?v=059b8f90';
 import { qaHandlesAllowed } from '../qa-gate.js?v=49b01be4';
 import {
   MAKE_IT_YOURS_DEF,

@@ -37,9 +37,9 @@
  *   ceiling and pale walls with light circuit lines and rivets. All of them are the pieces now.
  */
 
-import { BODY_H, spawnQuoins, takeQuoins } from './puzzle-kit.js?v=2e3f690c';
+import { BODY_H, spawnQuoins, takeQuoins } from './puzzle-kit.js?v=2dcc5387';
 import { runOutcome } from '../autoplay-log.js?v=55bb4823';
-import { textureFromUrl } from '../textures.js?v=fd83a729';
+import { textureFromUrl } from '../textures.js?v=11bd5173';
 import { measuredView } from '../measured-room.js?v=7f9b2b6e';
 import { LAYOUT } from './tile-puzzle-art.js?v=e6bf4a0b';
 

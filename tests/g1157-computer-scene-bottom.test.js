@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 import { MIN_PACK_HEIGHT, PHONE_GROUND_MIN_CLEARANCE, groundFitScale, phoneGroundWorldHeight, reachableFloorY, sceneBottomLine, stageFor } from '../public/js/location-view.js?v=7a9d78de';
 import { MIN_GROUND_CLEARANCE, cameraTargetY, cameraWorldHeightForGround, yCamOffsetAnchor } from '../public/js/movement.js?v=701da055';
 import { STREET_GROUND_LINES } from '../public/js/street-ground-lines.js?v=ec8c6eb9';
-import { MAIN as AUTUMN } from '../public/js/quest-rooms/an-autumn-day.js?v=3d2d0b74';
+import { MAIN as AUTUMN } from '../public/js/quest-rooms/an-autumn-day.js?v=822076e5';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const game = readFileSync(join(root, 'public/game.js'), 'utf8');

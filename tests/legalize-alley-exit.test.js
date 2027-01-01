@@ -17,11 +17,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=77ef8470';
-import { assignQuest, createQuestState } from '../public/js/quests.js?v=cae63d9c';
-import { createAchievementState } from '../public/js/achievements.js?v=5a4b9e58';
+import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=437f0451';
+import { assignQuest, createQuestState } from '../public/js/quests.js?v=059b8f90';
+import { createAchievementState } from '../public/js/achievements.js?v=9a1f495c';
 import { countItem, createInventory } from '../public/js/inventory.js?v=f2b875a0';
-import { createPlayerSave, restorePlayerSave } from '../public/js/player-save.js?v=edcefb66';
+import { createPlayerSave, restorePlayerSave } from '../public/js/player-save.js?v=dec182e0';
 import { STATION_X, stationScreen, surfaceStation } from '../public/js/subway.js?v=0e5cd8a5';
 import {
   LEGALIZE_BACK_ALLEY_TSID,
@@ -38,8 +38,8 @@ import {
   legalizeObjective,
   legalizeReloadLocation,
   legalizeWayBack,
-} from '../public/js/legalize-it.js?v=d28faea2';
-import { closeQuestRoomConverse } from '../public/js/features/quest-instances-feature.js?v=13b50a94';
+} from '../public/js/legalize-it.js?v=1b39dca4';
+import { closeQuestRoomConverse } from '../public/js/features/quest-instances-feature.js?v=878ef7a9';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const game = fs.readFileSync(path.join(root, 'public/game.js'), 'utf8');

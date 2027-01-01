@@ -34,8 +34,8 @@
 import { itemName } from '../item-names.js?v=02574403';
 import { addItem, countItem, ensureItem, ITEM_CATALOG, itemIcon } from '../inventory.js?v=f2b875a0';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
-import { textureFromUrl } from '../textures.js?v=fd83a729';
-import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=71ae6b18';
+import { textureFromUrl } from '../textures.js?v=11bd5173';
+import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=c11b1587';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { formatPartyClock } from '../party-spaces.js?v=d3bbc51d';
 import { getAmbientMusicConfig } from '../ambient-music.js?v=e3e11f77';

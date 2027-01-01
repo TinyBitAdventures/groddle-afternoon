@@ -59,11 +59,11 @@ const {
   bogNearestPod,
   bogStyleSpec,
   setActiveBogStyle,
-} = await import('../public/js/bog-apartment.js?v=fcbbc9a2');
+} = await import('../public/js/bog-apartment.js?v=c731bf4d');
 const { FROUGHTFUL_VILLA_TSID } = await import('../public/js/bog-apartments.js?v=1f5b2a60');
 const { APARTMENT_TSID, setBogApartment } = await import('../public/js/apartment.js?v=fc07f816');
-const { homeNightScope, lightFor } = await import('../public/js/home-night.js?v=3b95c056');
-const { LIGHT_TEXT, isLampFurniture, pieceLightLevel, togglePieceLight } = await import('../public/js/home-lights.js?v=894acd18');
+const { homeNightScope, lightFor } = await import('../public/js/home-night.js?v=9f1e9808');
+const { LIGHT_TEXT, isLampFurniture, pieceLightLevel, togglePieceLight } = await import('../public/js/home-lights.js?v=080f451a');
 const { overYard, yardSpan } = await import('../public/js/home-campfire.js?v=70227af3');
 const {
   SNAP_FRAME_CLASS,
@@ -95,14 +95,14 @@ const {
   snapPlacement,
   toggleApartmentBareBulb,
   toggleSnapFrameOrientation,
-} = await import('../public/js/home-decor.js?v=62689f0d');
+} = await import('../public/js/home-decor.js?v=4a327967');
 const { findClimbWallNear } = await import('../public/js/street-model.js?v=f049b36b');
 const {
   greenhouseSkyPalette,
   homesFeature,
   isGreenhouseCeiling,
   visitorHomeScene,
-} = await import('../public/js/features/homes-feature.js?v=bc2fc103');
+} = await import('../public/js/features/homes-feature.js?v=949d390c');
 
 after(() => {
   setBogApartment(false);

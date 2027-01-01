@@ -14,12 +14,12 @@ import { before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=77ef8470';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=437f0451';
 import { HERB_SEEDS } from '../public/js/item-transforms.js?v=70f9f909';
-import { FEATURES } from '../public/js/features/index.js?v=67427669';
-import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
-import { sortPackRows } from '../public/js/pack-verb-order.js?v=19809155';
-import { verbRowKeys } from '../public/js/ui/verb-menu.js?v=b15bc77b';
+import { FEATURES } from '../public/js/features/index.js?v=9d0211b1';
+import { createFeatureHost } from '../public/js/feature-host.js?v=658580e9';
+import { sortPackRows } from '../public/js/pack-verb-order.js?v=b11e6731';
+import { verbRowKeys } from '../public/js/ui/verb-menu.js?v=87d91eac';
 import { packRows } from './pack-rows-harness.js';
 
 const ROOT = join(import.meta.dirname, '..');
@@ -41,7 +41,7 @@ describe('#1263 every herb lists Shuck before Munch (herb_base sort_on 54 < 55)'
     assert.ok(sorted < body.indexOf('const keys = verbRowKeys(rows);'), 'before the keys');
     assert.match(body, /attrs: 'data-pack-use'[^\n]*sortVerb: useInfo\.verb/);
     assert.match(body, /attrs: 'data-pack-repair',[\s\S]*?sortVerb: 'repair',[\s\S]*?first: true,/);
-    assert.match(body, /attrs: 'data-pack-drop',\s*label: 'Drop',\s*sortTail: true/);
+    assert.match(body, /attrs: 'data-pack-drop',\s*label: 'Drop',\s*sortGroup: 'letgo'/);
   });
 
   for (const herb of Object.keys(HERB_SEEDS)) {
@@ -94,7 +94,7 @@ describe('#1263 every herb lists Shuck before Munch (herb_base sort_on 54 < 55)'
         { label: 'dig' },
         { label: 'harvest' },
         { label: 'Repair', sortVerb: 'repair', first: true },
-        { label: 'Drop', sortTail: true },
+        { label: 'Drop', sortGroup: 'letgo' },
       ]);
       assert.deepEqual(shovel.map((r) => r.label), ['Repair', 'dig', 'harvest', 'Drop']);
       assert.equal(verbRowKeys(shovel)[0], '1');
@@ -103,7 +103,7 @@ describe('#1263 every herb lists Shuck before Munch (herb_base sort_on 54 < 55)'
         { label: 'party scraping', sortOn: 50 },
         { label: 'scrape' },
         { label: 'Repair (unavailable)', sortVerb: 'repair', first: true, disabled: true },
-        { label: 'Drop', sortTail: true },
+        { label: 'Drop', sortGroup: 'letgo' },
       ]);
       assert.deepEqual(scraper.map((r) => r.label), ['Repair (unavailable)', 'party scraping', 'scrape', 'Drop']);
       assert.equal(verbRowKeys(scraper)[0], '1');
@@ -111,7 +111,7 @@ describe('#1263 every herb lists Shuck before Munch (herb_base sort_on 54 < 55)'
       const hoe = sortPackRows('hoe', [
         { label: 'Aggressive Hoeing On' },
         { label: 'Repair', sortVerb: 'repair', first: true },
-        { label: 'Drop', sortTail: true },
+        { label: 'Drop', sortGroup: 'letgo' },
       ]);
       assert.deepEqual(hoe.map((r) => r.label), ['Repair', 'Aggressive Hoeing On', 'Drop']);
       assert.equal(verbRowKeys(hoe)[0], '1');

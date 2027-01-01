@@ -12,10 +12,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
-import { bagsFeature } from '../public/js/features/bags-feature.js?v=a32967eb';
+import { bagsFeature } from '../public/js/features/bags-feature.js?v=55279b47';
 import { countStart } from '../public/js/ui/count-chooser.js?v=aa3089ab';
 import { disperseElements } from '../public/js/item-verbs-more.js?v=a6635aa4';
-import { itemVerbsMoreFeature } from '../public/js/features/item-verbs-more-feature.js?v=b196283d';
+import { itemVerbsMoreFeature } from '../public/js/features/item-verbs-more-feature.js?v=ccf6c47a';
 
 function start({ pack = [], inv = {} } = {}) {
   const e = {

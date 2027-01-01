@@ -13,10 +13,10 @@ import { BOOK_CLASS, BOOK_COVERS, BOOK_TEXT, bindBook, bookFromSite, bookPic, co
 import { COPY_TAG_RULES, cleanBookTravel, cleanCopyTagOf } from '../public/js/copy-tags.js?v=4883dc8f';
 import { BOOK_PICTURES, BOOK_PICTURE_ART } from '../public/js/book-pictures-data.js?v=0422827c';
 import { wordsFromRecord } from '../public/js/book-travel.js?v=406ff9dc';
-import { libraryRows } from '../public/js/group-hall-books.js?v=6c695e74';
+import { libraryRows } from '../public/js/group-hall-books.js?v=83167c6e';
 import { BOOK_CLOTH, PICTURES_SHOWN, bookFront, coverPicturePicker, coverPictures, pictureName, pictureUrl } from '../public/js/ui/book-front.js?v=0dc97e3b';
-import { openBookReader, openBookcaseView } from '../public/js/book-view.js?v=8e5f6c9a';
-import { giveBook, hallBooksFeature as feature, packBooks } from '../public/js/features/hall-books-feature.js?v=d177336c';
+import { openBookReader, openBookcaseView } from '../public/js/book-view.js?v=71a22bef';
+import { giveBook, hallBooksFeature as feature, packBooks } from '../public/js/features/hall-books-feature.js?v=26e6e721';
 import { bindToolInventory, createToolConditionState, normalizeToolConditionState } from '../public/js/tools.js?v=b7d8e78e';
 import { addItem } from '../public/js/inventory.js?v=f2b875a0';
 import { bookPicturesModule } from '../tools/build-book-pictures.mjs';

@@ -209,7 +209,7 @@ describe('the feature', () => {
   const setup = async ({ held = {}, cabinet = [], box = null } = {}) => {
     globalThis.document = { createElement: (t) => new El(t), querySelector: () => null, activeElement: null, documentElement: { dataset: { ui: 'modern' } } };
     globalThis.fetch = async () => ({ ok: true, json: async () => data });
-    const { makeGoalsFeature: f } = await import('../public/js/features/make-goals-feature.js?v=6d908cc6');
+    const { makeGoalsFeature: f } = await import('../public/js/features/make-goals-feature.js?v=93e68514');
     const { questPinsFeature: pins } = await import('../public/js/features/quest-pins-feature.js?v=0e07d9a1');
     pins.restore(null);
     const said = [];

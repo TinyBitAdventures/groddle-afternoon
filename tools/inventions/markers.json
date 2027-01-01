@@ -712,6 +712,9 @@
     "ours: crushed into elements (the Crafty Bot quests, ours;": "crafty-bot-polish-dec19",
     "ours: the last job of the queue just finished (#753, ours;": "craftybot-queue-done-line"
   },
+  "public/js/crowd-names.js": {
+    "ours: * Names in a crowd (I1479, ours): every other player's name used to be drawn,": "crowd-names"
+  },
   "public/js/crowd-quests.js": {
     "ours: * Ours: Glitch had thousands online and showed nothing": "crowd-quests"
   },
@@ -1612,6 +1615,9 @@
   "public/js/features/shared-patches-feature.js": {
     "ours: as a clear the server refused does (Ours, slice": "ours-shared-patches"
   },
+  "public/js/features/shrine-hint-feature.js": {
+    "ours: * - I928 (ours): an administrator speaks as a Giant to everyone": "speak-as-a-giant"
+  },
   "public/js/features/skill-bubbles-feature.js": {
     "ours: 'overlay' event); other overlay words are not ours.": "not-an-invention"
   },
@@ -1854,6 +1860,9 @@
   "public/js/giant-icons.js": {
     "ours: #1881 (ours, js/giant-crests.js): `in`, the Giant's Wall": "giant-wall-crests"
   },
+  "public/js/giant-love.js": {
+    "ours: speaks as a Giant to everyone online (I928, ours)": "speak-as-a-giant"
+  },
   "public/js/gifts.js": {
     "ours: \"That can't be given to another player.\", // ours: the ledger does not carry": "remake-copy",
     "ours: 'Put something in the Gift Box first.', // ours": "remake-copy",
@@ -2010,6 +2019,10 @@
     "ours: Member (group.js:46-50) and an Officer between (ours, lane": "group-hall-social",
     "remake-own: (features/groups-feature.js channel_joined), the remake's own": "remake-copy",
     "remake-own: // The word filter (the remake's own addition): a name with a bad word is refused, as": "word-filter"
+  },
+  "public/js/guests-may-take.js": {
+    "glitch-had-none: * set on a table, off until they turn it on. Glitch had no such switch: what lay on the floor of a house": "guests-may-take",
+    "ours: * \"Guests may take this\" (idea I1613, ours, a player's ask; Austin 2027-01-01): one switch": "guests-may-take"
   },
   "public/js/gut-gravity.js": {
     "invented: -1). Ours: it departs from Tiny Speck's data (inventions": "ours-gut-roof-lines",
@@ -2173,6 +2186,9 @@
   },
   "public/js/home-floor-holes.js": {
     "ours: * Ours (Austin's ruling, 2026-11-27): the whole": "house-floor-holes"
+  },
+  "public/js/home-floor-share.js": {
+    "ours: * `open` (I1613, ours): \"Guests may take this\" on a thing set on a": "guests-may-take"
   },
   "public/js/home-floors.js": {
     "ours: (building), 'up', 'down', or null (not one of ours).": "not-an-invention",
@@ -3249,6 +3265,9 @@
   "public/js/race-render.js": {
     "stand-in: cancels it (G309, cancelAllOverlaysWeCan): no stand-in arc then": "ours-race-render"
   },
+  "public/js/races-mp.js": {
+    "ours: // I1605 (ours): a game that ended before GO through no doing": "race-ticket-back-before-go"
+  },
   "public/js/races.js": {
     "stand-in: * shows it: alone, stand-ins fill the other": "ticket-players",
     "stand-in: Solo stand-in rivals (js/local-companions.js) with their": "ours-races"
@@ -3575,6 +3594,10 @@
   },
   "public/js/sno-cones.js": {
     "ours: \"You can't bemoan that right now.\", // ours (#1023): a shared cone with no server to": "shared-sno-cone-bemoan-lines"
+  },
+  "public/js/snow-chimney.js": {
+    "invented: the chimney of a home on the snow (I1619; ours, inventions snow-chimney-way): a hop up onto it, in feet": "snow-chimney-way",
+    "ours: * Down the chimney of a home on the snow (I1619; ours, inventions snow-chimney-way): a hop up onto it,": "snow-chimney-way"
   },
   "public/js/snow-homes.js": {
     "invented: The hatch in a Snow Castle's loft (I1390; ours, inventions snow-castle-hatch), in the layout's px: `x`": "snow-castle-hatch",

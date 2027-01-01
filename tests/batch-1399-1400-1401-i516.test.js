@@ -81,10 +81,10 @@ const {
   mountRenderProbeSimpleBanner,
   shouldOfferSimpleForRenderProbe,
 } = await import('../public/js/simple-graphics.js?v=e9076e8c');
-const { shouldGuardImageUploads } = await import('../public/js/textures.js?v=fd83a729');
+const { shouldGuardImageUploads } = await import('../public/js/textures.js?v=11bd5173');
 const { guardTickerRender, resetRenderState } = await import('../public/js/pixi-fixes.js?v=61fd7b8a');
-const { TESTER_LAB_GUIDE, TESTER_LAB_TEXT, TESTER_LAB_TSID } = await import('../public/js/tester-lab.js?v=c52fcb43');
-const { closeModal, openGuideModal, testerLabFeature } = await import('../public/js/features/tester-lab-feature.js?v=fd58864e');
+const { TESTER_LAB_GUIDE, TESTER_LAB_TEXT, TESTER_LAB_TSID } = await import('../public/js/tester-lab.js?v=6200c5ef');
+const { closeModal, openGuideModal, testerLabFeature } = await import('../public/js/features/tester-lab-feature.js?v=e43da680');
 
 const findAll = (node, pred, out = []) => {
   if (!node || typeof node !== 'object') return out;

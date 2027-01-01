@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import * as kit from '../public/js/quest-rooms/kit.js?v=3a6ed493';
+import * as kit from '../public/js/quest-rooms/kit.js?v=0d14570e';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const mod = await import('../public/js/quest-rooms/esquibeth.js?v=1fa6e8de');
+const mod = await import('../public/js/quest-rooms/esquibeth.js?v=fe9704a8');
 
 // Avatar reach (game.js physics): jump 9.6 px/frame against 0.42 gravity peaks near 110 px
 // and carries about 200 px at run speed 4.4; keep margins.
@@ -219,6 +219,7 @@ describe('The Last Pilgrimage of Esquibeth (esquibeth)', () => {
   });
 
   it('offers Blow once after part 1, and Play otherwise', () => {
+    const clouds = [];
     const mem = {};
     const pc = { xp: 0, imagination: 0, mood: 10, energy: 50, giantFavor: { grendaline: 0 } };
     const engine = {
@@ -228,6 +229,7 @@ describe('The Last Pilgrimage of Esquibeth (esquibeth)', () => {
       pushActivity() {},
       updateHud() {},
       floatText() {},
+      showMusicblockFx: (...a) => clouds.push(a),
     };
     const wctx = { engine, questMemory: () => mem, save() {} };
     assert.deepEqual(mod.room.itemVerbs(wctx, 'conch').map((v) => v.id), ['conch_play']);
@@ -241,6 +243,8 @@ describe('The Last Pilgrimage of Esquibeth (esquibeth)', () => {
     assert.equal(mod.room.runItemVerb(wctx, 'conch', 'conch_play'), true);
     assert.equal(pc.mood, 12);
     assert.equal(pc.energy, 48);
+    // I1009: the Conch and its notes for 45 s (and the cloud for the others, game.js showMusicblockFx), once a use.
+    assert.deepEqual(clouds, [['conch', { durationMs: 45_000 }], ['conch', { durationMs: 45_000 }]]);
   });
 });
 

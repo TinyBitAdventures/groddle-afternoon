@@ -17,8 +17,8 @@ import {
   setStreetEcologyCatalog, streetReservedSpots,
 } from '../public/js/street-ecology.js?v=9729efcc';
 import { createAnimalState } from '../public/js/animals.js?v=98f72734';
-import { animalMoodFeature } from '../public/js/features/animal-mood-feature.js?v=036478b3';
-import { chickenScareFeature } from '../public/js/features/chicken-scare-feature.js?v=93fd3026';
+import { animalMoodFeature } from '../public/js/features/animal-mood-feature.js?v=123dbb55';
+import { chickenScareFeature } from '../public/js/features/chicken-scare-feature.js?v=3d86ab0f';
 import { placementRequests } from '../tools/build-realtime-objects.mjs';
 import { applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=59ab0eb2';
 

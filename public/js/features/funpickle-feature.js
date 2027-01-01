@@ -39,12 +39,12 @@ import { itemName } from '../item-names.js?v=02574403';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=f2b875a0';
 import { ITEM_BASE_COSTS } from '../store-catalog.js?v=45414817';
 import { shiftMetabolic } from '../metabolics.js?v=48f784bf';
-import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=fcc21d48';
-import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=fd83a729';
+import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=c1e7c6b1';
+import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=11bd5173';
 import { landingY, nearestSurfaceY } from '../walk-surface.js?v=b3938bb1';
 import { STREET_INDEX } from '../street-loader.js?v=59ab0eb2';
 import { GENTLE_ISLAND_TSIDS, isNewxpSceneTsid } from '../newxp.js?v=b19ee811';
-import { OVERLAY_BASE, cellRect, loadOverlayManifest, overlayAlpha, overlayFrameAt, standPlacement, trackOverlay } from '../overlay-art.js?v=1b604155';
+import { OVERLAY_BASE, cellRect, loadOverlayManifest, overlayAlpha, overlayFrameAt, standPlacement, trackOverlay } from '../overlay-art.js?v=41a46319';
 import {
   AWARD_ITEM,
   AWARD_LINE,

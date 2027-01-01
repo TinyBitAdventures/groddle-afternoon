@@ -121,9 +121,9 @@ import {
   oldestLid,
   tabOrder,
   writeMemory,
-} from '../groups.js?v=7235b4f2';
+} from '../groups.js?v=6e197b84';
 import { webMark } from '../name-marks.js?v=67512463';
-import { OWNED_TEXT, hallFeatures, hallStreetOpen } from '../group-hall-lot.js?v=69600f67';
+import { OWNED_TEXT, hallFeatures, hallStreetOpen } from '../group-hall-lot.js?v=12bd1d08';
 import { appendLinkedText } from '../chat-links.js?v=b227b1a5';
 import { lineKey as reactKey, normalReactions } from '../chat-reactions.js?v=e2534d9c';
 import { DELETE_TEXT, deletableChannel, lineLidOf, mayDelete } from '../chat-delete.js?v=c13de035';

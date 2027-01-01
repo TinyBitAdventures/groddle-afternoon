@@ -22,7 +22,7 @@ import { homedir } from 'node:os';
 import { extname, join, resolve } from 'node:path';
 import { openBrowser } from './browser.mjs';
 import { runCleanup, throwawayPattern } from './smoke-cleanup.mjs';
-import { RACES } from '../../public/js/races.js?v=060fe935';
+import { RACES } from '../../public/js/races.js?v=9f77d5be';
 
 const arg = (n, d) => { const a = process.argv.find((x) => x.startsWith(`--${n}=`)); return a ? a.slice(n.length + 3) : d; };
 const SITE = 'https://groddle.localhost';

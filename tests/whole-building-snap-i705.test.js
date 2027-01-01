@@ -12,7 +12,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { HOME_SHOT_COPY, buildingShotState } from '../public/js/home-shot.js?v=d093837b';
-import { renderHomeShot } from '../public/js/home-shot-render.js?v=7370e8f3';
+import { renderHomeShot } from '../public/js/home-shot-render.js?v=912fa30d';
 import { isBogApartmentStreet } from '../public/js/bog-apartments.js?v=1f5b2a60';
 import { WHOLE_SNAP } from '../public/js/snaps.js?v=ef73cea3';
 

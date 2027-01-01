@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 
 import { COURSE } from '../public/js/races/amazing-race.js?v=5a047dcd';
 import { GLITCH_RUN, measuredCourse } from '../public/js/races/measured.js?v=f3cf137f';
-import { racePace, routeDurationMs } from '../public/js/races.js?v=060fe935';
+import { racePace, routeDurationMs } from '../public/js/races.js?v=9f77d5be';
 import { platformUnder } from '../public/js/race-courses.js?v=cf27faf7';
 import { leapWindow, linesThatCanFinish } from './fixtures/race-leaps.js';
 

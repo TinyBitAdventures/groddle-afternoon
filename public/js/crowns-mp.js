@@ -34,6 +34,7 @@ export const CROWNS_MP_TEXT = Object.freeze({
   offline: 'You are offline, so nobody can hear your challenge.',
   alone: 'You need at least one other player here.',
   calledOff: 'Not enough players are left, so the game is off.',
+  calledOffRestart: 'The game is about to restart, so this one is off.', // I1605, as restart_notice.go says it
   stole: (to, from) => `${to} stole the crown from ${from}!`,
   has: (name) => `${name} has the crown! Tag them to steal it.`,
 });

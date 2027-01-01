@@ -16,9 +16,9 @@
  * QA: canvas data hallGuestbook ('x:<px>' in the room, 'open:<lines>', 'closed').
  */
 
-import { LOT_CLASS } from '../group-hall-lot.js?v=69600f67';
-import { GUEST_TEXT as T, hallBookSpot } from '../hall-guestbook.js?v=11b3e6f3';
-import { closeGuestbook, drawGuestbookStand, guestbookVerb, openGuestbook } from '../ui/guestbook-window.js?v=91e3e2cf';
+import { LOT_CLASS } from '../group-hall-lot.js?v=12bd1d08';
+import { GUEST_TEXT as T, hallBookSpot } from '../hall-guestbook.js?v=41fc15a6';
+import { closeGuestbook, drawGuestbookStand, guestbookVerb, openGuestbook } from '../ui/guestbook-window.js?v=e768304b';
 
 export const HALL_GUESTBOOK_FEATURE_ID = 'hall-guestbook';
 const CLASS_STAND = 'group_hall_guestbook';

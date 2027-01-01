@@ -13,17 +13,17 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
+import { createFeatureHost } from '../public/js/feature-host.js?v=658580e9';
 import { screenQueueHold, waitForScreenGates } from '../public/js/screen-queue.js?v=14576d36';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=77ef8470';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=437f0451';
 import { applyStreetIndex } from '../public/js/street-loader.js?v=59ab0eb2';
 import { createInventory, addItem } from '../public/js/inventory.js?v=f2b875a0';
-import { createQuestState } from '../public/js/quests.js?v=cae63d9c';
-import { acceptOffer, ensureQuestOfferState } from '../public/js/quest-offers.js?v=86ea986d';
+import { createQuestState } from '../public/js/quests.js?v=059b8f90';
+import { acceptOffer, ensureQuestOfferState } from '../public/js/quest-offers.js?v=438a1411';
 import { CONTRABAND, DEIMAGINATOR, SMUGGLING_QUEST } from '../public/js/smuggling.js?v=0c9a3870';
-import { smugglingFeature } from '../public/js/features/smuggling-feature.js?v=95ee72b2';
-import { closeQuestRoomConverse, questInstancesFeature } from '../public/js/features/quest-instances-feature.js?v=13b50a94';
-import { CROWN_Y } from '../public/js/quest-rooms/top-of-tree.js?v=197deb67';
+import { smugglingFeature } from '../public/js/features/smuggling-feature.js?v=c8bcca39';
+import { closeQuestRoomConverse, questInstancesFeature } from '../public/js/features/quest-instances-feature.js?v=878ef7a9';
+import { CROWN_Y } from '../public/js/quest-rooms/top-of-tree.js?v=6392c69d';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PUB = join(root, 'public');

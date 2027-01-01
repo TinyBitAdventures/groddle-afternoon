@@ -27,7 +27,7 @@
 import { noteCurrants } from '../currants-note.js?v=413baa0a';
 import { pluralize } from '../words.js?v=274023af';
 import { crowdScaleX } from '../avatar-anims.js?v=6f84ecbc';
-import { OVERLAY_USES, playCountdownArt, playWindowOverlay } from '../overlays.js?v=2689b768';
+import { OVERLAY_USES, playCountdownArt, playWindowOverlay } from '../overlays.js?v=fdf747d6';
 import {
   CROWNS_ID,
   CROWNS_LADDERS,
@@ -60,14 +60,14 @@ import {
   tagCrowns,
   tickCrowns,
 } from '../game-of-crowns.js?v=44ed32e6';
-import { RACE_RIVALS } from '../races.js?v=060fe935';
-import { mayhemHoldsArena } from './mayhem-feature.js?v=a3dfe810';
+import { RACE_RIVALS } from '../races.js?v=9f77d5be';
+import { mayhemHoldsArena } from './mayhem-feature.js?v=affc3aef';
 import { wallsScreen } from '../street-model.js?v=f049b36b';
 import { NAV_AVATAR_JUMP_SCALE, navStepMs, navStepPoint } from '../nav-graph.js?v=1b4ad0b8';
 import { addItem, countItem, removeItem } from '../inventory.js?v=f2b875a0';
-import { textureFromUrl } from '../textures.js?v=fd83a729';
+import { textureFromUrl } from '../textures.js?v=11bd5173';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
-import { CROWNS_SPLASH, splashFor } from '../game-splash.js?v=e4438981';
+import { CROWNS_SPLASH, splashFor } from '../game-splash.js?v=4dd928b7';
 import { saveStore, savedThrough } from '../save-store.js?v=26cb01ad';
 import {
   CROWNS_MP_TEXT,
@@ -81,9 +81,10 @@ import {
   normalizeCrownsPaidBack,
   normalizeCrownsReward,
   normalizeCrownsState,
-} from '../crowns-mp.js?v=ab077bca';
-import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=71ae6b18';
+} from '../crowns-mp.js?v=279398cf';
+import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=c11b1587';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
+import { MP_RACE_TEXT, ticketBack, ticketsBackList } from '../races-mp.js?v=cf62a9e8';
 import { challengeGot, withJoinedCount } from '../challenge-count.js?v=2e4746e3';
 
 const ICON = 'assets/sprites/races/';
@@ -786,6 +787,27 @@ function mpClearPrompts(engine) {
   mpMustWaitUid = null;
 }
 
+/**
+ * I1605: the ticket of a game that ended before its first GO, back in the pack (the crown_end says so, to
+ * its holder alone), once a match, as races-feature mpTicketBack.
+ */
+function mpTicketBack(engine, msg) {
+  const back = ticketBack(msg, record.ticketsBack);
+  if (!back || back.ticket !== CROWNS_TICKET) return false;
+  record.ticketsBack = back.done;
+  if (!mpChallenging && !mpStarting) record.pendingTicket = null;
+  addItem(engine.inv, CROWNS_TICKET, 1);
+  engine.updateHud();
+  engine.save();
+  // The game's own prompt says it; a page with no such game up (a reload) says it here.
+  if (!mp || msg.match !== mp.match) {
+    const line = `${MP_RACE_TEXT.calledOff('')} ${MP_RACE_TEXT.ticketBack}`;
+    engine.pushActivity(line);
+    engine.toast(line, 3600);
+  }
+  return true;
+}
+
 /** The ticket back after a challenge that never became a game (inc_games.js 2448-2450). */
 function mpRefund(engine) {
   if (!record.pendingTicket) return;
@@ -1191,7 +1213,13 @@ function mpAttach(engine) {
     if (Number(msg.id) === mp.myId) engine.playSound('QUOIN_GOT', { volume: 0.55 });
     mpNote(engine, `lock:${msg.i}:${msg.id}:${msg.locked === true}`);
   });
-  c.on('msg:crown_end', (msg) => mpFinish(engine, msg));
+  const onCrownEnd = (msg) => {
+    mpTicketBack(engine, msg);
+    mpFinish(engine, msg);
+  };
+  c.on('msg:crown_end', onCrownEnd);
+  // I1605: the one that carries the ticket is owed until saved (groddle-afternoon-server owe.go).
+  c.owed?.('crown_end', onCrownEnd);
   c.on('msg:crown_left', (msg) => {
     // Leaving a running game: the crown time you had goes on your badges (playerLeft -> games_is_not_it).
     const key = `${msg.match}:${msg.round}`;
@@ -1284,7 +1312,7 @@ function mpSetupArena(street, engine) {
   const spawn = mp.spawn || START_POINTS[0];
   engine.player.x = spawn.x;
   engine.player.y = spawn.y;
-  hud.ready.hidden = false;
+  hud.ready.hidden = mp.status === 'done'; // called off while the arena loaded: its prompt is up
   hud.bar.hidden = false;
   engine.hideGameSplash?.();
   mpRenderHud(engine, true);
@@ -1423,9 +1451,10 @@ function mpFinish(engine, msg) {
   if (crownSprite && !crownSprite.destroyed) crownSprite.visible = false;
   if (out.outcome === 'called_off') {
     // No winner (too few left, or too long): only leaving is left.
-    engine.pushActivity(CROWNS_MP_TEXT.calledOff);
+    const line = `${out.why === 'restart' ? CROWNS_MP_TEXT.calledOffRestart : CROWNS_MP_TEXT.calledOff}${msg.refund === true ? ` ${MP_RACE_TEXT.ticketBack}` : ''}`;
+    engine.pushActivity(line);
     engine.prompt?.({
-      text: CROWNS_MP_TEXT.calledOff,
+      text: line,
       choices: [{ label: CROWNS_SPLASH.leaveLabel, value: 'leave' }],
       onChoice: () => mpLeave(engine),
       onTimeout: () => mpLeave(engine),
@@ -1572,6 +1601,7 @@ export const crownsFeature = {
         ? { tsid: back.tsid, x: Math.round(Number(back.x) || 0), y: Math.round(Number(back.y) || 0) }
         : null,
       pendingTicket: slice?.pendingTicket === CROWNS_TICKET ? CROWNS_TICKET : null,
+      ...(ticketsBackList(slice?.ticketsBack).length ? { ticketsBack: ticketsBackList(slice.ticketsBack) } : {}),
     };
   },
 

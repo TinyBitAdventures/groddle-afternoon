@@ -11,10 +11,10 @@ import { hubColour } from './hub-colour.js?v=51e3ad0e';
 import { towerFloorFor } from './tower-floors.js?v=f3c6975a';
 import { quarterOfStreet } from './quarter.js?v=9da78b9f';
 import { treehouseQuarterOf } from './treehouse.js?v=8ade2f1d';
-import { GREETING_LOCATIONS, hasNoWayIn } from './exploration.js?v=bbcf343c';
-import { isLabHome } from './model-home.js?v=ad04b08f';
-import { hallUnlisted } from './group-hall-lot.js?v=69600f67';
-import { HALL_STREET_JOBS } from './group-hall-street.js?v=22ed396c';
+import { GREETING_LOCATIONS, hasNoWayIn } from './exploration.js?v=9d8dfabe';
+import { isLabHome } from './model-home.js?v=44e54204';
+import { hallUnlisted } from './group-hall-lot.js?v=12bd1d08';
+import { HALL_STREET_JOBS } from './group-hall-street.js?v=e3313d1f';
 import { SUBWAY_LINE } from './subway-line.js?v=d74b3ee0';
 
 /** Map catalog + per-hub files. */

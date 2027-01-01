@@ -15,12 +15,12 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { GAME_DAY_MS, advanceYard } from '../public/js/animal-husbandry.js?v=09db64ee';
-import { animalHusbandryFeature } from '../public/js/features/animal-husbandry-feature.js?v=ef75a403';
-import { animalMoodFeature } from '../public/js/features/animal-mood-feature.js?v=036478b3';
-import { doorDrinkFeature } from '../public/js/features/door-drink-feature.js?v=a88a742c';
-import { greetersFeature } from '../public/js/features/greeters-feature.js?v=30e002d9';
-import { questInstancesFeature } from '../public/js/features/quest-instances-feature.js?v=13b50a94';
-import { room as visionQuestRoom, objectSpot } from '../public/js/quest-rooms/vision-quest.js?v=af112639';
+import { animalHusbandryFeature } from '../public/js/features/animal-husbandry-feature.js?v=826f7479';
+import { animalMoodFeature } from '../public/js/features/animal-mood-feature.js?v=123dbb55';
+import { doorDrinkFeature } from '../public/js/features/door-drink-feature.js?v=2c303865';
+import { greetersFeature } from '../public/js/features/greeters-feature.js?v=f593f57b';
+import { questInstancesFeature } from '../public/js/features/quest-instances-feature.js?v=878ef7a9';
+import { room as visionQuestRoom, objectSpot } from '../public/js/quest-rooms/vision-quest.js?v=b9d3955b';
 import { LANDSCAPE_PHONE_FIT_MIN_SHARE, landscapePhoneStage, stageFor } from '../public/js/location-view.js?v=7a9d78de';
 import { applyStreetFixes, streetFixBarriers, streetFixPlatforms } from '../public/js/street-fixes.js?v=76d733df';
 import { JUMP_SPEED, NORMAL_BUFF, avatarGround, steerBody, stepAvatar } from '../public/js/avatar-step.js?v=69c3b8bb';

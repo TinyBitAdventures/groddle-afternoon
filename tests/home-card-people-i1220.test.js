@@ -2,8 +2,8 @@
 import { it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { polVisitLine, runStreetTransition } from '../public/js/screen-fx.js?v=8d667a67';
-import { signpostFaces } from '../public/js/home-street-mp.js?v=6d8ba774';
+import { polVisitLine, runStreetTransition } from '../public/js/screen-fx.js?v=d2984d00';
+import { signpostFaces } from '../public/js/home-street-mp.js?v=d39a4dd4';
 import { playerStillUrl } from '../public/js/buddy-list.js?v=cf1b1f9d';
 
 const POST = [{ position: 3, id: 14, name: 'Bramble' }, { position: 0, id: 11, name: 'Moss' }, { position: 1, id: 12, name: 'Clover' }];

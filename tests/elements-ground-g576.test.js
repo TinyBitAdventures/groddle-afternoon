@@ -16,8 +16,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PACK_COPY, roomFor } from '../public/js/pack-slots.js?v=faee49b7';
 import { getVerbsFor } from '../public/content.js?v=6182c662';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=77ef8470';
-import { itemVerbsMoreFeature, disperseGroundElements } from '../public/js/features/item-verbs-more-feature.js?v=b196283d';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=437f0451';
+import { itemVerbsMoreFeature, disperseGroundElements } from '../public/js/features/item-verbs-more-feature.js?v=ccf6c47a';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GS = join(root, '../glitch-GameServerJS');

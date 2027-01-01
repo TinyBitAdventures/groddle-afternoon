@@ -22,24 +22,24 @@
 
 import { asWritten } from '../html-text.js?v=4835aba1';
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
-import { textureFromUrl } from '../textures.js?v=fd83a729';
+import { textureFromUrl } from '../textures.js?v=11bd5173';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { dametimeParts } from '../game-day.js?v=fbd5cf0d';
-import { markHomeLight } from '../home-night.js?v=3b95c056';
+import { markHomeLight } from '../home-night.js?v=9f1e9808';
 import { starField } from '../sky-clock.js?v=1cff67cf';
-import { HALL_BOOK_PLACES, HALL_BOOKS_TEXT, hallBooksJob, libraryRows } from '../group-hall-books.js?v=6c695e74';
+import { HALL_BOOK_PLACES, HALL_BOOKS_TEXT, hallBooksJob, libraryRows } from '../group-hall-books.js?v=83167c6e';
 import { bookCover, bookFromSite, bookIcon, shelvePayload } from '../books.js?v=fba540f4';
 import { bookFront } from '../ui/book-front.js?v=0dc97e3b';
-import { closeBookView, openBookPicker, openBookcaseView } from '../book-view.js?v=8e5f6c9a';
+import { closeBookView, openBookPicker, openBookcaseView } from '../book-view.js?v=71a22bef';
 import { mountNoteView } from '../note-view.js?v=2c43f4c5';
 import {
   CARD_CATALOG_TEXT,
   buildCardCatalogIndex,
   searchCardCatalog,
-} from '../library-card-catalog.js?v=7bd30ce8';
-import { hallLive } from '../hall-demo.js?v=f443da5e';
-import { hallOwnerOf } from '../group-hall-street.js?v=22ed396c';
+} from '../library-card-catalog.js?v=2c1a2862';
+import { hallLive } from '../hall-demo.js?v=9831479c';
+import { hallOwnerOf } from '../group-hall-street.js?v=e3313d1f';
 import {
   LIBRARY_BAY_CAPACITY,
   LIBRARY_BAY_NAME_MAX,
@@ -63,8 +63,8 @@ import {
   librarySkyAt,
   mayNameBays,
   shelfBookUrl,
-} from '../group-hall-library.js?v=58b8bdea';
-import { giveBook, packBooks, readBook, takePackBook } from './hall-books-feature.js?v=d177336c';
+} from '../group-hall-library.js?v=ba75d927';
+import { giveBook, packBooks, readBook, takePackBook } from './hall-books-feature.js?v=26e6e721';
 
 export const HALL_LIBRARY_FEATURE_ID = 'hall-library';
 const CLASS_ANNEX_DOOR = 'hall_library_annex_door';

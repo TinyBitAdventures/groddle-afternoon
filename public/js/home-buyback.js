@@ -26,9 +26,9 @@
 import { isEstateCloset } from './estate-closet.js?v=74c92728';
 import { GAME_DAY_MS } from './game-day.js?v=fbd5cf0d';
 import { homeKindRow } from './home-kinds.js?v=c82a73fb';
-import { cleanBogFixtures } from './bog-apartment.js?v=fcbbc9a2';
-import { placeFurniture, storedStyles } from './home-decor.js?v=62689f0d';
-import { copyLightSettings } from './home-lights.js?v=894acd18';
+import { cleanBogFixtures } from './bog-apartment.js?v=c731bf4d';
+import { placeFurniture, storedStyles } from './home-decor.js?v=4a327967';
+import { copyLightSettings } from './home-lights.js?v=080f451a';
 import { copyFireSetting } from './home-fireplace.js?v=d9ea6272';
 
 /** How long after a sale a rebuy puts the home back: one game day (four real hours). */

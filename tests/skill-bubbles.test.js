@@ -25,9 +25,9 @@ import {
   skillBubbleWord,
   skillToolClass,
   skillToolFor,
-} from '../public/js/skill-bubbles.js?v=1a097ba5';
+} from '../public/js/skill-bubbles.js?v=bc077396';
 import { SKILL_BUBBLE_WORD } from '../public/js/realtime-client.js?v=53adae5d';
-import { onSkillBubble, skillBubblesFeature } from '../public/js/features/skill-bubbles-feature.js?v=87e4934d';
+import { onSkillBubble, skillBubblesFeature } from '../public/js/features/skill-bubbles-feature.js?v=cd09f7ee';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const gsjs = join(root, '..', 'glitch-GameServerJS');
@@ -148,6 +148,24 @@ describe('skill-bubbles: what else Glitch showed the street (G923 part C)', () =
     }
     for (const cls of ['potion_rook_balm', 'potion_garden_water', 'fertilidust', 'sneezing_powder', 'wine_of_the_dead', 'musicblock_d_red_01', 'tinkertool']) assert.ok(BUBBLE_ITEMS.includes(cls), cls);
     assert.ok(BUBBLE_ITEMS.length <= 26 * 26);
+  });
+
+  it('the Conch has the last code, so every older page reads the others as before (I1009)', () => {
+    assert.equal(BUBBLE_ITEMS.at(-1), 'conch');
+    assert.equal(BUBBLE_ITEMS.indexOf('musicblock_x_shiny_05'), 100, 'the codes shipped before it have not moved');
+    assert.equal(itemBubbleWord('musicblock_x_shiny_05', 30_000), 'sp_i_dw_30');
+    const word = itemBubbleWord('conch', 45_000);
+    assert.equal(word, 'sp_i_dx_45');
+    assert.match(word, SKILL_BUBBLE_WORD);
+    assert.deepEqual(parseSkillBubbleWord(word), { item: 'conch', flipped: false, durationMs: 45_000 });
+    assert.equal(bubbleItemIcon('conch'), 'assets/sprites/icons/conch.webp');
+    assert.deepEqual(bubbleItemPlace('conch'), { wh: 40, dy: -120 });
+  });
+
+  it('the Conch stands where conch.js put it for Play for, Play and Blow', { skip: !hasGsjs }, () => {
+    const src = readFileSync(join(gsjs, 'items/conch.js'), 'utf8');
+    assert.equal([...src.matchAll(/delta_y: -120,\s*bubble: true,\s*width: 40,\s*height: 40/g)].length, 3);
+    assert.match(src, /"music_duration"\s*: "45000"/);
   });
 
   it('stands each kind where GSJS put it: tools 110 px up, potions 135, powders and musicblocks 120, all 40 px', { skip: !hasGsjs }, () => {

@@ -20,10 +20,10 @@
  */
 
 import { runOutcome } from '../autoplay-log.js?v=55bb4823';
-import { onLoaded, textureFromUrl } from '../textures.js?v=fd83a729';
-import { sceneAnim } from '../deco-anim.js?v=7d0be7de';
-import { standOnFeet } from '../sprite-feet.js?v=71ae6b18';
-import { colourFilter } from '../street-render.js?v=1a041418';
+import { onLoaded, textureFromUrl } from '../textures.js?v=11bd5173';
+import { sceneAnim } from '../deco-anim.js?v=0175563b';
+import { standOnFeet } from '../sprite-feet.js?v=c11b1587';
+import { colourFilter } from '../street-render.js?v=921c27c3';
 import { CLIFF_PIECES, PIECE_SIZE } from './being-watched-art.js?v=94421bbb';
 
 export const QUEST = 'stale_but_necessary';

@@ -151,7 +151,7 @@ import {
 import { gainMetabolic } from '../metabolics.js?v=48f784bf';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
 import { FIREFLY_WHISTLE_ACHIEVEMENT } from '../resource-nodes.js?v=4e8d0f96';
-import { GIANTS } from '../shrines.js?v=69475054';
+import { GIANTS } from '../shrines.js?v=a24efe7c';
 import {
   boardEdges,
   MP_DONATIONS,

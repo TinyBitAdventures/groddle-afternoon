@@ -13,7 +13,7 @@
  */
 
 import { INTERROGATION_FLOOR_Y } from './interrogation-room.js?v=f621c3b9';
-import { ARCADE_COTTAGES, MODEL_STREET } from './model-home.js?v=ad04b08f';
+import { ARCADE_COTTAGES, MODEL_STREET } from './model-home.js?v=44e54204';
 import { physicsMultipliers } from './location-events.js?v=51d98b1c';
 
 export const TESTER_LAB_TSID = 'GIFTESTERSLAB01';

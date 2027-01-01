@@ -26,7 +26,7 @@ import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
 
 import { YARD_FURNITURE } from '../public/js/yard-furniture-data.js?v=ab3ef8f2';
-import { HIRES_SPRITES } from '../public/js/sprite-hires.js?v=96f7e608';
+import { HIRES_SPRITES } from '../public/js/sprite-hires.js?v=8e0d2c0c';
 import {
   OUTDOOR_STYLES,
   YARD_FIREPLACE,
@@ -53,14 +53,14 @@ import {
   snapPlacement,
   surfaceHeight,
   yardRestY,
-} from '../public/js/home-decor.js?v=62689f0d';
+} from '../public/js/home-decor.js?v=4a327967';
 import {
   FURNITURE_UPGRADES,
   applyUpgrade,
   listUpgrades,
   pieceLabel,
   upgradeVerb,
-} from '../public/js/furniture-upgrades.js?v=42aaecab';
+} from '../public/js/furniture-upgrades.js?v=c996f0ee';
 import {
   CABINET_STYLES,
   CABINET_STYLES_UPGRADES,
@@ -69,7 +69,7 @@ import {
   isOldCabinetClass,
 } from '../public/js/cabinet-styles.js?v=48f7c71c';
 import { OLD_CABINETS } from '../public/js/old-house-storage-data.js?v=fa3e6097';
-import { CABINETS, cabinetDef, normalizeContents } from '../public/js/home-storage.js?v=d3661ed9';
+import { CABINETS, cabinetDef, normalizeContents } from '../public/js/home-storage.js?v=a388d856';
 import { TREEHOUSE, TREEHOUSE_GROUND_YARD, treehouseBackGate } from '../public/js/treehouse.js?v=8ade2f1d';
 import {
   HALL_CABINET,
@@ -81,8 +81,8 @@ import {
   hallFixtureBounds,
   hallRoomDecor,
   setHallCabinetStyle,
-} from '../public/js/group-hall-social.js?v=2edc4c48';
-import { arrangeOnlyChange } from '../public/js/home-steward.js?v=751d2c75';
+} from '../public/js/group-hall-social.js?v=2e9193d9';
+import { arrangeOnlyChange } from '../public/js/home-steward.js?v=90c3798a';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { PHP, phpSkip } from './php.js';
 

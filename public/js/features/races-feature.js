@@ -32,7 +32,7 @@
 
 import { noteCurrants } from '../currants-note.js?v=413baa0a';
 import { crowdScaleX } from '../avatar-anims.js?v=6f84ecbc';
-import { playCountdownArt } from '../overlays.js?v=2689b768';
+import { playCountdownArt } from '../overlays.js?v=fdf747d6';
 import {
   RACES,
   RACE_ACHIEVEMENTS,
@@ -81,7 +81,7 @@ import {
   startDelayMessage,
   tickRace,
   racePace,
-} from '../races.js?v=060fe935';
+} from '../races.js?v=9f77d5be';
 import { platformUnder, raceCourse, RACE_COURSE_IDS } from '../race-courses.js?v=cf27faf7';
 import {
   drawCheckpointFlag,
@@ -90,18 +90,18 @@ import {
   measuredRaceView,
   tickComingPlatforms,
   renderRaceCourse,
-} from '../race-render.js?v=2a4af537';
+} from '../race-render.js?v=669e34f4';
 import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=f2b875a0';
 import { withArticle } from '../words.js?v=274023af';
 import { saveStore, savedThrough } from '../save-store.js?v=26cb01ad';
-import { runStreetTransition } from '../screen-fx.js?v=8d667a67';
+import { runStreetTransition } from '../screen-fx.js?v=d2984d00';
 import { CROWNS_STREET, CROWNS_TICKET, CROWNS_TITLE } from '../game-of-crowns.js?v=44ed32e6';
 import { HOG_HAUL_STREET_ID } from '../hog-haul.js?v=50d2e072';
-import { GROUND_RULE_TEXT } from '../ground-rules.js?v=2743a6b3';
-import { QUOIN_GRAB_SPLASH, RACE_SPLASH, splashFor } from '../game-splash.js?v=e4438981';
-import { crownsMpChallenge, startCrowns } from './crowns-feature.js?v=2ddaa8b4';
-import { startHogHaulMp } from './hog-haul-mp-feature.js?v=704b4474';
-import { textureFromUrl } from '../textures.js?v=fd83a729';
+import { GROUND_RULE_TEXT } from '../ground-rules.js?v=cbc6011f';
+import { QUOIN_GRAB_SPLASH, RACE_SPLASH, splashFor } from '../game-splash.js?v=4dd928b7';
+import { crownsMpChallenge, startCrowns } from './crowns-feature.js?v=ade2ce2e';
+import { hogHaulMpHas, startHogHaulMp } from './hog-haul-mp-feature.js?v=28ee9295';
+import { textureFromUrl } from '../textures.js?v=11bd5173';
 import { QUOIN_SHEET, QUOIN_TYPES } from '../quoins.js?v=73c94511';
 import { gainMetabolic } from '../metabolics.js?v=48f784bf';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
@@ -116,8 +116,9 @@ import {
   othersLabel,
   shardAmount,
   splitScores,
-} from '../races-mp.js?v=4531b30c';
-import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=71ae6b18';
+  ticketBack,
+} from '../races-mp.js?v=cf62a9e8';
+import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=c11b1587';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { challengeGot, withJoinedCount } from '../challenge-count.js?v=2e4746e3';
 import { raceAcceptChatLink } from '../chat-game-links.js?v=f6935cd8';
@@ -527,8 +528,9 @@ function activateTicket(classTsid, engine, opts = {}) {
   if (countItem(engine.inv, classTsid) < 1) return false;
   // Solo: a Race Ticket refunded before GO goes back to the race it rolled
   // (record.ticketRace), so a reload never rerolls it (Austin 2026-11-04).
-  // Multiplayer keeps the source's roll per activation: the server refunds
-  // only a challenge that failed (inc_games.js 2448-2450).
+  // Multiplayer keeps the source's roll per activation: the server refunds a
+  // challenge that failed (inc_games.js 2448-2450) and a race that ended
+  // before GO through no doing of yours (I1605, mpTicketBack).
   const generic = classTsid === RACE_GENERIC_TICKET;
   const raceId = ticketRaceId(classTsid) || (!isMp(engine) && record.ticketRace) || pickGenericRace(Math.random());
   if (!playable(raceId)) {
@@ -705,6 +707,8 @@ async function startRace(raceId, engine, opts = {}) {
     });
   }
   engine.save();
+  // I1605: called off while the course loaded: its card (showCalledOff) is up, and stays.
+  if (!run || !raceIsLive(run)) return true;
   showReady(engine);
   engine.pushActivity(`${race.title}: ${race.desc}`);
   publish(engine);
@@ -1232,7 +1236,7 @@ function showResult(engine, { stay = false } = {}) {
     engine.achievement(counters.lost, 1);
     engine.pushActivity(`${run.rivalName} won ${race.title}.`);
   } else if (mp?.calledOff != null) {
-    engine.pushActivity(MP_RACE_TEXT.calledOff(mp.calledOff));
+    engine.pushActivity(calledOffLine());
   } else {
     engine.pushActivity(`You left ${race.title}.`);
   }
@@ -1373,6 +1377,34 @@ function mpRefund(engine) {
   record.pendingTicket = null;
   engine.updateHud();
   engine.save();
+}
+
+/**
+ * I1605: the ticket of a race that ended before GO, back in the pack (the race_end says so, to its holder
+ * alone), once a match. Races and The Great Hog Haul both: the ticket is this feature's. The server gave
+ * the ledger one credit for it, so a ticket this page still held as spent is not given back as well.
+ */
+function mpTicketBack(engine, msg) {
+  const back = ticketBack(msg, record.ticketsBack);
+  if (!back || !isRaceTicket(back.ticket)) return false;
+  record.ticketsBack = back.done;
+  if (record.pendingTicket === back.ticket && !starting) spendPendingTicket();
+  addItem(engine.inv, back.ticket, 1);
+  engine.updateHud();
+  engine.save();
+  // The game's own card says it; a page with no such game up (a reload) says it here.
+  if (mp && msg.match === mp.match && run && raceIsLive(run)) mp.ticketBack = true;
+  else if (!hogHaulMpHas(msg.match)) {
+    const line = `${MP_RACE_TEXT.calledOff('')} ${MP_RACE_TEXT.ticketBack}`;
+    engine.pushActivity(line);
+    engine.toast(line, 3600);
+  }
+  return true;
+}
+
+/** What a called-off game's card and the activity log say. */
+function calledOffLine() {
+  return `${MP_RACE_TEXT.calledOff(mp?.calledOff || '')}${mp?.ticketBack ? ` ${MP_RACE_TEXT.ticketBack}` : ''}`;
 }
 
 /**
@@ -1722,6 +1754,7 @@ function mpAttach(engine) {
     mpNote(engine, `refused:${msg.i}:${msg.why}`);
   });
   const onRaceEnd = (msg) => {
+    mpTicketBack(engine, msg);
     // G334: a page that reloaded mid-race hears the game it left is over (races.go pending / onJoin).
     if (!mp && msg?.left && Number(msg.left.id) === mpMyId() && msg.course !== HOG_HAUL_GAME_ID) {
       const title = String(msg.title || 'the race');
@@ -1950,7 +1983,7 @@ function showCalledOff(engine) {
   const race = RACES[run.raceId];
   hud.ready.querySelector('[data-race-ready-icon]').src = `${TICKET_ICON_DIR}${race.ticket}.webp`;
   hud.ready.querySelector('[data-race-ready-kicker]').textContent = race.title;
-  hud.ready.querySelector('[data-race-ready-desc]').textContent = MP_RACE_TEXT.calledOff(mp?.calledOff || '');
+  hud.ready.querySelector('[data-race-ready-desc]').textContent = calledOffLine();
   hud.ready.querySelector('[data-race-ready-btn]').textContent = MP_RACE_TEXT.leaveGame;
   hud.ready.dataset.mode = 'leave';
   hud.ready.hidden = false;

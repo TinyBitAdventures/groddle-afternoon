@@ -20,15 +20,15 @@ import { HAS_PHP, PHP } from './php.js';
 import { Display, FakeEl, chain, fakePixi } from './fake-scene.js';
 
 import { STORE_CATALOG } from '../public/js/store-catalog.js?v=45414817';
-import { charterRows } from '../public/js/group-hall-books.js?v=6c695e74';
-import { isLampFurniture, LIGHT_TEXT, pieceLightLevel } from '../public/js/home-lights.js?v=894acd18';
-import { ARRANGE_ONLY_FIELDS, arrangeOnlyChange, arrangeOnto } from '../public/js/home-steward.js?v=751d2c75';
-import { homesFeature, rockClassFor } from '../public/js/features/homes-feature.js?v=bc2fc103';
-import { seatsFeature } from '../public/js/features/seats-feature.js?v=a2fda7f9';
-import { groupHallSocialFeature, hallSocialApi, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=dd54201b';
-import { setHallFeatures } from '../public/js/group-hall-lot.js?v=69600f67';
-import { libraryRoomDecor, libraryTsid } from '../public/js/group-hall-library.js?v=58b8bdea';
-import { TESTER_LAB_TSID, TESTER_LAB_WEIRD_ROOMS } from '../public/js/tester-lab.js?v=c52fcb43';
+import { charterRows } from '../public/js/group-hall-books.js?v=83167c6e';
+import { isLampFurniture, LIGHT_TEXT, pieceLightLevel } from '../public/js/home-lights.js?v=080f451a';
+import { ARRANGE_ONLY_FIELDS, arrangeOnlyChange, arrangeOnto } from '../public/js/home-steward.js?v=90c3798a';
+import { homesFeature, rockClassFor } from '../public/js/features/homes-feature.js?v=949d390c';
+import { seatsFeature } from '../public/js/features/seats-feature.js?v=2072b3ab';
+import { groupHallSocialFeature, hallSocialApi, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=06c1ae30';
+import { setHallFeatures } from '../public/js/group-hall-lot.js?v=12bd1d08';
+import { libraryRoomDecor, libraryTsid } from '../public/js/group-hall-library.js?v=ba75d927';
+import { TESTER_LAB_TSID, TESTER_LAB_WEIRD_ROOMS } from '../public/js/tester-lab.js?v=6200c5ef';
 import { HOME_INTERIOR_TSID, HOME_STREET_TSID } from '../public/js/homes.js?v=d576373e';
 
 const WEIRD_ROOM_TSID = TESTER_LAB_WEIRD_ROOMS[0].tsid;

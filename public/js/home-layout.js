@@ -37,7 +37,7 @@
  * site runs it through its word filter). The site writes every label itself;
  * nothing the game sends is shown as words except a Tower's filtered name.
  */
-import { HIRES_SPRITES, SPLIT_SPRITES } from './sprite-hires.js?v=96f7e608';
+import { HIRES_SPRITES, SPLIT_SPRITES } from './sprite-hires.js?v=8e0d2c0c';
 import { HIRES_ICONS } from './icon-hires.js?v=06107dec';
 import { CULTIVATION_CLASSES } from './homes-catalog.js?v=b0793a8f';
 import { TOWER_CHASSIS, TOWER_PROTO } from './home-tower.js?v=435573f9';

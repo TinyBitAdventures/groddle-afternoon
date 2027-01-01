@@ -13,7 +13,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { setMetabolicGainGate, setMetabolicLossGate } from '../public/js/metabolics.js?v=48f784bf';
 import { createInventory, useItem } from '../public/js/inventory.js?v=f2b875a0';
-import { createShrineState, donateToShrine } from '../public/js/shrines.js?v=69475054';
+import { createShrineState, donateToShrine } from '../public/js/shrines.js?v=a24efe7c';
 import { createToolConditionState, repairToolCondition, setToolRemaining } from '../public/js/tools.js?v=b7d8e78e';
 import { HERDKEEPING, capturePiggy, normalizeHusbandryPack } from '../public/js/animal-husbandry.js?v=09db64ee';
 import { KITTY_PET, createKitty, petKitty } from '../public/js/heli-kitties.js?v=741e5bfd';
@@ -25,8 +25,8 @@ import { doChore, neighbourById, normalizeNeighbourState } from '../public/js/ne
 import { runVerb } from '../public/content.js?v=6182c662';
 import { applySetFree } from '../public/js/animal-set-free.js?v=80b4607c';
 import { RESOURCE_SKILL_PACKAGES, createResourceNode, harvestResourceNode } from '../public/js/resource-nodes.js?v=4e8d0f96';
-import { room as topOfTree } from '../public/js/quest-rooms/top-of-tree.js?v=197deb67';
-import { room as esquibeth } from '../public/js/quest-rooms/esquibeth.js?v=1fa6e8de';
+import { room as topOfTree } from '../public/js/quest-rooms/top-of-tree.js?v=6392c69d';
+import { room as esquibeth } from '../public/js/quest-rooms/esquibeth.js?v=fe9704a8';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const pub = join(here, '../public');

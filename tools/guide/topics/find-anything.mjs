@@ -89,7 +89,7 @@ export default {
       h: 'Which search to use',
       p: ['This search only knows what is yours. To find something you do not have yet, there are others:'],
       list: [
-        '**Where does this come from?** The blue **i** on any item opens its card, and **Where to find it** names the nearest street. [More about the card](/guide/menus-and-items/#the-item-card)',
+        '**Where does this come from?** The little **book** on the menu of any item opens its card, and **Where to find it** names the nearest street. [More about the card](/guide/menus-and-items/#the-item-card)',
         '**Where is the nearest rock, tree or piggy?** Open the Map with `M` and click **Find**. [More about Find](/guide/the-map/#find-a-thing)',
         '**Where is the shop for this?** Click your currants at the top of the screen for the vendors near you.',
         '**Is another player selling it?** Click the item in your pack and choose **Find Sellers**. It works when you play online.',

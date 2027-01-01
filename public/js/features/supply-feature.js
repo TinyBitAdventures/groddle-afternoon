@@ -90,7 +90,7 @@ import {
   stillWaitsToStart,
 } from '../machines.js?v=ad21af71';
 import { STILL_ART_BOX, STILL_ART_CELL, stillArtFrame, stillArtState, stillSheetDef } from '../still-art.js?v=2eeb65ff';
-import { createSheetLoader } from '../sprite-sheets.js?v=fcc21d48';
+import { createSheetLoader } from '../sprite-sheets.js?v=c1e7c6b1';
 import { HERB_SEEDS, ITEM_TRANSFORMS, listTransformVerbs, runTransform, transformVerbCount } from '../item-transforms.js?v=70f9f909';
 import {
   BUREAUCRACY_ITEMS,
@@ -102,11 +102,11 @@ import {
   completePapersCheck,
 } from '../bureaucracy.js?v=669e067a';
 import { STEWARD_DOC, STEWARD_DOC_DESC, STEWARD_DOC_LABEL, STEWARD_FEE, STEWARD_TEXT, signCheck } from '../stewards-qualification.js?v=235b4e02';
-import { frameTexture, sourceFromUrl } from '../textures.js?v=fd83a729';
+import { frameTexture, sourceFromUrl } from '../textures.js?v=11bd5173';
 import { setMetalMakingMusic } from '../sound-moments.js?v=b83975f8';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
-import { standOnFeet } from '../sprite-feet.js?v=71ae6b18';
+import { standOnFeet } from '../sprite-feet.js?v=c11b1587';
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';
 
 export const SUPPLY_FEATURE_ID = 'supply';
@@ -669,7 +669,8 @@ function runMachineVerb(classTsid, verbId, engine) {
   }
   if (isMachine(classTsid) && verb === 'refuel') {
     const res = refuelMachine(inv, engine.toolState, classTsid, arg === 'all' ? { all: true } : { count: Number(arg) || 1 });
-    if (res.ok) engine.achievement?.('machines:refueled', res.cells);
+    // blockmaker.js 547: one refuel, however many Fuel Cells went in (I1609, Gas Guzzler).
+    if (res.ok) engine.achievement?.('machines:refueled', 1);
     say(engine, res.msg, res.ok);
     return true;
   }

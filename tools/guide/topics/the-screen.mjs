@@ -19,7 +19,7 @@ export default {
         marks: [
           { x: 43.4, y: 71, h: 'You', p: 'Your Glitch. Walk with `A` and `D`, or the arrow keys.' },
           { x: 60, y: 88, h: 'Something you can use', p: 'A pale blue line around a thing means you are close enough. Press `Enter`, or click it.' },
-          { x: 21.2, y: 57.5, h: 'Another player', p: 'With their name over them. Click them to say hello, give them something or add them as a buddy.' },
+          { x: 21.2, y: 57.5, h: 'Another player', p: 'With their name over them. In a crowd, point at or tap a player to see theirs. Click them to say hello, give them something or add them as a buddy.' },
           { at: '.ring.energy', edge: 'bottom', h: 'Energy', p: 'What you spend by doing things. Click it for something to eat.' },
           { at: '.ring.mood', edge: 'bottom', h: 'Mood', p: 'How happy you are. Click it for something to cheer you up.' },
           { at: '#player-menu-btn', edge: 'bottom', h: 'Level', p: 'The blue ring fills as you get nearer the next level. Click it, or press `Z`, for your player card.' },

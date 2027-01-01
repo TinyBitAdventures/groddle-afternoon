@@ -27,7 +27,7 @@
  *   run as wide as the rope.
  */
 
-import { featureHooksChanged } from './feature-host.js?v=b970334f';
+import { featureHooksChanged } from './feature-host.js?v=658580e9';
 
 /** The item class (its band, verbs and target classId). */
 export const LOT_CLASS = 'group_hall_lot_marker';

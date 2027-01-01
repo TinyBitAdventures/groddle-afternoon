@@ -400,7 +400,7 @@ function safeSides(el) {
   }
 }
 
-export function mountNotifyView(notifier, { root, setData = () => {}, logButtonHost = null, activityLog = true, kept = () => false, sideInset = () => null, sideInsetLeft = () => 0, avatarBox = () => null, region = () => null } = {}) {
+export function mountNotifyView(notifier, { root, setData = () => {}, logButtonHost = null, activityLog = true, kept = () => false, sideInset = () => null, sideInsetLeft = () => 0, avatarBox = () => null, region = () => null, safeTop = () => 0 } = {}) {
   if (typeof document === 'undefined' || !root) return null;
   const stack = document.createElement('div');
   stack.id = STACK_ID;
@@ -553,7 +553,8 @@ export function mountNotifyView(notifier, { root, setData = () => {}, logButtonH
     const pack = relRect(document.getElementById('pack-bar'), rr);
     const floor = Math.min(dock ? dock.top : Infinity, pack ? pack.top : Infinity, rr.height);
     zones = {
-      top: plate ? plate.bottom + 6 : 10,
+      // No street name over them (the large Social): under an iPad's clock (#2299).
+      top: plate ? plate.bottom + 6 : 10 + Math.max(0, Math.round(safeTop() - rr.top)),
       banner,
       blockers,
       maxBottom: Math.min(floor - 8, rr.height * 0.62),

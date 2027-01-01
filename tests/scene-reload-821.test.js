@@ -22,19 +22,19 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
 import { sceneLocationRecord, sceneWayBack } from '../public/js/scene-reload.js?v=0ee7081b';
-import { visitReloadPlan, visitSceneTsid } from '../public/js/neighbours-mp.js?v=173e8813';
-import { FEATURES } from '../public/js/features/index.js?v=67427669';
-import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
-import { neighboursMpFeature } from '../public/js/features/neighbours-mp-feature.js?v=b8f4dbad';
-import { purpleJourneyFeature, VOYAGE_SCENE } from '../public/js/features/purple-journey-feature.js?v=efddd67a';
+import { visitReloadPlan, visitSceneTsid } from '../public/js/neighbours-mp.js?v=666848e3';
+import { FEATURES } from '../public/js/features/index.js?v=9d0211b1';
+import { createFeatureHost } from '../public/js/feature-host.js?v=658580e9';
+import { neighboursMpFeature } from '../public/js/features/neighbours-mp-feature.js?v=e571972b';
+import { purpleJourneyFeature, VOYAGE_SCENE } from '../public/js/features/purple-journey-feature.js?v=abeb5ce9';
 import { neighbourSceneTsid, NEIGHBOURS } from '../public/js/neighbours.js?v=78497bbd';
 import { questSceneTsid } from '../public/js/quest-instance.js?v=93e005e8';
 import { sceneTsid as puzzleSceneTsid } from '../public/js/puzzle-scenes.js?v=306892eb';
 import { SCENE_TSIDS as NEWXP_SCENES } from '../public/js/newxp.js?v=b19ee811';
-import { raceSceneTsid, RACES } from '../public/js/races.js?v=060fe935';
-import { HALL_DOORS, hallSceneTsid } from '../public/js/features/bureaucratic-halls-feature.js?v=719466a8';
-import { hallRoomTsid as hallClubTsid } from '../public/js/group-hall-social.js?v=2edc4c48';
-import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=22ed396c';
+import { raceSceneTsid, RACES } from '../public/js/races.js?v=9f77d5be';
+import { HALL_DOORS, hallSceneTsid } from '../public/js/features/bureaucratic-halls-feature.js?v=c4cc5596';
+import { hallRoomTsid as hallClubTsid } from '../public/js/group-hall-social.js?v=2e9193d9';
+import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=e3313d1f';
 import { JOURNEY_BUFF, PURPLED_OUT_BUFF } from '../public/js/purple-journey.js?v=5e078ed8';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 

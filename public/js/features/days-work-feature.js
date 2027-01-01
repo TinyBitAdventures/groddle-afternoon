@@ -17,9 +17,9 @@
  *   add &questdate=2027-01-12 while the schedule holds it back, and &icondemo=1 for an Icon and the level.
  * Canvas data: daysWork ("offer-open", "active:<steps done today>", "done", or "").
  */
-import { acceptOffer } from '../quest-offers.js?v=86ea986d';
-import { getQuestCatalog } from '../content-catalogs.js?v=77ef8470';
-import { parseQuestConversation } from '../quests.js?v=cae63d9c';
+import { acceptOffer } from '../quest-offers.js?v=438a1411';
+import { getQuestCatalog } from '../content-catalogs.js?v=437f0451';
+import { parseQuestConversation } from '../quests.js?v=059b8f90';
 import { qaHandlesAllowed } from '../qa-gate.js?v=49b01be4';
 import { GENTLE_ISLAND_TSIDS, isNewxpSceneTsid } from '../newxp.js?v=b19ee811';
 import { getGameDayKey, msUntilNewDay } from '../game-day.js?v=fbd5cf0d';

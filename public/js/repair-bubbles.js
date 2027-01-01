@@ -7,7 +7,7 @@
  * homes-feature puts them over your own yard; home-street-mp-feature over a friend's, for the repairs the
  * site says this visitor may help with (HomeStreet.php restores), so nobody is asked to one they can't do.
  */
-import { createJobIndicator, jobIndicatorView } from './job-indicator.js?v=2e3a3f90';
+import { createJobIndicator, jobIndicatorView } from './job-indicator.js?v=eb621a81';
 
 /** From a thing's top to the bubble's pointer, and between two bubbles one over the other. */
 export const REPAIR_BUBBLE = Object.freeze({ lift: 8, gap: 6, readMs: 250 });

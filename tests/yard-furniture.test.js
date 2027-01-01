@@ -26,11 +26,11 @@ import {
 import {
   fitYardPieces, furnitureDef, furnitureSize, listPlaceable, moveFurniture, normalizeHomeDecorState, pickUpFurniture, placeFurniture,
   snapPlacement, yardAround, yardRestY,
-} from '../public/js/home-decor.js?v=62689f0d';
+} from '../public/js/home-decor.js?v=4a327967';
 import { FURNITURE_UPGRADES } from '../public/js/furniture-upgrades-data.js?v=73f8e49c';
-import { isStorageClass } from '../public/js/home-storage.js?v=d3661ed9';
-import { isTrophyCaseClass } from '../public/js/old-house-storage.js?v=6b1142ab';
-import { lightFor } from '../public/js/home-night.js?v=3b95c056';
+import { isStorageClass } from '../public/js/home-storage.js?v=a388d856';
+import { isTrophyCaseClass } from '../public/js/old-house-storage.js?v=220823ed';
+import { lightFor } from '../public/js/home-night.js?v=9f1e9808';
 
 const ROOT = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');

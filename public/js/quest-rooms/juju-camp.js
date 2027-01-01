@@ -45,14 +45,14 @@
  * twenty clue streets are the archived streets with their `juju_dig` boxes.
  */
 
-import { anchorBottomCentre } from '../sprite-feet.js?v=71ae6b18';
-import { onLoaded, textureFromUrl } from '../textures.js?v=fd83a729';
+import { anchorBottomCentre } from '../sprite-feet.js?v=c11b1587';
+import { onLoaded, textureFromUrl } from '../textures.js?v=11bd5173';
 import { loseMood } from '../metabolics.js?v=48f784bf';
 import { JUJU_CAMP_FILES } from '../juju-camp-art.js?v=4aa81c05';
 import { roomMemoryKey } from '../quest-instance.js?v=93e005e8';
 import { copyTags, setCopyTag } from '../tools.js?v=b7d8e78e';
 import { measuredView } from '../measured-room.js?v=7f9b2b6e';
-import { colourFilter } from '../street-render.js?v=1a041418';
+import { colourFilter } from '../street-render.js?v=921c27c3';
 import { LAYOUT as CAMP_ART } from './juju-hideout-art.js?v=a7b1c5ae';
 
 const Q1 = 'help_juju_bandits';

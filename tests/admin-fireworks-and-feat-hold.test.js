@@ -6,7 +6,7 @@ import { pathToFileURL } from 'node:url';
 import { HAS_SITE, SITE_DIR, sitePath, skipWithoutSite } from '../tools/repos.mjs?v=00000000';
 import { HAS_PHP, PHP } from './php.js?v=00000000';
 import { FIREWORKS_TEXT, parseFireworks, planFireworks, runFireworksCommand } from '../public/js/admin-fireworks.js?v=a77df997';
-import { newUrFeature, triggerAdminFireworks } from '../public/js/features/new-ur-feature.js?v=e7f31912';
+import { newUrFeature, triggerAdminFireworks } from '../public/js/features/new-ur-feature.js?v=426fa2b9';
 
 const skipPhp = skipWithoutSite || (!HAS_PHP && 'needs the php CLI');
 
@@ -18,6 +18,19 @@ function php(body, input = {}) {
     ${body}`;
   return JSON.parse(String(execFileSync(PHP, ['-r', code], { input: JSON.stringify(input) })));
 }
+
+describe('AdminFireworks names the street it fires on (W557)', () => {
+  it('reads the label from the built game, and is null for a street it does not have', { skip: skipPhp }, () => {
+    const out = php(`
+      require ${JSON.stringify(SITE_DIR)} . '/src/StaticRoot.php';
+      require ${JSON.stringify(SITE_DIR)} . '/src/TeleportPlace.php';
+      echo json_encode([AdminFireworks::labelIn($in['dir'], 'GM5NOWMODEL0001'), AdminFireworks::labelIn($in['dir'], 'nope_123')]);`, { dir: new URL('../public', import.meta.url).pathname });
+    const index = JSON.parse(readFileSync(new URL('../public/assets/streets/index.json', import.meta.url), 'utf8'));
+    assert.deepEqual(out, [index.streets.GM5NOWMODEL0001.label, null]);
+    // The one lookup the page uses, through the folder StaticRoot really has.
+    assert.match(readFileSync(sitePath('src/AdminFireworks.php'), 'utf8'), /self::labelIn\(StaticRoot::fromSite\(\$this->minn\)->dir, /);
+  });
+});
 
 describe('admin /fireworks chat command (js/admin-fireworks.js)', () => {
   it('parses /fireworks and plans street vs all scopes', () => {

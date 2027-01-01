@@ -21,7 +21,7 @@
  */
 
 import { ITEM_CATALOG } from '../inventory.js?v=f2b875a0';
-import { namedPlace } from '../named-place.js?v=474630cf';
+import { namedPlace } from '../named-place.js?v=717b83f1';
 import { STREET_INDEX } from '../street-loader.js?v=59ab0eb2';
 import {
   GAME_LINK_TEXT,
@@ -186,7 +186,7 @@ export const chatGameLinksFeature = {
   /** The pack card's "Create link for chat" (GetInfoDialog.as 166-180). */
   packVerbs(classTsid) {
     if (!chatLinkForItem(classTsid)) return [];
-    return [{ id: VERB_ID, label: GAME_LINK_TEXT.itemVerb, tooltip: GAME_LINK_TEXT.itemTip, enabled: true, reason: '' }];
+    return [{ id: VERB_ID, sortGroup: 'look', label: GAME_LINK_TEXT.itemVerb, tooltip: GAME_LINK_TEXT.itemTip, enabled: true, reason: '' }];
   },
 
   runPackVerb(classTsid, verbId, engine) {

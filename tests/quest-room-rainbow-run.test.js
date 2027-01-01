@@ -10,9 +10,9 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import * as kit from '../public/js/quest-rooms/kit.js?v=3a6ed493';
-import { COINS_NEEDED, RUN_MS, WIN_CARD_MS, rainbowCoins, rainbowPlatforms, room } from '../public/js/quest-rooms/rainbow-run.js?v=2a66be15';
-import { COIN_UP, H, LADDERS, LINES, SOURCE_COINS, SPAWN, W, lineY, rainbowLadders } from '../public/js/quest-rooms/rainbow-run-scene.js?v=cc22f783';
+import * as kit from '../public/js/quest-rooms/kit.js?v=0d14570e';
+import { COINS_NEEDED, RUN_MS, WIN_CARD_MS, rainbowCoins, rainbowPlatforms, room } from '../public/js/quest-rooms/rainbow-run.js?v=2123275f';
+import { COIN_UP, H, LADDERS, LINES, SOURCE_COINS, SPAWN, W, lineY, rainbowLadders } from '../public/js/quest-rooms/rainbow-run-scene.js?v=86bdf2f5';
 import { LAYOUT } from '../public/js/quest-rooms/rainbow-run-layout.js?v=750848bd';
 
 const SPIKE = join(dirname(fileURLToPath(import.meta.url)), '..');

@@ -39,6 +39,8 @@
  * are saved.
  */
 
+import { ticketsBackList } from './races-mp.js?v=cf62a9e8';
+
 export const RACE_TICKET_PRICE = 60;
 export const RACE_TICKET_STACK = 5;
 export const RACE_START_DELAY_MS = 5_000;
@@ -352,6 +354,7 @@ export function normalizeRaceRecord(seed = {}) {
   const pendingSeed = seed?.pendingTicket;
   const pending = typeof pendingSeed === 'string' ? pendingSeed : pendingSeed?.ticket;
   const rolled = seed?.ticketRace ?? pendingSeed?.raceId;
+  const ticketsBack = ticketsBackList(seed?.ticketsBack);
   return {
     wins: cleanCounts(seed?.wins),
     losses: cleanCounts(seed?.losses),
@@ -363,6 +366,8 @@ export function normalizeRaceRecord(seed = {}) {
     // refunded before GO goes back to this race instead of rolling again
     // (Austin 2026-11-04), cleared once a Race Ticket is spent on it.
     ticketRace: GENERIC_RACE_IDS.includes(rolled) ? rolled : null,
+    // I1605: online matches whose ticket came back (races-mp.js ticketBack); only once there is one.
+    ...(ticketsBack.length ? { ticketsBack } : {}),
   };
 }
 

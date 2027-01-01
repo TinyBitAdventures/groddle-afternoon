@@ -45,10 +45,10 @@ import {
   itemVerbsFor,
   runItemVerb,
 } from '../item-verbs.js?v=d503a7dd';
-import { homesFeature } from './homes-feature.js?v=bc2fc103';
+import { homesFeature } from './homes-feature.js?v=949d390c';
 import { CROWNS_STREET } from '../game-of-crowns.js?v=44ed32e6';
 import { HOG_HAUL_STREET_ID } from '../hog-haul.js?v=50d2e072';
-import { isRaceSceneTsid } from '../races.js?v=060fe935';
+import { isRaceSceneTsid } from '../races.js?v=9f77d5be';
 import { WINTER_HAVEN_STREET_ID, WINTER_WALK_STREET_ID } from '../winter-walk.js?v=42d94f39';
 import { ROOK_WOODS_STREET_ID } from '../rook-woods.js?v=99868541';
 import { questSceneTsid } from '../quest-instance.js?v=93e005e8';

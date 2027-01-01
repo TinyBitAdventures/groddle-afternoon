@@ -10,8 +10,8 @@
 import assert from 'node:assert/strict';
 import { after, describe, it } from 'node:test';
 
-import { createFeatureHost, featureHooksChanged } from '../public/js/feature-host.js?v=b970334f';
-import { hallFeatures, hallGatedFeature, setHallFeatures } from '../public/js/group-hall-lot.js?v=69600f67';
+import { createFeatureHost, featureHooksChanged } from '../public/js/feature-host.js?v=658580e9';
+import { hallFeatures, hallGatedFeature, setHallFeatures } from '../public/js/group-hall-lot.js?v=12bd1d08';
 
 const startedOn = hallFeatures();
 after(() => setHallFeatures(startedOn));

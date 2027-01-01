@@ -21,10 +21,10 @@
 import { describe, it, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
+import { createFeatureHost } from '../public/js/feature-host.js?v=658580e9';
 import { startParty, PARTY_SPACES } from '../public/js/party-spaces.js?v=d3bbc51d';
-import { partySpacesFeature } from '../public/js/features/party-spaces-feature.js?v=5ba1e0e3';
-import { animalMoodFeature, animalPlaceIsDepressing } from '../public/js/features/animal-mood-feature.js?v=036478b3';
+import { partySpacesFeature } from '../public/js/features/party-spaces-feature.js?v=7fc5ddf1';
+import { animalMoodFeature, animalPlaceIsDepressing } from '../public/js/features/animal-mood-feature.js?v=123dbb55';
 import { createAnimalState } from '../public/js/animals.js?v=98f72734';
 
 const MOON = PARTY_SPACES.moon.streetTsid;

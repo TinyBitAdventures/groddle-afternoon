@@ -419,7 +419,7 @@ export function likeSharedStack(stacks, street, drop = {}, row = null) {
   if (!isFloorPlace(street) || drop.words || drop.float === true || !row) return null;
   const limit = pileMaxOf(drop.c);
   if (limit < 2) return null;
-  const like = (s) => s && s.classTsid === drop.c && s.r == null && s.t == null && s.float !== true && s.count < limit && Number(s.by?.id) === Number(drop.by);
+  const like = (s) => s && s.classTsid === drop.c && s.r == null && s.t == null && s.float !== true && s.open !== true && s.count < limit && Number(s.by?.id) === Number(drop.by);
   const list = Array.isArray(stacks) ? stacks : [...(stacks?.values?.() || [])];
   if (drop.into) return like(list.find((s) => s.id === drop.into)) ? list.find((s) => s.id === drop.into) : null;
   if (drop.merge === false) return null;
@@ -454,6 +454,7 @@ function finite(v, d = 0) {
  * has the last word: a stack its dropper has once left stays anyone's, which only it knows.
  */
 export function dropLockedNow(stack, me, at) {
+  if (stack?.open === true) return false; // I1613: the owner said guests may take it
   const by = Number(stack?.by?.id) || 0;
   if (!by || by === Number(me) || !at) return false;
   return Math.abs(finite(stack.x) - finite(at.x)) < DROP_LOCK_RADIUS && Math.abs(finite(stack.y) - finite(at.y)) <= DROP_LOCK_HEIGHT;
@@ -481,6 +482,8 @@ export function normalizeGroundStack(raw, street = '', me = 0) {
   };
   if (raw.r != null && Number.isFinite(Number(raw.r))) out.r = Math.max(0, Math.floor(Number(raw.r)));
   if (raw.float === true) out.float = true;
+  // I1613: a thing on the owner's table, open to guests (drops.go "Guests may take this").
+  if (raw.open === true) out.open = true;
   // One copy's own words (a named Cubimal on the ground shows its name: game.js reads tags[0]).
   // #891: a note's words as the server sends them (t), and as its copy keeps them (tags: the note views).
   if (classTsid === NOTE_CLASS) {
@@ -533,7 +536,7 @@ export function groundFrom(msg, me = 0) {
   const street = String(msg?.street || '');
   const list = Array.isArray(msg?.stacks) ? msg.stacks : [];
   // #891: notes: true, the server carries a note's words (drops_notes.go).
-  return { street, stacks: list.map((s) => normalizeGroundStack(s, street, me)).filter(Boolean), notes: msg?.notes === true, presents: msg?.presents === true };
+  return { street, stacks: list.map((s) => normalizeGroundStack(s, street, me)).filter(Boolean), notes: msg?.notes === true, presents: msg?.presents === true, open: msg?.open === true };
 }
 
 /** An item the server or the site says moved ({ c, n, r? }); null when it is not one. */

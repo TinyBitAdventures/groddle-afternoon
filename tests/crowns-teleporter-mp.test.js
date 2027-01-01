@@ -22,9 +22,9 @@ import {
   normalizeCrownsMatch,
   normalizeCrownsPaid,
   normalizeCrownsPaidBack,
-} from '../public/js/crowns-mp.js?v=ab077bca';
-import { crownsFeature, crownsMpTeleport } from '../public/js/features/crowns-feature.js?v=2ddaa8b4';
-import { GAME_TELEPORTER_PRICE, GAME_TELEPORTER_STREET, GAME_TELEPORTER_TEXT } from '../public/js/features/game-teleporter-feature.js?v=ee7e88ef';
+} from '../public/js/crowns-mp.js?v=279398cf';
+import { crownsFeature, crownsMpTeleport } from '../public/js/features/crowns-feature.js?v=ade2ce2e';
+import { GAME_TELEPORTER_PRICE, GAME_TELEPORTER_STREET, GAME_TELEPORTER_TEXT } from '../public/js/features/game-teleporter-feature.js?v=e4dded42';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath, sitePath, skipWithoutServer } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 

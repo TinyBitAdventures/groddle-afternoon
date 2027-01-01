@@ -19,7 +19,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { __newxpTest, newxpFeature } from '../public/js/features/newxp-feature.js?v=f8970eb0';
+import { __newxpTest, newxpFeature } from '../public/js/features/newxp-feature.js?v=ffeb9636';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const featureSrc = readFileSync(join(root, 'public/js/features/newxp-feature.js'), 'utf8');

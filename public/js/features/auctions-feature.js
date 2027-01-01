@@ -54,7 +54,7 @@
  * window.groddleAuctions in multiplayer.
  */
 
-import { isPlainKey } from '../client-hotkeys.js?v=28aa8023';
+import { isPlainKey } from '../client-hotkeys.js?v=06da6560';
 import { noteCurrants } from '../currants-note.js?v=413baa0a';
 import { itemName } from '../item-names.js?v=02574403';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
@@ -105,7 +105,7 @@ import { receiptCopy } from '../player-mail.js?v=98f9fcf9';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { GROUND_NOTE_TEXT } from '../ground-notes.js?v=ecf380c9';
 import { openReportView } from '../note-view.js?v=2c43f4c5';
-import { readNoteWords } from './street-furniture-feature.js?v=6699bd21';
+import { readNoteWords } from './street-furniture-feature.js?v=7169d5fc';
 import { createSocialWindow, swBtn, swChip, swEl, swEmpty, swRow, swSearch, swSection, swSeg } from '../ui/social-window.js?v=71429057';
 import { copyIcon } from '../books.js?v=fba540f4';
 
@@ -1277,12 +1277,12 @@ export const auctionsFeature = {
     const c = String(classTsid || '');
     // #849: nothing for a class the Auction House will not list (Item.as 145-149 is_auctionable).
     if (!auctionable(c, session.table)) return null;
-    const out = [{ id: 'auctions_find', label: T.find, enabled: true, reason: '', tooltip: T.findTip }];
+    const out = [{ id: 'auctions_find', sortGroup: 'look', label: T.find, enabled: true, reason: '', tooltip: T.findTip }];
     const copy = Number.isInteger(opts?.copy) ? opts.copy : null;
     const kept = copy != null ? keptWhy(c, { copy }) : '';
     const can = !kept && session.sellables().some((s) => s.c === c);
     // #362: the table lists this class, so a stack in the pack the site cannot sell yet is waiting to be counted.
-    out.push({ id: 'auctions_sell', label: T.sell, enabled: can, reason: kept || (can ? '' : T.notCounted), tooltip: T.sellTip });
+    out.push({ id: 'auctions_sell', sortGroup: 'look', label: T.sell, enabled: can, reason: kept || (can ? '' : T.notCounted), tooltip: T.sellTip });
     return out;
   },
 

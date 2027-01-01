@@ -33,16 +33,16 @@
  * upgrades, who stocks the shop (the decorators) and the open house.
  */
 
-import { HALL_STREET_JOBS, hallStreetJob } from './group-hall-street.js?v=22ed396c';
-import { HALL_ROOM_DOOR_ID, hallRoomJob as machineRoomJob } from './group-hall-room.js?v=bd836a40';
-import { OPEN_HALL_STREETS } from './group-hall-lot.js?v=69600f67';
+import { HALL_STREET_JOBS, hallStreetJob } from './group-hall-street.js?v=e3313d1f';
+import { HALL_ROOM_DOOR_ID, hallRoomJob as machineRoomJob } from './group-hall-room.js?v=455924f5';
+import { OPEN_HALL_STREETS } from './group-hall-lot.js?v=12bd1d08';
 import { HALL_FURNITURE_KIT, LIBRARY_KIT } from './group-hall-furniture.js?v=c772d853';
-import { hallSavedStorage, libraryRowClearX } from './group-hall-library.js?v=58b8bdea';
+import { hallSavedStorage, libraryRowClearX } from './group-hall-library.js?v=ba75d927';
 import { HALL_END_DOOR_SPEC, hallEndDoorAt, hallEndWalls } from './group-hall-style.js?v=d0fdbcb9';
-import { INTERIOR, PLAT_DEPTH, createHomeDecorState, furnitureDef, furnitureDrawsInFront, furnitureSize, interiorWidth, moveFurniture, placeFurniture, placedItem, placementSpan, renderOrder, restY, snapPlacement, pieceArt } from './home-decor.js?v=62689f0d';
-import { applyUpgrade, cleanHistory, cleanUpgradeId } from './furniture-upgrades.js?v=42aaecab';
+import { INTERIOR, PLAT_DEPTH, createHomeDecorState, furnitureDef, furnitureDrawsInFront, furnitureSize, interiorWidth, moveFurniture, placeFurniture, placedItem, placementSpan, renderOrder, restY, snapPlacement, pieceArt } from './home-decor.js?v=4a327967';
+import { applyUpgrade, cleanHistory, cleanUpgradeId } from './furniture-upgrades.js?v=c996f0ee';
 import { HOUSE_RADIO_ART } from './house-radio.js?v=38b3635f';
-import { footOf } from './sprite-feet.js?v=71ae6b18';
+import { footOf } from './sprite-feet.js?v=c11b1587';
 import { NO_VENDOR_ITEMS } from './store-catalog.js?v=45414817';
 import { TOOL_CONDITION_CATALOG, keepsOnlyLook, plainCopies, toolCopies } from './tools.js?v=b7d8e78e';
 import { freeOf, freeVerb } from './hall-free-box.js?v=9a795c32';

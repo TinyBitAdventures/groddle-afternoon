@@ -21,13 +21,13 @@ import {
   KEY_RING_FEATURE_ID, KEY_RING_TEXT as T, badgeRow, cleanKeyRingSave, doorKeyRows, friendKeyLook, heldLine, keyDoorRows,
   keyRingChoice, keyRingEnabled, paperRows, setKeyRingChoice, ticketRows,
 } from '../key-ring.js?v=83353557';
-import { placeDoorControl } from '../neighbours-mp.js?v=173e8813';
+import { placeDoorControl } from '../neighbours-mp.js?v=666848e3';
 import { byHome, holdsHome, homeKind, homeName, keyPlace, namedHome, receivedName, yourHome } from '../home-keys.js?v=e47d687d';
 import { HOME_NAMES_TEXT } from '../home-names.js?v=71835cad';
 import { PENCIL_SVG } from './home-names-feature.js?v=f3d83a79';
 import { PARADISE_TICKET_EAT, isParadiseTicket } from '../paradise-flight.js?v=9914c8c6';
 import { markOff } from '../ui/why-off.js?v=98613a13';
-import { ticketPlayers, ticketPlayersLabel, ticketPlayersLine } from '../races.js?v=060fe935';
+import { ticketPlayers, ticketPlayersLabel, ticketPlayersLine } from '../races.js?v=9f77d5be';
 
 /** How often the button and an open window look at the pack again. */
 const LOOK_MS = 400;

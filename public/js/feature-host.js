@@ -41,7 +41,8 @@
  *                                         //    friction_air, max wins), jetpack (any true)
  *   packVerbs(classTsid, engine, opts)    // -> [{ id, label, enabled, reason, tooltip, primary, first }]
  *                                         //    extra buttons on that item's pack popover (first: the
- *                                         //    default verb, listed before every feature's rows);
+ *                                         //    default verb, listed before every feature's rows;
+ *                                         //    sortVerb, sortOn, sortGroup: js/pack-verb-order.js);
  *                                         //    opts.copy: which of the class's copies the menu is
  *                                         //    about (js/tools.js, its place in pack order), or null
  *   runPackVerb(classTsid, verbId, engine, opts) // -> true when handled (opts as packVerbs)

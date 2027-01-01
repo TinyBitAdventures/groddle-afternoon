@@ -90,8 +90,9 @@ import { homeRoomKey, homeRoomNo, readRoomStreet, readRoomVisit } from '../home-
 import { stackUnits } from '../whole-stack.js?v=504c2e5e';
 import { pileMaxOf } from '../world-items.js?v=db0b7e34';
 import { PLAY_HERE_STATES, createOnlineRequests, offlineLine, sharedOffline, shiftAnswerWaitMs } from '../online-request.js?v=5fa7a635';
-import { DROP_OP, DROP_QUEUE_MAX, DROP_TEXT, atticPickupRule, bucketTake, dropEffect, dropLockedNow, dropRefusalText, eatenStack, groundFrom, homeFloorOf, homePlaceOf, isFloorPlace, isHallClubStreet, isOwnerOnlyStack, isPublicStreet, likeSharedStack, normalizeGroundStack, normalizeItem, normalizeMine, pickupAsk, pigAnimalKey, shareReason, stackAt, stackLeft, towerHintDue, ledgerFloorOf, strandedRooms } from '../drops-mp.js?v=39c490bc';
-import { greyPickup, rarePickupRule } from '../ground-rules.js?v=2743a6b3';
+import { DROP_OP, DROP_QUEUE_MAX, DROP_TEXT, atticPickupRule, bucketTake, dropEffect, dropLockedNow, dropRefusalText, eatenStack, groundFrom, homeFloorOf, homePlaceOf, isFloorPlace, isHallClubStreet, isOwnerOnlyStack, isPublicStreet, likeSharedStack, normalizeGroundStack, normalizeItem, normalizeMine, pickupAsk, pigAnimalKey, shareReason, stackAt, stackLeft, towerHintDue, ledgerFloorOf, strandedRooms } from '../drops-mp.js?v=08f86f56';
+import { greyPickup, rarePickupRule } from '../ground-rules.js?v=cbc6011f';
+import { GUESTS_TEXT, GUESTS_VERB, guestsMayTakeRow, withGuestsRow } from '../guests-may-take.js?v=96b25632';
 import { TREEHOUSE_STORE_TEXT, inTreehouseStore } from '../treehouse-store.js?v=f6203f08';
 
 export const DROPS_MP_FEATURE_ID = 'drops-mp';
@@ -174,6 +175,7 @@ function createSession(engine, client) {
   let notesShared = false;
   /** A wrapped Gift Box goes down for everyone here (ground_state "presents"). */
   let presentsShared = false;
+  let openShared = false; // I1613: this server keeps what the owner lets guests take off a table
   /** #891: the Write on the server is weighing: { id, at }. */
   let writing = null;
   /** #1023: the Sno Cone Bemoan the server is weighing: { id, at }. */
@@ -385,7 +387,7 @@ function createSession(engine, client) {
   /** The stack drawn for a drop shown, on its own. */
   function shownOwn(q, n) {
     const by = me();
-    return { id: q.id, streetTsid: q.street, classTsid: q.c, count: n, x: q.sx, y: q.y, droppedAt: q.at, shared: true, pending: true, ...(q.float === true ? { float: true } : {}), by, subtitle: `${DROP_TEXT.by(by.name || 'you')} · ${n} in this pile` };
+    return { id: q.id, streetTsid: q.street, classTsid: q.c, count: n, x: q.sx, y: q.y, droppedAt: q.at, shared: true, pending: true, ...(q.float === true ? { float: true } : {}), ...(q.open === true ? { open: true } : {}), by, subtitle: `${DROP_TEXT.by(by.name || 'you')} · ${n} in this pile` };
   }
 
   /**
@@ -586,7 +588,8 @@ function createSession(engine, client) {
     if (!res?.ok) return false;
     if (!sounded) engine.playSound?.('ITEM_DROP', { volume: 0.45 });
     engine.save?.();
-    tell(DROP_TEXT.claimed(it.n, it.n === 1 ? itemLabel(it.c) : itemLabel(it.c, it.n)));
+    const what = it.n === 1 ? itemLabel(it.c) : itemLabel(it.c, it.n);
+    tell(claim.closing ? GUESTS_TEXT.off(what) : DROP_TEXT.claimed(it.n, what));
     engine.query?.('homeStackClaimed', res.id, engine);
     return true;
   }
@@ -595,7 +598,7 @@ function createSession(engine, client) {
    * One settled op: true when it was applied now (`copy`: the tool chosen for a drop; `claim`: where
    * Decoration Mode sets a stack taken whole, R50; when it can't go there it comes to the pack).
    */
-  function apply(op, side, item, at = null, copy = null, claim = null, { sounded = false, bot = null, bag = '', why = '' } = {}) {
+  function apply(op, side, item, at = null, copy = null, claim = null, { sounded = false, bot = null, bag = '', why = '', open = false } = {}) {
     if (!op || engine.query?.('ledgerReceipt', op, engine) !== true) return false;
     if (side === 'took' && claim && setDownClaim(claim, item, sounded)) return true;
     // G1316: the Crafty Bot's take goes into its job (and is saved there); one it stopped waiting for, to the pack.
@@ -647,7 +650,7 @@ function createSession(engine, client) {
       const held = countItem(inv, NOTE_CLASS);
       if (held > 0) setCopyTag(engine.toolState, NOTE_CLASS, held - 1, noteCopyWords(item.t, me().id));
     }
-    if (at && Number.isFinite(at.x)) {
+    if (at && Number.isFinite(at.x) && !open) {
       const it = item.n === 1 ? itemLabel(item.c) : itemLabel(item.c, item.n);
       engine.floatText?.(at.x, at.y - 55, `${side === 'dropped' ? '−' : '+'}${item.n} ${it}`, side === 'dropped' ? 0xf2c879 : 0x7dcea0);
     }
@@ -655,7 +658,8 @@ function createSession(engine, client) {
     if (!sounded) engine.playSound?.(fx.sound, { volume: 0.6 });
     engine.refreshPack?.();
     engine.save?.();
-    tell(fx.line);
+    // I1613: an opened thing went nowhere: say what changed, not that it was dropped.
+    tell(open ? GUESTS_TEXT.on(item.n === 1 ? itemLabel(item.c) : itemLabel(item.c, item.n)) : fx.line);
     return true;
   }
 
@@ -737,6 +741,7 @@ function createSession(engine, client) {
     const g = groundFrom(msg, me().id);
     if (g.notes) notesShared = true;
     presentsShared = g.presents;
+    openShared = g.open;
     if (street && street !== g.street) rememberFloor();
     street = g.street;
     seenFloors.delete(street);
@@ -842,8 +847,12 @@ function createSession(engine, client) {
     const q = d?.pend || null;
     if (msg.status !== 'settled') {
       endPending(q, { quiet: true });
-      // The server would not share it: as in solo, the drop is the player's own.
-      if (d && ['type', 'off', 'private'].includes(String(msg.why))) dropOwn(d);
+      // I1613: an opened thing goes back on its table, unless no answer came from the site (`off` with the op
+      // it was weighing): that may still have gone through, so it waits in the pack for the site's list (sync).
+      if (d?.home) {
+        if (!(String(msg.why) === 'off' && msg.op)) backHome(d);
+        tell(dropRefusalText(msg, client.street || street, { n: d.n, one: itemLabel(d.c), many: itemLabel(d.c, 2) }));
+      } else if (d && ['type', 'off', 'private'].includes(String(msg.why))) dropOwn(d);
       // #691: "waiting" (past today's limit) keeps it in the pack like any refusal, with words that say why.
       else tell(dropRefusalText(msg, client.street || street, d ? { n: d.n, one: itemLabel(d.c), many: itemLabel(d.c, 2) } : null));
       // A full place stays full for the drops behind it: they stay in the pack.
@@ -873,8 +882,10 @@ function createSession(engine, client) {
     }
     const it = normalizeItem(msg.item);
     const joined = msg.into ? stacks.get(String(msg.into)) : null;
-    apply(String(msg.op || ''), 'dropped', it ? { c: it.c, n: it.n } : s ? { c: s.classTsid, n: s.count } : d ? { c: d.c, n: d.n } : null, shown(s || joined), d?.copy ?? null, null, { sounded: Boolean(q), bag: q?.bag || d?.bag || '' });
-    towerHint();
+    apply(String(msg.op || ''), 'dropped', it ? { c: it.c, n: it.n } : s ? { c: s.classTsid, n: s.count } : d ? { c: d.c, n: d.n } : null, shown(s || joined), d?.copy ?? null, null, { sounded: Boolean(q), bag: q?.bag || d?.bag || '', open: Boolean(d?.home) });
+    // Still decorating, it stays the one selected, its switch on.
+    if (d?.home && s) engine.query?.('homeStackClaimed', s.id, engine);
+    if (!d?.home) towerHint();
     pendingChanged();
     pump();
   });
@@ -971,6 +982,7 @@ function createSession(engine, client) {
     } else {
       // Off the server: its stacks are not drawn, and an answer under way comes back through the site's list.
       // The drops still waiting stay in the pack.
+      if (dropping && !dropping.sent) backHome(dropping); // I1613: never sent, so back on its table
       dropping = null;
       // #1086: a late drop's answer comes through the site's list too (its bag goes back to the pack below).
       lateDrops.clear();
@@ -1189,7 +1201,7 @@ function createSession(engine, client) {
    * sent while another is being weighed waits its turn (the server weighs one at a time and answered
    * "Wait a moment"); each goes when the last is answered and the server's rate allows.
    */
-  function drop({ classTsid, count, x, y, copy = null, into = null, merge = true, bag = '', float = false }) {
+  function drop({ classTsid, count, x, y, copy = null, into = null, merge = true, bag = '', float = false, open = false, home = null }) {
     const p = here();
     const c = String(classTsid || '');
     // In a friend's room it is shared or it stays in the pack, whatever is not ready yet.
@@ -1234,14 +1246,14 @@ function createSession(engine, client) {
     const n = c === NOTE_CLASS || gift ? 1 : Math.min(Math.max(1, Math.floor(Number(count) || 1)), visible);
     // R76 (#1086): a bag's drop names its bag (bags-feature packBagLeaves marked it): that one goes when the answer lands.
     const b = bag && n === 1 ? String(bag) : '';
-    const q = showDrop(p, { c, n, x, y, into: !isFloat && into ? String(into) : null, merge: !isFloat && merge !== false, float: isFloat });
+    const q = showDrop(p, { c, n, x, y, into: !isFloat && into ? String(into) : null, merge: !isFloat && merge !== false, float: isFloat, open });
     if (b) q.bag = b;
     // #1928: mark the chosen tool copy's exact slot immediately so optimistic packHeld hides the dragged slot, not another bag's copy.
     if (n === 1 && Number.isInteger(copy) && copy >= 0 && copy < countItem(engine.inv, c) && TOOL_CONDITION_CATALOG[c]) {
       const onlyOne = pending.filter((o) => !o.done && o.c === c).length <= 1;
       engine.query?.('packTakeUnit', c, copy, 1, engine, { wait: 60000, first: onlyOne });
     }
-    queue.push({ street: p.street, classTsid: c, count: n, x, y, copy, into: !isFloat && into ? String(into) : null, merge: !isFloat && merge !== false, float: isFloat, pend: q, bag: b, gift });
+    queue.push({ street: p.street, classTsid: c, count: n, x, y, copy, into: !isFloat && into ? String(into) : null, merge: !isFloat && merge !== false, float: isFloat, pend: q, bag: b, gift, ...(open ? { open: true, home } : {}) });
     pendingChanged();
     pump();
     return true;
@@ -1265,7 +1277,7 @@ function createSession(engine, client) {
    * A drop shown at once: on the like stack it will join (drops.go mergeTarget, as likeSharedStack reads
    * it; up to the class's pile, the rest beside it) or on its own where it lands.
    */
-  function showDrop(p, { c, n, x, y, into, merge, float = false }) {
+  function showDrop(p, { c, n, x, y, into, merge, float = false, open = false }) {
     const sx = Math.round(Number(x) || 0) - (p.ox || 0);
     const sy = Math.round(Number(y) || 0);
     const row = table?.items?.[c];
@@ -1274,7 +1286,7 @@ function createSession(engine, client) {
     const t = float ? null : likeSharedStack([...view(p).values()], p.street, { c, x: sx, y: sy, by: me().id, into, merge, words }, row);
     const joinN = t ? Math.max(0, Math.min(n, pileMaxOf(c) - t.count)) : 0;
     pendN += 1;
-    const q = { key: pendN, id: `pend-${pendN}`, street: p.street, c, n, sx, y: sy, ...(float ? { float: true } : {}), target: t?.id || null, joinN, restN: n - joinN, op: null, at: Date.now(), done: false };
+    const q = { key: pendN, id: `pend-${pendN}`, street: p.street, c, n, sx, y: sy, ...(float ? { float: true } : {}), ...(open ? { open: true } : {}), target: t?.id || null, joinN, restN: n - joinN, op: null, at: Date.now(), done: false };
     pending.push(q);
     engine.playSound?.('ITEM_DROP', { volume: 0.6 });
     return q;
@@ -1282,8 +1294,30 @@ function createSession(engine, client) {
 
   /** The drops waiting their turn are given up (they stay in the pack, as before). */
   function dropQueue() {
-    for (const w of queue) endPending(w.pend, { quiet: true });
+    for (const w of queue) {
+      endPending(w.pend, { quiet: true });
+      backHome(w);
+    }
     queue.length = 0;
+  }
+
+  /**
+   * I1613: an opened thing the server did not take goes back where it stood in the owner's save, out of the
+   * pack it came up through, locked as it was. Once; what is no longer in the pack is not made again.
+   */
+  function backHome(d) {
+    const h = d?.home;
+    if (!h || typeof engine.placeOwnStack !== 'function') return false;
+    d.home = null;
+    const c = d.c || d.classTsid;
+    const n = Math.min(d.n || d.count, countItem(engine.inv, c));
+    if (n < 1) return false;
+    removeItem(engine.inv, c, n);
+    const res = engine.placeOwnStack(h.tsid, c, n, { x: d.x, y: d.y, on: h.on, rot: h.rot, flip: h.flip, band: h.band });
+    if (!res?.ok) addItem(engine.inv, c, n);
+    engine.refreshPack?.();
+    engine.save?.();
+    return Boolean(res?.ok);
   }
 
   /**
@@ -1342,13 +1376,14 @@ function createSession(engine, client) {
       if (!send(p, next)) {
         rate.tokens = Math.min(rate.tokens + 1, 6); // nothing went: the token stays
         endPending(next.pend);
+        backHome(next);
       }
     }
     publish();
   }
 
   /** One drop to the server, its count cut to what the pack has now (the drops before it went first). */
-  function send(p, { classTsid: c, count, x, y, copy, into = null, merge = true, float = false, pend = null, bag = '', gift = null }) {
+  function send(p, { classTsid: c, count, x, y, copy, into = null, merge = true, float = false, pend = null, bag = '', gift = null, open = false, home = null }) {
     if (reasonAt(p, c)) return false;
     // Set on a drop still shown when it was dropped: that one's real stack now (it was answered first), else beside it.
     if (into && !DROP_OP.test(into)) {
@@ -1380,20 +1415,22 @@ function createSession(engine, client) {
     }
     const ref = `d${Date.now().toString(36)}${(refN += 1)}`;
     const isFloat = float === true;
-    dropping = { ref, c, n, r: item.r, t: item.t ?? null, copy: chosen, x: Number(x) || 0, y: Number(y) || 0, ...(isFloat ? { float: true } : {}), at: Date.now(), pend, ...(bag ? { bag } : {}), ...(gift ? { gift } : {}) };
+    dropping = { ref, c, n, r: item.r, t: item.t ?? null, copy: chosen, x: Number(x) || 0, y: Number(y) || 0, ...(isFloat ? { float: true } : {}), at: Date.now(), pend, ...(bag ? { bag } : {}), ...(gift ? { gift } : {}), ...(home ? { home } : {}) };
     // The ledger must have seen what the drop takes: write the save first.
     persist(engine).then(() => {
       if (dropping?.ref !== ref) return;
       // #1985: start the server wait timer when the frame actually goes on the wire (after save persist finishes).
       dropping.at = Date.now();
+      dropping.sent = true;
       // On a home street the server keeps the stack's x from the house: ox is the house's x as drawn here.
       // On a house floor: the like stack it was set on, or merge false (set beside one): drops.go "Merging".
       // I357: explicit opt-in Nudgery III mid-air placement sends float: true.
-      if (!client.send('ground_drop', { ref, item, ...(gift ? { box: gift.items, boxRef: gift.id } : {}), x: dropping.x, y: dropping.y, ...(p.ox ? { ox: p.ox } : {}), ...(!isFloat && into && DROP_OP.test(into) ? { into } : {}), ...(!isFloat && merge === false ? { merge: false } : {}), ...(isFloat ? { float: true } : {}) })) {
+      if (!client.send('ground_drop', { ref, item, ...(gift ? { box: gift.items, boxRef: gift.id } : {}), x: dropping.x, y: dropping.y, ...(p.ox ? { ox: p.ox } : {}), ...(!isFloat && into && DROP_OP.test(into) ? { into } : {}), ...(!isFloat && merge === false ? { merge: false } : {}), ...(isFloat ? { float: true } : {}), ...(open ? { open: true } : {}) })) {
         const d = dropping;
         dropping = null;
         endPending(d.pend, { quiet: true });
-        dropOwn(d);
+        if (d.home) backHome(d);
+        else dropOwn(d);
         pendingChanged();
         pump();
       }
@@ -1482,6 +1519,7 @@ function createSession(engine, client) {
       ...(Number.isInteger(to.rot) && to.rot !== 0 ? { rot: to.rot } : {}),
       ...(to.flip === true ? { flip: true } : {}),
       ...(typeof to.band === 'string' && to.band ? { band: to.band } : {}),
+      ...(to.closing === true ? { closing: true } : {}),
       at: Date.now(),
       sent: false,
       done: false,
@@ -1541,6 +1579,7 @@ function createSession(engine, client) {
           ...(q.rot ? { rot: q.rot } : {}),
           ...(q.flip === true ? { flip: true } : {}),
           ...(q.band ? { band: q.band } : {}),
+          ...(q.closing ? { closing: true } : {}),
         },
         entry: q,
       };
@@ -1737,7 +1776,8 @@ function createSession(engine, client) {
     for (const [k, v] of eating) if (now - v.at > 5000) eating.delete(k);
     const out = [];
     for (const s of stacks.values()) {
-      if (!(s.count > 0) || !table?.items?.[s.classTsid]?.food) continue;
+      // I1613: what stands on a table for guests is not on the floor for a Piggy.
+      if (!(s.count > 0) || s.open === true || !table?.items?.[s.classTsid]?.food) continue;
       if (eating.has(s.id) || claims.some((q) => !q.done && q.sid === s.id) || moving?.id === s.id) continue;
       out.push({ ...stackAt(s, p.ox), shared: true });
     }
@@ -1795,6 +1835,52 @@ function createSession(engine, client) {
     return !(Number.isFinite(max) && max > 0 && n > max);
   }
 
+  /**
+   * I1613: the "Guests may take this" switch of stack `id` here, or null when it has none: only at the owner's own
+   * home, indoors, online, with a server that knows it; on their own thing set on a piece (off), or one opened (on).
+   */
+  function guests(id) {
+    const p = here();
+    if (!openShared || frozen || !p?.ownHome || !isFloorPlace(p.street) || street !== p.street) return null;
+    const shownNow = /^pend-/.test(id) ? view(p).get(id) : stacks.get(id);
+    if (shownNow) {
+      if (shownNow.open !== true || Number(shownNow.by?.id) !== Number(me().id)) return null;
+      if (!DROP_OP.test(id)) return { on: true, enabled: false, reason: GUESTS_TEXT.busy };
+      // Its table is gone: it lies on the floor, where things are everyone's.
+      return engine.query?.('openStackHost', stackAt(shownNow, p.ox), engine) ? { on: true, enabled: true, reason: '' } : null;
+    }
+    const row = ownGroundRows(engine, p.key).find((r) => r.id === id);
+    if (!row || !guestsMayTakeRow(row, table?.items?.[row.classTsid]) || !fits(row.classTsid, row.count)) return null;
+    if (isOwnerOnlyStack(p.street, Number(row.x) - (p.ox || 0), Number(row.y))) return null;
+    // It goes through the pack, so what keeps it from being dropped keeps it here too (Keep this, a quest's need).
+    const room = engine.query?.('packRoom', row.classTsid, row.count, engine);
+    const reason = engine.packDropBlocked?.(row.classTsid) || (dropping || queue.length ? GUESTS_TEXT.busy : '') || (room != null && room < row.count ? GUESTS_TEXT.full : '');
+    return { on: false, enabled: !reason, reason };
+  }
+
+  /** I1613: the switch turned over (guests()). Off, the owner takes the whole of it back onto the piece it stands on. */
+  function turnGuests(id) {
+    const now = guests(id);
+    if (!now) return false;
+    let msg = now.reason;
+    if (!msg && now.on) {
+      const p = here();
+      const s = stackAt(stacks.get(id), p.ox);
+      const host = engine.query?.('openStackHost', s, engine);
+      const res = claim(id, { tsid: p.key, x: s.x, y: host.y, on: host.on, closing: true });
+      msg = res?.ok ? '' : res?.msg || DROP_TEXT.gone;
+    } else if (!msg) {
+      const row = ownGroundRows(engine, here().key).find((r) => r.id === id);
+      const res = engine.shareOwnStack?.(id, row.x, row.y, { merge: false, open: true });
+      msg = res?.ok ? '' : res?.msg || GUESTS_TEXT.busy;
+    }
+    if (msg) {
+      tell(msg, 2600);
+      engine.playSound?.('CLICK_FAILURE', { volume: 0.45 });
+    }
+    return true;
+  }
+
   function list(tsid) {
     const p = drawnHere();
     if (!p || tsid !== p.key || street !== p.street) return [];
@@ -1841,6 +1927,8 @@ function createSession(engine, client) {
     claim,
     move,
     list,
+    guests,
+    turnGuests,
     botStacks,
     botStacksReady,
     foodStacks,
@@ -2044,7 +2132,33 @@ export const dropsMpFeature = {
    */
   decorateVerbs(target, verbs, engine) {
     const why = rareRefusal(target, engine) || atticRefusal(target, engine) || besideRefusal(target, engine);
-    return why ? greyPickup(verbs, why) : null;
+    if (why) return greyPickup(verbs, why);
+    // I1613: on a thing the owner set on a table, whether guests may take it.
+    const guests = target?.classId === 'dropped_item' ? dropsMpFeature.guestsMayTake(target.state?.id || target.worldItemId, engine) : null;
+    return guests ? withGuestsRow(verbs, guests) : null;
+  },
+
+  runVerbOverride(target, verbId, engine) {
+    if (target?.classId !== 'dropped_item' || verbId !== GUESTS_VERB) return null;
+    return dropsMpFeature.setGuestsMayTake(target.state?.id || target.worldItemId, engine) === true;
+  },
+
+  /** I1613: the "Guests may take this" switch of a stack here ({ on, enabled, reason }), or null when it has none. */
+  guestsMayTake(id, engine) {
+    if (!multiplayer || !session || engine?.mode !== 'multiplayer') return null;
+    return session.guests(String(id || ''));
+  },
+
+  /** I1613: turn that switch over. True when it was handled (done, or refused with a line). */
+  setGuestsMayTake(id, engine) {
+    if (!multiplayer || !session || engine?.mode !== 'multiplayer') return null;
+    return session.turnGuests(String(id || ''));
+  },
+
+  /** I1613 (neighbours-mp-feature): the stacks guests may take here, in this game's px. */
+  openedStacks(tsid, engine) {
+    if (!multiplayer || !session || engine?.mode !== 'multiplayer') return null;
+    return session.list(String(tsid || '')).filter((s) => s.open === true);
   },
 
   /** R64 / #1136: and no other way up (game.js pickupDroppedWorldItem) takes it either. */

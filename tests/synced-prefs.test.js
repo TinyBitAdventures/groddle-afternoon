@@ -17,7 +17,7 @@ import {
   readSyncedPrefs,
   syncedPrefsFeature,
 } from '../public/js/synced-prefs.js?v=6c3ac79c';
-import { createFeatureHost, normalizeFeatureSlices } from '../public/js/feature-host.js?v=b970334f';
+import { createFeatureHost, normalizeFeatureSlices } from '../public/js/feature-host.js?v=658580e9';
 
 const PUB = join(import.meta.dirname, '..', 'public');
 const read = (rel) => readFileSync(join(PUB, rel), 'utf8');

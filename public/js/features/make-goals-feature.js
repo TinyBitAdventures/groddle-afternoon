@@ -14,7 +14,7 @@
  *
  * QA: canvas data makeGoals ("id:have/need,..."); window.groddleMakeGoals (qa-gate): goals(), views(), last().
  */
-import { isSdbClass, sdbSelling } from '../home-storage.js?v=d3661ed9';
+import { isSdbClass, sdbSelling } from '../home-storage.js?v=a388d856';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { itemIcon } from '../inventory.js?v=f2b875a0';
 import { itemName } from '../item-names.js?v=02574403';

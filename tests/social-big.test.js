@@ -10,9 +10,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { REST_AFTER_MS, STREET_SIZE_KEY, bigLayout, bigShape, createStreetSizes, dropOf, listParts, restsNow } from '../public/js/ui/social-big.js?v=74bda9a7';
+import { REST_AFTER_MS, STREET_SIZE_KEY, bigLayout, bigShape, createStreetSizes, dropOf, listParts, restsNow } from '../public/js/ui/social-big.js?v=254005dc';
 import { MIN_PACK_HEIGHT, SOCIAL_STAGE_CUT, socialStage } from '../public/js/location-view.js?v=7a9d78de';
-import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=fdfa4a70';
+import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=f68dde9e';
 import { createNotifier } from '../public/js/notify.js?v=ad1a1b27';
 import { memoryStore, page } from './social-fake-dom.js';
 
@@ -48,6 +48,18 @@ describe('where the street goes', () => {
       assert.ok(at.street.height >= 140 + 47);
     }
   });
+  it('#2299: keeps everything to press clear of an iPad\'s status bar', () => {
+    for (const large of [true, false]) {
+      const bare = bigLayout({ width: 1180, height: 820, large });
+      const at = bigLayout({ width: 1180, height: 820, large, safeTop: 32 });
+      assert.equal(at.pad.main, bare.pad.main + 32, 'the chat starts under the bar');
+      assert.equal(at.pad.side, bare.pad.side + 32, 'the second chat too');
+      assert.equal(at.street.top + at.street.height, bare.street.top + bare.street.height + 32);
+    }
+    const css = readFileSync(new URL('../public/style.css', import.meta.url), 'utf8');
+    assert.match(css, /html\[data-social-big="wide"\] \.big-list \{[^}]*padding: calc\(var\(--sp-4\) \+ var\(--safe-t\)\)/, 'Back to the game, at the top of the list');
+  });
+
   it('typing leaves a strip of street over the keyboard, or none where there is no room', () => {
     const at = bigLayout({ width: 390, height: 780, phone: true, keys: { top: 0, height: 440 } });
     assert.equal(at.street.height, 116);

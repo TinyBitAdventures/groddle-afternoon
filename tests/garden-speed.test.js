@@ -42,10 +42,10 @@ import {
   waterPlot,
   wetPlot,
 } from '../public/js/garden.js?v=e14b05cc';
-import { normalizeGardenSnapshot } from '../public/js/player-save.js?v=edcefb66';
-import { normalizeFeatureSlices } from '../public/js/feature-host.js?v=b970334f';
-import { applyPlot, localPlot, GARDEN_LOCK_MS } from '../public/js/shared-gardens.js?v=df1563ef';
-import { applyTendAct } from '../public/js/neighbours-mp.js?v=173e8813';
+import { normalizeGardenSnapshot } from '../public/js/player-save.js?v=dec182e0';
+import { normalizeFeatureSlices } from '../public/js/feature-host.js?v=658580e9';
+import { applyPlot, localPlot, GARDEN_LOCK_MS } from '../public/js/shared-gardens.js?v=966505cb';
+import { applyTendAct } from '../public/js/neighbours-mp.js?v=666848e3';
 import { potionTendGarden } from '../public/js/master-garden.js?v=6dd41df5';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';

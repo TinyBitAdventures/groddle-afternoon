@@ -35,11 +35,11 @@
  * items' art is Tiny Speck's own tool_animation sheets, already shipped for the actor.
  */
 
-import { OVERLAY_BUBBLE_URL, loadMoreOverlays, overlayBubbleBox, playOverlay } from './overlays.js?v=2689b768';
-import { loadTexture, textureFromUrl } from './textures.js?v=fd83a729';
+import { OVERLAY_BUBBLE_URL, loadMoreOverlays, overlayBubbleBox, playOverlay } from './overlays.js?v=fdf747d6';
+import { loadTexture, textureFromUrl } from './textures.js?v=11bd5173';
 import { SPEECH_BUBBLE_Z } from './fx-z.js?v=913488da';
-import { playItemOverlay } from './item-overlay.js?v=5287dbd1';
-import { jobWorkToolSheet } from './job-work-fx.js?v=e1b30458';
+import { playItemOverlay } from './item-overlay.js?v=45bdf732';
+import { jobWorkToolSheet } from './job-work-fx.js?v=ac22b7be';
 import { MAKE_TOOL_SHEETS } from './make-tool-sheets.js?v=6f758e09';
 import { ROCK_CATALOG } from './mining.js?v=18ef311d';
 import { PICK_SHEETS, nodeToolSheet } from './node-tools.js?v=47a93d54';
@@ -49,7 +49,7 @@ import { potionBottleClasses, potionBottleSheet } from './potion-bottles.js?v=d3
 import { powderShakerSheet } from './powder-shakers.js?v=eb433855';
 import { WOTD_TOOL } from './wine-pour-fx.js?v=364e22d2';
 import { firstWorkingTool } from './tools.js?v=b7d8e78e';
-import { anchorBottomCentre } from './sprite-feet.js?v=71ae6b18';
+import { anchorBottomCentre } from './sprite-feet.js?v=c11b1587';
 
 /** inc_skill_packages.js 294-305: the bubble the others see. */
 export const SKILL_BUBBLE = Object.freeze({ wh: 40, dy: -110, src: 'players/inc_skill_packages.js 294-314' });
@@ -195,6 +195,7 @@ export const BUBBLE_ITEMS = Object.freeze([...new Set([
   ...POWDERS,
   'wine_of_the_dead',
   ...MUSICBLOCKS,
+  'conch', // I1009: new codes go at the very end, so an older page's codes keep their meaning
 ])]);
 
 const LETTERS = 'abcdefghijklmnopqrstuvwxyz';
@@ -236,18 +237,18 @@ export function bubbleItemSheet(classTsid) {
  * first look): its pack icon, which is that art. Null for anything else.
  */
 export function bubbleItemIcon(classTsid) {
-  return MUSICBLOCK_CATALOG[classTsid] ? `assets/sprites/icons/${classTsid}.webp` : null;
+  return MUSICBLOCK_CATALOG[classTsid] || classTsid === 'conch' ? `assets/sprites/icons/${classTsid}.webp` : null;
 }
 
 /**
  * How the bubble stands over the actor: { wh, dy }. Always 40 x 40; 110 px up for a tool,
  * 135 for a potion (potion_*.js 399, 490), 120 for a powder (fertilidust.js 473) and a
- * musicblock (musicblock_*.js 153).
+ * musicblock (musicblock_*.js 153) or the Conch (conch.js 177, 349, 487).
  */
 export function bubbleItemPlace(classTsid) {
   const id = String(classTsid || '');
   if (potionBottleSheet(id)) return { wh: SKILL_BUBBLE.wh, dy: -135 };
-  if (powderShakerSheet(id) || MUSICBLOCK_CATALOG[id]) return { wh: SKILL_BUBBLE.wh, dy: -120 };
+  if (powderShakerSheet(id) || MUSICBLOCK_CATALOG[id] || id === 'conch') return { wh: SKILL_BUBBLE.wh, dy: -120 };
   return { wh: SKILL_BUBBLE.wh, dy: SKILL_BUBBLE.dy };
 }
 

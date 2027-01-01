@@ -8,7 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import * as mod from '../public/js/quest-rooms/top-of-tree.js?v=197deb67';
+import * as mod from '../public/js/quest-rooms/top-of-tree.js?v=6392c69d';
 import { LAYOUT } from '../public/js/quest-rooms/top-of-tree-art.js?v=72ebe229';
 import { NORMAL_BUFF, flatJump } from '../public/js/avatar-step.js?v=69c3b8bb';
 

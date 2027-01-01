@@ -19,7 +19,7 @@
 import { itemName as nameOfItem } from './item-names.js?v=02574403';
 import { jobDef, jobDivisor, jobStatus, phaseBaseCost, phaseClass, phaseName, phaseRequirements, workGear } from './street-jobs.js?v=a45bfb57';
 import { opensWhen } from './opens-when.js?v=be99d655';
-import { reqCapInfo } from './street-jobs-mp.js?v=0ca1646d';
+import { reqCapInfo } from './street-jobs-mp.js?v=3a233956';
 import { keptOpen } from './open-roads.js?v=47e24943';
 import { SOLO_PANEL_LINE } from './street-jobs-solo.js?v=60465b24';
 

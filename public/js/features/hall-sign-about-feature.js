@@ -7,9 +7,9 @@
  * QA: canvas data hallSignAbout ('about:<gid>', 'join:<gid>', 'ask:<gid>', 'back:<gid>', 'report:<gid>', 'reported:<gid>', '').
  */
 
-import { LOT_CLASS } from '../group-hall-lot.js?v=69600f67';
-import { hallDemo } from '../hall-demo.js?v=f443da5e';
-import { GROUP_REPORT_WHY_MAX, SIGN_TEXT as T, SIGN_VERBS as V, signCut, signNote, signVerbs } from '../hall-sign-about.js?v=038c6ee8';
+import { LOT_CLASS } from '../group-hall-lot.js?v=12bd1d08';
+import { hallDemo } from '../hall-demo.js?v=9831479c';
+import { GROUP_REPORT_WHY_MAX, SIGN_TEXT as T, SIGN_VERBS as V, signCut, signNote, signVerbs } from '../hall-sign-about.js?v=990ef047';
 import { closeNoteView, noteViewOpen, openNoteView, openReportView } from '../note-view.js?v=2c43f4c5';
 
 export const HALL_SIGN_ABOUT_FEATURE_ID = 'hall-sign-about';

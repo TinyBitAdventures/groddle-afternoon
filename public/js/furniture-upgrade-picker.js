@@ -29,10 +29,10 @@
  * applies the choice.
  */
 
-import { listHasPaid, listUpgrades, purseText, saveButtonText, UPGRADE_TEXT } from './furniture-upgrades.js?v=42aaecab';
-import { STYLE_GROUP_TEXT, groupButtonText, groupQuote } from './furniture-style-group.js?v=c4eea3aa';
+import { listHasPaid, listUpgrades, purseText, saveButtonText, UPGRADE_TEXT } from './furniture-upgrades.js?v=c996f0ee';
+import { STYLE_GROUP_TEXT, groupButtonText, groupQuote } from './furniture-style-group.js?v=486789a6';
 import { animateStyleImg } from './furniture-anim-img.js?v=119062cd';
-import { hiresSpriteUrl } from './sprite-hires.js?v=96f7e608';
+import { hiresSpriteUrl } from './sprite-hires.js?v=8e0d2c0c';
 
 /** The in-place column's width (FurnUpgradeDialog.as 643-646: 572 - 250 - 10 - 20). */
 export const DOCK_W = 292;

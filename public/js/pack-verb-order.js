@@ -1,5 +1,8 @@
 /**
- * The pack menu's order (report #1263): the rows sort once, by the source verb's sort_on and
+ * The pack menu's order. I1617 (Austin 2027-01-01; before, Drop closed the card, his December
+ * choice): what the thing is for, then letting go of it (Give to…, Drop), then where you keep it
+ * (Put in, Keep this), then looking things up (Find Sellers, the chat link, Show recipes), and
+ * Sell last. The first part sorts as report #1263 set it: by the source verb's sort_on and
  * then the label, as the 2012 client sorted an itemstack's menu (glitch-client
  * InteractionMenuController.as 1716: A.sortOn(['is_admin', 'enabled', 'sort_on', 'label'])).
  * Before, the order was the code path's (the item's own use row first, then each feature's verbs
@@ -17,14 +20,17 @@
  *     repairable tool so key 1 is always Repair regardless of lower sort_on verbs; then a tool's
  *     Make, #2109: it is what the tool is for, and Glitch had it right under repair, 55 and 56).
  *   - `sortAfter: true` rows stay right behind the row before them (Eat more behind Eat).
- *   - rows no GSJS verb names (Put in <bag>, Find Sellers, Create link for chat, Donate to
- *     Archaeological Museum, Place in house) follow the sorted rows, in their order.
- *   - `sortTail: true` rows close the card in their order (Show recipes, Drop, Sell: the card's footer,
- *     where Drop opens its count; the 2012 menu had drop at 52, near the top).
+ *   - rows no GSJS verb names (Donate to Archaeological Museum, Place in house, Add to trade)
+ *     follow the sorted rows, in their order.
+ *   - a row with a `sortGroup` (SORT_GROUPS) goes with that part, in their order.
+ *   - `sortTail: true` rows close the card (Sell).
  * `enabled` is not a key: a row that greys out keeps its number, so a number always picks the
  * same verb (the client sorted disabled verbs first).
  */
 import { VERB_SORT_BY_NAME, VERB_SORT_CLASS } from './verb-sort-data.js?v=c2adc1a3';
+
+/** The parts under a thing's own verbs, in order (I1617): Give and Drop, Put in and Take out, Keep this, looking up. */
+export const SORT_GROUPS = Object.freeze(['letgo', 'put', 'keep', 'look']);
 
 /** A label as the verb's GSJS name: lower case, no "(5/5)", price, count or " one" / " more". */
 export function verbSortName(label) {
@@ -64,6 +70,7 @@ export function sortPackRows(classTsid, rows) {
   const groups = [];
   const loose = [];
   const tail = [];
+  const parts = Object.fromEntries(SORT_GROUPS.map((g) => [g, []]));
   // The list the last row went to, so a `sortAfter` row goes where it went.
   let last = null;
   for (const row of rows) {
@@ -74,6 +81,11 @@ export function sortPackRows(classTsid, rows) {
     if (row.sortTail) {
       tail.push(row);
       last = tail;
+      continue;
+    }
+    if (Object.hasOwn(parts, row.sortGroup || '')) {
+      last = parts[row.sortGroup];
+      last.push(row);
       continue;
     }
     if (row.first === true) {
@@ -92,5 +104,5 @@ export function sortPackRows(classTsid, rows) {
     last = group.rows;
   }
   groups.sort((a, b) => a.sortOn - b.sortOn || (a.label < b.label ? -1 : a.label > b.label ? 1 : 0) || a.at - b.at);
-  return [...first, ...groups.flatMap((g) => g.rows), ...loose, ...tail];
+  return [...first, ...groups.flatMap((g) => g.rows), ...loose, ...SORT_GROUPS.flatMap((g) => parts[g]), ...tail];
 }
