@@ -13380,7 +13380,8 @@ function depositInBox(engine, box, cls, count, ds = null) {
   const refusal = displayRefusal(box, cls, displayMeta(cls, engine, Math.max(1, n)));
   if (refusal) return { ok: false, ...refusal };
   if (!n) return { ok: false, reason: 'missing', msg: 'That stack is no longer in your pack.' };
-  if (ds) takeDragged(engine, ds, n);
+  // I1415: the stack dragged gives its own first; what is asked for past it comes off the others as usual.
+  if (ds) takeDragged(engine, ds, Math.min(n, draggedCount(engine, ds)));
   // #922: a tool goes in with its own wear (the dragged one is last now, js/drag-stack.js takeDragged);
   // #1055: and each copy with its own words.
   const leaving = leavingStack(engine, cls, n);
@@ -13393,6 +13394,38 @@ function depositInBox(engine, box, cls, count, ds = null) {
     engine.save();
   }
   return result;
+}
+
+/**
+ * I1415: a pack stack let go on a box. With more than one of it on you, the box's Deposit window asks how many
+ * (bag_furniture_sdb.js verbs.deposit `drop_many: true`), of every stack you carry, starting at the `count` you
+ * dragged; a lone one goes straight in, as the menu's Deposit does. The window stays up while the home goes on, so
+ * its answer is checked again: the same room, the box still in it, and what you still hold.
+ */
+function dropInBox(engine, box, cls, count, ds = null) {
+  const put = (n) => {
+    const here = placedItem(decor, box.id);
+    const res = here && here.classTsid === box.classTsid ? depositInBox(engine, here, cls, n, ds) : { ok: false, reason: 'gone', msg: 'That display box is no longer here.' };
+    if (!res.ok) {
+      if (res.msg) engine.toast(res.msg);
+      engine.playSound?.('CLICK_FAILURE', { volume: 0.4 });
+    }
+    engine.setData('homeDropLast', res.ok ? `display:${cls}:${box.id}` : `refused:${res.reason || ''}`);
+  };
+  const room = decor;
+  const have = countItem(engine.inv, cls);
+  const refused = displayRefusal(box, cls, displayMeta(cls, engine, Math.max(1, count)));
+  const asked = !refused && have > 1 && engine.query?.('homeDepositAsk', {
+    cls,
+    max: have,
+    stack: count,
+    onOk: (n) => {
+      if (decor === room && scene) put(n);
+      else engine.toast('You left the room that display box is in.', 2400);
+    },
+  }, engine);
+  if (asked) engine.setData('homeDropLast', `ask:${cls}:${box.id}:${count}`);
+  else put(count);
 }
 
 // --- pack items onto shelves and tables (HandOfDecorator startWithItemFromPack, dropItemFromPackOnTargetPlatform)
@@ -13779,12 +13812,7 @@ const decorateTarget = (engine) => ({
     const count = was.ds ? draggedCount(engine, was.ds) : was.count;
     if (hit) {
       endPackDrag(engine);
-      const res = depositInBox(engine, hit.box, was.classTsid, count, was.ds);
-      if (!res.ok) {
-        if (res.msg) engine.toast(res.msg);
-        engine.playSound?.('CLICK_FAILURE', { volume: 0.4 });
-      }
-      engine.setData('homeDropLast', res.ok ? `display:${was.classTsid}:${hit.box.id}` : `refused:${res.reason || ''}`);
+      dropInBox(engine, hit.box, was.classTsid, count, was.ds);
       return;
     }
     const target = packDropTarget(engine, e);
@@ -13856,12 +13884,7 @@ const boxTarget = (engine) => ({
     endBoxDrag(engine);
     if (!hit) return;
     // #515: the dragged stack goes in (bag_furniture_sdb.js deposit took the itemstack dropped).
-    const res = depositInBox(engine, hit.box, was.classTsid, draggedCount(engine, was.ds) || was.count, was.ds);
-    if (!res.ok) {
-      if (res.msg) engine.toast(res.msg);
-      engine.playSound?.('CLICK_FAILURE', { volume: 0.4 });
-    }
-    engine.setData('homeDropLast', res.ok ? `display:${was.classTsid}:${hit.box.id}` : `refused:${res.reason || ''}`);
+    dropInBox(engine, hit.box, was.classTsid, draggedCount(engine, was.ds) || was.count, was.ds);
   },
   end() {
     if (boxDrag) endBoxDrag(engine);
@@ -15523,8 +15546,8 @@ function bindPointer(engine) {
       // 102-111 submits escape_value; HouseExpandDialog.as 202-209 sets it false). The bar stays open.
       if (engine.questDialogueOpen?.()) return;
       e.stopImmediatePropagation();
-      // A trophy case opened from its card (Arrange trophies) closes first; Decorate stays.
-      const caseWindow = document.querySelector('.hst-win[data-hst="trophycase"] [data-hst-close]');
+      // A trophy case opened from its card (Arrange trophies) closes first, and so does How many (I1415); Decorate stays.
+      const caseWindow = document.querySelector('.hst-win:is([data-hst="trophycase"], [data-hst="count"]) [data-hst-close]');
       if (caseWindow) {
         caseWindow.click();
         return;

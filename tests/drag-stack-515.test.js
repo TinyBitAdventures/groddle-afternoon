@@ -25,7 +25,7 @@ import { bagsFeature } from '../public/js/features/bags-feature.js?v=64056475';
 import { bindToolInventory, createToolConditionState, setToolRemaining, toolCopies } from '../public/js/tools.js?v=4c56dd02';
 import { draggedCount, draggedHere, draggedStack, markDragged, takeDragged } from '../public/js/drag-stack.js?v=82d91cf6';
 import { runDrop } from '../public/js/features/world-drop-feature.js?v=38e8cb0d';
-import { registerButlerDrop } from '../public/js/butler-drop.js?v=5f9b7f90';
+import { registerButlerDrop } from '../public/js/butler-drop.js?v=e1d91498';
 import { beginDrag, dragDrop, endDrag } from '../public/js/drop-targets.js?v=ccad6d32';
 
 const root = join(import.meta.dirname, '..', 'public');
@@ -138,12 +138,12 @@ describe('every drop target hands on the dragged stack (#515)', () => {
   it('Decorate: a box and the room take the dragged stack (HandOfDecorator.as 527)', () => {
     const t = part(homes, "id: 'home-decorate',", "// --- #470");
     assert.match(t, /ds: draggedStack\(engine, st\)/);
-    assert.match(t, /depositInBox\(engine, hit\.box, was\.classTsid, count, was\.ds\)/);
+    assert.match(t, /dropInBox\(engine, hit\.box, was\.classTsid, count, was\.ds\)/);
     assert.ok(t.includes('dropPackStackAt?.(was.classTsid, count, target.x + roomX0(), target.y, packDropOpts(engine, was, target))'));
     assert.match(part(homes, 'function packDropOpts(', '/** The home\'s drop targets'), /beforeRemove: \(n\) => takeDragged\(engine, was\.ds, n\)/);
     assert.match(t, /markDragged\(engine, was\.ds, 1, [^)]*\);\s+const res = placeAtPointer/, 'furniture: the piece dragged');
     const dep = part(homes, 'function depositInBox(', '// --- pack items onto shelves');
-    assert.ok(dep.indexOf('takeDragged(engine, ds, n)') < dep.indexOf('displayDeposit('), 'marked before the count goes down');
+    assert.ok(dep.indexOf('takeDragged(engine, ds, Math.min(n, draggedCount(engine, ds)))') > 0 && dep.indexOf('takeDragged(') < dep.indexOf('displayDeposit('), 'marked before the count goes down');
     const game = read('game.js');
     const at = part(game, 'dropPackStackAt(classTsid, count, x, y, { beforeRemove = null, floor = false, beforeShare = null, into = null, merge = true, pointer = false, copy = null, on = null, bag = \'\' } = {}) {', 'takeDroppedStack(id)');
     assert.ok(at.indexOf('beforeRemove?.(n);') > 0 && at.indexOf('beforeRemove?.(n);') < at.indexOf('leavingToolPoints(classTsid, n)'), 'before the wear that goes down is read');
@@ -152,7 +152,7 @@ describe('every drop target hands on the dragged stack (#515)', () => {
   it('the display box outside Decorate, and the pour', () => {
     const box = part(homes, "id: 'home-display-box',", '/** The home\'s three drop targets');
     assert.match(box, /ds: draggedStack\(engine, st\)/);
-    assert.match(box, /depositInBox\(engine, hit\.box, was\.classTsid, draggedCount\(engine, was\.ds\) \|\| was\.count, was\.ds\)/);
+    assert.match(box, /dropInBox\(engine, hit\.box, was\.classTsid, draggedCount\(engine, was\.ds\) \|\| was\.count, was\.ds\)/);
     const pour = part(homes, "id: 'home-pour',", 'function confirmDialog(');
     assert.match(pour, /ds: draggedStack\(engine, st\)/);
     assert.match(pour, /dropPour\(engine, row, ds\)/);

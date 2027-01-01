@@ -31,7 +31,7 @@ export default {
       id: 'display-boxes',
       h: 'Show things off, or sell them',
       p: [
-        'A Storage Display Box holds one kind of thing and shows it on the front. Click it for its menu: **Deposit** adds more, **Remove** takes some out, and **Set selling price** puts it up for sale to visitors.',
+        'A Storage Display Box holds one kind of thing and shows it on the front. Click it for its menu: **Deposit** adds more, **Remove** takes some out, and **Set selling price** puts it up for sale to visitors. You can also drag a stack from your pack onto the box, and it asks how many to put in.',
         '**Keep back** in the price window is for things you want to keep. That many stay in the box, and only the rest are for sale. When something sells, the currants wait in the box until you choose **Collect currants**.',
         'You can also write a **Slip for the buyer** in the price window: a few words, up to 140 letters, shown to buyers as your own. It goes when the box sells out or you stop selling.',
       ],

@@ -95,8 +95,9 @@ describe('#832: one rule for where every How many starts', () => {
     assert.deepEqual({ ...COUNT_STARTS }, {
       feed: 'all', feedSnack: 'one', pickup: 'all', takeOut: 'all', storageRemove: 'all', storageDeposit: 'all', auctionSell: 'all',
       drop: 'one', eat: 'one', packVerb: 'one', refuel: 'one', give: 'one', butlerGive: 'one', disperse: 'all', towerAdd: 'one', vendor: 'one', storeBuy: 'one',
-      rookOffer: 'half',
+      rookOffer: 'half', storageDrop: 'stack',
     });
+    assert.deepEqual([[838, 250], [838, 900], [838, 0], [838, undefined]].map(([max, n]) => countStart('storageDrop', max, n)), [250, 838, 1, 1], 'I1415: the dragged stack, of all you carry');
     assert.equal(countStart('feed', 80), 80, 'the player\'s 80 Carrots: Feed opens on All, as Glitch');
     assert.equal(countStart('pickup', 6), 6);
     assert.equal(countStart('drop', 12), 1);
@@ -114,7 +115,7 @@ describe('#832: one rule for where every How many starts', () => {
       ['public/game.js', 'packVerb'], ['public/game.js', 'vendor'], ['public/js/machine-rooms.js', 'refuel'],
       ['public/js/features/homes-feature.js', 'pickup'], ['public/js/ui/storage-windows.js', 'takeOut'],
       ['public/js/ui/storage-windows.js', 'storeBuy'], ['public/js/features/home-storage-feature.js', 'storageRemove'],
-      ['public/js/features/home-storage-feature.js', 'storageDeposit'], ['public/js/features/gifts-feature.js', 'give'],
+      ['public/js/features/home-storage-feature.js', 'storageDeposit'], ['public/js/features/home-storage-feature.js', 'storageDrop'], ['public/js/features/gifts-feature.js', 'give'],
       ['public/js/features/auctions-feature.js', 'auctionSell'], ['public/js/features/butler-feature.js', 'butlerGive'],
       ['public/js/features/home-tower-feature.js', 'towerAdd'], ['public/js/features/rook-attack-feature.js', 'rookOffer'],
       ['public/js/item-verbs-more.js', 'disperse'],

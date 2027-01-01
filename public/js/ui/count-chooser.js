@@ -28,7 +28,9 @@
  * - one: a food too plain to fill a Piggy (feedSnack, js/animals.js piggySnackFood), Drop, Eat more,
  *   the pack's other count verbs, a machine's Refuel, Give, the Butler's Give,
  *   the Tower's Add, a vendor's Buy and Sell, a storage shop's Buy;
- * - half: a Rook offering at a primed shrine (InteractionMenuController.as 1338-1343).
+ * - half: a Rook offering at a primed shrine (InteractionMenuController.as 1338-1343);
+ * - stack: a pack stack dropped on a display box (I1415): the dragged stack's own size, of all you carry.
+ *   Glitch opened it on half of what you carried, with All beside it.
  */
 export const COUNT_STARTS = Object.freeze({
   feed: 'all',
@@ -49,14 +51,16 @@ export const COUNT_STARTS = Object.freeze({
   vendor: 'one',
   storeBuy: 'one',
   rookOffer: 'half',
+  storageDrop: 'stack',
 });
 
-/** PURE (#832): the count a How many of `kind` opens on, one to `max`. An unknown kind throws. */
-export function countStart(kind, max = 1) {
+/** PURE (#832): the count a How many of `kind` opens on, one to `max`; `stack` is the stack asked about. An unknown kind throws. */
+export function countStart(kind, max = 1, stack = 1) {
   const rule = COUNT_STARTS[kind];
   if (!rule) throw new Error(`countStart: no How many rule for "${kind}"`);
   const hi = Math.max(1, Math.floor(Number(max)) || 1);
   if (rule === 'all') return hi;
+  if (rule === 'stack') return Math.max(1, Math.min(hi, Math.floor(Number(stack)) || 1));
   if (rule === 'half') return Math.max(1, Math.min(hi, Math.round(hi / 2)));
   return 1;
 }

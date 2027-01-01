@@ -1059,13 +1059,14 @@ export function openStoreDialog({ title, sub = '', item, have, max, text, onBuy,
 
 /**
  * The verb menu's How many (InteractionMenuController.as 1352-1355: "Remove how many Apples?"). `kind`
- * is its js/ui/count-chooser.js COUNT_STARTS kind (#832: where it starts).
+ * is its js/ui/count-chooser.js COUNT_STARTS kind (#832: where it starts), `stack` the dragged stack's size
+ * for the kind that starts there.
  */
-export function openCountDialog({ title, icon = '', label = '', max, kind, verb, onOk, onClose }) {
+export function openCountDialog({ title, icon = '', label = '', max, kind, verb, stack = 1, onOk, onClose }) {
   const h = frame('count', title, '', { onClose });
   const body = el('div', { class: 'hst-body' });
   h.root.append(body);
-  let n = countStart(kind, max);
+  let n = countStart(kind, max, stack);
   function render() {
     keepCountCaret(body, paint);
   }

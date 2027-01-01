@@ -18,7 +18,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createHomeDecorState, DISPLAY_TEXT, displayDeposit, displayRefusal, displayWithdraw, surfaceHeight } from '../public/js/home-decor.js?v=2843760e';
+import { createHomeDecorState, DISPLAY_TEXT, displayDeposit, displayRefusal, displayWithdraw, surfaceHeight } from '../public/js/home-decor.js?v=92262c31';
 import { FURNITURE_UPGRADES } from '../public/js/furniture-upgrades-data.js?v=73f8e49c';
 import { basePlats } from '../tools/furniture-upgrades/build.mjs';
 
@@ -77,8 +77,8 @@ describe('a Storage Display Box takes things, as the original did', () => {
     assert.match(over, /const hit = displayDropAt\(engine, toRoom\(worldPoint\(engine, e\)\), packDrag\.classTsid\);\s+drawDisplayTarget\(engine, hit\);\s+drawPackMarker\(engine, hit \? null : packDropTarget\(engine, e\)\);/);
     const drop = wire.slice(wire.indexOf('  drop(d, at) {'), wire.indexOf('  end() {'));
     // #515: the dragged stack's own count, and that stack gives it (js/drag-stack.js).
-    assert.match(drop, /if \(hit\) \{[\s\S]{0,80}const res = depositInBox\(engine, hit\.box, was\.classTsid, count, was\.ds\);/);
-    assert.ok(drop.indexOf('depositInBox') < drop.indexOf('dropPackStackAt'), 'the box before the floor under it');
+    assert.match(drop, /if \(hit\) \{[\s\S]{0,80}dropInBox\(engine, hit\.box, was\.classTsid, count, was\.ds\);/);
+    assert.ok(drop.indexOf('dropInBox') < drop.indexOf('dropPackStackAt'), 'the box before the floor under it');
     assert.match(homes, /const tip = makeWorldLabel\(PIXI, \{ text: ok \? DISPLAY_TEXT\.dropTip : hit\.refusal\.msg/);
   });
 
@@ -92,7 +92,7 @@ describe('a Storage Display Box takes things, as the original did', () => {
     assert.match(wire, /id: 'home-display-box',[\s\S]{0,200}st\.from === 'pack' && st\.cls && !st\.bag && boxDropHere\(engine\)/);
     assert.match(wire, /return hit \? \{ ok: !hit\.refusal \} : null;/, 'only a point over a box answers');
     const drop = wire.slice(wire.indexOf('  drop(d, at) {'));
-    assert.match(drop, /if \(!hit\) return;[\s\S]{0,140}const res = depositInBox\(engine, hit\.box, was\.classTsid, draggedCount\(engine, was\.ds\) \|\| was\.count, was\.ds\);/);
+    assert.match(drop, /if \(!hit\) return;[\s\S]{0,140}dropInBox\(engine, hit\.box, was\.classTsid, draggedCount\(engine, was\.ds\) \|\| was\.count, was\.ds\);/);
     assert.doesNotMatch(wire, /dropPackStackAt/, 'only a drop over a box is taken');
     assert.match(homes.slice(homes.indexOf('function afterEnter('), homes.indexOf('function afterEnter(') + 300), /wireDropTargets\(engine\);/, 'wired when a home room is entered');
   });
@@ -153,7 +153,7 @@ describe('a Storage Display Box takes things, as the original did', () => {
  * side (ItemIconView.as 315-321), keeping its shape.
  */
 describe('#314 the shown item keeps its shape', async () => {
-  const { displayIconScale, SDB_ITEM_WH } = await import('../public/js/features/homes-feature.js?v=63b1087e');
+  const { displayIconScale, SDB_ITEM_WH } = await import('../public/js/features/homes-feature.js?v=b07961dd');
   it('fits the longer side into 34 px', () => {
     assert.equal(SDB_ITEM_WH, 34);
     const wine = displayIconScale(15, 48);
