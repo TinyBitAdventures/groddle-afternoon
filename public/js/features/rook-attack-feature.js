@@ -144,8 +144,8 @@ import { copyChargesLeft, copyFromLedger, keepsCopies, spendCopyCharge, verbCopy
 import { migrateClassValue } from '../tools.js?v=b7d8e78e';
 import { playPotionBottle } from '../potion-bottle-fx.js?v=dac89d81';
 import { feedZone, placeRookBadge, unionBox } from '../rook-badge-place.js?v=e2bcbbaa';
-import { ROOK_STARS, stepStunStars, stunStarsState } from '../rook-stun-stars.js?v=62d5c3cb';
-import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=fd83a729';
+import { drawRookStars, litStars, ROOK_STAR_SHAPES, ROOK_STARS, stepStunStars, stunStarsState } from '../rook-stun-stars.js?v=920d7d77';
+import { frameTexture } from '../textures.js?v=fd83a729';
 import { publicStreet } from '../shared-street.js?v=db8ffbbe';
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=71ae6b18';
 import { makeWorldLabel, markWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
@@ -831,6 +831,58 @@ function textStyle(size, extra = {}) {
  */
 export const STARS_Y = -58;
 
+/** The badge disc's radius, and half the width of the picture its ring is drawn in. */
+const DISC_R = 38;
+const RING_HALF = 48;
+
+/**
+ * W531: a canvas `w` x `h` view px, drawn at the screen's sharpness, as a sprite. The stage has no antialiasing, so a
+ * circle drawn with Graphics had a stepped edge; a canvas smooths its own.
+ */
+function smoothSprite(PIXI, w, h, draw) {
+  const k = (globalThis.devicePixelRatio || 1) > 1.4 ? 4 : 2;
+  const canvas = globalThis.document?.createElement?.('canvas');
+  const g = canvas?.getContext?.('2d');
+  if (!g?.setTransform) return { sprite: new PIXI.Sprite(PIXI.Texture.EMPTY), texture: PIXI.Texture.EMPTY, k, repaint() {} }; // no canvas: nothing to draw on
+  canvas.width = w * k;
+  canvas.height = h * k;
+  const paint = (...args) => {
+    g.setTransform(k, 0, 0, k, 0, 0);
+    g.clearRect(0, 0, w, h);
+    draw(g, ...args);
+  };
+  paint();
+  const texture = PIXI.Texture.from(canvas);
+  const sprite = new PIXI.Sprite(texture);
+  sprite.scale.set(1 / k);
+  return { sprite, texture, k, repaint: (...args) => { paint(...args); texture.source.update(); } };
+}
+
+function paintDisc(g) {
+  g.fillStyle = 'rgba(43, 27, 51, 0.22)';
+  g.beginPath();
+  g.arc(RING_HALF, RING_HALF + 3, DISC_R + 5, 0, Math.PI * 2);
+  g.fill();
+  g.fillStyle = '#ffffff';
+  g.beginPath();
+  g.arc(RING_HALF, RING_HALF, DISC_R, 0, Math.PI * 2);
+  g.fill();
+}
+
+/** The ring over the head's cut edge: white, then the health's lower half (grey, crimson for what is left). */
+function paintRing(g, frac = 0) {
+  const arc = (from, to, r, width, color) => {
+    g.strokeStyle = color;
+    g.lineWidth = width;
+    g.beginPath();
+    g.arc(RING_HALF, RING_HALF, r, from, to);
+    g.stroke();
+  };
+  arc(0, Math.PI * 2, 35.5, 5, '#ffffff');
+  arc(0, Math.PI, DISC_R - 1, 9, '#d8d0d6');
+  if (frac > 0) arc(Math.PI - Math.PI * Math.min(1, frac), Math.PI, DISC_R - 1, 9, '#b0132f');
+}
+
 function buildHud(engine) {
   const { PIXI } = engine;
   const hud = ui.hud;
@@ -844,20 +896,30 @@ function buildHud(engine) {
   const fallback = placeRookBadge({ view: { w: engine.camera?.w || VIEW_W, h: engine.camera?.h || VIEW_H }, scale: 1 });
   badge.x = fallback.x;
   badge.y = fallback.y;
-  const disc = new PIXI.Graphics();
-  const arc = new PIXI.Graphics();
+  const disc = smoothSprite(PIXI, RING_HALF * 2, RING_HALF * 2, paintDisc);
+  const ring = smoothSprite(PIXI, RING_HALF * 2, RING_HALF * 2, paintRing);
+  for (const sp of [disc.sprite, ring.sprite]) sp.position.set(-RING_HALF);
   // G892: Tiny Speck's star arc and its eleven lit frames over the head (RookIncidentHeaderView.as 86-110).
   const stars = new PIXI.Container();
-  const starsBg = new PIXI.Sprite(textureFromUrl(ROOK_STARS.bg));
-  const starsSource = sourceFromUrl(ROOK_STARS.stars);
-  const starFrames = Array.from({ length: ROOK_STARS.frames }, (_, i) => frameTexture(starsSource, new PIXI.Rectangle(0, i * ROOK_STARS.h, ROOK_STARS.w, ROOK_STARS.h)));
-  const starsLit = new PIXI.Sprite(starFrames[0]);
+  // W531: drawn sharp from their own shapes (rook-stun-stars.js); each lit star is its own piece of one picture.
+  const empty = smoothSprite(PIXI, ROOK_STARS.w, ROOK_STARS.h, (g) => drawRookStars(g, false));
+  const gold = smoothSprite(PIXI, ROOK_STARS.w, ROOK_STARS.h, (g) => drawRookStars(g, true));
+  const starsLit = new PIXI.Container();
   starsLit.visible = false;
-  for (const sp of [starsBg, starsLit]) {
-    sp.x = -Math.trunc(ROOK_STARS.w / 2);
-    sp.y = STARS_Y;
-    stars.addChild(sp);
-  }
+  const litPieces = ROOK_STAR_SHAPES.map(([x, y, r]) => {
+    const [l, t, b] = [Math.max(0, x - r - 2), Math.max(0, y - r - 2), Math.min(ROOK_STARS.h, y + r + 2)];
+    return [0.5, 1].map((part) => {
+      const right = part === 1 ? Math.min(ROOK_STARS.w, x + r + 2) : x;
+      const box = [l, t, right - l, b - t].map((v) => Math.round(v * gold.k));
+      const sp = new PIXI.Sprite(frameTexture(gold.texture.source, new PIXI.Rectangle(...box)));
+      sp.scale.set(1 / gold.k);
+      sp.position.set(box[0] / gold.k, box[1] / gold.k);
+      starsLit.addChild(sp);
+      return sp;
+    });
+  });
+  stars.position.set(-Math.trunc(ROOK_STARS.w / 2), STARS_Y);
+  stars.addChild(empty.sprite, starsLit);
   const head = new PIXI.AnimatedSprite([PIXI.Texture.EMPTY]);
   head.anchor.set(0.5, 0.6);
   head.scale.set(0.92);
@@ -893,9 +955,9 @@ function buildHud(engine) {
   feed.anchor.set(0.5, 0);
   feed.x = fallback.feedX;
   feed.y = 70;
-  badge.addChild(disc, headMask, arc, stars, head, phase, clock, stamp, armor, feedBox, feed);
+  badge.addChild(disc.sprite, headMask, head, ring.sprite, stars, phase, clock, stamp, armor, feedBox, feed);
   hud.addChild(badge);
-  ui.badge = { root: badge, disc, arc, stars, starsLit, starFrames, starState: stunStarsState(), head, clock, phase, stamp, armor, feedBox, feed, stampUntil: 0, feedX: fallback.feedX };
+  ui.badge = { root: badge, ring, stars, starsLit, litPieces, starState: stunStarsState(), head, clock, phase, stamp, armor, feedBox, feed, stampUntil: 0, feedX: fallback.feedX };
   badgeDirty = true;
   ui.head = head;
   badge.visible = false;
@@ -938,30 +1000,21 @@ function drawHud(engine, a) {
   }
   const t = now();
   placeBadge(engine, t);
-  const r = 38;
-  // R59b: the disc never changes and the arc only with the health, so they are drawn then, not
-  // every frame (each redraw rebuilt both shapes' geometry).
-  if (!b.discDrawn) {
-    b.discDrawn = true;
-    b.disc.clear();
-    b.disc.circle(0, 3, r + 5).fill({ color: 0x2b1b33, alpha: 0.22 });
-    b.disc.circle(0, 0, r).fill({ color: 0xffffff, alpha: 0.97 });
-  }
-  // Health: the crimson lower arc.
+  // Health: the crimson lower arc. R59b: the ring is painted again only when the health changes, the disc never.
   const frac = a.maxHealth ? a.health / a.maxHealth : 0;
   if (b.arcFrac !== frac) {
     b.arcFrac = frac;
-    b.arc.clear();
-    b.arc.arc(0, 0, r - 1, 0, Math.PI).stroke({ width: 9, color: 0xd8d0d6, alpha: 1 });
-    if (frac > 0) b.arc.arc(0, 0, r - 1, Math.PI - Math.PI * frac, Math.PI);
-    b.arc.stroke({ width: 9, color: 0xb0132f, alpha: 1 });
+    b.ring.repaint(frac);
   }
   // Stun: the lit frame of rook_star_stars over the empty arc (updateStun, moveStars, onStarTick).
   const perc = a.phase === 'stunned' || a.phase === 'dead' ? 1 : a.maxStun ? a.stun / a.maxStun : 0;
   const shown = stepStunStars(b.starState, perc, t);
   b.starState = shown.state;
   b.starsLit.visible = shown.frame >= 0;
-  if (shown.frame >= 0) b.starsLit.texture = b.starFrames[shown.frame];
+  if (shown.frame >= 0 && b.litFrame !== shown.frame) {
+    b.litFrame = shown.frame;
+    litStars(shown.frame).forEach((part, i) => b.litPieces[i].forEach((sp, whole) => { sp.visible = part === (whole ? 1 : 0.5); }));
+  }
   b.starsLit.alpha = shown.alpha;
   engine.setData?.('rookStars', `${shown.frame + 1}:${shown.state.target + 1}`);
   const clip = baseHeadClip(a);

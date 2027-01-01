@@ -6,7 +6,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { ROOK_STARS, stepStunStars, stunStarFrame, stunStarsState } from '../public/js/rook-stun-stars.js?v=62d5c3cb';
+import { litStars, ROOK_STAR_SHAPES, ROOK_STARS, stepStunStars, stunStarFrame, stunStarsState } from '../public/js/rook-stun-stars.js?v=920d7d77';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const client = join(root, '..', 'glitch-client');
@@ -21,6 +21,14 @@ describe('rook stun stars', () => {
     }
     assert.deepEqual(pngSize(readFileSync(join(root, 'public/assets/ui/rook_star_bg.png'))), [ROOK_STARS.w, ROOK_STARS.h]);
     assert.deepEqual(pngSize(readFileSync(join(root, 'public/assets/ui/rook_star_stars.png'))), [ROOK_STARS.w, ROOK_STARS.h * ROOK_STARS.frames]);
+  });
+
+  it('the drawn stars light as the client\'s frames did: a star, then half a star more each (W531)', () => {
+    assert.equal(ROOK_STAR_SHAPES.length, 6);
+    assert.deepEqual(litStars(0), [1, 0, 0, 0, 0, 0]);
+    assert.deepEqual(litStars(5), [1, 1, 1, 0.5, 0, 0]);
+    assert.deepEqual(litStars(10), [1, 1, 1, 1, 1, 1]);
+    for (const [x, y, r] of ROOK_STAR_SHAPES) assert.ok(x - r > 0 && x + r < ROOK_STARS.w && y - r > 0 && y + r < ROOK_STARS.h, 'inside the arc');
   });
 
   it('the frame is floor(11 x share), at least the first star once any stun lands (updateStun 504-511)', () => {
