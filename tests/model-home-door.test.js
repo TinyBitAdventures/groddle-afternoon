@@ -11,8 +11,8 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { MODEL_TEXT } from '../public/js/quarter.js?v=9da78b9f';
-import { drawnHouse, frontOf, quarterFeature, _quarterAnswered, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=38c00464';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=8339dc9d';
+import { drawnHouse, frontOf, quarterFeature, _quarterAnswered, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=2020ed0f';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=9007bde9';
 import { buildWaiting } from '../tools/waiting-streets.mjs';
 import { Display, fakePixi } from './fake-scene.js';
 

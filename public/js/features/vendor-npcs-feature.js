@@ -65,7 +65,7 @@ import {
   vendorStrip,
 } from '../vendor-npcs.js?v=90b0c123';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
-import { chickenSeed, walkerSpan } from '../street-creatures.js?v=926475b5';
+import { chickenSeed, walkerSpan } from '../street-creatures.js?v=b61ce094';
 import { measuredGardenVendor } from '../garden-beds.js?v=04d74264';
 import { followFloorY, landingY } from '../walk-surface.js?v=b3938bb1';
 import { GAME_EPOCH_MS } from '../game-day.js?v=fbd5cf0d';
@@ -81,7 +81,7 @@ import {
   vendorHeld,
   vendorPlan,
   vendorWalkAt,
-} from '../vendor-walk.js?v=75d34d73';
+} from '../vendor-walk.js?v=76080d10';
 import { APRIL_TALK, aprilFirstOn, aprilRole, createAprilTalk, stepAprilTalk } from '../april-first.js?v=8f703a85';
 
 export const VENDOR_NPCS_FEATURE_ID = 'vendor-npcs';

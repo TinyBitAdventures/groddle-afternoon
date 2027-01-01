@@ -14,8 +14,12 @@ import { MAILBOX_SHEETS, mailboxClip } from './street-furniture.js?v=5276c1a4';
 
 /** The wobble plays at 30 fps (the street's), so a has_mail loop is 73 / 30 s long. */
 export const MAILBOX_FPS = 30;
-/** HAS_MAIL's repeat: once a has_mail wobble (its recipe re-fires; Glitch looped its file 999 times). */
-export const HOME_MAIL_SOUND = Object.freeze({ key: 'HAS_MAIL', intervalMs: Math.round((MAILBOX_SHEETS.has_mail.frames / MAILBOX_FPS) * 1000), volume: 0.5, jitter: 0 });
+/** One period of HAS_MAIL, in seconds: the file is four of them, looped from the second to the third (tools/sound/composer-clips.py). */
+const MAIL_LOOP = 2.15576;
+
+/** HAS_MAIL's repeat, as Glitch looped its file 999 times; silent until the file is in. */
+export const HOME_MAIL_SOUND = Object.freeze({ key: 'HAS_MAIL', intervalMs: Math.round((MAILBOX_SHEETS.has_mail.frames / MAILBOX_FPS) * 1000), volume: 0.5, jitter: 0,
+  loopFrom: MAIL_LOOP, loopTo: 3 * MAIL_LOOP, waitForFile: true });
 
 let shared = null;
 let sharedPixi = null;

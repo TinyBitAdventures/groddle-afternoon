@@ -30,6 +30,7 @@ export const SOURCE = {
   'sounds-zip': 'Sounds.zip (fan re-upload of the c2 files)',
   'archiveorg-sfx': 'archive.org Glitch sets',
   'overlay-fla': 'a CC0 overlay source (.fla)',
+  'composer-clip': "cut from the composer's own clip (Thingy-Doer)",
   'slack-mirror': "Slack's mirror (archive.org slack_sfx)",
   'downloads-best-fit': 'downloads page (best fit by name)',
 };

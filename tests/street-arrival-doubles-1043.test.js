@@ -21,7 +21,7 @@ import { after, before, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createFeatureHost } from '../public/js/feature-host.js?v=658580e9';
-import { husbandryDrawnRows, undrawCopies } from '../public/js/features/animal-husbandry-feature.js?v=38dafb2b';
+import { husbandryDrawnRows, undrawCopies } from '../public/js/features/animal-husbandry-feature.js?v=239e4940';
 
 const root = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

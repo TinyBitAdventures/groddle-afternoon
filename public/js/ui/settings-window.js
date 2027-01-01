@@ -14,7 +14,7 @@
  * Built on first open. Keys pressed in it stay in it (the game's movement keys never fire under it);
  * Esc, `,` and Done close it and focus goes back where it was. Its look is style.css's SETTINGS block.
  */
-import { SOUND_GROUP_TEXT } from '../sound-groups.js?v=13805111';
+import { SOUND_GROUP_TEXT } from '../sound-groups.js?v=f8ce4774';
 import { CLASSIC, MODERN, onUiModeChange, setUiMode, uiState } from '../classic/ui-mode.js?v=22116513';
 import { CLASSIC_MIN_W, CLASSIC_MIN_H } from '../classic/classic-layout.js?v=3272ae1f';
 import { NEED_BUBBLES_LABEL, needBubbles } from '../need-bubbles.js?v=e593a487';

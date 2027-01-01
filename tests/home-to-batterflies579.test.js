@@ -15,7 +15,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=70b96171';
-import { animalHusbandryFeature, husbandryPendingRows } from '../public/js/features/animal-husbandry-feature.js?v=38dafb2b';
+import { animalHusbandryFeature, husbandryPendingRows } from '../public/js/features/animal-husbandry-feature.js?v=239e4940';
 import { homeToFeatures, streetFeaturesFromTargets } from '../public/js/exploration.js?v=9d8dfabe';
 
 const pub = join(import.meta.dirname, '../public');

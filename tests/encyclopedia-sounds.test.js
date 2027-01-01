@@ -164,8 +164,9 @@ describe('encyclopedia: music and sounds', { skip: built ? false : 'run node too
     }
     // The synth floor drops as recordings come back (report #824's Symphonious Maximus files took it from 51 to 47; W262's
     // five, Choose Rod, Crusher Collision, Hand Pull Down, Hand Swipe and Newxp You, from 41 to 36; the four tools nothing ever
-    // started a sound for, 36 to 32, W559).
-    assert.ok(audio > 600 && synth > 30, `${audio} players, ${synth} synth buttons`);
+    // started a sound for, 36 to 32, W559; the
+    // mail frog's propeller, to 30, W560).
+    assert.ok(audio > 600 && synth > 25, `${audio} players, ${synth} synth buttons`);
     const index = read('encyclopedia/sounds/index.html');
     assert.ok(!index.includes('<audio'), 'the index stays light: players are on the pages');
     const js = read('encyclopedia/encyclopedia.js');

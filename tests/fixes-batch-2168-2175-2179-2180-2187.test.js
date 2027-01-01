@@ -13,7 +13,7 @@ import { join } from 'node:path';
 
 import { SIGN_WORDS_ELSEWHERE, signWords, signWordsElsewhere } from '../public/js/deco-sign.js?v=457c4e93';
 import * as tilePuzzle from '../public/js/quest-rooms/tile-puzzle.js?v=439ce621';
-import { roomPcScale } from '../public/js/features/quest-instances-feature.js?v=28057e24';
+import { roomPcScale } from '../public/js/features/quest-instances-feature.js?v=5931f8f3';
 import { buildReachGraph, runArc } from '../public/js/builder/reach-graph.js?v=506831c4';
 import { NORMAL_BUFF } from '../public/js/avatar-step.js?v=69c3b8bb';
 import { avatarHeadReach } from '../public/js/street-model.js?v=f049b36b';
@@ -280,7 +280,7 @@ describe('#2180: patches-feature cleans up fxLayer particles and cancels async t
     globalThis.PIXI = testPixi;
     globalThis.Image = FakeImage;
     globalThis.document = { baseURI: 'https://groddle.localhost/', createElement: (t) => new FakeEl(t), head: new FakeEl('head'), body: new FakeEl('body'), getElementById: () => null, querySelector: () => null };
-    const { patchesFeature } = await import('../public/js/features/patches-feature.js?v=13d546f4');
+    const { patchesFeature } = await import('../public/js/features/patches-feature.js?v=b4553e23');
     patchesFeature.onStreetClear();
 
     // 1. Dig spawns 10 soil clod Graphics into fxLayer; leaving mid-animation cleans them all up.
@@ -339,7 +339,7 @@ describe('#2180: patches-feature cleans up fxLayer particles and cancels async t
     pendingLoads = [];
     globalThis.PIXI = testPixi;
     globalThis.Image = FakeImage;
-    const { patchesFeature } = await import('../public/js/features/patches-feature.js?v=13d546f4');
+    const { patchesFeature } = await import('../public/js/features/patches-feature.js?v=b4553e23');
     patchesFeature.onStreetClear();
     const engine = makePatchEngine();
     patchesFeature.onStreetEnter(engine.street, engine);

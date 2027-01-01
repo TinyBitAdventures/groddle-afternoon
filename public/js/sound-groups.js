@@ -4,7 +4,7 @@
  * one slider for effects and one for music (AudioControl.as 45). A sound is the world's unless it is listed
  * here, so a new sound is never lost by turning the fanfares down.
  */
-import { SOUND_CATEGORIES } from './sound-keys.js?v=b4692b1e';
+import { SOUND_CATEGORIES } from './sound-keys.js?v=205d42d6';
 
 /** The two groups by the level each follows (js/audio-pref.js AUDIO_LEVEL_KEYS). */
 export const WORLD_SOUNDS = 'effects';

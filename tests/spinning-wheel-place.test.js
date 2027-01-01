@@ -9,7 +9,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { wheelSpawnPoint } from '../public/js/spinning-wheel.js?v=a59a2152';
+import { wheelSpawnPoint } from '../public/js/spinning-wheel.js?v=33635691';
 import { platformsScreen, platformYAt, isStandable } from '../public/js/street-model.js?v=f049b36b';
 import { streetBottomY } from '../public/js/avatar-step.js?v=69c3b8bb';
 

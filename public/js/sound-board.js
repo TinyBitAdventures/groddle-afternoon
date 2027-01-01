@@ -15,9 +15,9 @@
  * wherever the key is played, the sound test included, and ships untouched.
  */
 
-import { SOUND_ALIASES, SOUND_CATEGORIES, SOUND_FILES, SOUND_GAINS } from './sound-keys.js?v=b4692b1e';
+import { SOUND_ALIASES, SOUND_CATEGORIES, SOUND_FILES, SOUND_GAINS } from './sound-keys.js?v=205d42d6';
 import { playSynthRecipe, recipeForKey } from './synth-sfx.js?v=9244e180';
-import { WORLD_SOUNDS, soundGroupOf } from './sound-groups.js?v=13805111';
+import { WORLD_SOUNDS, soundGroupOf } from './sound-groups.js?v=f8ce4774';
 import { legacySoundKey } from './sound-moments.js?v=b83975f8';
 
 export const DEFAULT_SFX_VOLUME = 0.7;
@@ -163,8 +163,12 @@ export function createSoundBoard(host) {
     src.buffer = buffer;
     src.playbackRate.value = Math.max(0.25, Math.min(4, opts.rate ?? 1));
     if (opts.loop) src.loop = true;
+    // loopFrom, loopTo (s): a file made of whole repeats loops inside itself, clear of the silence an MP3 carries at its ends.
+    const inside = opts.loop && opts.loopTo > opts.loopFrom;
+    if (inside) Object.assign(src, { loopStart: opts.loopFrom, loopEnd: opts.loopTo });
     src.connect(gain);
-    src.start(0);
+    if (inside) src.start(0, opts.loopFrom);
+    else src.start(0);
     if (opts.maxSeconds) {
       // Fade the last 120 ms so a capped long take does not click.
       const end = ctx.currentTime + opts.maxSeconds;
@@ -253,9 +257,9 @@ export function createSoundBoard(host) {
   /**
    * Repeat a key while an action runs. Files loop natively; recipes re-fire
    * every intervalMs. A cold file ticks its recipe until the file arrives, then
-   * hands over to the native loop. Returns a handle whose stop() ends the loop.
+   * hands over to the native loop (waitForFile: silent till then, for a steady hum). Returns a handle whose stop() ends the loop.
    */
-  function loop(name, { intervalMs = 650, durationMs = 0, volume = 0.6, rate = 1, jitter = 0.04 } = {}) {
+  function loop(name, { intervalMs = 650, durationMs = 0, volume = 0.6, rate = 1, jitter = 0.04, loopFrom = 0, loopTo = 0, waitForFile = false } = {}) {
     const resolved = resolveSound(name);
     if (!resolved.file && !resolved.recipe) return { stop() {} };
     let stopped = false;
@@ -263,20 +267,21 @@ export function createSoundBoard(host) {
     let timer = null;
     const endAt = durationMs > 0 ? now() + durationMs : Infinity;
     if (resolved.file && buffers.has(resolved.file)) {
-      current = play(resolved.key, { volume, rate, loop: true, allowMultiple: true, maxSeconds: durationMs ? durationMs / 1000 : 0 });
+      current = play(resolved.key, { volume, rate, loop: true, loopFrom, loopTo, allowMultiple: true, maxSeconds: durationMs ? durationMs / 1000 : 0 });
     } else {
       if (resolved.file) load(resolved.file);
       const tick = () => {
         if (stopped || now() >= endAt) return;
         if (resolved.file && buffers.has(resolved.file)) {
           const left = endAt === Infinity ? 0 : (endAt - now()) / 1000;
-          current = play(resolved.key, { volume, rate, loop: true, allowMultiple: true, maxSeconds: left });
+          current = play(resolved.key, { volume, rate, loop: true, loopFrom, loopTo, allowMultiple: true, maxSeconds: left });
           return;
         }
-        current = resolved.recipe
+        const tone = resolved.recipe && !(waitForFile && resolved.file);
+        current = tone
           ? play(resolved.key, { volume, rate, jitter, allowMultiple: true, synth: true, seed: Math.floor(Math.random() * 1000) })
           : null;
-        timer = setTimeout(tick, resolved.recipe ? intervalMs : 120);
+        timer = setTimeout(tick, tone ? intervalMs : 120);
       };
       tick();
     }

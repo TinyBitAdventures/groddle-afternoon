@@ -105,7 +105,7 @@ import { receiptCopy } from '../player-mail.js?v=98f9fcf9';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { GROUND_NOTE_TEXT } from '../ground-notes.js?v=ecf380c9';
 import { openReportView } from '../note-view.js?v=2c43f4c5';
-import { readNoteWords } from './street-furniture-feature.js?v=b681171c';
+import { readNoteWords } from './street-furniture-feature.js?v=2875d70c';
 import { createSocialWindow, swBtn, swChip, swEl, swEmpty, swRow, swSearch, swSection, swSeg } from '../ui/social-window.js?v=71429057';
 import { copyIcon } from '../books.js?v=fba540f4';
 
@@ -371,7 +371,8 @@ function createSession(engine) {
       lastLine = T.arrived;
       engine.pushActivity?.(T.arrived);
       engine.toast?.(T.arrived, 4200);
-      engine.playSound?.('HAS_MAIL', { volume: 0.5 });
+      // The chime tells you wherever you are; the recording is the Mailbox's own creak, looped beside it (mailbox-art.js).
+      engine.playSound?.('HAS_MAIL', { volume: 0.5, synth: true });
     }
     if (added || away.length || arrived) engine.save?.();
     return added;

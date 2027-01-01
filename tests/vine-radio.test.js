@@ -42,8 +42,8 @@ import {
   visitRadio,
   withOursQuests,
 } from '../public/js/vine-radio.js?v=73986513';
-import { CRAB_STREETS } from '../public/js/crabs.js?v=b830ce0f';
-import { MUSICBLOCK_CATALOG } from '../public/js/musicblocks.js?v=738a59f1';
+import { CRAB_STREETS } from '../public/js/crabs.js?v=6bd45320';
+import { MUSICBLOCK_CATALOG } from '../public/js/musicblocks.js?v=70f7289a';
 import { getAmbientMusicConfig, resolveAmbientTheme, setAmbientMusicConfig } from '../public/js/ambient-music.js?v=e3e11f77';
 import { streetGraph } from '../public/js/street-graph.js?v=f8e1e050';
 import { closedForEveryone, freeWays, openWorld } from '../public/js/open-roads.js?v=47e24943';
@@ -65,8 +65,8 @@ import {
   setRadioState,
 } from '../public/js/home-cultivation.js?v=3d46dfbf';
 import { MOVABLE_FIXTURES, MOVABLE_FIXTURE_IDS, RADIO_USUAL_DX, fixtureFits, fixtureText, radioOut } from '../public/js/home-street-fixtures.js?v=db14c1f3';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=8339dc9d';
-import { radioFeature } from '../public/js/features/vine-radio-feature.js?v=3f264a3b';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=9007bde9';
+import { radioFeature } from '../public/js/features/vine-radio-feature.js?v=ff43c6cc';
 import { SIDE_SHEET_IDS } from '../public/js/ui/panel-shell.js?v=a6c63bd6';
 import { page } from './social-fake-dom.js';
 import { CULTIVATION_CLASSES } from '../public/js/homes-catalog.js?v=b0793a8f';

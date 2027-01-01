@@ -24,7 +24,7 @@
 import { LOCATION_NAME_EVENT } from '../location-name.js?v=6c24fd9d';
 import { energyGaugeStep, moodGauge, vitalLevel, vitalTitle } from '../vitals.js?v=5f95ff2b';
 import { rollNumber } from '../stat-roll.js?v=6efb69a0';
-import { SOUND_GROUP_TEXT } from '../sound-groups.js?v=13805111';
+import { SOUND_GROUP_TEXT } from '../sound-groups.js?v=f8ce4774';
 import { AUDIO_DEFAULTS, loadAudioRestore, saveAudioRestore } from '../audio-pref.js?v=02e3771f';
 import { OTHER_MUSIC_HINT, OTHER_MUSIC_LABEL } from '../other-music.js?v=5758c002';
 import { BACKGROUND_SOUND_HINT, BACKGROUND_SOUND_LABEL } from '../background-sound.js?v=f795781f';
@@ -36,7 +36,7 @@ import { focusBack } from './focus-return.js?v=da190597';
 import { applyStatColors, paintStatIcons } from '../stat-icons.js?v=bda12122';
 import { VENDOR_FINDER_TEXT } from '../vendor-finder.js?v=da7c0e8c';
 import { QUOIN_PANEL_TEXT, drawQuoinPanel, quoinPanelView } from './quoin-panel.js?v=94f6b087';
-import { createSettingsWindow } from './settings-window.js?v=9e869797';
+import { createSettingsWindow } from './settings-window.js?v=22125736';
 
 /** The Menu's groups, in the mock's order; Social shows only when something is in it. */
 export const MENU_GROUPS = Object.freeze([

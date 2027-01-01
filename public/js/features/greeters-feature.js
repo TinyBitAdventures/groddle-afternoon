@@ -39,7 +39,7 @@
 
 import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=f2b875a0';
 import { countWords } from '../words.js?v=274023af';
-import { MUSICBLOCK_CATALOG } from '../musicblocks.js?v=738a59f1';
+import { MUSICBLOCK_CATALOG } from '../musicblocks.js?v=70f7289a';
 import {
   BACKUP_ASK_SECONDS,
   BADGE,
@@ -68,7 +68,7 @@ import { createMinnAccount } from '../minn-account.js?v=d29d2312';
 import { STREET_INDEX } from '../street-loader.js?v=59ab0eb2';
 import { readHomeStreet } from '../neighbours-mp.js?v=666848e3';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
-import { giveCarriedNote } from './street-furniture-feature.js?v=b681171c';
+import { giveCarriedNote } from './street-furniture-feature.js?v=2875d70c';
 import { avatarOf } from '../ui/buddy-face.js?v=21ab86ac';
 import { peopleWindow, swBtn, swEl, swIcon, swRow } from '../ui/social-window.js?v=71429057';
 

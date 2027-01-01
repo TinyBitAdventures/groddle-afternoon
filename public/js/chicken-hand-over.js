@@ -5,7 +5,7 @@
  * hatch, so the walk is only a show; it ends after a few seconds when it can't reach you; the Chicken
  * hurries; and after it has given it goes back to its own spot, as every animal here does.
  */
-import { INCUBATION } from './animal-husbandry.js?v=fc7b7017';
+import { INCUBATION } from './animal-husbandry.js?v=a8a0e91e';
 
 export const HAND_OVER = Object.freeze({
   /** It stops this far short, outside its own touch (js/chicken-scare.js CHICKEN_TOUCH), so it isn't scared by you. */

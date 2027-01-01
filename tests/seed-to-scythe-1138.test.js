@@ -11,8 +11,8 @@ import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/c
 import { createQuestState } from '../public/js/quests.js?v=059b8f90';
 import { acceptOffer, homeTreesGrown, SEED_TO_SCYTHE } from '../public/js/quest-offers.js?v=438a1411';
 import { homeTreePlace, onOwnYard, ownYardPlace, questOffersFeature } from '../public/js/features/quest-offers-feature.js?v=908ad70c';
-import { createPlot, growTree, normalizePlot, tickPlot } from '../public/js/patches.js?v=febacdfb';
-import { prepareStreetPlots } from '../public/js/features/patches-feature.js?v=13d546f4';
+import { createPlot, growTree, normalizePlot, tickPlot } from '../public/js/patches.js?v=f28c55c6';
+import { prepareStreetPlots } from '../public/js/features/patches-feature.js?v=b4553e23';
 import { noteWoodCare } from '../public/js/woodcutting.js?v=a7a80c02';
 
 const here = dirname(fileURLToPath(import.meta.url));

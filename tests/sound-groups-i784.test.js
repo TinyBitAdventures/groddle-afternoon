@@ -4,11 +4,11 @@
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { SOUND_CATEGORIES } from '../public/js/sound-keys.js?v=b4692b1e';
-import { SOUND_GROUP_LISTS, soundGroupOf } from '../public/js/sound-groups.js?v=13805111';
+import { SOUND_CATEGORIES } from '../public/js/sound-keys.js?v=205d42d6';
+import { SOUND_GROUP_LISTS, soundGroupOf } from '../public/js/sound-groups.js?v=f8ce4774';
 import { loadAudioLevels, saveAudioLevel } from '../public/js/audio-pref.js?v=02e3771f';
 import { createAudioBuses } from '../public/js/audio-buses.js?v=d6463138';
-import { createSoundBoard } from '../public/js/sound-board.js?v=09c41d43';
+import { createSoundBoard } from '../public/js/sound-board.js?v=b549b306';
 
 function fakeCtx() {
   const node = () => ({ gain: { value: 1, cancelScheduledValues() {}, setValueAtTime(v) { this.value = v; }, linearRampToValueAtTime() {} }, out: [], connect(n) { this.out.push(n); }, disconnect() {} });

@@ -94,7 +94,7 @@ import { itemName } from '../item-names.js?v=02574403';
 import { priceText } from '../price.js?v=35cd2331';
 import { ITEM_CATALOG, itemIcon } from '../inventory.js?v=f2b875a0';
 import { frameTexture, sourceFromUrl } from '../textures.js?v=11bd5173';
-import { questRoomConverse } from './quest-instances-feature.js?v=28057e24';
+import { questRoomConverse } from './quest-instances-feature.js?v=5931f8f3';
 import { hellFeature } from './hell-feature.js?v=6ff6414d';
 import { DISPATCHER_ART, FROG_ART, MAIL_NPC_ART_DIR } from '../mail-npc-art.js?v=74ca5bd3';
 import { DISPATCHER_GAP, DISPATCHER_HALF, DISPATCHER_TEXT, SIGNPOST } from '../home-street-fixtures.js?v=db14c1f3';
@@ -283,6 +283,8 @@ function makeFrog(engine, kind, x, y, box) {
 
 function removeFrog(engine, f) {
   if (!f) return;
+  f.sound?.stop();
+  f.sound = null;
   if (f.target) engine.unregister?.(f.target);
   else if (f.sprite && !f.sprite.destroyed) {
     f.sprite.parent?.removeChild(f.sprite);
@@ -326,10 +328,16 @@ function spawnCourier(engine, type = 'courier') {
   nextAt = null;
 }
 
+/** One period of each propeller sound, in seconds: each file is six of them (tools/sound/composer-clips.py), looped from the second to the fifth. */
+const FROG_LOOPS = { MOVE_FROG: 0.79245, IDLE_FROG: 0.85834 };
+
+/** The propeller, flying or hovering, for as long as the frog does it (npc_yoga_frog.js 417, 450: announce_sound 999 loops, stopping the other). */
 function frogSound(engine, f, moving) {
   if (!f || f.moving === moving) return;
   f.moving = moving;
-  engine.playSound?.(moving ? 'MOVE_FROG' : 'IDLE_FROG', { volume: 0.35 });
+  f.sound?.stop();
+  const key = moving ? 'MOVE_FROG' : 'IDLE_FROG';
+  f.sound = engine.playSoundLoop?.(key, { volume: 0.35, loopFrom: FROG_LOOPS[key], loopTo: 5 * FROG_LOOPS[key], waitForFile: true }) || null;
 }
 
 /** followPC 381-455, one step. */

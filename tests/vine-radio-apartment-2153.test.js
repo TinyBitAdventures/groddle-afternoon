@@ -18,8 +18,8 @@ import { HOUSE_RADIO_CLASS, HOUSE_RADIO_TEXT, SAME_AS_STREET, normalizeHouseRadi
 import { RADIO_PANEL_ID, RADIO_TEXT } from '../public/js/vine-radio.js?v=73986513';
 import { setAmbientMusicConfig } from '../public/js/ambient-music.js?v=e3e11f77';
 import { createHomeDecorState } from '../public/js/home-decor.js?v=4a327967';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=8339dc9d';
-import { radioFeature, visitHomeKey } from '../public/js/features/vine-radio-feature.js?v=3f264a3b';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=9007bde9';
+import { radioFeature, visitHomeKey } from '../public/js/features/vine-radio-feature.js?v=ff43c6cc';
 import { page } from './social-fake-dom.js';
 
 const root = join(import.meta.dirname, '..');

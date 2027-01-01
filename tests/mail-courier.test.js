@@ -270,6 +270,19 @@ describe('ticket 74: auction deliveries come by red AFLC Frog (inc_mail.js, npc_
     assert.equal(dueAuctions(solo.messages, 0).length, 1);
   });
 
+  it('the propeller is heard for as long as the frog flies or hovers, one sound at a time, and ends with the frog', () => {
+    const src = readFileSync(join(here, '../public/js/features/mail-courier-feature.js'), 'utf8');
+    const fn = src.slice(src.indexOf('function frogSound'), src.indexOf('/* ---', src.indexOf('function frogSound')));
+    assert.match(fn, /f\.sound\?\.stop\(\);[\s\S]*playSoundLoop/, 'the other stops first');
+    assert.match(src, /function removeFrog\(engine, f\) \{\n {2}if \(!f\) return;\n {2}f\.sound\?\.stop\(\);/);
+    // Each file is whole repeats of the period the feature loops (tools/sound/composer-clips.py).
+    const py = readFileSync(join(here, '../tools/sound/composer-clips.py'), 'utf8');
+    for (const key of ['MOVE_FROG', 'IDLE_FROG']) {
+      const samples = Number(new RegExp(`'${key}': \\('[^']+', \\d+, (\\d+),`).exec(py)[1]);
+      assert.ok(src.includes(`${key}: ${Number((samples / 44100).toFixed(5))}`), key);
+    }
+  });
+
   it('the frog follows to inside its stopping distance, either side of you (the middle of the source\'s flying area)', () => {
     for (const dx of [COURIER.followLeftDx, COURIER.followRightDx]) assert.ok(Math.abs(dx + COURIER.followArea / 2) < COURIER.followNear, String(dx));
     if (hasGsjs) assert.match(read('items/npc_yoga_frog.js'), /apiStartFlyingInTheAreaX\(this\.pc\.x - 100, this\.pc\.y - 50, 50, 50, 200, false\)/);
@@ -373,7 +386,7 @@ describe('mail courier feature', () => {
   it('calls the frog with the source prompt once a letter is due, and waits in an instance', async () => {
     mock.timers.enable({ apis: ['Date'], now: 1_000_000 });
     try {
-      const { mailCourierFeature } = await import('../public/js/features/mail-courier-feature.js?v=5a7b7712');
+      const { mailCourierFeature } = await import('../public/js/features/mail-courier-feature.js?v=1c799eaa');
       const st = createMailboxState();
       const prompts = [];
       let instance = false;

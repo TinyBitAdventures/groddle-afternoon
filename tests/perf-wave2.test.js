@@ -14,7 +14,7 @@ import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import { AVATAR_BAKE_2X_MAX, avatarBakeScaleFor } from '../public/js/avatar-compositor.js?v=55f39a94';
 import { frameRef } from '../public/js/avatar-anims.js?v=6f84ecbc';
-import { flierAt, flierPlan } from '../public/js/street-creatures.js?v=926475b5';
+import { flierAt, flierPlan } from '../public/js/street-creatures.js?v=b61ce094';
 import { barriersScreen, resolveGround, resolveGroundY } from '../public/js/street-model.js?v=f049b36b';
 import { easeCameraAxis } from '../public/js/camera-feel.js?v=b4da5b89';
 import { bakeDoorGlowTexture, bakeSignArmGlowTexture, mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=904b6dbb';

@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { SOUND_ALIASES, SOUND_FILES, SOUND_GAINS, SOUND_KEY_COUNTS } from '../public/js/sound-keys.js?v=b4692b1e';
+import { SOUND_ALIASES, SOUND_FILES, SOUND_GAINS, SOUND_KEY_COUNTS } from '../public/js/sound-keys.js?v=205d42d6';
 import {
   SYNTH_KEY_RECIPES,
   SYNTH_RECIPE_NAMES,
@@ -12,7 +12,7 @@ import {
   playSynthRecipe,
   recipeForKey,
 } from '../public/js/synth-sfx.js?v=9244e180';
-import { createSoundBoard, resolveSound } from '../public/js/sound-board.js?v=09c41d43';
+import { createSoundBoard, resolveSound } from '../public/js/sound-board.js?v=b549b306';
 import {
   LEGACY_SFX_KEYS,
   actionLoopFor,
@@ -123,6 +123,10 @@ describe('sound-key catalog', () => {
           assert.match(catalog.keys[key].source, /^https:\/\/archive\.org\/download\/[a-z0-9-]+\/.+\.mp3$/);
         } else if (catalog.keys[key].origin === 'slack-mirror') {
           assert.match(catalog.keys[key].mirrorSource, /^https:\/\/archive\.org\/download\/slack_sfx\/[\w]+\.mp3$/);
+        } else if (catalog.keys[key].origin === 'composer-clip') {
+          // Cut from the composer's own clip: which one, where, and why it is this sound.
+          assert.match(catalog.keys[key].clip, /\.mp4$/, key);
+          assert.ok(catalog.keys[key].clipSeconds[1] > catalog.keys[key].clipSeconds[0] && catalog.keys[key].why, key);
         } else if (catalog.keys[key].origin === 'overlay-fla') {
           assert.match(catalog.keys[key].overlaySource, /^glitch-overlays\/[\w]+\.fla LIBRARY\/\d+-[\w.]+\.mp3$/);
         } else if (catalog.keys[key].origin === 'sounds-zip') {
@@ -162,8 +166,8 @@ describe('sound-key catalog', () => {
     }
     // Recipes still cover the keys no recovered file answers (music-box notes,
     // remake moments ...); the Piano Party stars and card deals ship since hunt 6-7, and report #966
-    // gave Gaare Grims' five MB_ notes their recordings (45 synthesized then).
-    assert.ok(synthesized >= 40 && synthesized <= 120, `${synthesized} synthesized`);
+    // gave Gaare Grims' five MB_ notes their recordings (45 synthesized then); the mail frog's propeller left 38.
+    assert.ok(synthesized >= 30 && synthesized <= 120, `${synthesized} synthesized`);
     const real = Object.keys(catalog.keys).filter((k) => resolveSound(k).file).length;
     assert.ok(real >= 350, `only ${real} keys play a real file`);
   });
@@ -305,7 +309,7 @@ describe('sound moments', () => {
     assert.equal(resolveSound('READY').gainDb, 20);
     assert.equal(resolveSound('HEARTBEAT').gainDb, 2.8);
     // The builder's bus check assumes the board's default ceiling.
-    const { DEFAULT_SFX_VOLUME } = await import('../public/js/sound-board.js?v=09c41d43');
+    const { DEFAULT_SFX_VOLUME } = await import('../public/js/sound-board.js?v=b549b306');
     assert.equal(DEFAULT_SFX_VOLUME, 0.7);
     assert.match(fs.readFileSync(new URL('../build-sound-keys.mjs', import.meta.url), 'utf8'), /const BOARD_CEILING_DB = 20 \* Math\.log10\(0\.7\);/);
     for (const key of ['STILL_READY', 'CHASSIS1', 'COLLECT', 'GAME_GO', 'NOT_A_KEY']) assert.equal(resolveSound(key).gainDb, 0, key);
@@ -437,6 +441,22 @@ describe('sound board', () => {
     assert.equal(h.board.play('READY', { volume: 0.55, synth: true }).kind, 'synth');
     // The voice's own gain node is the first one the play makes; the recipe's nodes follow.
     assert.equal(gains[before].gain.value, 1);
+  });
+
+  test('a loop made of whole repeats plays inside itself, and a steady hum waits for its file with no stand-in tone', async () => {
+    const h = host();
+    const made = [];
+    const create = h.ctx.createBufferSource.bind(h.ctx);
+    h.ctx.createBufferSource = () => { const s = create(); s.start = (...a) => { s.started = a; }; made.push(s); return s; };
+    const cold = h.board.loop('MOVE_FROG', { loopFrom: 0.5, loopTo: 2.5, waitForFile: true });
+    assert.equal(h.board.stats.synth, 0, 'no croak while the file loads');
+    cold.stop();
+    await h.board.preload(['MOVE_FROG']);
+    const loop = h.board.loop('MOVE_FROG', { loopFrom: 0.5, loopTo: 2.5, waitForFile: true });
+    assert.deepEqual([made.at(-1).loop, made.at(-1).loopStart, made.at(-1).loopEnd, made.at(-1).started], [true, 0.5, 2.5, [0, 0.5]]);
+    loop.stop();
+    h.board.loop('PICK', {}).stop();
+    assert.equal(made.at(-1).loopStart, undefined, 'other loops are whole');
   });
 
   test('throttles exact repeats but allows multiples on request', () => {

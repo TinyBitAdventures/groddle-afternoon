@@ -10,7 +10,7 @@ import { NARAKA_DRINKS, narakaDrinkPoint, narakaDrinksOn } from '../public/js/na
 import { hellBarArt } from '../public/js/hell-bar.js?v=7f5d6774';
 import { ownerGreeting } from '../public/js/butler.js?v=ec3aad02';
 import { PARADISE_EXIT_ART, STARLIT_NIGHT_CLOUDS, STARLIT_NIGHT_SIGNS } from '../public/js/paradise-flight.js?v=9914c8c6';
-import { SOUND_FILES } from '../public/js/sound-keys.js?v=b4692b1e';
+import { SOUND_FILES } from '../public/js/sound-keys.js?v=205d42d6';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 

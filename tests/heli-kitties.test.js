@@ -23,10 +23,10 @@ import {
   scareChance,
   stepKitty,
 } from '../public/js/heli-kitties.js?v=741e5bfd';
-import { KITTY_SHEETS, heliKittiesFeature, kittyPlacementGroups, sharedKittyFloorY } from '../public/js/features/heli-kitties-feature.js?v=ffc90973';
+import { KITTY_SHEETS, heliKittiesFeature, kittyPlacementGroups, sharedKittyFloorY } from '../public/js/features/heli-kitties-feature.js?v=2fb40110';
 import { platformsScreen } from '../public/js/street-model.js?v=f049b36b';
 import { walkSurfaceY } from '../public/js/walk-surface.js?v=b3938bb1';
-import { foxesFeature } from '../public/js/features/foxes-feature.js?v=1bd07926';
+import { foxesFeature } from '../public/js/features/foxes-feature.js?v=55b31f7d';
 import { createFeatureHost } from '../public/js/feature-host.js?v=658580e9';
 import { setWildlifeCatalog } from '../public/js/wildlife.js?v=6be622bf';
 import { readFileSync } from 'node:fs';

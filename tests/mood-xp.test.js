@@ -17,7 +17,7 @@ import {
 import { collectQuoin, createQuoinState } from '../public/js/quoins.js?v=73c94511';
 import { applyVerbReward, getVerbReward } from '../public/js/verb-rewards.js?v=10618d62';
 import { applyDropResult } from '../public/js/drop-tables.js?v=e2bd83de';
-import { quoteShrineDonation } from '../public/js/shrines.js?v=a24efe7c';
+import { quoteShrineDonation } from '../public/js/shrines.js?v=9d61749f';
 import { applyRewards } from '../public/js/quests.js?v=059b8f90';
 import { bemoanSnoCone, eatSnoCone } from '../public/js/sno-cones.js?v=926481c9';
 

@@ -4,8 +4,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { _setShowroomTestState, housingShowroomFeature } from '../public/js/features/housing-showroom-feature.js?v=1fd271dd';
 import { lookInsideHome } from '../public/js/housing-showroom.js?v=bd0562c3';
-import { powdersFeature } from '../public/js/features/powders-feature.js?v=55b580ce';
-import { formatBuffRemaining } from '../public/js/buffs.js?v=073e41bc';
+import { powdersFeature } from '../public/js/features/powders-feature.js?v=adeafa71';
+import { formatBuffRemaining } from '../public/js/buffs.js?v=c25b91b9';
 import { glassesArticle, GLASSES } from '../tools/glasses/build.mjs';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');

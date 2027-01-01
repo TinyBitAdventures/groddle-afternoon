@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { hotkeySections } from '../public/js/client-hotkeys.js?v=06da6560';
 import { windowForKey } from '../public/js/window-gate.js?v=15666123';
-import { auctionsFeature } from '../public/js/features/auctions-feature.js?v=ac0a1eaf';
+import { auctionsFeature } from '../public/js/features/auctions-feature.js?v=f0439de3';
 
 const read = (p) => readFileSync(join(import.meta.dirname, '..', p), 'utf8');
 

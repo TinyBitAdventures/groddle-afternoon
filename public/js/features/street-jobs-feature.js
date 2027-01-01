@@ -66,7 +66,7 @@ import { signArmWidth } from '../street-render.js?v=921c27c3';
 import { makeWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { getSkillCatalog } from '../content-catalogs.js?v=437f0451';
 import { listRecipesProducing } from '../making.js?v=22d3c370';
-import { GIANTS } from '../shrines.js?v=a24efe7c';
+import { GIANTS } from '../shrines.js?v=9d61749f';
 import { giantDisplayName } from '../giant-names.js?v=0e295891';
 import { teleportationFeature } from './teleportation-feature.js?v=9aaf19b3';
 import {
@@ -186,7 +186,7 @@ import { hallBoardPlanned, hallBoardSpot } from '../group-hall-board.js?v=e83c6c
 import { enterBackyard, enterBackyardVerb, enterHall, enterLibraryVerb, enterVerb, hallLevelOf } from './group-hall-street-feature.js?v=9443b22e';
 import { decoUrl, wantsHiresDecos } from '../deco-hires.js?v=947abcac';
 import { signWords } from '../deco-sign.js?v=457c4e93';
-import { JOB_WORK_REMOTE_BUBBLE_DY, avatarDrawnHeight, buildJobWorkBubble, jobWorkBubbleY, jobWorkFloatPoint, jobWorkSoundKey, jobWorkToolSheet } from '../job-work-fx.js?v=ac22b7be';
+import { JOB_WORK_REMOTE_BUBBLE_DY, avatarDrawnHeight, buildJobWorkBubble, jobWorkBubbleY, jobWorkFloatPoint, jobWorkSoundKey, jobWorkToolSheet } from '../job-work-fx.js?v=0694974a';
 import { WORLD_LABEL_Z, itemZ } from '../item-bands.js?v=ef8603a4';
 import { SIGN_ARMS } from '../map-routes.js?v=e17118ab';
 import { TELEPORTERS } from '../hidden-floors.js?v=b2573d6b';

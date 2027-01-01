@@ -199,7 +199,7 @@ describe('OVERLAY_USES against GSJS', { skip: !hasGsjs && 'glitch-GameServerJS i
     const first = JSON.parse(read('assets/sprites/overlays/overlays.json'));
     assert.ok(first.rainbow_youdidit && !manifest.rainbow_youdidit);
     assert.ok(existsSync(join(pub, 'assets/sprites/overlays', first.rainbow_youdidit.file)));
-    const { SOUND_ALIASES, SOUND_FILES } = await import('../public/js/sound-keys.js?v=b4692b1e');
+    const { SOUND_ALIASES, SOUND_FILES } = await import('../public/js/sound-keys.js?v=205d42d6');
     const key = rainbowSound('rainbow_youdidit');
     assert.equal(key, 'RAINBOW_YOUDIDIT');
     assert.ok(existsSync(join(pub, SOUND_FILES[key] || SOUND_FILES[SOUND_ALIASES[key]])), 'its sound is a file we ship');

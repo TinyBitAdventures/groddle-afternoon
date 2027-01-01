@@ -105,6 +105,15 @@ const MIRRORED = {
 for (const [key, row] of Object.entries(MIRRORED)) row.file = `assets/audio/sfx/${key}.mp3`;
 
 /**
+ * Sounds that survive only inside the composer's own clips, cut out by tools/sound/composer-clips.py (Austin 2027-01-01).
+ */
+const COMPOSER_CLIPS = {
+  MOVE_FROG: { clip: 'yoga_frog-1.mp4', seconds: [0.34, 1.13], why: 'npc_yoga_frog.js:417 loops it while the frog flies; the clip has it alone as the frog flies in.' },
+  HAS_MAIL: { clip: 'Mailbox.mp4', seconds: [0.27, 2.48], why: 'npc_mailbox.js:337 loops it while mail waits; the clip has it alone under the has_mail wobble, and its other two sounds are INTERACT_MAILBOX (0.96) and MAILBOX_ALL_DONE (0.99).' },
+  IDLE_FROG: { clip: 'yoga_frog-1.mp4', seconds: [7.66, 8.52], why: 'npc_yoga_frog.js:450 loops it while the frog hovers; the clip has it alone at its end.' },
+};
+
+/**
  * Recordings Tiny Speck embedded in the CC0 overlay sources
  * (glitch-overlays/<name>.fla, LIBRARY/<file>.mp3, streamed on the overlay's own
  * timeline). They have no GSJS key; the remake names them after the overlay.
@@ -663,6 +672,13 @@ for (const [key, row] of Object.entries(MIRRORED)) {
   Object.assign(entry, { file: row.file, origin: 'slack-mirror', mirrorSource: row.source, mirrorFile: row.mirrorFile, why: row.why });
   if (!existsSync(join(PUBLIC, row.file))) throw new Error(`missing mirrored file ${row.file}`);
 }
+for (const [key, row] of Object.entries(COMPOSER_CLIPS)) {
+  if (!keys.has(key)) throw new Error(`composer clip key ${key} is not catalogued`);
+  const entry = keys.get(key);
+  if (entry.file) throw new Error(`composer clip ${key} would replace ${entry.file}`);
+  Object.assign(entry, { file: `assets/audio/sfx/${key}.mp3`, origin: 'composer-clip', clip: row.clip, clipSeconds: row.seconds, why: row.why });
+  if (!existsSync(join(PUBLIC, entry.file))) throw new Error(`missing ${entry.file} (run tools/sound/composer-clips.py)`);
+}
 for (const [key, row] of Object.entries(OVERLAY)) {
   if (keys.has(key)) throw new Error(`overlay key ${key} is already catalogued`);
   note(key, { category: 'music', where: `overlay:glitch-overlays/${row.fla}`, context: row.name, via: 'overlay' });
@@ -743,6 +759,7 @@ for (const key of [...keys.keys()].sort((a, b) => a.localeCompare(b))) {
     ...(row.source ? { source: row.source, archiveItem: row.archiveItem, archiveFile: row.archiveFile } : {}),
     ...(row.why ? { why: row.why } : {}),
     ...(row.doubt ? { doubt: row.doubt } : {}),
+    ...(row.clip ? { clip: row.clip, clipSeconds: row.clipSeconds } : {}),
     ...(row.mirrorSource ? { mirrorSource: row.mirrorSource, mirrorFile: row.mirrorFile } : {}),
     ...(row.zipFile ? { zipFile: row.zipFile, zipMd5: row.zipMd5, zipMatch: row.zipMatch } : {}),
     ...(row.gainDb !== undefined ? { gainDb: row.gainDb, peakDb: row.peakDb, gainWhy: row.gainWhy } : {}),
@@ -769,6 +786,7 @@ const counts = {
   remake: Object.values(catalog).filter((r) => r.category === 'remake').length,
   recoveredWayback: Object.keys(RECOVERED).length,
   mirrored: Object.keys(MIRRORED).length,
+  composerClips: Object.keys(COMPOSER_CLIPS).length,
   downloadsBestFit: Object.values(catalog).filter((r) => r.origin === 'downloads-best-fit').length,
   archiveorgSfx: Object.keys(ARCHIVEORG).length,
   soundsZip: Object.keys(SOUNDS_ZIP).length,

@@ -15,7 +15,7 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { HOME_MAIL_SOUND, MAILBOX_FPS, homeMailboxClip, homeMailSoundWanted } from '../public/js/mailbox-art.js?v=1747ac1b';
+import { HOME_MAIL_SOUND, MAILBOX_FPS, homeMailboxClip, homeMailSoundWanted } from '../public/js/mailbox-art.js?v=e56d0417';
 import { MAILBOX_SHEETS, createMailboxView, mailboxClip } from '../public/js/street-furniture.js?v=5276c1a4';
 
 const root = join(import.meta.dirname, '..');
@@ -53,6 +53,9 @@ describe('#1276 HAS_MAIL repeats while mail waits at your home Mailbox', () => {
     assert.equal(HOME_MAIL_SOUND.key, 'HAS_MAIL');
     assert.equal(HOME_MAIL_SOUND.intervalMs, Math.round((73 / MAILBOX_FPS) * 1000));
     assert.equal(HOME_MAIL_SOUND.volume, 0.5);
+    // The composer's recording: whole repeats, looped inside the file, and no chime while it loads.
+    assert.ok(HOME_MAIL_SOUND.waitForFile && Math.abs(HOME_MAIL_SOUND.loopFrom - 95069 / 44100) < 1e-4);
+    assert.equal(HOME_MAIL_SOUND.loopTo, 3 * HOME_MAIL_SOUND.loopFrom);
   });
 
   it('only on your own home street, with mail waiting, the Mailbox shut and sound on', () => {

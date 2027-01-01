@@ -128,7 +128,7 @@ import {
 import { pcLabel } from '../pc-label.js?v=d54da634';
 import { acceptOffer, npcQuestOffers, questStatus } from '../quest-offers.js?v=438a1411';
 import { getQuestCatalog } from '../content-catalogs.js?v=437f0451';
-import { questRoomConverse } from './quest-instances-feature.js?v=28057e24';
+import { questRoomConverse } from './quest-instances-feature.js?v=5931f8f3';
 import { SPIRIT_REMINISCE_TEXT, isStreetSpiritClass, spiritReminisceOffers, withReminisceVerb } from '../spirit-reminisce.js?v=30dd118c';
 import { questDoneAt } from '../quests.js?v=059b8f90';
 import { APRIL_TALK, aprilFirstOn, aprilRole, createAprilTalk, stepAprilTalk } from '../april-first.js?v=8f703a85';

@@ -28,8 +28,8 @@ globalThis.PIXI = fakePixi;
 globalThis.Image ??= class { set src(_) {} };
 
 const root = join(import.meta.dirname, '..');
-const homes = await import('../public/js/features/homes-feature.js?v=8339dc9d');
-const { drawRoofHatch } = await import('../public/js/features/home-tower-feature.js?v=60e11924');
+const homes = await import('../public/js/features/homes-feature.js?v=9007bde9');
+const { drawRoofHatch } = await import('../public/js/features/home-tower-feature.js?v=b4d836d5');
 const { roomPieces } = await import('../public/js/home-wallpaper.js?v=95782d61');
 const { ROOF_TOP_STYLES } = await import('../public/js/house-roof-top.js?v=f4dee98d');
 const { ROOF_TOP_ART } = await import('../public/js/house-roof-top-art.js?v=b3646164');

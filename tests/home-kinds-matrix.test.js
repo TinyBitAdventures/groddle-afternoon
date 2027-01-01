@@ -16,7 +16,7 @@ import { HOME_KINDS, HOME_KIND_NAMES, ROOM_KINDS, isRoomOf, placeOf } from '../p
 import * as R from '../public/js/home-rooms.js?v=6bb87bd6';
 import * as K from '../public/js/home-keys.js?v=e47d687d';
 import * as N from '../public/js/neighbours-mp.js?v=666848e3';
-import * as Y from '../public/js/yard-verbs-mp.js?v=041eb0a1';
+import * as Y from '../public/js/yard-verbs-mp.js?v=62e6cfa9';
 import * as L from '../public/js/home-live.js?v=40923b85';
 import * as S from '../public/js/home-storage.js?v=a388d856';
 import * as H from '../public/js/homes.js?v=d576373e';

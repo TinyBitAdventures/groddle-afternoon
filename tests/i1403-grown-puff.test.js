@@ -23,8 +23,8 @@ globalThis.PIXI ??= fakePixi;
 globalThis.Image ??= class { set src(_) {} };
 
 const { poofInSprite } = await import('../public/js/overlay-art.js?v=41a46319');
-const { BABY_ANIMALS } = await import('../public/js/animal-husbandry.js?v=fc7b7017');
-const { animalHusbandryFeature: feature } = await import('../public/js/features/animal-husbandry-feature.js?v=38dafb2b');
+const { BABY_ANIMALS } = await import('../public/js/animal-husbandry.js?v=a8a0e91e');
+const { animalHusbandryFeature: feature } = await import('../public/js/features/animal-husbandry-feature.js?v=239e4940');
 
 after(() => {
   for (const [k, g] of [['document', 'document'], ['raf', 'requestAnimationFrame'], ['fetch', 'fetch'], ['mm', 'matchMedia']]) {

@@ -2,7 +2,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { homeStorageFeature as homeStorage } from '../public/js/features/home-storage-feature.js?v=e1c24380';
+import { homeStorageFeature as homeStorage } from '../public/js/features/home-storage-feature.js?v=b44acd83';
 import { countStart } from '../public/js/ui/count-chooser.js?v=aa3089ab';
 
 const homes = readFileSync(new URL('../public/js/features/homes-feature.js', import.meta.url), 'utf8');

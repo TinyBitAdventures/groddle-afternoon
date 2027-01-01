@@ -84,6 +84,7 @@ export const ORIGIN_WORDS = {
   'wayback-c2': 'the game’s own servers, saved by web archives',
   'sounds-zip': 'a fan’s copy of the game server’s sound folder',
   'overlay-fla': 'Tiny Speck’s own animation files',
+  'composer-clip': 'a clip its composer made of the sound in use',
   'slack-mirror': 'the copy of Tiny Speck’s sounds that Slack kept',
   'downloads-best-fit': 'Tiny Speck’s downloads page',
 };
@@ -162,6 +163,7 @@ function originalName(row) {
   if (row.archiveFile) return row.archiveFile;
   if (row.zipFile) return row.zipFile;
   if (row.mirrorFile) return base(row.mirrorFile);
+  if (row.clip) return row.clip;
   if (row.overlaySource) return /([^/]+\.mp3)/.exec(row.overlaySource)?.[1] || '';
   return base(row.url);
 }

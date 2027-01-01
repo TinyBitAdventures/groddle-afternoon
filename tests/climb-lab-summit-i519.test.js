@@ -28,7 +28,7 @@ import {
 import { startClimbLab } from '../public/js/climb-lab-boot.js?v=d2d230b3';
 import { climbLabStreet } from '../public/js/climb-lab-street.js?v=31f25864';
 import { climbLabFeature, climbLabFeatureState, climbLabOwner } from '../public/js/features/climb-lab-feature.js?v=4211e5b0';
-import { SOUND_FILES } from '../public/js/sound-keys.js?v=b4692b1e';
+import { SOUND_FILES } from '../public/js/sound-keys.js?v=205d42d6';
 import { fakePixi, FakeEl } from './fake-scene.js';
 
 const root = join(import.meta.dirname, '..');

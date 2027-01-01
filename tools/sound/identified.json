@@ -91,12 +91,6 @@
    "say": "Tiny Speck uploaded this tune twice under the same file name. This is the earlier upload.",
    "proof": "2011-09 and 2012-08 uploads of Snappy_w_and_wo_whistle_Loop.mp3"
   },
-  "IDLE_FROG": {
-   "kind": "found",
-   "file": "the composer’s Yoga Frog clip",
-   "say": "It survives only inside a short clip the composer made of the frog, where it plays by itself for a second or two.",
-   "proof": "Thingy-Doer Yoga Frog clip: flying 0 to 1.9 s, hovering 1.9 to 2.7 s and 7.5 to 8.8 s"
-  },
   "IRRIGATOR_9000": {
    "kind": "clue",
    "say": "The upgraded tool only played a sound of its own during street projects and a few lessons, and no video we know of shows one.",
@@ -117,12 +111,6 @@
    "say": "Tiny Speck’s recording of this note survives. Nothing in the remake plays it yet.",
    "proof": "Sounds.zip held rows",
    "file": "mb_f2"
-  },
-  "MOVE_FROG": {
-   "kind": "found",
-   "file": "the composer’s Yoga Frog clip",
-   "say": "It survives only inside a short clip the composer made of the frog, where it plays by itself for a second or two.",
-   "proof": "Thingy-Doer Yoga Frog clip: flying 0 to 1.9 s, hovering 1.9 to 2.7 s and 7.5 to 8.8 s"
   },
   "PAY_50_CURRANTS": {
    "kind": "shared",

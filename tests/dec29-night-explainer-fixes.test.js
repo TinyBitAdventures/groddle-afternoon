@@ -23,16 +23,16 @@ import {
 import { declineOffer } from '../public/js/quest-offers.js?v=438a1411';
 import { FERTILIZE_TEXT, createGarden, fertilizePlot } from '../public/js/garden.js?v=e14b05cc';
 import { PLOT_CARD_TEXT } from '../public/js/garden-plot-card.js?v=472addee';
-import { getVerbsFor } from '../public/content.js?v=128d9c49';
-import { babyFoodOptions, compareFeedFood } from '../public/js/animal-husbandry.js?v=fc7b7017';
-import { listAnimalFeedOptions } from '../public/js/animals.js?v=76595286';
+import { getVerbsFor } from '../public/content.js?v=e89c41ec';
+import { babyFoodOptions, compareFeedFood } from '../public/js/animal-husbandry.js?v=a8a0e91e';
+import { listAnimalFeedOptions } from '../public/js/animals.js?v=03fa6618';
 import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=437f0451';
 import { setMakingItemMeta, ensureMakingItems } from '../public/js/making.js?v=22d3c370';
 import { setCraftybotSpecs, craftybotSpec } from '../public/js/craftybot.js?v=b6c0ba8b';
 import { fullPlaceName, isHallClubStreet, isSharedStreet, shareReason } from '../public/js/drops-mp.js?v=08f86f56';
 import { normalizeHomeDecorState, stackSurfaceAt } from '../public/js/home-decor.js?v=4a327967';
-import { hallStackHostAt } from '../public/js/features/group-hall-social-feature.js?v=eeabb138';
-import { hallLibraryFeature } from '../public/js/features/hall-library-feature.js?v=bdb22879';
+import { hallStackHostAt } from '../public/js/features/group-hall-social-feature.js?v=e34e465a';
+import { hallLibraryFeature } from '../public/js/features/hall-library-feature.js?v=8c78f645';
 
 const ROOT = join(import.meta.dirname, '..');
 

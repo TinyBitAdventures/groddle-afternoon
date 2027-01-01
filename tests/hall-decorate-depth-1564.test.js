@@ -17,7 +17,7 @@ import { hallGatedFeature, setHallFeatures } from '../public/js/group-hall-lot.j
 import { setHallDemo } from '../public/js/hall-demo.js?v=9831479c';
 import { normalizeHomeDecorState, restY } from '../public/js/home-decor.js?v=4a327967';
 import { furnitureDepthStep, furnitureDepthTarget } from '../public/js/home-arrange.js?v=3c66fff8';
-import { groupHallSocialFeature as F, hallSocialApi, hallSocialState, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=eeabb138';
+import { groupHallSocialFeature as F, hallSocialApi, hallSocialState, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=e34e465a';
 import { resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=9443b22e';
 
 const wait = (ms = 30) => new Promise((r) => setTimeout(r, ms));

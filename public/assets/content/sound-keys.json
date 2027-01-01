@@ -8,13 +8,14 @@
   "remake": 34,
   "recoveredWayback": 38,
   "mirrored": 1,
+  "composerClips": 3,
   "downloadsBestFit": 27,
   "archiveorgSfx": 213,
   "soundsZip": 238,
   "overlayFla": 3,
-  "withFile": 521,
+  "withFile": 524,
   "aliases": 87,
-  "playable": 608,
+  "playable": 611,
   "dead": 3,
   "live": 664
  },
@@ -5088,6 +5089,14 @@
    "sources": [
     "gsjs:items/bag_butler.js:5960 (setPCState)",
     "gsjs:items/npc_mailbox.js:337 (setPCState)"
+   ],
+   "file": "assets/audio/sfx/HAS_MAIL.mp3",
+   "origin": "composer-clip",
+   "why": "npc_mailbox.js:337 loops it while mail waits; the clip has it alone under the has_mail wobble, and its other two sounds are INTERACT_MAILBOX (0.96) and MAILBOX_ALL_DONE (0.99).",
+   "clip": "Mailbox.mp4",
+   "clipSeconds": [
+    0.27,
+    2.48
    ]
   },
   "HATCHET": {
@@ -5390,6 +5399,14 @@
    ],
    "sources": [
     "gsjs:items/npc_yoga_frog.js:450 (followPC)"
+   ],
+   "file": "assets/audio/sfx/IDLE_FROG.mp3",
+   "origin": "composer-clip",
+   "why": "npc_yoga_frog.js:450 loops it while the frog hovers; the clip has it alone at its end.",
+   "clip": "yoga_frog-1.mp4",
+   "clipSeconds": [
+    7.66,
+    8.52
    ]
   },
   "IMAGINATION_CLOSE": {
@@ -6568,6 +6585,14 @@
    "sources": [
     "gsjs:items/npc_yoga_frog.js:417 (followPC)",
     "gsjs:items/npc_yoga_frog.js:487 (leave)"
+   ],
+   "file": "assets/audio/sfx/MOVE_FROG.mp3",
+   "origin": "composer-clip",
+   "why": "npc_yoga_frog.js:417 loops it while the frog flies; the clip has it alone as the frog flies in.",
+   "clip": "yoga_frog-1.mp4",
+   "clipSeconds": [
+    0.34,
+    1.13
    ]
   },
   "MUSICAL_PARTY_SPACE_URALIA": {

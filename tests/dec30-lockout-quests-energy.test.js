@@ -12,7 +12,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { puzzlesFeature } from '../public/js/features/puzzles-feature.js?v=921bcd41';
-import { questInstancesFeature } from '../public/js/features/quest-instances-feature.js?v=28057e24';
+import { questInstancesFeature } from '../public/js/features/quest-instances-feature.js?v=5931f8f3';
 import { COLOUR_LEVEL_STREETS, triggerHit } from '../public/js/puzzle-triggers.js?v=7a6034de';
 import { PUZZLE_TRIGGER_BOXES } from '../public/js/puzzle-trigger-boxes-data.js?v=7b40e3ae';
 import { choreVerb, doChore } from '../public/js/neighbours.js?v=78497bbd';
