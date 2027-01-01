@@ -1504,7 +1504,7 @@
       "assets/home-interiors/snow-home/ginger/snow_home_shell_1.webp": "5430b8af",
       "assets/home-interiors/snow-home/ginger/snow_home_shell_2.webp": "af63cc92",
       "assets/home-interiors/snow-home/ginger/snow_home_shell_3.webp": "5f4a841c",
-      "assets/home-interiors/snow-home/ginger/snow_home_shell_4.webp": "2d076538",
+      "assets/home-interiors/snow-home/ginger/snow_home_shell_4.webp": "171af10e",
       "assets/home-interiors/snow-home/ginger/snow_home_shell_5.webp": "1023ba2a",
       "assets/home-interiors/snow-home/snow_home_door.webp": "3967bf72",
       "assets/home-interiors/snow-home/snow_home_lip_great.webp": "d928e3b5",

@@ -8,7 +8,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { PLAY_JUMP, playJumpFixed, setPlayJump } from '../public/js/builder/play-jump.js?v=a55134ee';
-import { imaginationFeature } from '../public/js/features/imagination-feature.js?v=d4d7c889';
+import { imaginationFeature } from '../public/js/features/imagination-feature.js?v=eab0d216';
 import { plainApex, LEDGE_RISE } from '../public/js/builder/validate.js?v=69215bb0';
 import { REACH_LIMITS, streetBuff } from '../public/js/builder/reach-graph.js?v=3bb07b06';
 import { startDraftPlay } from '../public/js/builder/draft-play.js?v=90f43927';

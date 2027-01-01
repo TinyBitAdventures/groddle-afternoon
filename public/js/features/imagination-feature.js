@@ -445,8 +445,10 @@ const PANEL_CSS = `
 .img-face::after{content:"";position:absolute;inset:0;border-radius:var(--radius-md);box-shadow:inset 0 0 0 4.5px color-mix(in srgb, var(--c-white) 30%, transparent);pointer-events:none}
 .img-face img.layer{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;user-select:none}
 .img-front .img-title{position:absolute;left:4.5px;right:4.5px;bottom:4.5px;padding:var(--sp-5) var(--sp-6) 11px;background:color-mix(in srgb, var(--c-black) 30%, transparent);
-  border-radius:0 0 var(--radius-xs) var(--radius-xs);color:var(--text-inverse);font-weight:800;font-size:var(--fs-base);line-height:var(--lh-tight);text-align:center;text-shadow:0 2px 2px color-mix(in srgb, var(--c-black) 30%, transparent)}
-.img-front .img-cost{position:absolute;top:9px;right:12px;color:var(--text-inverse);font-weight:800;font-size:var(--fs-lg);text-shadow:0 -1px 1.5px color-mix(in srgb, var(--c-black) 55%, transparent)}
+  border-radius:0 0 var(--radius-xs) var(--radius-xs);color:var(--text-inverse);font-weight:800;font-size:var(--fs-base);line-height:var(--lh-tight);text-align:center;text-shadow:0 1px 0 color-mix(in srgb, var(--c-black) 40%, transparent)}
+/* #2277: no blur on these two. A blurred shadow is drawn in a box of its own, whose edge showed as a thin white line round the
+   price and the name while the card moved (Firefox on Windows). */
+.img-front .img-cost{position:absolute;top:9px;right:12px;color:var(--text-inverse);font-weight:800;font-size:var(--fs-lg);text-shadow:0 -1px 0 color-mix(in srgb, var(--c-black) 45%, transparent)}
 .img-front.keepable .img-title{background:none;color:var(--c-grey-45);text-shadow:none;bottom:31px}
 .img-front.keepable .img-cost{color:var(--c-grey-53);text-shadow:none}
 .img-card.poor .img-front .img-cost{right:6px;padding:0 var(--sp-3);border-radius:var(--radius-pill);background:color-mix(in srgb, var(--surface-bright) 80%, transparent);

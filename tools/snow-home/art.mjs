@@ -318,7 +318,7 @@ const LOOKS = {
     after: () => `<rect x="1692" y="800" width="28" height="222" fill="url(#biscuit)"/><rect x="2258" y="372" width="22" height="230" fill="url(#biscuit)"/>${deck('url(#biscuit)', '#8a5420')}`
       + icing('M1696 806V1016M1716 832V1016M2276 398V560M1894 1012V774L2006 650H3336Q3348 650 3348 662V1012M2364 598V410L2526 242H3164L3326 410V598', 5),
     chimney: () => pic(PIC.k03_candycane_01, 2560, 4, 0.72),
-    cave: () => pic(PIC.k03_candycane_01, 2388, 1106, 1.05) + pic(PIC.k03_candycane_01, 3060, 1106, 1.05),
+    cave: () => pic(PIC.k03_candycane_01, 2388, 1106, 1.05) + pic(PIC.k03_candycane_01, 2945, 1106, 1.05),
   },
 };
 /** Piped icing: their white, with its thin shadow. */
