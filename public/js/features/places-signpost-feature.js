@@ -2,8 +2,8 @@
  * Signpost to your places (I947, Austin 2026-12-30, ours; a Testers' Lab opt-in). The rules and words are
  * js/places-signpost.js, the boards and outlines js/places-marks.js.
  *
- *  - Outside the front door of every place you have (PLACE_DOORS, outsideDoor; never in a room, #2261), two planks on a
- *    stake with an outline of each of your homes. A click opens them on the map (js/ui/places-map.js), and a press
+ *  - Outside the front door of every place you have (PLACE_DOORS, outsideDoor; never in a room, #2261), an outline of each
+ *    of your homes: on a small sign, on a board under a treehouse's name plank, or over an apartment's door. A click opens them on the map (js/ui/places-map.js), and a press
  *    there goes to that place's door, by the trip the Home window makes.
  *  - On a friend's home street the homes are the ones the site tells (home-street-mp-feature homePlacesAsk): a place whose
  *    name they hide is not among them, and there is no sign where the home you visit names nobody.
@@ -14,7 +14,7 @@
 import {
   PLACES_SIGNPOST_ID, PLACES_SIGN_TEXT as T, PLACE_DOORS, outsideDoor, placeList, placesSignChoice, placesSignEnabled, setPlacesSignChoice,
 } from '../places-signpost.js?v=0';
-import { SIGN_MARK, SIGN_TILT, boardFile, markFile, signLayout } from '../places-marks.js?v=0';
+import { HUNG_BOARDS, HUNG_SCALE, OVER_DOOR, SIGN_MARK, SIGN_SCALE, SIGN_TILT, boardFile, markFile, overDoorLayout, signLayout } from '../places-marks.js?v=0';
 import { openPlacesMap } from '../ui/places-map.js?v=0';
 import { textureFromUrl } from '../textures.js?v=0';
 
@@ -49,6 +49,10 @@ function doorHere(engine) {
   // Your other places, from the street outside.
   if (!engine.street?.quarter) return null;
   const at = outsideDoor(engine.street, engine.query?.('placesMine', engine), engine.player?.x ?? 0, gnomesAt(engine));
+  if (at?.how === 'hung') {
+    const nail = engine.query?.('placesHangAt', at.lot, engine);
+    return nail ? { ...at, ...nail, mine: true } : null;
+  }
   return at && { ...at, mine: true };
 }
 
@@ -81,36 +85,65 @@ function homesHere(engine, door) {
   return { homes: placeList(mine, { at: door.kind }), name: '' };
 }
 
-function draw(engine, door, { homes, name, owner = 0 }) {
-  const { PIXI } = engine;
-  const { board, spots } = signLayout(homes.length);
+function markSprite(PIXI, file, w, h, { x, y, turn = 0 }) {
+  const mark = new PIXI.Sprite(textureFromUrl(file));
+  mark.anchor.set(0.5, 0.5);
+  mark.width = w;
+  mark.height = h;
+  mark.x = x;
+  mark.y = y;
+  mark.rotation = turn;
+  return mark;
+}
+
+/** The outlines on a board: on its stake, or hung by its cords (`door.how`), its foot at 0, 0. */
+function boardView(PIXI, door, homes) {
+  const hung = door.how === 'hung';
+  const { board, spots } = signLayout(homes.length, hung ? HUNG_BOARDS : undefined);
+  const k = hung ? HUNG_SCALE : SIGN_SCALE;
   const box = new PIXI.Container();
+  const all = new PIXI.Container();
   const wood = new PIXI.Sprite(textureFromUrl(boardFile(board.id)));
-  wood.anchor.set(0.5, 1);
+  wood.anchor.set(0.5, hung ? 0 : 1);
   wood.width = board.w;
   wood.height = board.h;
   // The picture's last 4 px are the shadow in front of the stake.
-  wood.y = 4;
+  wood.y = hung ? 0 : 4;
   const face = new PIXI.Container();
-  face.y = -board.mid;
-  face.rotation = (SIGN_TILT * Math.PI) / 180;
-  spots.forEach((at, i) => {
-    const mark = new PIXI.Sprite(textureFromUrl(markFile(homes[i].kind)));
-    mark.anchor.set(0.5, 0.5);
-    mark.width = SIGN_MARK.w;
-    mark.height = SIGN_MARK.h;
-    mark.x = at.x;
-    mark.y = at.y;
-    face.addChild(mark);
-  });
-  box.addChild(wood, face);
-  box.x = Math.round(door.x);
-  box.y = Math.round(door.y) + 2;
+  face.y = hung ? board.mid : -board.mid;
+  face.rotation = hung ? 0 : (SIGN_TILT * Math.PI) / 180;
+  spots.forEach((at, i) => face.addChild(markSprite(PIXI, markFile(homes[i].kind), SIGN_MARK.w, SIGN_MARK.h, at)));
+  all.addChild(wood, face);
+  all.scale.set(k);
+  if (hung) {
+    all.y = -board.h * k;
+    all.rotation = door.turn || 0;
+  }
+  box.addChild(all);
+  box._worldHitW = (board.w - 20) * k;
+  box._worldHitH = (board.h - 4) * k;
+  return { box, x: door.x, y: door.y + (hung ? board.h * k : 2) };
+}
+
+/** Only the outlines, along the arch of an apartment's door. */
+function overDoorView(PIXI, door, homes) {
+  const { spots, w, h } = overDoorLayout(homes.length);
+  const box = new PIXI.Container();
+  spots.forEach((at, i) => box.addChild(markSprite(PIXI, markFile(homes[i].kind, 'wall'), OVER_DOOR.w, OVER_DOOR.h, at)));
+  box._worldHitW = w;
+  box._worldHitH = h;
+  return { box, x: door.x, y: door.y - OVER_DOOR.lift };
+}
+
+function draw(engine, door, { homes, name, owner = 0 }) {
+  const { PIXI } = engine;
+  const stands = !door.how || door.how === 'stands';
+  const { box, x, y } = door.how === 'over' ? overDoorView(PIXI, door, homes) : boardView(PIXI, door, homes);
+  box.x = Math.round(x);
+  box.y = Math.round(y);
   box.zIndex = 10;
   box.label = 'places-signpost';
-  box._worldHitW = board.w - 20;
-  box._worldHitH = board.h - 4;
-  box._promptLift = board.h + 6;
+  box._promptLift = box._worldHitH + 8;
   engine.entityLayer.addChild(box);
   const target = engine.register({
     classId: CLASS,
@@ -122,6 +155,8 @@ function draw(engine, door, { homes, name, owner = 0 }) {
   });
   // One thing to do with it, so a click does it.
   target.firstVerb = true;
+  // Over or under the door you stand at, it is clicked; Enter stays the door's.
+  if (!stands) Object.assign(target, { clickOnly: true, reachAnywhere: true });
   drawn = { key: '', target, box, homes, owner, name, door: door.target || null };
   engine.setData?.('placesSign', homes.map((p) => p.words).join('|'));
 }

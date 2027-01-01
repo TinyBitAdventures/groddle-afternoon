@@ -41,7 +41,7 @@ import { DOOR_Z, buildDoorSprite } from '../door-view.js?v=f43e2928';
 import { loadStreetData } from '../street-loader.js?v=40f3b4b8';
 import { createMinnAccount } from '../minn-account.js?v=ff61d470';
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
-import { plankBanner, plankDoorLabel, plankWords, treehousePlankView } from '../treehouse-name-plank.js?v=98c7e1ef';
+import { plankAt, plankBanner, plankDoorLabel, plankWords, treehousePlankView } from '../treehouse-name-plank.js?v=98c7e1ef';
 import { QUARTER_LOT_WORD } from '../quarter-lot-look.js?v=02205595';
 import { closedHomeQuarterOf, closedHomeQuarters, closedQuarterGate, closedQuarterLine, closedRoadText } from '../home-quarter-road.js?v=463ea900';
 import { cleanRoomNo, freeRoomNo, placeName } from '../home-rooms.js?v=6bb87bd6';
@@ -605,6 +605,8 @@ async function drawLots(street, engine) {
     const plankLot = s.ground ? { ...s, trunkSide: 'right', vine: { x: s.x + s.w * 0.32, top: s.door.y - 110 } } : s;
     const plank = treehousePlankView(engine.PIXI, words, plankLot, B);
     if (plank) engine.entityLayer.addChild(plank);
+    const nail = plankAt(plankLot, B);
+    const hang = plank ? { x: plank.x, y: plank.y + plank.boardH * 0.34, turn: plank.textAngle } : { x: nail.x, y: nail.y - nail.h * 0.4, turn: 0 };
     const yours = owned && !multiplayer(engine) && !qaName && !engine.pc?.name;
     const target = engine.register({
       classId: DOOR_CLASS,
@@ -620,7 +622,7 @@ async function drawLots(street, engine) {
     const half = l.ground ? s.w / 2 : QUARTER_ART.porch.w / 2;
     const porchX = l.ground ? s.x - B.l : l.door.x - B.l + (0.5 - PORCH_DOOR_FX) * QUARTER_ART.porch.w;
     const porch = { l: porchX - half, r: porchX + half, under: l.ground ? l.floorY - B.t + 20 : l.floorY - B.t - PORCH_RISE / 2 };
-    views.push({ sprite, target, lot: l.lot, owned, other, sale, door: l.door, plank, porch, style: s.style });
+    views.push({ sprite, target, lot: l.lot, owned, other, sale, door: l.door, plank, hang, porch, style: s.style });
   }
   publish(engine);
 }
@@ -1375,6 +1377,11 @@ export const treehouseFeature = {
       return v.plank.y + v.plank.boardH / 2 + slant;
     }
     return null;
+  },
+
+  /** features/places-signpost-feature.js: where a board hangs under a lot's name plank, or its porch without one: { x, y, turn }, null until drawn. */
+  placesHangAt(lot) {
+    return views.find((v) => v.lot === lot)?.hang || null;
   },
 
   treehouseListing(engine) {

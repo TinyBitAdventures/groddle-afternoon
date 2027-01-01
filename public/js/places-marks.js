@@ -15,10 +15,18 @@ export const PLACE_MARKS = Object.freeze({
 /** The outline of a kind of home; a Quarter lot's is a house. */
 export const markOf = (kind) => PLACE_MARKS[kind] || PLACE_MARKS.house;
 
-/** The file of it on the sign. */
-export const markFile = (kind) => `assets/ui/places/mark-${Object.hasOwn(PLACE_MARKS, kind) ? kind : 'house'}.webp`;
+/** The file of it on the sign, or 'wall' for the one over an apartment's door. */
+export const markFile = (kind, on = 'mark') => `assets/ui/places/${on}-${Object.hasOwn(PLACE_MARKS, kind) ? kind : 'house'}.webp`;
 
-/** One outline on the sign, street px, and the gap between two. */
+/**
+ * The sign as it stands on a street, against the sizes below (Austin 2026-12-31: "for the smaller house, maybe just a
+ * shrinked down version"); the board hung under a treehouse's name plank, and the outlines over an apartment's door.
+ */
+export const SIGN_SCALE = 0.6;
+export const HUNG_SCALE = 0.55;
+export const OVER_DOOR = Object.freeze({ w: 19, h: 18.4, gap: 2.5, perRow: 6, lift: 9, arc: 0.0032 });
+
+/** One outline on the sign and the gap between two. */
 export const SIGN_MARK = Object.freeze({ w: 33, h: 32, gap: 4 });
 
 /**
@@ -34,12 +42,18 @@ export const SIGN_BOARDS = Object.freeze([
   Object.freeze({ id: '8', cols: 4, rows: 2, w: 184, h: 126, mid: 76 }),
   Object.freeze({ id: '12', cols: 4, rows: 3, w: 184, h: 162, mid: 94 }),
 ]);
+/** The boards that hang: one row of up to six, then two. `h` has the cords over the board; `mid` is down from their top. */
+export const HUNG_BOARDS = Object.freeze([2, 3, 4, 5, 6, 12].map((n) => {
+  const [cols, rows] = [Math.min(6, n), Math.ceil(n / 6)];
+  const tall = rows * 36 + 6;
+  return Object.freeze({ id: `hung-${n}`, cols, rows, w: cols * 37 + 22, h: tall + 24, mid: 20 + tall / 2 });
+}));
 export const SIGN_TILT = -2.5;
 export const boardFile = (id) => `assets/ui/places/board-${id}.webp`;
 
 /** PURE: the board for n homes and where each outline's middle goes on it ({ x, y } from the board's middle). */
-export function signLayout(n) {
-  const board = SIGN_BOARDS.find((b) => b.cols * b.rows >= n) || SIGN_BOARDS[SIGN_BOARDS.length - 1];
+export function signLayout(n, boards = SIGN_BOARDS) {
+  const board = boards.find((b) => b.cols * b.rows >= n) || boards[boards.length - 1];
   const shown = Math.min(n, board.cols * board.rows);
   const spots = Array.from({ length: shown }, (_, i) => {
     const row = Math.floor(i / board.cols);
@@ -50,4 +64,20 @@ export function signLayout(n) {
     };
   });
   return { board, spots };
+}
+
+/** PURE: the outlines over an apartment's door for n homes, in rows along its arch ({ x, y, turn } up from its top, radians), and their box. */
+export function overDoorLayout(n) {
+  const O = OVER_DOOR;
+  const shown = Math.min(n, O.perRow * 2);
+  const rows = Math.ceil(shown / O.perRow);
+  const first = Math.ceil(shown / rows);
+  const spots = Array.from({ length: shown }, (_, i) => {
+    const row = i < first ? 0 : 1;
+    const inRow = row ? shown - first : first;
+    const x = (i - row * first - (inRow - 1) / 2) * (O.w + O.gap);
+    // The first row is the upper one.
+    return { x, y: O.arc * x * x - O.h / 2 - (rows - 1 - row) * (O.h + 3), turn: Math.atan(2 * O.arc * x) };
+  });
+  return { spots, w: first * (O.w + O.gap), h: rows * (O.h + 3) };
 }

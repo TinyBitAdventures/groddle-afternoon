@@ -3,7 +3,8 @@
  * a small sign outside the front door of every place a player has (house, apartment, treehouse, estate): two planks
  * on a stake with an outline of each of their homes, as the family stickers on a car (#2261, Austin 2026-12-31: "go with
  * the 3. two planks on a stake"). A click opens the map of them all (js/ui/places-map.js). It began as a signpost with
- * a plank to each place.
+ * a plank to each place. On the street of a house it is small; under a treehouse's name plank the outlines hang on a
+ * board of their own, and over an apartment's door there are only the outlines (Austin 2026-12-31: "keep it compact").
  *
  * Only the tester's own screen draws it, outside their places and on a friend's home street. What a friend keeps hidden never
  * reaches it: the site leaves those places out (groddle-afternoon-site src/Quarter.php placesFor).
@@ -53,22 +54,33 @@ const GNOME_CLEAR = 60;
 const sameStreet = (a, b) => Boolean(a && b) && String(a).slice(1) === String(b).slice(1);
 
 /**
- * PURE: the front door of yours on this street nearest x, and where its post stands: { kind, lot, x, y }, or null.
- * `places`: your homes (quarter-feature placesMine). An apartment's in its hallway, a treehouse's on its porch, an
- * estate's and a Quarter lot's on its street; on ground clear of every other door, ladder and sign (js/door-gnome.js
- * doorGnomeSpot), on the side of the door no Garden Gnome of yours has (`gnomes`: their x).
+ * PURE: the front door of yours on this street nearest x, and where its homes show: { kind, lot, how, x, y }, or null.
+ * `places`: your homes (quarter-feature placesMine). `how`: 'over' an apartment's door (x its middle, y its top);
+ * 'hung' under a treehouse's porch (its name plank says where: treehouse-feature placesHangAt); else the post 'stands'
+ * on ground clear of every other door, ladder and sign (js/door-gnome.js doorGnomeSpot), on the side of the door no
+ * Garden Gnome of yours has (`gnomes`: their x).
  */
 export function outsideDoor(street, places, x = 0, gnomes = []) {
   const held = (Array.isArray(places) ? places : []).filter((p) => sameStreet(p.street, street?.tsid));
   if (!held.length) return null;
   const doors = frontDoorsOf(street);
   const near = doors.filter((d) => held.some((p) => p.lot === d.lot)).sort((a, b) => Math.abs(a.x - x) - Math.abs(b.x - x));
+  const style = street.quarter?.style;
   for (const d of near) {
+    const { kind } = held.find((p) => p.lot === d.lot);
+    if (style === 'treehouse') return { kind, lot: d.lot, how: 'hung', x: d.x, y: d.ground };
+    if (style === 'apartment') return { kind, lot: d.lot, how: 'over', x: d.x, y: doorTop(street, d.lot) };
     const spots = [1, -1].map((side) => doorGnomeSpot(street, d.lot, d.x + side * OUTSIDE_DX, doors)).filter(Boolean);
     const spot = spots.find((s) => gnomes.every((g) => Math.abs(g - s.x) >= GNOME_CLEAR)) || spots[0];
-    if (spot) return { kind: held.find((p) => p.lot === d.lot).kind, lot: d.lot, ...spot };
+    if (spot) return { kind, lot: d.lot, how: 'stands', ...spot };
   }
   return null;
+}
+
+/** The top of an apartment's door as drawn (its foot is a little over the walk line). */
+function doorTop(street, lot) {
+  const at = street.quarter.lots.find((l) => l.lot === lot);
+  return at.y - (Number(at.h) || 0) - (Number(street.bounds?.t) || 0);
 }
 
 let on = false;

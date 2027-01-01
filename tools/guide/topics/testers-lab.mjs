@@ -62,7 +62,7 @@ export default {
       },
       list: [
         '[Currants Ledger](/guide/currants-ledger/): where your currants went.',
-        '**Sign for Your Places**: a small wooden sign outside the front door of every place you own. Click it to see them all on a map and go to one.',
+        '**Sign for Your Places**: a small wooden sign outside the front door of every place you own. At an apartment it is a row of pictures over the door, at a treehouse a board under your name. Click it to see them all on a map and go to one.',
       ],
       tip: 'When something new arrives, the Lab asks you about it once, the next time you visit.',
     },

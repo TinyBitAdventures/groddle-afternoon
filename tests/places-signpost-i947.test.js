@@ -5,13 +5,13 @@
  */
 import assert from 'node:assert/strict';
 import { beforeEach, describe, it } from 'node:test';
-import { OUTSIDE_DX, PLACE_DOORS, outsideDoor, placeList, placesSignEnabled, setPlacesSignChoice } from '../public/js/places-signpost.js?v=ea5331ed';
-import { placesSignpostFeature as feature } from '../public/js/features/places-signpost-feature.js?v=baa86200';
+import { OUTSIDE_DX, PLACE_DOORS, outsideDoor, placeList, placesSignEnabled, setPlacesSignChoice } from '../public/js/places-signpost.js?v=fcfab60d';
+import { placesSignpostFeature as feature } from '../public/js/features/places-signpost-feature.js?v=10da6191';
 import { existsSync, readFileSync } from 'node:fs';
-import { SIGN_MARK, boardFile, markFile, signLayout } from '../public/js/places-marks.js?v=0';
-import { layoutPlaces } from '../public/js/ui/places-map.js?v=0';
-import { WORLD_MAP } from '../public/js/map-views-data.js?v=0';
-import { frontDoorsOf } from '../public/js/door-gnome.js?v=0';
+import { HUNG_BOARDS, OVER_DOOR, SIGN_MARK, boardFile, markFile, overDoorLayout, signLayout } from '../public/js/places-marks.js?v=7e389018';
+import { layoutPlaces } from '../public/js/ui/places-map.js?v=7505b0cb';
+import { WORLD_MAP } from '../public/js/map-views-data.js?v=07734585';
+import { frontDoorsOf } from '../public/js/door-gnome.js?v=84749cec';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 
 globalThis.PIXI = fakePixi;
@@ -45,7 +45,20 @@ describe('the sign and the map', () => {
       }
       assert.ok(existsSync(new URL(`../public/${boardFile(board.id)}`, import.meta.url)));
     }
-    for (const kind of ['house', 'apartment', 'treehouse', 'model', 'lot']) assert.ok(existsSync(new URL(`../public/${markFile(kind)}`, import.meta.url)));
+    for (const kind of ['house', 'apartment', 'treehouse', 'model', 'lot']) for (const on of ['mark', 'wall']) assert.ok(existsSync(new URL(`../public/${markFile(kind, on)}`, import.meta.url)));
+  });
+
+  it('a treehouse\'s board and the outlines over a door hold as many, in rows of six', () => {
+    for (let n = 2; n <= 12; n += 1) {
+      const { board, spots } = signLayout(n, HUNG_BOARDS);
+      assert.equal(spots.length, n);
+      assert.ok(spots.every((a) => Math.abs(a.x) + SIGN_MARK.w / 2 <= board.w / 2 - 4));
+      assert.ok(existsSync(new URL(`../public/${boardFile(board.id)}`, import.meta.url)));
+      const over = overDoorLayout(n);
+      assert.equal(over.spots.length, n);
+      assert.ok(over.w <= 137, 'no wider than the door');
+      for (const [i, a] of over.spots.entries()) for (const b of over.spots.slice(i + 1)) assert.ok(Math.hypot(a.x - b.x, a.y - b.y) >= OVER_DOOR.h);
+    }
   });
 
   it('every kind of home is at a region of the map, and no pin or name covers another', () => {
@@ -69,8 +82,8 @@ describe('the sign and the map', () => {
 const streetOf = (tsid) => JSON.parse(readFileSync(new URL(`../public/assets/streets/${tsid}.json`, import.meta.url), 'utf8'));
 
 describe('outside (#2261)', () => {
-  it('stands a few steps from a front door of yours: a hallway, an estate and a Quarter lot', () => {
-    for (const tsid of ['GDOBRNDMU2V2Q34', 'GQRAM1100BLOCK1', 'GQRMM1100BLOCK1']) {
+  it('stands a few steps from a front door of yours: an estate and a Quarter lot', () => {
+    for (const tsid of ['GQRAM1100BLOCK1', 'GQRMM1100BLOCK1']) {
       const s = streetOf(tsid);
       for (const d of frontDoorsOf(s)) {
         const at = outsideDoor(s, [{ kind: 'apartment', street: tsid, lot: d.lot }], d.x);
@@ -78,6 +91,16 @@ describe('outside (#2261)', () => {
         assert.ok(Math.abs(at.x - d.x) > d.w / 2 && Math.abs(at.x - d.x) <= 300);
       }
     }
+  });
+
+  it('over an apartment\'s door, and hung under a treehouse\'s porch', () => {
+    const hall = streetOf('GDOBRNDMU2V2Q34');
+    for (const d of frontDoorsOf(hall)) {
+      const l = hall.quarter.lots.find((a) => a.lot === d.lot);
+      assert.deepEqual(outsideDoor(hall, [{ kind: 'apartment', street: 'GDOBRNDMU2V2Q34', lot: d.lot }], d.x), { kind: 'apartment', lot: d.lot, how: 'over', x: d.x, y: l.y - l.h - hall.bounds.t });
+    }
+    const trees = streetOf('GTRDW1100BLOCK1');
+    assert.equal(outsideDoor(trees, [{ kind: 'treehouse', street: 'GTRDW1100BLOCK1', lot: 1105 }], 0).how, 'hung');
   });
 
   it('by the one of yours nearest you, never by a door that is not yours, on the side no gnome has', () => {
