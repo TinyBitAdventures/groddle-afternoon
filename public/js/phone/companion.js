@@ -58,7 +58,9 @@ function el(tag, attrs = {}, text = '') {
 /** G807: an iPhone or iPad (Mac with touch), or ?hstip=1. */
 function mayShowHomeScreenTip() {
   const nav = globalThis.navigator || {};
-  return /iPhone|iPad|iPod/.test(String(nav.userAgent || '')) || (/Mac/.test(String(nav.platform || '')) && nav.maxTouchPoints > 1) || /[?&]hstip=1(?:&|$)/.test(location.search);
+  return /iPhone|iPad|iPod/.test(String(nav.userAgent || '')) || (/Mac/.test(String(nav.platform || '')) && nav.maxTouchPoints > 1) || /[?&]hstip=1(?:&|$)/.test(location.search)
+    // #2347: a phone's page laid out for a computer (the browser's Desktop site).
+    || (nav.maxTouchPoints > 0 && Math.min(screen.width, screen.height) < 500 && innerWidth >= 1.4 * screen.width);
 }
 
 function storeGet() {
@@ -100,7 +102,7 @@ function mountPlay(host) {
   host.append(play);
   // G807: the Add to Home Screen tip, loaded only on an iPhone or iPad (the page's size budget).
   if (mayShowHomeScreenTip()) {
-    import('../home-screen-tip.js?v=b77f6241').then(({ HOME_SCREEN_TIP_KEY, mountHomeScreenTip }) => {
+    import('../home-screen-tip.js?v=a9931371').then(({ HOME_SCREEN_TIP_KEY, mountHomeScreenTip }) => {
       const store = { get: () => localStorage.getItem(HOME_SCREEN_TIP_KEY), set: (v) => localStorage.setItem(HOME_SCREEN_TIP_KEY, v) };
       mountHomeScreenTip(doc, { host: play, store });
     }).catch(() => {});

@@ -8,7 +8,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { HOME_SCREEN_TEXT, HOME_SCREEN_TIP_CACHE, HOME_SCREEN_TIP_KEY, dismissTip, homeScreenTipDue, iosSafari, mountHomeScreenTip, runsStandalone, tipDismissed } from '../public/js/home-screen-tip.js?v=b77f6241';
+import { HOME_SCREEN_TEXT, HOME_SCREEN_TIP_CACHE, HOME_SCREEN_TIP_KEY, desktopSiteScale, desktopTipDismissed, dismissTip, homeScreenTipDue, iosSafari, mountHomeScreenTip, runsStandalone, tipDismissed } from '../public/js/home-screen-tip.js?v=a9931371';
 import { FakeEl } from './fake-scene.js';
 
 const root = join(import.meta.dirname, '..');
@@ -123,5 +123,31 @@ describe('G807: the Add to Home Screen tip', () => {
     }
     const manifest = JSON.parse(read('manifest.webmanifest'));
     assert.equal(manifest.display, 'standalone');
+  });
+});
+
+describe('#2347: a phone whose browser is set to Desktop site', () => {
+  const win = (o = {}) => ({ screen: { width: 384, height: 854 }, innerWidth: 980, innerHeight: 1890, navigator: { userAgent: 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36', maxTouchPoints: 5 }, location: { search: '' }, matchMedia: () => ({ matches: false }), ...o });
+
+  it('is known by a page laid out far wider than the screen, upright and sideways; a phone, a tablet and a computer as they are are not', () => {
+    assert.equal(desktopSiteScale(win()), 2.55);
+    assert.equal(desktopSiteScale(win({ innerWidth: 384, innerHeight: 741 })), 0);
+    assert.equal(desktopSiteScale(win({ innerWidth: 854, innerHeight: 320 })), 0, 'a phone held sideways');
+    assert.equal(desktopSiteScale(win({ screen: { width: 820, height: 1180 }, innerWidth: 980, innerHeight: 1400 })), 0, 'a tablet');
+    assert.equal(desktopSiteScale(win({ navigator: { userAgent: '', maxTouchPoints: 0 } })), 0, 'no touch: a computer');
+    assert.equal(desktopSiteScale({}), 0);
+  });
+
+  it('says where the switch is, as large as the page was made small, once; the Home Screen tip still has its turn', () => {
+    const doc = fakeDoc();
+    const store = memory();
+    const tip = mountHomeScreenTip(doc, { host: doc.body, floating: true, win: win(), store });
+    assert.equal(tip.dataset.tipKind, 'desktop-site');
+    assert.equal(tip.style.zoom, '2.55');
+    dismissTip(store, 'desktop-site');
+    assert.equal(mountHomeScreenTip(fakeDoc(), { host: fakeDoc().body, win: win(), store }), null);
+    assert.equal(tipDismissed(store), false);
+    dismissTip(store);
+    assert.equal(tipDismissed(store) && desktopTipDismissed(store), true);
   });
 });
