@@ -38,11 +38,12 @@ export const PLACES_SIGN_TEXT = Object.freeze({
 
 /**
  * #2261 (Austin 2026-12-31: "I think these should all be moved to exterior"): a house's post stands on its home
- * street, by the front door's class: whose, and how far from the door's middle (world px) the post goes.
+ * street, by the front door's class: whose, and how far from the door's middle (world px) the post goes (between the
+ * door and the magic rock, clear of both with four outlines on the sign).
  */
 export const PLACE_DOORS = Object.freeze({
-  home_door: Object.freeze({ kind: 'house', mine: true, dx: 190 }),
-  mp_home_door: Object.freeze({ kind: 'house', mine: false, dx: 190 }),
+  home_door: Object.freeze({ kind: 'house', mine: true, dx: 150 }),
+  mp_home_door: Object.freeze({ kind: 'house', mine: false, dx: 150 }),
 });
 
 /** From the middle of any other front door to its post, and how near a Garden Gnome may stand to it. */

@@ -49,7 +49,7 @@
  * the remake's centre card (game.js engine.prompt with modal: true).
  */
 
-import { armPromptTimeout, promptTimeoutMs } from './prompt-timeout.js?v=c95c338d';
+import { armPromptTimeout, promptTimeoutMs } from './prompt-timeout.js?v=cc9f2188';
 
 export const PROMPT_WIDTH = 300; // PromptView.as 39 overall_w
 export const PROMPT_PAD = 7; // PromptView.as 38 padd
@@ -144,7 +144,7 @@ html[data-street-cards] .prompt-stack { visibility: hidden; }
   text-shadow: -1px -1px 0 var(--c-grey-35); }
 .prompt-stack .game-prompt p b { font-weight: 900; }
 .prompt-stack .game-prompt-choices { flex: none; display: flex; align-self: flex-end; }
-.prompt-stack .game-prompt-choices button { min-width: 34px; height: 25px; padding: 0 var(--sp-6); border: 1px solid color-mix(in srgb, var(--c-white) 28%, transparent); border-radius: 0;
+.prompt-stack .game-prompt-choices button { min-width: 34px; height: 25px; padding: 0 var(--sp-6); white-space: nowrap; border: 1px solid color-mix(in srgb, var(--c-white) 28%, transparent); border-radius: 0;
   font: 800 var(--fs-md)/var(--lh-none) var(--font-round); color: var(--text-inverse); cursor: pointer; background: linear-gradient(var(--c-lime-68), var(--c-lime-54)); }
 .prompt-stack .game-prompt-choices button + button { border-left: 1px solid var(--c-sand-63); box-shadow: inset 1px 0 0 var(--c-white); }
 .prompt-stack .game-prompt-choices button:first-child { border-top-left-radius: var(--radius-xs); border-bottom-left-radius: var(--radius-xs); }
@@ -153,6 +153,8 @@ html[data-street-cards] .prompt-stack { visibility: hidden; }
 .prompt-stack .game-prompt-choices.is-icons button { width: 24px; min-width: 24px; padding: 0; display: grid; place-items: center;
   border-color: var(--c-sand-75); background: linear-gradient(var(--c-cream-99b), var(--c-cream-91)); }
 .prompt-stack .game-prompt-choices.is-icons img { display: block; image-rendering: auto; }
+.prompt-stack .game-prompt.is-below .game-prompt-choices:not(.is-icons) button:nth-child(n + 3), .prompt-stack .game-prompt.is-below .game-prompt-choices:not(.is-icons) button:has(~ :nth-child(3)) { padding-inline: var(--sp-4); }
+@media (pointer: coarse) { .prompt-stack .game-prompt-choices:not(.is-icons) button { height: 40px; } }
 @media (max-width: 620px) { .prompt-stack { right: max(16px, var(--inset-r, 0px)); } }
 `;
 

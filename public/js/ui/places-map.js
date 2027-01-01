@@ -13,6 +13,7 @@ import { worldCharts } from '../map-views.js?v=0';
 export const HOUSE_SPOT = Object.freeze([404, 372]);
 /** Two pins this near (map units) are moved apart. */
 export const PIN_APART = 42;
+const OPENING_MS = 400;
 const PIN_R = 19;
 const TAG_H = 32;
 
@@ -119,6 +120,13 @@ export function openPlacesMap({ title, places, go }) {
   box.addEventListener('close', () => { box.remove(); back?.focus?.({ preventScroll: true }); });
   box.addEventListener('keydown', (e) => e.stopPropagation());
   box.addEventListener('pointerdown', (e) => { e.stopPropagation(); if (e.target === box) box.close(); });
+  // A tap that opened the window ends in a click on whatever now lies under the finger: not a choice.
+  const openedAt = performance.now();
+  box.addEventListener('click', (e) => {
+    if (performance.now() - openedAt > OPENING_MS) return;
+    e.preventDefault();
+    e.stopPropagation();
+  }, true);
   document.body.append(box);
   box.showModal();
   chart.querySelector('.places-map-pin:not(:disabled)')?.focus();
