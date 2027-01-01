@@ -39,10 +39,11 @@
  * (here also the CC0 apartment_exterior, apartment_topper_1 and door_asset_apartment_exterior).
  *
  *   node tools/loading-strips/build.mjs [--only <tsid,...>] [--missing] [--port 8797]
- *       [--scale 2] [--quality 70] [--out <dir>] [--batch 15]
+ *       [--scale 2] [--quality 70] [--out <dir>] [--batch 15] [--pages 1] [--gpu]
  *   node tools/loading-strips/build.mjs --only <tsid,...> --looks   (only the STRIP_LOOKS strips)
  *   node tools/loading-strips/build.mjs --check   (map, skip list and files agree; no browser)
  *
+ * --gpu draws with the real graphics chip, not in software: the same picture many times sooner (a full rebuild).
  * --missing renders only streets with no strip and no skip entry (resume a stopped run).
  * --out writes the pictures somewhere else and leaves the map and skip list alone (trials).
  * Takes the shared browser lock (tools/qa/browser-lock.mjs; BROWSER_LOCK or
@@ -53,6 +54,7 @@ import { tmpdir } from 'node:os';
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { gpuArgs } from '../qa/browser.mjs';
 import { TOWER_RESTORES } from '../../public/js/apartment-tower-restore.js?v=a0b3924b';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -221,7 +223,9 @@ async function build() {
   const looksOnly = process.argv.includes('--looks');
   if (looksOnly) streets = streets.filter((t) => STRIP_LOOKS[t] && !skipped[t]);
   // 15 a batch holds the shared browser lock under a minute (about 3 s a street).
-  const batch = Number(arg('--batch', '15'));
+  // --pages: how many streets of a batch are drawn at once, each in a page of its own.
+  const pages = Math.max(1, Number(arg('--pages', '1')) || 1);
+  const batch = Number(arg('--batch', String(15 * pages)));
   const port = Number(arg('--port', '8797'));
   // The installed Chrome, as tools/qa/browser.mjs uses (GRODDLE_BROWSER_CHANNEL= for Playwright's own,
   // or GRODDLE_BROWSER_PATH=/usr/bin/chromium for a specific binary).
@@ -249,85 +253,89 @@ async function build() {
       const lock = await acquireLock({ path: lockDir, label: 'loading-strips render', waitMs: Infinity });
       let browser = null;
       try {
-        browser = await chromium.launch({ ...(executablePath ? { executablePath } : channel ? { channel } : {}), headless: true, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+        browser = await chromium.launch({ ...(executablePath ? { executablePath } : channel ? { channel } : {}), headless: true, args: process.argv.includes('--gpu') ? gpuArgs() : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
         const context = await browser.newContext({ viewport: { width: 900, height: 300 } });
-        let page = null;
-        const open = async () => {
-          await page?.close().catch(() => {});
-          page = await context.newPage();
-          page.on('pageerror', (e) => console.log(`pageerror: ${e.message}`));
-          await page.goto(`http://127.0.0.1:${port}/tools/loading-strips/render.html?scale=${SCALE}`).catch(async (e) => {
-            if (!serverGone(e)) throw e;
-            await startServer();
-            await page.goto(`http://127.0.0.1:${port}/tools/loading-strips/render.html?scale=${SCALE}`);
-          });
-          await page.waitForFunction(() => window.stripReady === true, null, { timeout: 60000 });
-        };
-        await open();
-        for (const tsid of streets.slice(at, at + batch)) {
-          const label = String(index[tsid].label || '').trim();
-          const skip = (why) => {
-            delete skipped[tsid];
-            skipped[tsid] = { label, why };
-            if (!trial) for (const e of ['jpg', 'webp', 'far.webp', ...Object.keys(STRIP_LOOKS[tsid] || {}).flatMap((k) => [`${k}.webp`, `${k}.far.webp`])]) rmSync(join(out, `${tsid}.${e}`), { force: true });
-            console.log(`${tsid} ${label}: skipped, ${why}`);
+        const queue = streets.slice(at, at + batch);
+        const draw = async () => {
+          let page = null;
+          const open = async () => {
+            await page?.close().catch(() => {});
+            page = await context.newPage();
+            page.on('pageerror', (e) => console.log(`pageerror: ${e.message}`));
+            await page.goto(`http://127.0.0.1:${port}/tools/loading-strips/render.html?scale=${SCALE}`).catch(async (e) => {
+              if (!serverGone(e)) throw e;
+              await startServer();
+              await page.goto(`http://127.0.0.1:${port}/tools/loading-strips/render.html?scale=${SCALE}`);
+            });
+            await page.waitForFunction(() => window.stripReady === true, null, { timeout: 60000 });
           };
-          const render = (look = '') => withTimeout(page.evaluate(([file, l]) => window.renderStrip(file, l), [index[tsid].file, look]), 120000);
-          // #1587a: the street's other looks, each its own strip (a failure leaves that look out; the card keeps the street's own).
-          const renderLooks = async () => {
-            for (const look of Object.keys(STRIP_LOOKS[tsid] || {})) {
-              const f = stripFiles(tsid, look);
-              try {
-                const lr = await render(look);
-                if (!lr.drawn || lr.spread < MIN_SPREAD) throw new Error(`blank picture (spread ${lr.spread})`);
-                const bytes = encodePicture(Buffer.from(lr.url.split(',')[1], 'base64'), join(out, f.local.split('/').pop()));
-                const farBytes = encodeFar(Buffer.from(lr.farUrl.split(',')[1], 'base64'), join(out, f.far.split('/').pop()));
-                console.log(`${tsid} ${label} (${look}): ${lr.W}x${lr.H}, ${lr.drawn} decos${lr.missing ? `, ${lr.missing} textures never loaded` : ''}, spread ${lr.spread}, ${bytes} + ${farBytes} bytes`);
-              } catch (e) {
-                console.log(`${tsid} ${label} (${look}): not drawn, ${String(e.message || e).split('\n')[0].slice(0, 160)}`);
-                await open();
+          await open();
+          for (let tsid = queue.shift(); tsid; tsid = queue.shift()) {
+            const label = String(index[tsid].label || '').trim();
+            const skip = (why) => {
+              delete skipped[tsid];
+              skipped[tsid] = { label, why };
+              if (!trial) for (const e of ['jpg', 'webp', 'far.webp', ...Object.keys(STRIP_LOOKS[tsid] || {}).flatMap((k) => [`${k}.webp`, `${k}.far.webp`])]) rmSync(join(out, `${tsid}.${e}`), { force: true });
+              console.log(`${tsid} ${label}: skipped, ${why}`);
+            };
+            const render = (look = '') => withTimeout(page.evaluate(([file, l]) => window.renderStrip(file, l), [index[tsid].file, look]), 120000);
+            // #1587a: the street's other looks, each its own strip (a failure leaves that look out; the card keeps the street's own).
+            const renderLooks = async () => {
+              for (const look of Object.keys(STRIP_LOOKS[tsid] || {})) {
+                const f = stripFiles(tsid, look);
+                try {
+                  const lr = await render(look);
+                  if (!lr.drawn || lr.spread < MIN_SPREAD) throw new Error(`blank picture (spread ${lr.spread})`);
+                  const bytes = encodePicture(Buffer.from(lr.url.split(',')[1], 'base64'), join(out, f.local.split('/').pop()));
+                  const farBytes = encodeFar(Buffer.from(lr.farUrl.split(',')[1], 'base64'), join(out, f.far.split('/').pop()));
+                  console.log(`${tsid} ${label} (${look}): ${lr.W}x${lr.H}, ${lr.drawn} decos${lr.missing ? `, ${lr.missing} textures never loaded` : ''}, spread ${lr.spread}, ${bytes} + ${farBytes} bytes`);
+                } catch (e) {
+                  console.log(`${tsid} ${label} (${look}): not drawn, ${String(e.message || e).split('\n')[0].slice(0, 160)}`);
+                  await open();
+                }
               }
+            };
+            if (looksOnly) {
+              await renderLooks();
+              done += 1;
+              continue;
             }
-          };
-          if (looksOnly) {
-            await renderLooks();
-            done += 1;
-            continue;
-          }
-          let r = null;
-          let err = null;
-          try {
-            r = await render();
-          } catch (e) {
-            err = e;
-          }
-          if (err && serverGone(err)) {
-            // Not the street's fault: the server went. Start it again and try once more.
-            await startServer();
-            await open();
-            err = null;
+            let r = null;
+            let err = null;
             try {
               r = await render();
             } catch (e) {
               err = e;
             }
+            if (err && serverGone(err)) {
+              // Not the street's fault: the server went. Start it again and try once more.
+              await startServer();
+              await open();
+              err = null;
+              try {
+                r = await render();
+              } catch (e) {
+                err = e;
+              }
+            }
+            if (err) {
+              skip(`render failed: ${String(err.message || err).split('\n')[0].slice(0, 160)}`);
+              await open();
+              continue;
+            }
+            done += 1;
+            if (!r.drawn) { skip('nothing drawn (no deco of the street loaded)'); continue; }
+            if (r.spread < MIN_SPREAD) { skip(`blank picture (luma spread ${r.spread})`); continue; }
+            delete skipped[tsid];
+            const bytes = encodePicture(Buffer.from(r.url.split(',')[1], 'base64'), join(out, `${tsid}.webp`));
+            const farBytes = encodeFar(Buffer.from(r.farUrl.split(',')[1], 'base64'), join(out, `${tsid}.far.webp`));
+            // The painted strip it replaces (before #749 on the card) goes.
+            if (!trial) rmSync(join(out, `${tsid}.jpg`), { force: true });
+            console.log(`${tsid} ${label}: ${r.W}x${r.H}, ${r.drawn} decos${r.missing ? `, ${r.missing} textures never loaded` : ''}, spread ${r.spread}, ${bytes} + ${farBytes} bytes`);
+            await renderLooks();
           }
-          if (err) {
-            skip(`render failed: ${String(err.message || err).split('\n')[0].slice(0, 160)}`);
-            await open();
-            continue;
-          }
-          done += 1;
-          if (!r.drawn) { skip('nothing drawn (no deco of the street loaded)'); continue; }
-          if (r.spread < MIN_SPREAD) { skip(`blank picture (luma spread ${r.spread})`); continue; }
-          delete skipped[tsid];
-          const bytes = encodePicture(Buffer.from(r.url.split(',')[1], 'base64'), join(out, `${tsid}.webp`));
-          const farBytes = encodeFar(Buffer.from(r.farUrl.split(',')[1], 'base64'), join(out, `${tsid}.far.webp`));
-          // The painted strip it replaces (before #749 on the card) goes.
-          if (!trial) rmSync(join(out, `${tsid}.jpg`), { force: true });
-          console.log(`${tsid} ${label}: ${r.W}x${r.H}, ${r.drawn} decos${r.missing ? `, ${r.missing} textures never loaded` : ''}, spread ${r.spread}, ${bytes} + ${farBytes} bytes`);
-          await renderLooks();
-        }
+        };
+        await Promise.all(Array.from({ length: pages }, draw));
         await context.close();
       } finally {
         await browser?.close().catch(() => {});
@@ -351,8 +359,8 @@ async function build() {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   // A word it doesn't know used to be ignored, and every street was drawn again.
-  const VALUED = ['--batch', '--only', '--out', '--port', '--quality', '--scale'];
-  const odd = process.argv.slice(2).filter((a, i, all) => !['--check', '--looks', '--missing', ...VALUED].includes(a.split('=')[0]) && !VALUED.includes(all[i - 1]));
+  const VALUED = ['--batch', '--only', '--out', '--pages', '--port', '--quality', '--scale'];
+  const odd = process.argv.slice(2).filter((a, i, all) => !['--check', '--gpu', '--looks', '--missing', ...VALUED].includes(a.split('=')[0]) && !VALUED.includes(all[i - 1]));
   if (odd.length) { console.error(`loading-strips: what is ${odd.join(' ')}? To draw some streets: --only <tsid>,<tsid>`); process.exit(2); }
   if (process.argv.includes('--check')) check();
   else await build();
