@@ -116,11 +116,12 @@ function layoutFaults({ sel, classic = false }) {
     }
     return tops.length;
   };
+  // 04b3153a23f4: the card's info button hangs off its top edge on purpose, as in Glitch.
   for (const e of card.querySelectorAll('button, input, output, .count-pop-esc, .count-pop-title, .count-pop-of, p, h3, .verb-menu-title, .vm-detail')) {
     if (!shown(e)) continue;
     const b = e.getBoundingClientRect();
     if (b.width < 1) continue;
-    if (b.left < cr.left - 1 || b.right > cr.right + 1 || b.top < cr.top - 1 || b.bottom > cr.bottom + 1) faults.push(`outside the card: ${name(e)} [${Math.round(b.left)}..${Math.round(b.right)} in ${Math.round(cr.left)}..${Math.round(cr.right)}]`);
+    if (!e.matches('.pack-pop-info') && (b.left < cr.left - 1 || b.right > cr.right + 1 || b.top < cr.top - 1 || b.bottom > cr.bottom + 1)) faults.push(`outside the card: ${name(e)} [${Math.round(b.left)}..${Math.round(b.right)} in ${Math.round(cr.left)}..${Math.round(cr.right)}]`);
   }
   for (const e of card.querySelectorAll('button')) {
     if (!shown(e) || e.classList.contains('vm-row')) continue;

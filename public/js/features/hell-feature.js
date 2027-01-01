@@ -547,7 +547,11 @@ export const hellFeature = {
       const onHell = isInHell(engine.streetTsid, engine.street?.hubId);
       if (!onHell && engine.param('helldemo') !== 'dead' && !holeDropping && !engine.streetArriving) {
         holeDropping = true;
-        engine.enter(HELL_LOCATION.tsid, { bypassFeatureGates: true, spawnX: HELL_LOCATION.spawnX, spawnY: HELL_LOCATION.spawnY });
+        // A trip that fails (false: a lost connection) is tried again 5 s later, never given up on.
+        Promise.resolve()
+          .then(() => engine.enter(HELL_LOCATION.tsid, { bypassFeatureGates: true, spawnX: HELL_LOCATION.spawnX, spawnY: HELL_LOCATION.spawnY }))
+          .catch(() => false)
+          .then((ok) => { if (ok === false) setTimeout(() => { holeDropping = false; }, 5000); });
         return;
       }
       // The Hell Hole: falling through Hell One's only floor gap.

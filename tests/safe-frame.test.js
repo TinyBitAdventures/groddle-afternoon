@@ -150,7 +150,8 @@ describe('SAFE FRAME: the lint', () => {
       // The shade itself, or the same element in a state (.quest-dialogue[data-look="familiar"], .award-screen[data-paged]).
       const isShade = (sel) => splitSelectors(sel).some((s) => [...shades].some((k) => k && (last(s) === k || (last(s).startsWith(k) && /^[[:.]/.test(last(s).slice(k.length))))));
       for (const b of blocks) {
-        if (!isShade(b.sel)) continue;
+        // The text on the back of an upgrade card fills its card, not the screen.
+        if (!isShade(b.sel) || /\.img-back-text$/.test(b.sel.trim())) continue;
         for (const m of b.body.matchAll(/(?<![\w-])(padding-top|padding)\s*:\s*([^;}`'"\n]+)/g)) {
           let v = m[2].trim();
           if (m[1] === 'padding') { // the shorthand's first value is the top
