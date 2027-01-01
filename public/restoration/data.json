@@ -2879,13 +2879,18 @@
   ]
  },
  "release": {
-  "game": "0.131.0",
-  "deployed": "2026-12-31"
+  "game": "0.132.0",
+  "deployed": "2027-01-01"
  },
  "git": {
-  "commits": 8314,
+  "commits": 8316,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2027-01-01",
+    "kind": "fix",
+    "text": "Tier-1 release gate fixes (neighbours hasBuff guard, R58 hold, generated builders)"
+   },
    {
     "date": "2027-01-01",
     "kind": "fix",
@@ -3000,11 +3005,6 @@
     "date": "2026-12-31",
     "kind": "improve",
     "text": "The Gardening Tools Vendor's shelf says which are seeds and which are grown crops (#2249)"
-   },
-   {
-    "date": "2026-12-31",
-    "kind": "improve",
-    "text": "Your own name in chat wears the colour you picked (#2240)"
    }
   ]
  },
