@@ -11,12 +11,12 @@ export default {
     {
       id: 'door-keys',
       h: 'Door keys',
-      p: ['Every door key there is has its place on the rail. The ones hanging there are in colour, with how many. The rest are pale.'],
+      p: ['Every door key there is has its own slot in the key cabinet. The ones you have hang there in colour, with how many. The rest are dark outlines.'],
       demo: {
         q: 'keyring=1&doordemo=GTJ10K7P3812R8F&doorindex=0&doorkey=4',
         settle: 4000,
         setup: [{ wait: 1500 }, { key: 'Shift+K' }],
-        alt: 'The Key Ring window: twelve keys on two rails, and beside them the doors that the chosen key opens.',
+        alt: 'The Key Ring window: a wooden cabinet with a slot for each of the twelve keys, and beside it the doors that the chosen key opens.',
         steps: [
           { say: 'Click any key to see which doors it opens.', point: '[data-kr="key:door_key_1"]', done: { see: '[data-kr="key:door_key_1"][aria-pressed="true"]' } },
           { say: 'Now the **Teal-Red Hexagon**.', point: '[data-kr="key:door_key_4"]', done: { see: '[data-kr="key:door_key_4"][aria-pressed="true"]' } },

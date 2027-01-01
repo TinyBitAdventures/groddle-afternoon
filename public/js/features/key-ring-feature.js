@@ -51,7 +51,7 @@ const STYLE = `
 [data-ui="classic"] .kring-btn { margin-right: var(--sp-3); }
 .kring-shade { position: fixed; inset: 0; z-index: var(--z-screen); display: grid; grid-template-rows: minmax(0, 1fr); place-items: center; padding: calc(var(--sp-8) + var(--safe-t, 0px)) calc(var(--sp-8) + var(--safe-r, 0px)) calc(var(--sp-8) + var(--safe-b, 0px)) calc(var(--sp-8) + var(--safe-l, 0px)); background: color-mix(in srgb, var(--c-sage-23) 45%, transparent); }
 .kring-shade[hidden] { display: none; }
-.kring { box-sizing: border-box; width: min(852px, 100%); height: min(640px, 100%); max-height: 100%; min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 14px; padding: 16px 20px 14px; border: 1px solid var(--border); border-radius: var(--radius-2xl); background: var(--surface-card); color: var(--text); box-shadow: var(--shadow-3); font: var(--fs-md)/1.45 var(--font-ui); }
+.kring { box-sizing: border-box; width: min(940px, 100%); height: min(640px, 100%); max-height: 100%; min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 14px; padding: 16px 20px 14px; border: 1px solid var(--border); border-radius: var(--radius-2xl); background: var(--surface-card); color: var(--text); box-shadow: var(--shadow-3); font: var(--fs-md)/1.45 var(--font-ui); }
 .kring button { font: inherit; color: inherit; cursor: pointer; }
 .kring button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .kring h3, .kring h4, .kring p, .kring ul { margin: 0; padding: 0; }
@@ -72,27 +72,42 @@ const STYLE = `
 .kring .kring-pill:hover { background: var(--surface-hover); }
 .kring .kring-pill.is-main { border-color: var(--accent); background: var(--accent); color: var(--text-inverse); }
 .kring .kring-pill:is(:disabled, [aria-disabled="true"]) { opacity: .55; cursor: default; }
-.kring-doors { display: grid; grid-template-columns: minmax(0, 1fr) 246px; gap: 18px; min-height: 100%; }
-.kring-rail { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px 4px; align-content: start; }
+.kring-doors { display: grid; grid-template-columns: minmax(0, 1fr) 246px; grid-template-rows: minmax(0, 1fr); gap: 18px; height: 100%; min-height: 437px; }
+/* W533 (Austin 2027-01-01): a wooden key cabinet, a slot for each key; one you have none of is its dark outline. */
+.kring-rail { --kring-wood: var(--c-gold-56); --kring-slot: var(--c-brown-36); box-sizing: border-box; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-rows: minmax(206px, 1fr); gap: 7px; padding: 9px; border-radius: var(--radius-2xl); background: repeating-linear-gradient(92deg, var(--kring-wood) 0 86px, color-mix(in srgb, var(--kring-wood) 88%, var(--c-brown-27)) 86px 88px, color-mix(in srgb, var(--kring-wood) 94%, var(--c-white)) 88px 170px, color-mix(in srgb, var(--kring-wood) 84%, var(--c-brown-27)) 170px 172px); box-shadow: inset 0 0 0 3px var(--c-brown-43), inset 0 3px 10px color-mix(in srgb, var(--c-sand-16) 35%, transparent); }
 .kring-peg { position: relative; display: grid; }
 .kring-peg::before { content: ''; position: absolute; left: -4px; right: -4px; top: 4px; height: 7px; z-index: var(--z-raised); border-radius: 4px; background: var(--c-gold-64); border-bottom: 2px solid var(--c-brown-47); pointer-events: none; }
-.kring .kring-key { position: relative; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 18px 0 6px; border: 2px solid transparent; border-radius: var(--radius-lg); background: transparent; }
-.kring .kring-key:hover { background: var(--surface-hover); }
-.kring .kring-key[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+.kring-rail .kring-peg::before { display: none; }
+.kring .kring-key { position: relative; min-width: 0; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 8px; padding: 18px 3px 6px; border: 0; border-radius: var(--radius-lg); background: var(--kring-slot); box-shadow: inset 0 3px 7px color-mix(in srgb, var(--c-sand-16) 50%, transparent), 0 1px 0 var(--c-gold-69b); }
+.kring .kring-key:hover { background: var(--c-brown-40); }
+.kring .kring-key[aria-pressed="true"] { background: radial-gradient(circle at 50% 40%, var(--c-gold-93b), var(--c-gold-77) 85%); box-shadow: 0 0 0 3px var(--c-gold-92), 0 0 16px color-mix(in srgb, var(--c-gold-90) 55%, transparent); }
 .kring-loop { position: absolute; top: 5px; left: 50%; z-index: calc(var(--z-raised) + 1); box-sizing: border-box; width: 16px; height: 16px; margin-left: -8px; border: 2px solid var(--c-sand-60); border-radius: var(--radius-round); }
 .kring-art { position: relative; width: 48px; height: 88px; }
 .kring-art img { position: absolute; left: 50%; top: 50%; width: 88px; height: auto; transform: translate(-50%, -50%) rotate(90deg); }
 .kring-art.is-up img { width: auto; height: 100%; transform: translate(-50%, -50%); }
-.kring-key.is-none .kring-art { opacity: .32; filter: grayscale(1); }
-.kring-key > span:not([class]) { min-height: 30px; font-size: var(--fs-sm); line-height: 15px; font-weight: 700; }
-.kring-key > b { position: absolute; right: 8px; top: 76px; box-sizing: border-box; min-width: 24px; height: 24px; padding: 0 5px; border: 1px solid var(--border-strong); border-radius: var(--radius-pill); background: var(--surface-raised); font-weight: 900; line-height: 22px; }
-.kring-info { box-sizing: border-box; display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: var(--radius-xl); background: var(--surface-lilac); }
+.kring-rail .kring-loop { top: 7px; width: 9px; height: 9px; margin-left: -4.5px; border: 0; background: var(--c-gold-87); box-shadow: 0 1px 2px color-mix(in srgb, var(--c-sand-16) 50%, transparent); }
+.kring-rail .kring-art { width: 62px; height: 122px; }
+.kring-rail .kring-art img { width: 118px; }
+.kring-key.is-none .kring-art img { filter: brightness(0); opacity: .36; }
+.kring-key.is-none[aria-pressed="true"] .kring-art img { filter: none; opacity: .6; }
+.kring-key > span:not([class]) { box-sizing: border-box; width: 100%; min-height: 36px; display: grid; place-content: center; border-radius: var(--radius-sm); background: var(--c-cream-91); color: var(--c-brown-32); font-size: var(--fs-sm); line-height: 14px; font-weight: 700; letter-spacing: -.2px; }
+.kring-key > span:not([class]) > em { font-style: normal; white-space: nowrap; }
+.kring-key.is-none:not([aria-pressed="true"]) > span:not([class]) { background: var(--c-gold-73b); color: var(--c-brown-27); }
+.kring-key > b { position: absolute; right: 5px; top: 7px; box-sizing: border-box; min-width: 24px; height: 24px; padding: 0 5px; border-radius: var(--radius-pill); background: var(--c-gold-87); color: var(--c-brown-28); font-weight: 900; line-height: 24px; }
+.kring-info { box-sizing: border-box; display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: var(--radius-xl); background: var(--c-cream-94); overflow-y: auto; overscroll-behavior: contain; }
+.kring-info > * { flex: none; }
+/* A key of many doors scrolls in its own panel; what you can do with it stays in view. */
+.kring-info > .kring-acts:not(:empty) { position: sticky; bottom: -14px; margin: auto -14px -14px; padding: 8px 14px 14px; background: inherit; }
+.kring-well { position: relative; flex: none; height: 84px; margin: -4px -4px 0; border-radius: var(--radius-lg); overflow: hidden; background: radial-gradient(circle at 50% 45%, var(--c-gold-93b), var(--c-gold-77)); }
+.kring-well img { position: absolute; left: 50%; top: 50%; width: 128px; transform: translate(-50%, -50%) rotate(-8deg); }
 .kring-info h3 { font-size: var(--fs-lg); line-height: 1.3; }
+.kring-held { align-self: flex-start; margin-top: -5px; padding: 1px 10px; border-radius: var(--radius-pill); background: var(--c-cream-98b); font-size: var(--fs-sm); font-weight: 800; }
 .kring-info h4 { margin-bottom: 4px; font-size: var(--fs-md); }
 .kring-info li { display: flex; }
 .kring-info li > span { padding: 4px 0 4px 24px; }
-.kring .kring-door { flex: 1; min-width: 0; display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 0 8px; align-items: center; padding: 4px 6px 4px 0; border: 0; border-radius: var(--radius-md); background: transparent; text-align: left; line-height: 1.35; }
-.kring .kring-door:hover { background: var(--surface-raised); }
+.kring .kring-door { flex: 1; min-width: 0; display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 0 8px; align-items: center; padding: 5px 9px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface-raised); text-align: left; line-height: 1.35; }
+.kring .kring-door:hover { background: var(--surface-hover); }
+.kring-info li + li { margin-top: 5px; }
 .kring-door svg { width: 16px; height: 16px; color: var(--accent); }
 .kring-door b { font-weight: 700; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent); text-underline-offset: 2px; }
 .kring-door small { grid-column: 2; font-size: var(--fs-sm); color: var(--text-muted); }
@@ -154,8 +169,14 @@ const STYLE = `
   .kring { width: 100%; height: 100%; max-height: 100%; min-height: 0; overflow: hidden; gap: 10px; padding: 12px 12px calc(12px + var(--safe-b, 0px)); border-width: 1px 0 0; border-radius: var(--radius-2xl) var(--radius-2xl) 0 0; }
   .kring-head kbd { display: none; }
   .kring-doors, .kring-homes { grid-template-columns: minmax(0, 1fr); }
-  .kring-doors { min-height: 0; }
-  .kring-key > span:not([class]) { display: none; }
+  .kring-doors { height: auto; min-height: 0; grid-template-rows: none; }
+  .kring-info { overflow: visible; }
+  .kring-key > span:not([class]), .kring-well { display: none; }
+  .kring-rail { grid-auto-rows: auto; gap: 5px; padding: 6px; }
+  .kring .kring-key { padding: 16px 0 6px; }
+  .kring-rail .kring-art { width: 44px; height: 84px; }
+  .kring-rail .kring-art img { width: 82px; }
+  .kring-key > b { right: 2px; top: 2px; min-width: 20px; height: 20px; line-height: 20px; }
   .kring .kring-pill, .kring-seg button, .kring .kring-door { min-height: 44px; }
   .kring .kring-chip button { width: 44px; height: 44px; }
   .kring-papers { grid-template-columns: minmax(0, 1fr); }
@@ -341,7 +362,7 @@ function doorTab(engine, ctx) {
     rail.append(el('div', { class: 'kring-peg' }, el('button', {
       type: 'button', class: `kring-key${r.n > 0 ? '' : ' is-none'}`, 'data-kr': `key:${r.cls}`, 'aria-pressed': String(r.cls === picked), 'aria-label': `${r.name}, ${r.n > 0 ? r.n : 'none'} on your ring`,
       click: () => { picked = r.cls; asking = ''; say(''); render(engine); },
-    }, el('i', { class: 'kring-loop', 'aria-hidden': 'true' }), el('i', { class: 'kring-art', 'aria-hidden': 'true' }, el('img', { src: art(r.cls), alt: '', draggable: 'false' })), el('span', {}, r.short), r.n > 0 && el('b', {}, String(r.n)))));
+    }, el('i', { class: 'kring-loop', 'aria-hidden': 'true' }), el('i', { class: 'kring-art', 'aria-hidden': 'true' }, el('img', { src: art(r.cls), alt: '', draggable: 'false' })), el('span', {}, el('em', {}, r.short.replace(/ \S+$/, '')), ` ${r.short.split(' ').pop()}`), r.n > 0 && el('b', {}, String(r.n)))));
   }
   const cur = rows.find((r) => r.cls === picked);
   const doors = keyDoorRows(cur.cls).map((d) => el('li', {}, d.hidden
@@ -349,9 +370,10 @@ function doorTab(engine, ctx) {
     : el('button', { type: 'button', class: 'kring-door', 'data-kr': `door:${d.street}`, 'aria-label': T.showOnMap(d.into, d.at), click: () => { close(engine); engine.openMap?.(d.hubId, { find: d.street }); } },
       el('i', { html: PIN_SVG, style: 'display:contents' }), el('b', {}, d.into), el('small', {}, d.at))));
   return el('div', { class: 'kring-doors' }, rail, el('section', { class: 'kring-info', 'aria-label': cur.name },
-    el('h3', {}, cur.name), el('p', { class: 'kring-muted' }, cur.desc),
+    el('div', { class: 'kring-well', 'aria-hidden': 'true' }, el('img', { src: art(cur.cls), alt: '', draggable: 'false' })),
+    el('h3', {}, cur.name), el('span', { class: 'kring-held' }, `${cur.n > 0 ? cur.n : 'None'} on your ring`), el('p', { class: 'kring-muted' }, cur.desc),
     el('div', {}, el('h4', {}, T.opens), el('ul', {}, doors)),
-    el('p', { class: 'kring-muted' }, heldLine(cur)),
+    (cur.n < 1 || cur.pack > 0) && el('p', { class: 'kring-muted' }, heldLine(cur, T.none.replace(/^You have none\. /, ''))),
     el('div', { class: 'kring-acts' }, moveButtons(engine, cur, ctx), giveButton(engine, cur, ctx), dropButton(engine, cur, {}, ctx))));
 }
 
