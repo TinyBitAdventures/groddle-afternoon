@@ -114,6 +114,7 @@ describe('groupadmin: the administrator is stored, handed over, and managed from
       ['POST', '/chat/groups/{id:\\d+}/members/{uid:\\d+}/remove/'],
       ['POST', '/chat/groups/{id:\\d+}/removed/{uid:\\d+}/'],
       ['POST', '/chat/groups/{id:\\d+}/leave/'],
+      ['POST', '/chat/groups/{id:\\d+}/join/'],
     ]);
     const ext = readFileSync(join(SITE_DIR, 'src/Extension.php'), 'utf8');
     const at = (s) => ext.indexOf(s);

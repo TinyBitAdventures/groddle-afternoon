@@ -228,7 +228,7 @@ try {
         }, array_filter((new ReflectionClass(GroupPages::class))->getMethods(), static fn (ReflectionMethod $m): bool => $m->getAttributes(Route::class) !== []))),
         'signedOut' => (static function () use ($page, $web, $pane): array {
             $v = $page(0, $web);
-            return ['status' => $v['status'], 'words' => str_contains($pane($v['html']), 'Sign in to manage your groups.'), 'leak' => str_contains($v['html'], 'Web Club')];
+            return ['status' => $v['status'], 'words' => str_contains($pane($v['html']), 'Sign in to see groups and manage yours.'), 'leak' => str_contains($v['html'], 'Web Club')];
         })(),
         'outsider' => $page(EVE, $web)['status'],
         'missing' => $page(ADA, 999999)['status'],

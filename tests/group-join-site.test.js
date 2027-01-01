@@ -69,7 +69,7 @@ describe('joining keeps who invited you; invitations say what the group is (Grou
     assert.equal(r.diJoin, 200);
     assert.deepEqual(r.diRow, { role: 'member', invited_by: 0 });
     assert.deepEqual(r.founderRow, { role: 'admin', invited_by: 0 });
-    assert.deepEqual([r.diPrivate.status, r.diPrivate.code], [403, 'groddle_group_private']);
+    assert.deepEqual([r.diPrivate.status, r.diPrivate.code], [404, 'groddle_group_missing']);
     assert.equal(r.diPrivateRow, null);
   });
 

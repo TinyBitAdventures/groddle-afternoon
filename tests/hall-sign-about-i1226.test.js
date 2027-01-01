@@ -10,7 +10,7 @@ import { before, describe, it } from 'node:test';
 
 import { LOT_CLASS } from '../public/js/group-hall-lot.js?v=69600f67';
 import { SIGN_CUT, SIGN_TEXT, SIGN_VERBS as V, normalizeAbout, signCut, signNote, signVerbs } from '../public/js/hall-sign-about.js?v=008fabc4';
-import { hallSignAboutFeature as feature } from '../public/js/features/hall-sign-about-feature.js?v=1f056238';
+import { hallSignAboutFeature as feature } from '../public/js/features/hall-sign-about-feature.js?v=c8f9ff6b';
 import { runGuests, skip } from './fixtures/hall-guests/run.mjs';
 
 const outside = { member: false, admin: false, invited: false, asking: false, full: 0 };
@@ -129,7 +129,7 @@ describe('I1226: the site (throwaway database)', { skip }, () => {
   });
 
   it('joining has the Groups window\'s rules: public joins, by request asks, private neither', () => {
-    assert.deepEqual(r.join, { public: 200, request: 'groddle_group_by_request', ask: 201, private: 'groddle_group_private' });
+    assert.deepEqual(r.join, { public: 200, request: 'groddle_group_by_request', ask: 201, private: 'groddle_group_missing' });
   });
 
   it('a report is a ticket with the words as they were, once a login for the same words', () => {

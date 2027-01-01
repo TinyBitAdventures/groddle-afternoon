@@ -71,7 +71,7 @@ describe('I461: who can join a group, on a throwaway database', { skip: skipDb }
     assert.equal(after.show.status, 404, 'its card');
     assert.equal(after.page, 404, 'its web page');
     assert.equal(after.hall, SECRET, 'its hall');
-    assert.deepEqual([r.after.cyJoins.status, r.after.cyJoins.code], [403, 'groddle_group_private'], 'joining by its id');
+    assert.deepEqual([r.after.cyJoins.status, r.after.cyJoins.code], [404, 'groddle_group_missing'], 'joining by its id');
   });
 
   it('members keep everything, and an invitation already sent still works', () => {
