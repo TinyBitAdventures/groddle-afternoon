@@ -12898,9 +12898,17 @@ html[data-street-cards] .notify-notices { visibility: hidden; }
 .places-map-row:not(:disabled):hover { background: var(--accent-soft); }
 .places-map-row > svg { grid-row: 1 / 3; box-sizing: border-box; width: 36px; height: 36px; padding: 7px; border-radius: var(--radius-round); background: var(--accent); color: var(--text-inverse); }
 .places-map-note { padding: 10px 16px 12px; }
-@media (max-width: 640px) {
+@media (max-width: 640px), (max-height: 560px) {
   .places-map-tag { display: none; }
   .places-map-list { display: block; }
+  .places-map-pin { min-width: 24px; }
+}
+@media (min-width: 641px) and (max-height: 560px) {
+  .places-map { width: min(800px, calc(100vw - 24px)); }
+  .places-map[open] { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); align-items: start; }
+  .places-map > .bchat-head { grid-column: 1 / -1; }
+  .places-map-note { display: none; }
+  .places-map-list { max-height: calc(100dvh - 112px); overflow-y: auto; }
 }
 /* I1343: choosing one of your Snaps for a chat line (js/chat-snap-pick.js), in the same window as the buddy chats. */
 .bsnap { width: min(520px, calc(100vw - 24px)); }
