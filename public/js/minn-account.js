@@ -6,10 +6,11 @@
  */
 import { accountParts, minnUrls } from './minn-account-core.js?v=c79f653a';
 import { askHome } from './home-route.js?v=c847a705';
+import { HOME_LINK_VIA } from './home-link.js';
 import { HOME_KINDS, readPlace } from './home-kinds.js?v=c82a73fb';
 
-/** A door on a street a visit can come through: a Quarter lot's front, or the door of a home of a kind with rooms (never the house's own). */
-const visitDoor = (via) => via === 'lot' || HOME_KINDS[readPlace(via)?.kind]?.rooms === true;
+/** A door on a street a visit can come through: a Quarter lot's front, or the door of a home of a kind with rooms (never the house's own); or a profile's link (I1426). */
+const visitDoor = (via) => via === 'lot' || via === HOME_LINK_VIA || HOME_KINDS[readPlace(via)?.kind]?.rooms === true;
 
 export { minnUrls };
 

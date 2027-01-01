@@ -115,7 +115,7 @@ import { cleanRoomNo, homeRoomNo, homeRoomOfKey, placeName, readPlaceName, readR
 import { homeKindRow, isRoomOf } from '../home-kinds.js?v=c82a73fb';
 import { itemName } from '../item-names.js?v=02574403';
 import { createMinnAccount } from '../minn-account.js?v=ff61d470';
-import { runStreetTransition } from '../screen-fx.js?v=773b9876';
+import { runStreetTransition } from '../screen-fx.js?v=3d938178';
 import { waitForSceneTextures } from '../start-backdrop.js?v=e69844d6';
 import { isFailed, isLoaded, whenLoaded } from '../textures.js?v=fd83a729';
 import { STREET_INDEX } from '../street-loader.js?v=40f3b4b8';
@@ -126,14 +126,15 @@ import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=91c47
 import { clearPlot, fertilizePlot, getPlot, harvestPlot, listPlantableSeeds, plantPlot, tickGarden, waterPlot } from '../garden.js?v=61c570c5';
 import { BUTLER_RIG_SCALE, ButlerPainter, butlerRigNow, loadButlerRig } from '../butler-rig.js?v=3fe7396b';
 import { BUTLER, BUTLER_INFO, butlerInfoText, butlerPostRx, normalizeButlerParts } from '../butler.js?v=ec3aad02';
-import { butlerApi } from './butler-feature.js?v=f5667152';
+import { butlerApi } from './butler-feature.js?v=914cee66';
 import { BUTLER_FEAT, BUTLER_ROUNDS_TEXT, addGiven, butlerRoundRows, butlerRoundsFor, noteButler } from '../butler-rounds.js?v=cf36217e';
 import { ButlerTick } from '../butler-tick.js?v=f60379f2';
-import { standsOnTowerRoof, towerRoofSpot } from './home-tower-feature.js?v=c23bbdda';
-import { SNOW_HATCH_TEXT, snowHatchVerb } from '../snow-hatch.js?v=4d2ac6a5';
+import { standsOnTowerRoof, towerRoofSpot } from './home-tower-feature.js?v=e0f2672f';
+import { SNOW_HATCH_TEXT, snowHatchVerb } from '../snow-hatch.js?v=2f20bd60';
 import { ROOF_FALL, ROOF_HATCH_TEXT, offUpperRoof, onInteriorRoof, roofHatchExit, towerRoofEntryFloor, houseHatchLeadsInside } from '../roof-hatch.js?v=a530557a';
-import { homesFeature, visitorHomeScene, visitorHomeState, HOME_DOOR_PICTURE, climbDownHouseHatch, climbOntoHouseRoof, roofFallSpot } from './homes-feature.js?v=63b1087e';
+import { homesFeature, visitorHomeScene, visitorHomeState, HOME_DOOR_PICTURE, climbDownHouseHatch, climbOntoHouseRoof, roofFallSpot } from './homes-feature.js?v=b07961dd';
 import { FALL_ARRIVE_ABOVE, FALL_CHAIN_MAX_MS, FALL_MAX_MS, chainFallCheck, cutFloorLines, fallCheck, fallCut, fallDone, holeUnder, landingX } from '../home-floor-holes.js?v=8091c12f';
+import { createHomeLink, HOME_LINK_VIA } from '../home-link.js';
 import { visitRadio } from '../vine-radio.js?v=73986513';
 import { HOUSE_RADIO_CLASS, visitHouseRadio } from '../house-radio.js?v=38b3635f';
 import { homeMusicFile } from '../homes.js?v=739f72ec';
@@ -142,7 +143,7 @@ import { isBogApartmentStreet } from '../bog-apartments.js?v=1f5b2a60';
 import { TREEHOUSE_TEXT, TREEHOUSE_TSID, treehouseLotName } from '../treehouse.js?v=51237b2f';
 import { treehouseStoreStep, treehouseStoreVerbs } from '../treehouse-store.js?v=f6203f08';
 import { registerTreehouseStore } from '../treehouse-store-view.js?v=624114f2';
-import { MODEL_SCENE_TEXT, loadModelHome, modelHomeFile, takeModelStairs } from '../model-home-scene.js?v=b51df5dd';
+import { MODEL_SCENE_TEXT, loadModelHome, modelHomeFile, takeModelStairs } from '../model-home-scene.js?v=4d3d9246';
 import { modelLayoutOf } from '../quarter.js?v=9277bcdc';
 import { LOCATION_NAME_EVENT } from '../location-name.js?v=6c24fd9d';
 import { HIDDEN_OWNER } from '../quarter-lot-look.js?v=02205595';
@@ -221,10 +222,10 @@ import {
   rememberInside,
   normalizePlaceAccess,
   placeLockedText,
-} from '../neighbours-mp.js?v=f218e2cb';
+} from '../neighbours-mp.js?v=7b9143d3';
 import { homeKind, homeShown, keyHomes, receivedWords, yourHome } from '../home-keys.js?v=0535c41d';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
-import { butlerCarries, registerButlerDrop } from '../butler-drop.js?v=5f9b7f90';
+import { butlerCarries, registerButlerDrop } from '../butler-drop.js?v=e1d91498';
 import { takeDragged } from '../drag-stack.js?v=82d91cf6';
 import { worldPoint } from './world-drop-feature.js?v=38e8cb0d';
 import { clampToExpansion, elevatorStops, floorJobFor, TOWER_JOBS } from '../home-tower.js?v=435573f9';
@@ -566,7 +567,7 @@ function createSession(engine, client) {
    * G668: a summons there (`summoned`) lands in its room (`room`, `floor`) beside the summoner (`at`),
    * or (`door`) at the house's front door outside, where walking out of it leaves you (goOutside).
    */
-  async function visitHome(ownerId, { random = false, name = '', room = 'street', floor = 0, at = null, summoned = false, follow = false, resume = false, door = false, through = '', tower = null, via = '', fromLot = null } = {}) {
+  async function visitHome(ownerId, { random = false, name = '', room = 'street', floor = 0, at = null, summoned = false, follow = false, resume = false, door = false, through = '', tower = null, via = '', fromLot = null, link = false } = {}) {
     const block = visitBlock();
     if (block) {
       notice(block, 2600);
@@ -588,7 +589,8 @@ function createSession(engine, client) {
     if (!resume && engine.confirmIncubationLeave && !(await engine.confirmIncubationLeave(visitSceneTsid(Number(ownerId) || 0, room, floor)))) return false;
     busy = true;
     const roomPlace = homeKindRow(room)?.rooms ? placeName(room, floor) : '';
-    const fetchVia = roomPlace || via;
+    // I1426: a link's visit is asked for as one from a profile, and is any other after that.
+    const fetchVia = link ? HOME_LINK_VIA : roomPlace || via;
     let view;
     try {
       view = normalizeHomeView(
@@ -611,7 +613,7 @@ function createSession(engine, client) {
     // Austin 2026-12-01: through a Quarter lot whose owner hides their name, the site sends none: the visit never names them.
     const hidden = view.owner.hidden === true;
     const cleanFromLot = via === 'lot' && fromLot?.street && Number(fromLot?.lot) > 0 ? { street: String(fromLot.street), lot: Number(fromLot.lot) } : null;
-    visit = { owner: view.owner.id, name: hidden ? HIDDEN_OWNER.name : view.owner.name || name, hideName: hidden, via: String(fetchVia || ''), fromLot: cleanFromLot, view, room: 'street', roomNo: roomPlace ? cleanRoomNo(floor) : 0, returnTo, through: String(through || ''), key: view.key || holdsKeyFrom(keys, view.owner.id, roomPlace || INSIDE_HOUSE), aptKey: view.aptKey === true, letIn: false, targets: {}, gardens: new Set(), beds: new Map(), watered: new Set(), butler: answerButler(view) };
+    visit = { owner: view.owner.id, name: hidden ? HIDDEN_OWNER.name : view.owner.name || name, hideName: hidden, via: link ? '' : String(fetchVia || ''), fromLot: cleanFromLot, view, room: 'street', roomNo: roomPlace ? cleanRoomNo(floor) : 0, returnTo, through: String(through || ''), key: view.key || holdsKeyFrom(keys, view.owner.id, roomPlace || INSIDE_HOUSE), aptKey: view.aptKey === true, letIn: false, targets: {}, gardens: new Set(), beds: new Map(), watered: new Set(), butler: answerButler(view) };
     passes.start(visit.owner, view);
     sendPass();
     // #821: `resume`, a reload during a visit asked for it again (visitReloadPlan): placed as a summons is.
@@ -3616,6 +3618,8 @@ function createSession(engine, client) {
       rejoin('home_private');
       return true;
     },
+    /** I1426: a visit can be asked for now. */
+    canVisit: () => !busy && client.state === 'online',
     /**
      * #821: the visit a reload left (resumeVisit, from reloadLocation), asked for once the realtime
      * server is up, from the street the boot put you on. Refused (blocked, the tutorial, offline
@@ -3709,6 +3713,8 @@ let savedSlice = null;
 let savedVisit = null;
 /** #821: the visit a reload asks for again (visitReloadPlan + until, through), or null. */
 let resumeVisit = null;
+/** I1426: the home street an address asks for (#home=<player id>). */
+const homeLink = createHomeLink();
 
 /** The owner's name for a sentence: '' (said as "the owner") when the visit came through a door that hides it (Austin 2026-12-01). */
 function sayName(v) {
@@ -3769,6 +3775,12 @@ export const neighboursMpFeature = {
   onTick(dtMs, now, engine) {
     if (engine.mode !== 'multiplayer' || !engine.started) return;
     const s = ensure(engine);
+    // I1426: a link to a player's home street goes before the visit a reload would go back to.
+    const linked = homeLink.tick({
+      ready: Boolean(s) && s.canVisit(),
+      go: (id) => Promise.resolve(engine.afterStreetCard?.()).catch(() => {}).then(() => s.visitHome(id, { link: true })),
+    });
+    if (linked) resumeVisit = null;
     if (resumeVisit && s && s.tryResume(resumeVisit)) resumeVisit = null;
     s?.tick(dtMs, now);
   },
