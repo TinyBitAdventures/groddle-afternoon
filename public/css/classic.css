@@ -1344,7 +1344,7 @@
   width: max-content;
   pointer-events: none;
 }
-:root[data-ui="classic"] #verb-menu .verb-menu-card { position: relative; pointer-events: auto; }
+:root[data-ui="classic"] #verb-menu .verb-menu-card { position: relative; pointer-events: auto; overflow: visible; }
 :root[data-ui="classic"] #verb-menu .vm-ptr {
   display: block;
   position: absolute;

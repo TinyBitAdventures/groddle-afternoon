@@ -18,7 +18,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { PLACE_HOLDS, leavePlaceHold } from '../public/js/instance-holds.js?v=42271e32';
-import { FEATURES } from '../public/js/features/index.js?v=cee4a338';
+import { FEATURES } from '../public/js/features/index.js?v=67427669';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
 import { startParty } from '../public/js/party-spaces.js?v=d3bbc51d';
 import { partySpacesFeature } from '../public/js/features/party-spaces-feature.js?v=5ba1e0e3';

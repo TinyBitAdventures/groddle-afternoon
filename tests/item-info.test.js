@@ -115,6 +115,10 @@ describe('Get Info window: where it opens', () => {
   });
   it('the pack\'s item card has one, as an icon only (Austin 2026-11-30: the label took too much room)', () => {
     assert.match(game, /\$\{itemInfoButtonHtml\(classTsid, 'pack-pop-info', \{ iconOnly: true \}\)\}/);
+    // W534: half over the menu's top edge, as in Glitch (InteractionMenu.as 936-940); Classic's card must not cut it off.
+    const css = readFileSync(new URL('../public/style.css', import.meta.url), 'utf8');
+    assert.match(css, /#verb-menu \.verb-menu-info,\n#pack-popover \.pack-pop-info \{\n  position: absolute;[^}]*top: 0;[^}]*translateY\(-50%\)/);
+    assert.match(readFileSync(new URL('../public/css/classic.css', import.meta.url), 'utf8'), /#verb-menu \.verb-menu-card \{ position: relative; pointer-events: auto; overflow: visible; \}/);
     // Icon only keeps "Info" as the button's name and drops the visible label.
     assert.match(game, /const name = iconOnly \? ` aria-label="\$\{label\}"` : ''/);
     assert.match(game, /\$\{iconOnly \? '' : label\}<\/button>/);

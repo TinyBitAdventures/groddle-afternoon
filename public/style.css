@@ -3862,7 +3862,7 @@ button.play-context-head:focus-visible {
 }
 .pack-pop-head {
   display: grid;
-  grid-template-columns: 54px 1fr auto 26px;
+  grid-template-columns: 54px 1fr 26px;
   align-items: center;
   gap: 0.55rem;
 }
@@ -19512,10 +19512,18 @@ html[data-social-big][data-big-drag] #local-chat-dock { box-shadow: var(--shadow
 /* The Buy pane's Info sits under the name, in the words' column (the pane is a picture | words grid). */
 .vendor-detail-info { margin: 0 0 var(--sp-1); padding-inline: 0; }
 .make-result .mr-info { margin: 0; }
-.pack-pop-info,
-.verb-menu-info { align-self: center; flex: none; }
-/* I1211: the menu's "i" on a phone is a finger's size, without making the heading taller. */
-.touch-phone .verb-menu-info { min-width: 44px; min-height: 44px; justify-content: center; margin: calc(-1 * var(--sp-3)) calc(-1 * var(--sp-2)) calc(-1 * var(--sp-3)) 0; }
+/* W534 (Austin 2027-01-01, restored): the menu's Info hangs half over its top edge, 5 px in from the right, and takes no
+   room from the name (InteractionMenu.as 936-940). */
+#verb-menu .verb-menu-info,
+#pack-popover .pack-pop-info {
+  position: absolute; z-index: var(--z-raised); top: 0; right: 8px; box-sizing: border-box; width: 30px; height: 30px; padding: 0; justify-content: center;
+  transform: translateY(-50%); background: var(--surface-raised); border: 1px solid var(--border-strong); border-radius: var(--radius-round); box-shadow: var(--shadow-1);
+}
+#verb-menu .verb-menu-info:hover,
+#pack-popover .pack-pop-info:hover { background: var(--surface-hover); }
+/* A finger's size to press. */
+#verb-menu .verb-menu-info::after,
+#pack-popover .pack-pop-info::after { content: ''; position: absolute; inset: -7px; }
 /* A phone or a narrow window: the picture beside the title line, the words full width. */
 @media (max-width: 560px) {
   .item-info-cols { grid-template-columns: 1fr; }

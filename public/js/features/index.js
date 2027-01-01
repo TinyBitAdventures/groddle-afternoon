@@ -127,7 +127,7 @@ import { birthdayPartyFeature } from './birthday-party-feature.js?v=79ab8552'; F
 // I838 (ours): one piece of clothing made for a tester (js/made-for-you.js).
 import { madeForYouFeature } from './made-for-you-feature.js?v=e2d2ce5f'; FEATURES.push(madeForYouFeature);
 import { currantsLedgerFeature } from './currants-ledger-feature.js?v=d223e803'; FEATURES.push(currantsLedgerFeature);
-import { keyRingFeature } from './key-ring-feature.js?v=cfc67b89'; FEATURES.push(keyRingFeature);
+import { keyRingFeature } from './key-ring-feature.js?v=34ca4e95'; FEATURES.push(keyRingFeature);
 // I780 (ours, Austin 2026-12-24): what the magic rock holds for a full pack slows you; a Lab opt-in.
 import { encumberedFeature } from './encumbered-feature.js?v=a9a64659'; FEATURES.push(encumberedFeature);
 import { placesSignpostFeature } from './places-signpost-feature.js?v=dc57ad48'; FEATURES.push(placesSignpostFeature);
