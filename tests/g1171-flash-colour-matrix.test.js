@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { colourFilter, flashColorMatrixFilter, flashColorMatrixPixel, glitchLayerMatrix } from '../public/js/street-render.js?v=a3f45870';
+import { colourFilter, flashColorMatrixFilter, flashColorMatrixPixel, glitchLayerMatrix } from '../public/js/street-render.js?v=6c21cd61';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');
@@ -128,7 +128,7 @@ describe('G1171: every layer colour goes through the Flash filter', () => {
   it('game.js: the avatar tone, the entity layer and the memory lights use it', () => {
     const src = read('public/game.js');
     assert.match(src, /avatarTone = flashColorMatrixFilter\(PIXI, matrix\);/);
-    assert.match(src, /entityLayer\.filters = \[flashColorMatrixFilter\(PIXI, bgLayer\.middlegroundMatrix\)\];/);
+    assert.match(src, /entityLayer\.filters = \[flashColorMatrixFilter\(PIXI, bgLayer\.middlegroundMatrix, \{ padding: 24 \}\)\];/);
     assert.match(src, /return flashColorMatrixFilter\(PIXI, glitchLayerMatrix\(filters\)\);/);
     // No layer matrix reaches a Pixi ColorMatrixFilter.
     assert.doesNotMatch(src, /\.matrix = (glitchLayerMatrix\(|matrix;|bgLayer\.middlegroundMatrix)/);
