@@ -48,6 +48,7 @@ export default {
       p: [
         '**Change Style** swaps the hills, trees and sky behind your home. On your street it changes the street, and in your yard it changes the yard. Your house and everything you planted stay as they are.',
         'Click a picture to see it behind the window. It costs iMG only when you press **Change** and say yes, and a style you have paid for is yours to go back to for free.',
+        'Want to see more before you choose? **See the whole street** shows it from end to end in one picture.',
       ],
       demo: {
         q: 'homedemo=home',

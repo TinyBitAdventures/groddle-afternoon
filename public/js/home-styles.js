@@ -58,6 +58,11 @@ export const STYLE_TEXT = Object.freeze({
   // #1046 (ours): Change Style is the street's look; the house is changed on its own.
   houseNote: 'Change Style changes your street. Your house is separate.',
   houseLink: 'Change your house',
+  // I1405: the whole street in the picked style as one picture (HouseStylesDialog.as onElementClick's LightBox).
+  whole: 'See the whole street',
+  wholeCaption: 'Your whole street, end to end',
+  wholeWait: 'Drawing your street...',
+  wholeFailed: 'The picture could not be drawn. The style shows on your street behind this window.',
 });
 
 /** HouseStylesDialog.as inside the house (is_external_street false). */
@@ -65,6 +70,10 @@ export const YARD_STYLE_TEXT = Object.freeze({
   ...STYLE_TEXT,
   title: 'Change your yard style',
   confirmTitle: 'Change your yard style?',
+  whole: 'See the whole yard',
+  wholeCaption: 'Your whole yard, end to end',
+  wholeWait: 'Drawing your yard...',
+  wholeFailed: 'The picture could not be drawn. The style shows in your yard behind this window.',
 });
 
 export const STREET_STYLE_BY_KEY = Object.freeze(Object.fromEntries(EXTERIOR_STYLES.map((row) => [row.key, row])));
