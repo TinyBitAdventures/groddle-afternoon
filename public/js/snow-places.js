@@ -1,5 +1,5 @@
 /**
- * Where it snows all year round (I1402, ours; Austin 2026-12-31: now and then, gently): the streets of Snowfall Quarter and
+ * Where it snows all year round (I1402, ours; Austin 2026-12-31: now and then, gently): the winter model houses' street and
  * the homes in its winter houses, a player's own, a visited one or a model (js/snow-homes.js). The same spells the Glitchmas
  * snow comes in (js/snow-spells.js), at GENTLE of their strength; while Glitchmas is on they are as everywhere.
  * features/seasons-feature.js draws it, out of doors only.

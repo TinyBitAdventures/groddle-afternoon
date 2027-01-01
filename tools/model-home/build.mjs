@@ -11,13 +11,13 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { arrivalInTarget } from '../../public/js/location-navigation.js?v=68e6d462';
-import { LAB_HOMES, MODEL_HOMES, MODEL_STREET, homeRow, leadsRow, modelHomeRows, nextHome } from '../../public/js/model-home.js?v=9696b0ba';
+import { LAB_HOMES, MODEL_HOMES, MODEL_STREET, homeRow, leadsRow, modelHomeRows, nextHome } from '../../public/js/model-home.js?v=d7faf7f3';
 import { QUARTER_END_SIGN_IDS, QUARTER_ENDS_OPEN, QUARTER_PARENT_SIGN_ID, WAITING_QUARTERS, blockChoice, quarterById, soonSignpost } from '../../public/js/quarter.js?v=9277bcdc';
-import { TESTER_LAB_ARRIVE, TESTER_LAB_ARRIVE_SCREEN } from '../../public/js/tester-lab.js?v=6df5b1a1';
+import { TESTER_LAB_ARRIVE, TESTER_LAB_ARRIVE_SCREEN } from '../../public/js/tester-lab.js?v=afd2a3bd';
 import { WINTER_QUARTERS } from '../../public/js/winter-block.js?v=b63b6c01';
 import { beside, modelWinterStreet } from '../winter-block.mjs';
 import { cottageLayout } from './cottages.mjs';
-import { withSnowHome } from '../../public/js/snow-homes.js?v=d68e2dac';
+import { withSnowHome } from '../../public/js/snow-homes.js?v=4369ad32';
 import { INTERIORS, WAITING_INTERIORS, homeInterior } from './interior.mjs';
 import { arriveSpot, boundsOf, modelHomeIndexEntry, modelHomeStreet, wayArm } from './street.mjs';
 
@@ -127,6 +127,9 @@ function soonPost({ tsid, post }, street) {
   const quarter = post === QUARTER_PARENT_SIGN_ID && WAITING_QUARTERS.find((q) => q.parent === tsid);
   if (!quarter) return null;
   const sign = soonSignpost({ platforms: street.platforms, quarter });
+  const was = street.signposts.find((s) => s.id === post);
+  // There already: it stands where the quarter says now (a development site's leads on to the blocks, and stays).
+  if (was) return was.quarter?.soon ? Object.assign(was, { x: sign.x, y: sign.y }) : was;
   street.signposts.push(sign);
   street.stats.signpostCount = street.signposts.length;
   return sign;
@@ -138,12 +141,12 @@ function soonPost({ tsid, post }, street) {
  * block, whose signpost then has an arm back to here.
  */
 function snowStreet(ways, raw, show, laid) {
-  const { tsid, post: postId, label } = MODEL_STREET.way;
+  const { tsid, label } = MODEL_STREET.way;
   const q = quarterById('SF');
   const plan = WINTER_QUARTERS.find((w) => w.id === 'SF').models;
   if (!ways.has(tsid)) ways.set(tsid, JSON.parse(raw(`${tsid}.json`)));
   const way = ways.get(tsid);
-  const post = way.signposts.find((s) => s.id === postId) || soonPost(MODEL_STREET.way, way);
+  const post = soonPost(MODEL_STREET.way, way);
   const files = {};
   let on = null;
   const block = laid ? JSON.parse(raw(`${q.blocks[0].tsid}.json`)) : null;

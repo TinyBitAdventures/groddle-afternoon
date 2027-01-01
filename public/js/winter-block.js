@@ -58,8 +58,8 @@ export const WINTER_QUARTERS = freeze([
     hubId: '137',
     hubName: 'Nottis',
     had: 'Ours: Glitch had no quarter in Nottis or Drifa, its regions of deep winter',
-    // Clear snow between a pine and Stafli Joli's signpost.
-    parentSignX: -1300,
+    // Against the ice right of Stafli Joli's signpost, well clear of it (Austin 2026-12-31).
+    parentSignX: -340,
     // The street of model houses (js/snow-homes.js SNOW_MODEL_STREET), open to everyone and laid as a block is, with no lot: one
     // of each house. `onX`: where the way on to the first block will stand, a plot sign until then.
     models: {
