@@ -6202,6 +6202,10 @@
   "swf": "~/Documents/glitch-audit/glitch-items/food/spinach_salad/spinach_salad.swf",
   "frame": "iconic"
  },
+ "assets/sprites/icons/batterfly_bar.webp": {
+  "by": "tools/item-art/render.mjs",
+  "pin": true
+ },
  "assets/sprites/icons/spindle.webp": {
   "swf": "~/Documents/glitch-audit/glitch-items/tools/tool_base/spindle/spindle.swf",
   "frame": "iconic"

@@ -76,8 +76,9 @@ describe('big pictures from the sharpest art (R59b, lane disc1202b)', () => {
     assert.equal(pageArtUrl('assets/badges/1star_cuisinartist.webp'), 'assets/page-art/badges/1star_cuisinartist@2x.webp');
     // No page art (no vector source drew it sharper than its @3x): the @3x.
     assert.equal(sharpestArtUrl('assets/sprites/icons/focusing_orb.webp'), 'assets/sprites/icons/focusing_orb@3x.webp');
-    // Only a 1x (the remade Batterfly Bar): itself.
-    assert.equal(sharpestArtUrl('assets/sprites/icons/batterfly_bar.webp'), 'assets/sprites/icons/batterfly_bar.webp');
+    // The remade Batterfly Bar has page art from its own drawing since W528; a picture with one file is itself.
+    assert.equal(sharpestArtUrl('assets/sprites/icons/batterfly_bar.webp'), 'assets/page-art/sprites/icons/batterfly_bar@9x.webp');
+    assert.equal(sharpestArtUrl('assets/sprites/icons/one_file_only.webp'), 'assets/sprites/icons/one_file_only.webp');
     assert.equal(sharpestArtUrl(''), '');
   });
 
@@ -182,7 +183,7 @@ describe('the Get Info card\'s picture in Chrome at 1440 x 900, 2x', { skip: !ch
   let page = null;
   const cards = {};
   const q = 'autostart=1&resetgame=1&fresh=1&questoffer=off&qurazy=off&companions=0&hstip=0';
-  // Page art, a capped @3x (focusing_orb) and a 1x only (batterfly_bar): a card each since #1198 (1c80e02414b), OK brings the next.
+  // Page art, a capped @3x (focusing_orb) and our own page art (batterfly_bar): a card each since #1198 (1c80e02414b), OK brings the next.
   const BATCH = ['pickle', 'cloud_11_smoothie', 'hot_pepper', 'focusing_orb', 'batterfly_bar'];
   const measure = async () => {
     const cls = await page.evaluate(() => document.getElementById('item-info')?.dataset.itemInfo || '');
@@ -238,10 +239,9 @@ describe('the Get Info card\'s picture in Chrome at 1440 x 900, 2x', { skip: !ch
       assert.equal(r.sharper, false, `${cls}: ${r.file} drawn, ${r.best} is sharper`);
       assert.ok(r.over <= SHARP_SLACK, `${cls}: ${r.file} at ${r.over} device px a file px`);
     }
-    // Page art fills the box; the two with no sharp file are held smaller, centred in it.
-    for (const cls of ['pickle', 'cloud_11_smoothie', 'hot_pepper']) assert.equal(cards[cls].capped, '', cls);
+    // Page art fills the box; the one with no sharp file is held smaller, centred in it.
+    for (const cls of ['pickle', 'cloud_11_smoothie', 'hot_pepper', 'batterfly_bar']) assert.equal(cards[cls].capped, '', cls);
     assert.equal(cards.focusing_orb.capped, '1');
     assert.equal(publicPath(cards.focusing_orb.row.url), 'assets/sprites/icons/focusing_orb@3x.webp');
-    assert.equal(cards.batterfly_bar.capped, '1');
   });
 });

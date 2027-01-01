@@ -13,13 +13,20 @@
  * Then it is drawn no bigger than ART_SLACK device px for each of its own pixels (artFit), so art with
  * no sharp file stays crisp at a smaller size inside the same box instead of blurring at the full size.
  */
-import { PAGE_ART } from './page-art-list.js?v=a9a35bcd';
+import { PAGE_ART } from './page-art-list.js?v=b32587c0';
 import { hiresIconUrl } from './icon-hires.js?v=06107dec';
 
 /** Device px a picture may spend on one of its own pixels (tools/qa/ui-sharp.mjs SHARP_SLACK). */
 export const ART_SLACK = 1.25;
 
 const ASSET = /^(.*?)assets\/([a-z0-9_/-]+)\/([a-z0-9_]+)(?:@3x)?\.webp(\?.*)?$/;
+
+/** Two items shown by a copy of their picture kept with its scene: the same picture's own place, which has the sharp files. */
+const COPIES = Object.freeze({
+  'sprites/spinning-wheel/stoot-doll': 'sprites/icons/stoot_barfield_pullstring_doll',
+  'sprites/quest-rooms/penalty/npc_cubimal_factorydefect_chick': 'sprites/cubimals/npc_cubimal_factorydefect_chick_1',
+});
+const COPY_URL = /^(.*?assets\/)(.+)\.webp(\?.*)?$/;
 
 /** k of the page art for a folder's picture, or 0. */
 function pageArtK(folder, id) {
@@ -40,6 +47,8 @@ export function pageArtUrl(url) {
 /** The sharpest file the game has for a picture: its page art, else its @3x icon, else the url as given. */
 export function sharpestArtUrl(url) {
   if (!url) return url;
+  const m = COPY_URL.exec(String(url));
+  if (m && Object.hasOwn(COPIES, m[2])) return sharpestArtUrl(`${m[1]}${COPIES[m[2]]}.webp`);
   return pageArtUrl(url) || hiresIconUrl(url) || url;
 }
 

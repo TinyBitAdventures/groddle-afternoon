@@ -39,7 +39,6 @@ const hasSharp = (rel) => pageArt.has(rel) || (/\.(?:webp|png)$/.test(rel) && ex
 
 /** Catalog cards with no file twice their box, and why (tools/page-art/render.py refused them). */
 const STAYS_SOFT = {
-  batterfly_bar: 'the remake\'s own Batterfly Bar: no vector art',
   esquibeth_note_1: 'its SWF draws the note larger than the icon: the render does not match',
 };
 
@@ -146,6 +145,6 @@ describe('density files', () => {
     const game = walk(join(pub, 'js'), (f) => f.endsWith('.js')).filter((f) => !f.endsWith('data-versions.js') && !DOM_ONLY.includes(relative(pub, f)));
     for (const f of [...game, join(pub, 'game.js')]) assert.doesNotMatch(readFileSync(f, 'utf8'), /page-art/, relative(pub, f));
     const users = [...game, join(pub, 'game.js')].filter((f) => /from '[^']*sharp-art\.js/.test(readFileSync(f, 'utf8'))).map((f) => relative(pub, f)).sort();
-    assert.deepEqual(users, ['js/ui/dialog-card.js', 'js/ui/item-info-window.js', 'js/ui/moment-card.js'], 'sharp-art.js is for DOM pictures only');
+    assert.deepEqual(users, ['js/pack-flight.js', 'js/ui/dialog-card.js', 'js/ui/item-info-window.js', 'js/ui/moment-card.js'], 'sharp-art.js is for DOM pictures only');
   });
 });

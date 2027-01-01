@@ -10,10 +10,16 @@
  * not in the client source: PACK_FLIGHT.risePx is the guessed stand-in (tools/inventions/inventions.json
  * pack-flight-rise), as is the count's colour (the client's itemstack_animation_add class).
  *
+ * W528 (Austin 2027-01-01, "the BEAN graphic looks blurry"): the client drew vectors, so the icon here is the sharpest file
+ * the game has (js/sharp-art.js), not the pack's own (a bean is 18 px across). The pack's picture, already loaded, starts the
+ * flight, and the sharp one takes its place as soon as it is ready, while the icon is still growing.
+ *
  * A page element (as the slug flights in game.js animateSpeechSlugs), so it stays sharp at any pixel
  * ratio and can end over the pack bar. Reduced motion: no flight. This file only draws; game.js
  * engine.flyToPack finds the points.
  */
+
+import { sharpestArtUrl } from './sharp-art.js?v=c21a3d1c';
 
 export const PACK_FLIGHT = Object.freeze({
   /** ItemstackAnimation.as 237-269: grow and rise 1 s, sit 0.7 s, fly 0.5 s. */
@@ -68,6 +74,17 @@ export function packFlightCount(count) {
   return `${Number(count) < 0 ? '-' : '+'}${n}`;
 }
 
+/** Puts the sharpest file of a picture in its place once it has loaded; one that will not load changes nothing. */
+function sharpen(img, url, doc) {
+  const best = sharpestArtUrl(url);
+  if (!best || best === url) return;
+  const big = doc.createElement('img');
+  const swap = () => { img.src = best; };
+  big.src = best;
+  if (typeof big.decode === 'function') big.decode().then(swap, () => {});
+  else if (typeof big.addEventListener === 'function') big.addEventListener('load', swap, { once: true });
+}
+
 /**
  * Flies one icon. `from`/`to` are client points; `iconUrl` the item's icon. Returns the element
  * (removed when it lands), or null when it cannot be drawn (no document, no points, reduced motion).
@@ -86,6 +103,7 @@ export function flyItemToPack({ doc = globalThis.document, from, to, iconUrl, co
   const img = doc.createElement('img');
   img.src = iconUrl;
   img.alt = '';
+  sharpen(img, iconUrl, doc);
   Object.assign(img.style, { width: '100%', height: '100%', objectFit: 'contain', display: 'block' });
   const label = doc.createElement('span');
   label.textContent = packFlightCount(count);

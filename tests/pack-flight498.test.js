@@ -3,9 +3,11 @@
 // now flies from it into the pack, and the purchase line is the newest notice of its moment.
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { PACK_FLIGHT, packFlightFrames, packFlightCountFrames, packFlightCount, flyItemToPack, noteFlown, unflownItems } from '../public/js/pack-flight.js?v=8da4ab78';
+import { PACK_FLIGHT, packFlightFrames, packFlightCountFrames, packFlightCount, flyItemToPack, noteFlown, unflownItems } from '../public/js/pack-flight.js?v=b9a14cea';
+
+import { sharpestArtUrl } from '../public/js/sharp-art.js?v=c21a3d1c';
 
 const root = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');
@@ -64,6 +66,35 @@ describe('#498 an item given from the street flies into the pack', () => {
     el.anims[0].onfinish();
     assert.equal(doc.body.kids.length, 0);
     assert.equal(done, 1);
+  });
+
+  it('flies with the sharpest picture the game has, once it has loaded (W528)', async () => {
+    const doc = fakeDoc();
+    const make = doc.createElement;
+    const made = [];
+    doc.createElement = (t) => { const el = make(t); el.decode = async () => {}; made.push(el); return el; };
+    const url = 'assets/sprites/icons/bean_plain.webp';
+    const el = flyItemToPack({ doc, from: { x: 1, y: 2 }, to: { x: 3, y: 4 }, iconUrl: url });
+    assert.equal(el.kids[0].src, url, 'the pack\'s own picture starts it');
+    await Promise.resolve();
+    assert.equal(el.kids[0].src, 'assets/page-art/sprites/icons/bean_plain@9x.webp');
+    assert.equal(doc.body.kids.length, 1, 'the one that loads is never on the page');
+    doc.createElement = (t) => Object.assign(make(t), { decode: async () => { throw new Error('offline'); } });
+    const off = flyItemToPack({ doc, from: { x: 1, y: 2 }, to: { x: 3, y: 4 }, iconUrl: url });
+    await Promise.resolve();
+    await Promise.resolve();
+    assert.equal(off.kids[0].src, url);
+  });
+
+  it('every picture an item has in two places finds its sharp file', () => {
+    for (const [copy, sharp] of [
+      ['assets/sprites/spinning-wheel/stoot-doll.webp', 'assets/page-art/sprites/icons/stoot_barfield_pullstring_doll@8x.webp'],
+      ['assets/sprites/quest-rooms/penalty/npc_cubimal_factorydefect_chick.webp', 'assets/page-art/sprites/cubimals/npc_cubimal_factorydefect_chick_1@8x.webp'],
+      ['assets/sprites/icons/batterfly_bar.webp', 'assets/page-art/sprites/icons/batterfly_bar@9x.webp'],
+    ]) {
+      assert.equal(sharpestArtUrl(copy), sharp);
+      assert.ok(existsSync(new URL(`../public/${sharp}`, import.meta.url)), sharp);
+    }
   });
 
   it('draws nothing with reduced motion, no icon or no points', () => {
