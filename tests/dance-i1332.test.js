@@ -9,7 +9,7 @@ import { DANCE_POSE, DANCE_TEXT, danceSeat, danceStep, danceStill } from '../pub
 import { POSE_STATES, animForState, idleSheetFor, seatedPoseFor } from '../public/js/avatar-anims.js?v=6f84ecbc';
 import { decodeAnim, encodeAnim } from '../public/js/realtime-client.js?v=53adae5d';
 import { groundSeat } from '../public/js/sit-lie.js?v=07cb4817';
-import { slashPlan } from '../public/js/slash-commands.js?v=9bec2ec9';
+import { slashPlan } from '../public/js/slash-commands.js?v=f015a22c';
 import { seatsFeature } from '../public/js/features/seats-feature.js?v=2678a487';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');

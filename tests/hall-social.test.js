@@ -50,7 +50,7 @@ import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=22ed396c';
 import { groupHallSocialFeature as F, hallSocialState, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=6bd55258';
 import { hallEntryFor } from '../public/js/features/group-hall-street-feature.js?v=2415981a';
 import { normalizeGroup } from '../public/js/groups.js?v=e27abd07';
-import { COMMAND_HELP, slashPlan } from '../public/js/slash-commands.js?v=9bec2ec9';
+import { COMMAND_HELP, slashPlan } from '../public/js/slash-commands.js?v=f015a22c';
 import { serverPath, sitePath, skipWithoutServer, skipWithoutSite } from '../tools/repos.mjs';
 
 // The group hall work is on since stage 1 (js/group-hall-lot.js HALL_FEATURES, Austin 2026-12-07).

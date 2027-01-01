@@ -32,7 +32,7 @@ import {
   stackMaxFor,
 } from '../public/js/artifacts.js?v=5bc0ceb9';
 import { artifactsFeature, finishCrack } from '../public/js/features/artifacts-feature.js?v=796350f0';
-import { FEATURES } from '../public/js/features/index.js?v=e67269e3';
+import { FEATURES } from '../public/js/features/index.js?v=51f4679b';
 import { DROP_ITEMS, DROP_TABLES, rollDropTable } from '../public/js/drop-tables.js?v=e2bd83de';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=f2b875a0';
 import { createToolConditionState, getToolCondition } from '../public/js/tools.js?v=4c56dd02';

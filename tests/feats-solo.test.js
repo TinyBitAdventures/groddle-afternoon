@@ -43,8 +43,8 @@ import {
   reopensAt,
 } from '../public/js/solo-feats.js?v=59e4ffba';
 import { DAY_NAMES, GAME_DAY_MS } from '../public/js/game-day.js?v=fbd5cf0d';
-import { soloFeatsFeature } from '../public/js/features/solo-feats-feature.js?v=c449b992';
-import { FEATURES } from '../public/js/features/index.js?v=e67269e3';
+import { soloFeatsFeature } from '../public/js/features/solo-feats-feature.js?v=b3a7f9c5';
+import { FEATURES } from '../public/js/features/index.js?v=51f4679b';
 import { createPlayerSave, parsePlayerSave, serializePlayerSave } from '../public/js/player-save.js?v=68db947a';
 import { createResourceNode, harvestResourceNode } from '../public/js/resource-nodes.js?v=d10e661e';
 

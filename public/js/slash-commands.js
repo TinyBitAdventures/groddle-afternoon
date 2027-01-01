@@ -302,7 +302,7 @@ export function strayLetterCommand(text) {
  * Commands that reach another player or end something of yours: never run on a slip, only hinted. /p and
  * /party are left out: "5/p" and "w/party" are things people say.
  */
-const SLIP_ONLY_HINT = Object.freeze(['/invite', '/leaveparty', '/trade', '/im', '/msg', '/whisper', '/tp']);
+const SLIP_ONLY_HINT = Object.freeze(['/invite', '/leaveparty', '/trade', '/im', '/msg', '/whisper', '/tp', '/fireworks']);
 
 /** Before the slash: one letter again and again ("aa"), or one to three characters that are no letters, spaces or emoji ("5", "`"). */
 const SLIP_BEFORE = /^(?:([a-z])\1*|[^\p{L}\p{Extended_Pictographic}\s]{1,3})(\/[a-z]+)(\s.*)?$/iu;

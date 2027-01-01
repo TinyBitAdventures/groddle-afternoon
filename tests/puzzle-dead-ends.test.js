@@ -16,7 +16,7 @@ import { STRAY_FALLBACK_TSID, strayWayOut, streetsReachingUr } from '../public/j
 import { COLOUR_LEVEL_STREETS, NO_EXIT_PUZZLE_STREETS, PUZZLE_LEAVE_TEXT } from '../public/js/puzzle-triggers.js?v=7a6034de';
 import { questInstancesFeature as qi } from '../public/js/features/quest-instances-feature.js?v=08e327c3';
 import { puzzlesFeature as pz } from '../public/js/features/puzzles-feature.js?v=42f9c73b';
-import { STUCK_TEXT, slashPlan } from '../public/js/slash-commands.js?v=9bec2ec9';
+import { STUCK_TEXT, slashPlan } from '../public/js/slash-commands.js?v=f015a22c';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

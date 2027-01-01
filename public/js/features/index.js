@@ -158,8 +158,8 @@ import { machineRoomsFeature } from './machine-rooms-feature.js?v=b68422a4'; FEA
 import { gardenGuanoFeature } from './garden-guano-feature.js?v=702cfbe2'; FEATURES.push(gardenGuanoFeature);
 import { worldDropFeature } from './world-drop-feature.js?v=38e8cb0d'; FEATURES.push(worldDropFeature);
 import { gardenNoticesFeature } from './garden-notices-feature.js?v=3d191f2d'; FEATURES.push(gardenNoticesFeature);
-import { soloFeatsFeature } from './solo-feats-feature.js?v=c449b992'; FEATURES.push(soloFeatsFeature);
-import { slashCommandsFeature } from './slash-commands-feature.js?v=7f908b0c'; FEATURES.push(slashCommandsFeature);
+import { soloFeatsFeature } from './solo-feats-feature.js?v=b3a7f9c5'; FEATURES.push(soloFeatsFeature);
+import { slashCommandsFeature } from './slash-commands-feature.js?v=ee5a154a'; FEATURES.push(slashCommandsFeature);
 import { hellTicketsFeature } from './hell-tickets-feature.js?v=62ae662a'; FEATURES.push(hellTicketsFeature);
 // Drinks on Naraka's high ledges (ours from footage, #965): a Spicy Grog in Panka Surazu, an Earthshaker in Mada Tamaha.
 import { narakaDrinksFeature } from './naraka-drinks-feature.js?v=72763c7e'; FEATURES.push(narakaDrinksFeature);
@@ -191,7 +191,7 @@ import { questsMpFeature } from './quests-mp-feature.js?v=db035ea7'; FEATURES.pu
 import { peatQuestMpFeature } from './peat-quest-mp-feature.js?v=9636a9ea'; FEATURES.push(peatQuestMpFeature);
 import { groupsFeature } from './groups-feature.js?v=53d7c58f'; FEATURES.push(groupsFeature);
 import { giftsFeature } from './gifts-feature.js?v=db0ea37d'; FEATURES.push(giftsFeature);
-import { auctionsFeature } from './auctions-feature.js?v=209cf6ab'; FEATURES.push(auctionsFeature);
+import { auctionsFeature } from './auctions-feature.js?v=13d42f9a'; FEATURES.push(auctionsFeature);
 import { playerMailFeature } from './player-mail-feature.js?v=12c25f1e'; FEATURES.push(playerMailFeature);
 import { followMpFeature } from './follow-mp-feature.js?v=100be7c0'; FEATURES.push(followMpFeature);
 import { summonMpFeature } from './summon-mp-feature.js?v=a1b763d0'; FEATURES.push(summonMpFeature);
@@ -286,7 +286,7 @@ import { hallGoalsFeature } from './hall-goals-feature.js?v=42a4301c'; FEATURES.
 // Austin 2026-12-19 (Explainer dec-19-quests-for-finished-features call 2): the Magic Rock's Group Hall tour.
 import { hallTourFeature } from './hall-tour-feature.js?v=4170c561'; FEATURES.push(hallGatedFeature(hallTourFeature));
 // Lane hallident (ours): a group's bank and vault, the hall's shared hopper, the crest and the ID card (stage 3, off by default).
-import { hallExtrasFeature } from './hall-extras-feature.js?v=6b55826b'; FEATURES.push(hallGatedFeature(hallExtrasFeature));
+import { hallExtrasFeature } from './hall-extras-feature.js?v=77d4eb90'; FEATURES.push(hallGatedFeature(hallExtrasFeature));
 // I1226 (ours): the hall's sign outside says who the group is and how to join.
 import { hallSignAboutFeature } from './hall-sign-about-feature.js?v=d1ed05e9'; FEATURES.push(hallGatedFeature(hallSignAboutFeature));
 // I414 (ours): the hall's guestbook on its stand in the Hall Room, and at the hall's front.
@@ -343,7 +343,7 @@ import { glitchmasKeepsakeFeature } from './glitchmas-keepsake-feature.js?v=6953
 import { fireplaceFeature } from './fireplace-feature.js?v=ba7162fa'; FEATURES.push(fireplaceFeature);
 import { calendarFeature } from './calendar-feature.js?v=1bf3bf61'; FEATURES.push(calendarFeature);
 // G1195 Happy New Ur: the countdown at the Groddle midnights of December 31, the show and the party street.
-import { newUrFeature } from './new-ur-feature.js?v=2bcb7d05'; FEATURES.push(newUrFeature);
+import { newUrFeature } from './new-ur-feature.js?v=ceeb8cf6'; FEATURES.push(newUrFeature);
 import { newUrPartyFeature } from './new-ur-party-feature.js?v=09dd38eb'; FEATURES.push(newUrPartyFeature);
 import { newUrTableFeature } from './new-ur-table-feature.js?v=621f1396'; FEATURES.push(newUrTableFeature);
 import { catFetchFeature } from './cat-fetch-feature.js?v=f6a45dc9'; FEATURES.push(catFetchFeature); // I1393: fetch with the giant cat in the Giant Living Room

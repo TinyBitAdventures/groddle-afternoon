@@ -1027,8 +1027,12 @@ function createMp(engine, client) {
     s.last = lastFromServer(msg) || msg;
     const line = endedLine(msg);
     if (line) {
-      engine.pushActivity?.(line);
-      engine.toast?.(line, 5200);
+      if (engine.featCardsHeld?.()) {
+        s.heldEnded = line;
+      } else {
+        engine.pushActivity?.(line);
+        engine.toast?.(line, 5200);
+      }
     }
     seen('feat_ended');
     refresh();
@@ -1072,12 +1076,21 @@ function holdMp(engine, s, id, msg, apply) {
 }
 
 function releaseHeldMp(engine) {
-  if (!mp?.held?.size || engine.featCardsHeld?.()) return 0;
+  if (engine.featCardsHeld?.()) return 0;
+  let released = 0;
+  if (mp?.heldEnded) {
+    const line = mp.heldEnded;
+    mp.heldEnded = '';
+    engine.pushActivity?.(line);
+    engine.toast?.(line, 5200);
+    released += 1;
+  }
+  if (!mp?.held?.size) return released;
   const list = [...mp.held.values()];
   mp.held.clear();
   engine.setData?.('mpFeatHeld', 0);
   for (const { msg, apply } of list) apply(engine, mp, msg).catch?.((err) => console.warn('feat held', err));
-  return list.length;
+  return released + list.length;
 }
 
 /** A first contribution's line: the vog_text up to the minimum goal, and past it (remaining -1) what it counts toward now (I1243). */
@@ -1640,9 +1653,9 @@ export const soloFeatsFeature = {
       publish(engine);
     }
     runFeedAutoplay(engine, now);
-    // Feat cards held through the tutorial come once it has ended (newxp holdFeatCards).
+    // Feat cards held through the tutorial or New Ur fireworks come once the hold lifts (holdFeatCards).
     if (state.held?.length) releaseHeld(engine);
-    if (mp?.held?.size) releaseHeldMp(engine);
+    if (mp?.held?.size || mp?.heldEnded) releaseHeldMp(engine);
     if (now < pollAt) return;
     pollAt = now + POLL_MS;
     poll(engine);

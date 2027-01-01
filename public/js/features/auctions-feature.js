@@ -54,7 +54,7 @@
  * window.groddleAuctions in multiplayer.
  */
 
-import { isPlainKey } from '../client-hotkeys.js?v=5e913829';
+import { isPlainKey } from '../client-hotkeys.js?v=b3b9278e';
 import { noteCurrants } from '../currants-note.js?v=413baa0a';
 import { itemName } from '../item-names.js?v=02574403';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';

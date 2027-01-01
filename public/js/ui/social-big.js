@@ -30,7 +30,7 @@
  * QA: html data-social-big (wide | stack | side), data-big-street (large | small), canvas data socialBig, socialBigRests.
  */
 import { CHAT_MAX_CHARS, bindChatInput } from './chat-input.js?v=d0290b56';
-import { bindCommandList } from './command-list.js?v=80b4252b';
+import { bindCommandList } from './command-list.js?v=a3b30b80';
 import { bindChatPicker } from './chat-picker.js?v=3d4b04e5';
 import { pressLeavesKeys, reconcileChildren } from './keyed-nodes.js?v=9ab4de5c';
 import { followEnd } from './follow-end.js?v=eab8cf24';

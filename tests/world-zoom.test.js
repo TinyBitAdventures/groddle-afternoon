@@ -24,7 +24,7 @@ import {
 import { stageFor, zoomGoesFarther, VIEW_FAR_W, VIEW_FAR_H, ORIGINAL_VIEW_W, ORIGINAL_VIEW_H, LOCATION_VIEW_W, VIEW_FLOOR_H, MIN_PACK_HEIGHT } from '../public/js/location-view.js?v=281ecb4d';
 import { classicLayout, classicScale, classicZoomScale, chromeWidth, railFor } from '../public/js/classic/classic-layout.js?v=d7a650b7';
 import { classicZoomVar } from '../public/js/classic/classic-zoom.js?v=ad8c3d51';
-import { hotkeySections, clientKeyAction } from '../public/js/client-hotkeys.js?v=5e913829';
+import { hotkeySections, clientKeyAction } from '../public/js/client-hotkeys.js?v=b3b9278e';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (rel) => fs.readFileSync(path.join(root, 'public', rel), 'utf8');

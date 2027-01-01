@@ -8,7 +8,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { SIT_LIE_TEXT, seatCommand } from '../public/js/sit-lie.js?v=07cb4817';
-import { commandHelp } from '../public/js/slash-commands.js?v=9bec2ec9';
+import { commandHelp } from '../public/js/slash-commands.js?v=f015a22c';
 import { commandsGuide } from '../tools/encyclopedia/commands.mjs';
 
 const STILL = Object.freeze({ onGround: true, climbing: false, water: false, moving: false, acting: false });

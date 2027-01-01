@@ -17,8 +17,8 @@ import { join } from 'node:path';
 import { GAME_DIR, HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
 import { STUCK_PICTURE, STUCK_REPORT, allowStuckSend, prepareStuckNote, privatePicture, readSent, stuckPayload, stuckSentKey, trailOut, trailPush, underFeet } from '../public/js/stuck-report.js?v=2be7d0a5';
-import { STUCK_TEXT } from '../public/js/slash-commands.js?v=9bec2ec9';
-import { slashCommandsFeature } from '../public/js/features/slash-commands-feature.js?v=7f908b0c';
+import { STUCK_TEXT } from '../public/js/slash-commands.js?v=f015a22c';
+import { slashCommandsFeature } from '../public/js/features/slash-commands-feature.js?v=ee5a154a';
 import { REPORT_PICTURE } from '../public/js/reports.js?v=97de2026';
 
 const site = (rel) => (HAS_SITE ? readFileSync(join(SITE_DIR, rel), 'utf8') : '');

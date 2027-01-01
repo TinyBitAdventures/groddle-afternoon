@@ -12,7 +12,7 @@
  *
  * Used by the drawer's chat box (js/ui/social-drawer.js) and Classic's lower pane (js/classic/classic-panes.js).
  */
-import { commandHelp } from '../slash-commands.js?v=9bec2ec9';
+import { commandHelp } from '../slash-commands.js?v=f015a22c';
 
 /** Commands with something to say after them: picking one fills it in instead of running it. */
 export const COMMANDS_WITH_WORDS = Object.freeze(['/clothing']);

@@ -19,7 +19,7 @@ import { CREATURE_LIMITS, createCreatureMind, createPathWalk, creatureVerbs, nor
 import { snowFalls } from '../public/js/features/seasons-feature.js?v=573618ab';
 import { getBuffCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=6ec1e780';
 import { applyBuff, buffPhysics, createBuffState, hasBuff, tickBuffs } from '../public/js/buffs.js?v=168347b1';
-import { soloFeatsFeature } from '../public/js/features/solo-feats-feature.js?v=c449b992';
+import { soloFeatsFeature } from '../public/js/features/solo-feats-feature.js?v=b3a7f9c5';
 import { floorLine, gadgetReach, normaliseGadget } from '../public/js/map-gadgets.js?v=84751a46';
 import { applyOp, applyOps } from '../public/js/builder/ops.js?v=86da78f3';
 import { playerRefusal } from '../public/js/builder/player-mode.js?v=bf52f58b';

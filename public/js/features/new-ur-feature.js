@@ -96,6 +96,8 @@ let party = null; // { layer, glow, bits: [], burstUntil }
 let client = null;
 let last = '';
 let lastHud = '';
+let adminShow = null; // { id, startedAt, list, fired: Set, endsAt }
+const seenAdminShows = new Set();
 
 const clock = () => Date.now() + offset;
 const keyOf = (m) => `${m.year}:${m.index}`;
@@ -245,11 +247,54 @@ function runCues(engine, mo) {
   }
   const list = here ? [...T.fireworks, ...T.partyFireworks] : T.fireworks;
   list.forEach((fw, i) => {
-    if (since >= fw.at && since < fw.at + 1500 && cue(m, `fw${i}`)) firework(engine, fw);
+    if (since >= fw.at && since < fw.at + 4000 && cue(m, `fw${i}`)) firework(engine, fw);
   });
   // The game's own new day turns on its clock; a QA clock runs it here, at +2 s.
   if (clockKind === 'qa' && since >= T.newDayAtMs && cue(m, 'newday')) engine.runNewDay?.();
   if (since >= T.happyAtMs && since < T.happyAtMs + 3000 && cue(m, 'happy')) emote(engine, 'happy');
+}
+
+/** Admin on-demand fireworks show (msg:new_ur_fireworks from new_ur.go). */
+export function triggerAdminFireworks(engine, msg = {}) {
+  if (!engine) return false;
+  const id = String(msg?.id || '').trim();
+  if (id) {
+    if (seenAdminShows.has(id)) return false;
+    seenAdminShows.add(id);
+    if (seenAdminShows.size > 64) {
+      const oldest = seenAdminShows.values().next().value;
+      if (oldest) seenAdminShows.delete(oldest);
+    }
+  }
+  const T = NEW_UR_TIMING;
+  const isParty = msg?.party !== false;
+  const list = isParty ? [...T.fireworks, ...T.partyFireworks] : T.fireworks;
+  const startedAt = Date.now();
+  const durMs = isParty ? T.showMs : 12_000;
+  adminShow = { id: id || `local-${startedAt}`, startedAt, list, fired: new Set(), endsAt: startedAt + durMs };
+  sparkle(engine);
+  if (party) party.burstUntil = Math.max(party.burstUntil, clock() + durMs);
+  runAdminShow(engine);
+  return true;
+}
+
+function runAdminShow(engine) {
+  if (!adminShow) return;
+  const now = Date.now();
+  const since = now - adminShow.startedAt;
+  adminShow.list.forEach((fw, i) => {
+    if (since >= fw.at && since < fw.at + 4000 && !adminShow.fired.has(i)) {
+      adminShow.fired.add(i);
+      firework(engine, fw);
+    }
+  });
+  if (now >= adminShow.endsAt) adminShow = null;
+}
+
+function isShowActive(engine) {
+  if (adminShow && Date.now() < adminShow.endsAt) return true;
+  const phase = moment(engine).phase;
+  return phase === 'three' || phase === 'show';
 }
 
 /* ------------------------------------------------------------- party street */
@@ -360,6 +405,9 @@ function watchServer(engine) {
     offset = now - Date.now();
     clockKind = 'server';
   });
+  c.on('msg:new_ur_fireworks', (m) => {
+    triggerAdminFireworks(engine, m);
+  });
   c.on('state', ({ state: s } = {}) => {
     if (s === 'online') c.send?.('new_ur_sync', {});
   });
@@ -397,6 +445,7 @@ export const newUrFeature = {
         return { ...createNewUrState(state), moment: moment(engine), clock: clock(), clockKind, party: Boolean(party), glow: g ? { x: Math.round(g.x), y: Math.round(g.y) } : null, player: engine.player ? { x: Math.round(engine.player.x), y: Math.round(engine.player.y) } : null };
       },
       goParty: () => goParty(engine),
+      fireworks: (partyFlag = true) => triggerAdminFireworks(engine, { party: Boolean(partyFlag) }),
       /** Move the show's clock so midnight k (1-6) of this eve is leadS seconds away. */
       midnight: (k, leadS = 20) => {
         offset = qaClockOffset({ midnight: k, lead: leadS, date: parseSeasonDate(engine.param?.('seasondate')) });
@@ -416,6 +465,7 @@ export const newUrFeature = {
 
   onStreetClear() {
     clearParty();
+    adminShow = null;
   },
 
   onTick(dtMs, _now, engine) {
@@ -425,9 +475,15 @@ export const newUrFeature = {
     const mo = moment(engine);
     renderHud(engine, mo);
     runCues(engine, mo);
+    runAdminShow(engine);
     syncParty(engine);
     tickParty(engine, dtMs);
     publish(engine, mo);
+  },
+
+  /** Hold Feat completion cards/toasts while a New Ur countdown/show or admin fireworks burst is playing. */
+  holdFeatCards(engine) {
+    return isShowActive(engine);
   },
 
   /** game.js maybeNewDay: the New Day screen's dress at a New Ur midnight, else null. */

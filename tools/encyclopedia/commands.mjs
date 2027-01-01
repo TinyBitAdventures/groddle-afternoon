@@ -32,7 +32,7 @@ import {
   commandHelp,
   isCommandHelp,
   slashPlan,
-} from '../../public/js/slash-commands.js?v=9bec2ec9';
+} from '../../public/js/slash-commands.js?v=f015a22c';
 import { GROUND_POSE, REST_ENERGY, SIT_LIE_TEXT, groundLie, seatCommand } from '../../public/js/sit-lie.js?v=07cb4817';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');

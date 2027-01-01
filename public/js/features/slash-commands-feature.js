@@ -85,8 +85,9 @@ import { hellFeature } from './hell-feature.js?v=f70303c0';
 import { locationEventsApi } from './location-events-feature.js?v=bc0c8dbd';
 import { towerApi } from './home-tower-feature.js?v=3acddfa4';
 import { platformYAt, platformsScreen } from '../street-model.js?v=df7f514c';
-import { COMMAND_HELP_GUIDE, COMMAND_HELP_INTRO, STUCK_COOLDOWN_MS, STUCK_MENU, STUCK_TEXT, commandGuideLine, commandHelpLines, commandHint, isCommandHelp, misplacedCommand, SLASH_TEXT, slashPlan, slipCommand, strayLetterCommand, unknownLine } from '../slash-commands.js?v=9bec2ec9';
+import { COMMAND_HELP_GUIDE, COMMAND_HELP_INTRO, STUCK_COOLDOWN_MS, STUCK_MENU, STUCK_TEXT, commandGuideLine, commandHelpLines, commandHint, isCommandHelp, misplacedCommand, SLASH_TEXT, slashPlan, slipCommand, strayLetterCommand, unknownLine } from '../slash-commands.js?v=f015a22c';
 import { parseTp, runTeleportCommand, TP_TEXT } from '../admin-teleport.js?v=c4d28509';
+import { FIREWORKS_TEXT, parseFireworks, runFireworksCommand } from '../admin-fireworks.js?v=a77df997';
 import { codeAllowed } from '../code-mode.js?v=2df0a591';
 import { minnUrls } from '../minn-account.js?v=d29d2312';
 import { readVisitScene } from '../neighbours-mp.js?v=6ba2aa27';
@@ -443,6 +444,29 @@ function teleportCommand(engine, text, args) {
   });
 }
 
+/** /fireworks [all]: multiplayer administrators only (js/admin-fireworks.js). */
+function fireworksCommand(engine, text, args) {
+  if (engine.mode !== 'multiplayer') {
+    activity(engine, FIREWORKS_TEXT.solo);
+    last = '/fireworks:solo';
+    publish(engine);
+    return;
+  }
+  last = '/fireworks:asking';
+  publish(engine);
+  const deps = tpDeps();
+  return runFireworksCommand(args, {
+    ...deps,
+    engine,
+    say: (line) => { if (line) activity(engine, line); },
+    unknown: () => activity(engine, unknownLine(text)),
+  }).then((outcome) => {
+    last = `/fireworks:${outcome}`;
+    publish(engine);
+    return outcome;
+  });
+}
+
 /**
  * G792: the Menu's "I'm stuck" row (js/slash-commands.js STUCK_MENU). It clicks like the Menu's
  * other rows: the Menu closes (it holds the avatar while open), then /stuck runs as if typed, so
@@ -574,6 +598,11 @@ export function runSlashCommand(engine, text, { typed = true } = {}) {
   const tp = parseTp(text);
   if (tp !== null) {
     teleportCommand(engine, text, tp);
+    return true;
+  }
+  const fw = parseFireworks(text);
+  if (fw !== null) {
+    fireworksCommand(engine, text, fw);
     return true;
   }
   const plan = slashPlan(text, slashContext(engine));
