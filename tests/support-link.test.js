@@ -9,7 +9,7 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { MENU_ROWS, menuRowFor } from '../public/js/ui/topbar.js?v=2162b342';
+import { MENU_ROWS, menuRowFor } from '../public/js/ui/topbar.js?v=eb2c387d';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

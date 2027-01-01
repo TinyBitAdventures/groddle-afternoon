@@ -24,8 +24,8 @@ import {
   bogPodFrameRow,
   bogPodViewSpan,
   bogStyleSpec,
-} from '../public/js/bog-apartment.js?v=ab03da93';
-import { furnitureSize, normalizeHomeDecorState, placeFurniture } from '../public/js/home-decor.js?v=84ce1abb';
+} from '../public/js/bog-apartment.js?v=948b7868';
+import { furnitureSize, normalizeHomeDecorState, placeFurniture } from '../public/js/home-decor.js?v=e3a293f4';
 
 const joinedAt = (floors, f, x, y) => floors.some((g) => g !== f && [[g.x1, g.y1], [g.x2, g.y2]].some(([gx, gy]) => Math.abs(gx - x) <= 1 && Math.abs(gy - y) <= 1));
 const podAt = (spec, x, y) => spec.pods.find((p) => x >= p.x && x <= p.x + p.w && y >= p.y && y <= p.y + p.h);

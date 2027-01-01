@@ -12,12 +12,12 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { PROMPT_ROLL_OUT_MS, armPromptTimeout, promptTimeoutMs, timeoutChoice } from '../public/js/prompt-timeout.js?v=4fc5c7ee';
-import { STREET_CARD_GONE, STREET_CARD_UP, cardHidesKey, cardPausedTimeout, installStreetCardKeyGuard, streetCardUp } from '../public/js/screen-fx.js?v=4bee3e83';
-import { hellFeature } from '../public/js/features/hell-feature.js?v=7269e8b4';
-import { questOffersFeature } from '../public/js/features/quest-offers-feature.js?v=e0ef9dca';
+import { PROMPT_ROLL_OUT_MS, armPromptTimeout, promptTimeoutMs, timeoutChoice } from '../public/js/prompt-timeout.js?v=25739ae8';
+import { STREET_CARD_GONE, STREET_CARD_UP, cardHidesKey, cardPausedTimeout, installStreetCardKeyGuard, streetCardUp } from '../public/js/screen-fx.js?v=7cfd4a6a';
+import { hellFeature } from '../public/js/features/hell-feature.js?v=e366e492';
+import { questOffersFeature } from '../public/js/features/quest-offers-feature.js?v=3f59a28b';
 import { HELL_ENTRY_PROMPT_TIMEOUT_MS, HELL_TEXT } from '../public/js/hell.js?v=500c9a3c';
-import { createQuestState } from '../public/js/quests.js?v=5246641f';
+import { createQuestState } from '../public/js/quests.js?v=88d338c2';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PUBLIC = join(spike, 'public');
@@ -222,10 +222,10 @@ describe('the game wires them', () => {
 
   it('engine.prompt passes timeout, timeoutMs, timeoutValue and onTimeout to the prompt stack, or the card when modal', () => {
     // G294: a normal prompt joins the bottom-right stack (js/prompt-stack.js); only modal: true takes the card.
-    assert.match(game, /prompt\(\{ title = '', kicker = '', text = '', parts = null, choices = null, timeout = 0, timeoutMs = 0, timeoutValue = null, onTimeout = null, onChoice = null, modal = false, iconButtons = false, sound = '' \} = \{\}\) \{/);
+    assert.match(game, /prompt\(\{ title = '', kicker = '', text = '', parts = null, choices = null, timeout = 0, timeoutMs = 0, timeoutValue = null, onTimeout = null, onChoice = null, modal = false, iconButtons = false, sound = '', card = null \} = \{\}\) \{/);
     assert.match(game, /if \(modal !== true\) return promptStackUi\(\)\.add\(\{ text, parts, choices, timeout, timeoutMs, timeoutValue, onTimeout, onChoice, iconButtons, sound \}\);/);
     // G213: `choices` sets the buttons (one choice: no Close), between the signature and the call.
-    assert.match(game, /modal = false, iconButtons = false, sound = '' \} = \{\}\) \{[\s\S]{0,800}?openScriptedQuestDialogue\(\{[\s\S]{0,600}timeout,\s*timeoutMs,\s*timeoutValue,\s*onTimeout,/);
+    assert.match(game, /modal = false, iconButtons = false, sound = '', card = null \} = \{\}\) \{[\s\S]{0,800}?openScriptedQuestDialogue\(\{[\s\S]{0,600}timeout,\s*timeoutMs,\s*timeoutValue,\s*onTimeout,/);
     assert.match(game, /renderQuestDialogueBeat\(\);\n  armQuestDialogueTimeout\(\{ timeout, timeoutMs, timeoutValue, onTimeout \}\);/);
     assert.match(game, /hoverEl: document\.querySelector\('#quest-dialogue \.quest-dialogue-card'\)/);
     assert.match(game, /if \(questDialogueState !== mine\) return;\s*closeQuestDialogue\(\{ force: true \}\);/, 'only the prompt that armed it');

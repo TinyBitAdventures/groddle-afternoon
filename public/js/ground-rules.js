@@ -31,8 +31,8 @@
  * Piggy's and the Icons' Drop are (R64, #867).
  */
 
-import { GREETING_LOCATIONS } from './exploration.js?v=6c5574a2';
-import { GENTLE_ISLAND_TSIDS } from './newxp.js?v=bd03ae5a';
+import { GREETING_LOCATIONS } from './exploration.js?v=5a610e8b';
+import { GENTLE_ISLAND_TSIDS } from './newxp.js?v=b8fb0e5c';
 import { CONCH_CLASS, conchVerbsOpen } from './conch.js?v=846ffad2';
 
 /** The rare_item classes (parent_classes ["<class>", "rare_item", "takeable"]). */

@@ -10,10 +10,10 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { assertStreetGeometry } from '../public/js/street-model.js?v=d92cdb5d';
+import { assertStreetGeometry } from '../public/js/street-model.js?v=df7f514c';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=68e6d462';
-import { populationForStreet } from '../public/js/street-ecology.js?v=f53b39f5';
-import { MACHINE_ROOMS, availableHubStreets, countsTowardHub, isMachineRoom, streetVisitCounters } from '../public/js/exploration.js?v=6c5574a2';
+import { populationForStreet } from '../public/js/street-ecology.js?v=0e5e2c11';
+import { MACHINE_ROOMS, availableHubStreets, countsTowardHub, isMachineRoom, streetVisitCounters } from '../public/js/exploration.js?v=5a610e8b';
 import {
   CLEARING_DOOR,
   CLEARING_SOURCE_TSID,
@@ -28,8 +28,8 @@ import {
   forestMachineRoomStreet,
   isForestMachineRoomTsid,
 } from '../public/js/forest-machine-room.js?v=61f0117b';
-import { machineRoomsFeature } from '../public/js/features/machine-rooms-feature.js?v=537578fd';
-import { FEATURES } from '../public/js/features/index.js?v=9783ca26';
+import { machineRoomsFeature } from '../public/js/features/machine-rooms-feature.js?v=097d8c8a';
+import { FEATURES } from '../public/js/features/index.js?v=e71a502b';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
 const streets = join(spike, 'public/assets/streets');

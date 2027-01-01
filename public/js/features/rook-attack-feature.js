@@ -68,8 +68,8 @@ import { slugsFromEffects } from '../speech-slugs.js?v=2fb98575';
 import { addItem, countItem, ensureItem, removeItem, ITEM_CATALOG } from '../inventory.js?v=f2b875a0';
 import { bindCountField, countKeyValue, countStart, countStepMarkup, isJustOneKey, justOneMarkup, openCountField } from '../ui/count-chooser.js?v=2c09f704';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=fcc21d48';
-import { landingY, nearestSurfaceY } from '../walk-surface.js?v=e5eacad7';
-import { donationValueFor } from '../shrines.js?v=688e80eb';
+import { landingY, nearestSurfaceY } from '../walk-surface.js?v=f6454e7e';
+import { donationValueFor } from '../shrines.js?v=542cb733';
 import { giantDisplayName } from '../giant-names.js?v=0e295891';
 import { TRANT_META, trantStatusLabel } from '../trants.js?v=b9577da7';
 import {
@@ -1984,7 +1984,7 @@ function openOfferPanel(engine, target, { item = '' } = {}) {
       </div>
       <div class="verb-menu-sub" style="padding:0 0.85rem">A primed shrine turns an offering into a beam of holy vengeance.</div>
       <div class="verb-menu-sub rook-offer-wait" style="padding:0.35rem 0.85rem 0;font-weight:700" role="status" hidden>${ROOK_TEXT.offerWaiting}</div>
-      <ul class="rook-offer-list" style="list-style:none;margin:0;padding:0.5rem 0.85rem 0.85rem;display:grid;gap:0.35rem;max-height:320px;overflow:auto"></ul>
+      <ul class="rook-offer-list" style="list-style:none;margin:0;padding:0.5rem 0.85rem 0.85rem;display:grid;gap:0.35rem;max-height:min(320px,45vh);overflow:auto"></ul>
     </div>`;
   const list = wrap.querySelector('.rook-offer-list');
   if (!options.length) {

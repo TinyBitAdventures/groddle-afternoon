@@ -36,7 +36,7 @@
  * window.groddleParty in multiplayer.
  */
 
-import { STREET_INDEX } from '../street-loader.js?v=af8c5e02';
+import { STREET_INDEX } from '../street-loader.js?v=40f3b4b8';
 import {
   PARTY_LOG_LINES,
   PARTY_TEXT,

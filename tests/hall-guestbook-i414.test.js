@@ -9,10 +9,10 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { before, describe, it } from 'node:test';
 
-import { applyHallSide, hallDiff, hallSnapshot } from '../public/js/hall-arrange.js?v=1b532ab0';
-import { DOOR_KEEP_CLEAR, HALL_TEXT, decorForSite, flipHallFixture, hallFixtureDy, hallFixtureHalf, hallFixtureSpots, hallFixtureZ, hallRoomDecor, hallRoomDoors, moveHallFixture } from '../public/js/group-hall-social.js?v=2e83bf2b';
-import { GUEST_MAX, GUEST_STAND, guestDay, hallBookSpot, normalizeGuestbook } from '../public/js/hall-guestbook.js?v=f9e33ec0';
-import { furnitureSize, interiorWidth } from '../public/js/home-decor.js?v=84ce1abb';
+import { applyHallSide, hallDiff, hallSnapshot } from '../public/js/hall-arrange.js?v=9d8d29c9';
+import { DOOR_KEEP_CLEAR, HALL_TEXT, decorForSite, flipHallFixture, hallFixtureDy, hallFixtureHalf, hallFixtureSpots, hallFixtureZ, hallRoomDecor, hallRoomDoors, moveHallFixture } from '../public/js/group-hall-social.js?v=a7260857';
+import { GUEST_MAX, GUEST_STAND, guestDay, hallBookSpot, normalizeGuestbook } from '../public/js/hall-guestbook.js?v=98b15c5c';
+import { furnitureSize, interiorWidth } from '../public/js/home-decor.js?v=e3a293f4';
 import { runGuests, skip } from './fixtures/hall-guests/run.mjs';
 
 const clearOfAll = (decor) => {

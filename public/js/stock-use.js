@@ -11,7 +11,7 @@
  */
 
 import { getItemUseInfo } from './inventory.js?v=f2b875a0';
-import { packOwnBuff } from './buffs.js?v=3fd8248a';
+import { packOwnBuff } from './buffs.js?v=cd7e3fd7';
 
 /**
  * `query(hook, classTsid)` asks the features (game.js: features.query(hook, classTsid, engine)).

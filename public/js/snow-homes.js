@@ -16,7 +16,7 @@
  * day; its card now takes a tester to that street (Austin 2026-12-31: "just direct the Testers' Lab with a free transport to
  * the new public snowy street"), and a save left in one of them opens there too (RETIRED_SNOW_PLACES).
  */
-import { LAID_ROOF_PREFIX } from './lot-houses.js?v=54249699';
+import { LAID_ROOF_PREFIX } from './lot-houses.js?v=7cf712c4';
 export const SNOW_LAYOUT = 'snow-home';
 export const SNOW_ART = 'assets/home-interiors/snow-home/';
 

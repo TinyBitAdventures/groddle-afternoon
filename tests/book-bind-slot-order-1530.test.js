@@ -8,13 +8,13 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { BOOK_CLASS, bindBook } from '../public/js/books.js?v=14c92705';
+import { BOOK_CLASS, bindBook } from '../public/js/books.js?v=19bce10a';
 import { addItem, countItem } from '../public/js/inventory.js?v=f2b875a0';
 import { unitPlaces } from '../public/js/pack-slots.js?v=faee49b7';
 import { bindToolInventory, createToolConditionState } from '../public/js/tools.js?v=4c56dd02';
-import { bagsFeature } from '../public/js/features/bags-feature.js?v=4dca39da';
-import { giveBook, hallBooksFeature, packBooks, unbindHeldBook } from '../public/js/features/hall-books-feature.js?v=d5306b8e';
-import { carriedNoteList, giveCarriedNote, streetFurnitureFeature, takeCarriedNote } from '../public/js/features/street-furniture-feature.js?v=a50d13cd';
+import { bagsFeature } from '../public/js/features/bags-feature.js?v=64056475';
+import { giveBook, hallBooksFeature, packBooks, unbindHeldBook } from '../public/js/features/hall-books-feature.js?v=de10b90b';
+import { carriedNoteList, giveCarriedNote, streetFurnitureFeature, takeCarriedNote } from '../public/js/features/street-furniture-feature.js?v=aec0e776';
 import { fakePixi } from './fake-scene.js';
 
 globalThis.PIXI = fakePixi;

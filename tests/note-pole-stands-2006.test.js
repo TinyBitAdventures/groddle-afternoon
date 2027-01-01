@@ -5,8 +5,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
-import { fitThingsDelta, dropThingsBy } from '../public/js/home-things-arrange.js?v=0db54072';
-import { POLE_BANDS, POLE_BAND_Z, normalizeHomeStreetSlice, normalizePole } from '../public/js/home-street-mp.js?v=664041ec';
+import { fitThingsDelta, dropThingsBy } from '../public/js/home-things-arrange.js?v=9213de05';
+import { POLE_BANDS, POLE_BAND_Z, normalizeHomeStreetSlice, normalizePole } from '../public/js/home-street-mp.js?v=d9eb55e2';
 import { skipWithoutSite, sitePath } from '../tools/repos.mjs';
 
 const read = (p) => readFileSync(new URL(`../public/${p}`, import.meta.url), 'utf8');

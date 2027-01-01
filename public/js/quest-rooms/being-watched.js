@@ -23,7 +23,7 @@ import { runOutcome } from '../autoplay-log.js?v=55bb4823';
 import { onLoaded, textureFromUrl } from '../textures.js?v=fd83a729';
 import { sceneAnim } from '../deco-anim.js?v=97818b77';
 import { standOnFeet } from '../sprite-feet.js?v=236c05d2';
-import { colourFilter } from '../street-render.js?v=19cd6a9e';
+import { colourFilter } from '../street-render.js?v=e61b590c';
 import { CLIFF_PIECES, PIECE_SIZE } from './being-watched-art.js?v=94421bbb';
 
 export const QUEST = 'stale_but_necessary';

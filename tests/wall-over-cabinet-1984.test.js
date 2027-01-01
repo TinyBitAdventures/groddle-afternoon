@@ -15,9 +15,9 @@ import {
   placeFurniture,
   renderOrder,
   restackFurniture,
-} from '../public/js/home-decor.js?v=84ce1abb';
-import { FURNITURE_FIELDS, applySnapshot, snapshotRows } from '../public/js/home-arrange.js?v=03ff305a';
-import { ARRANGE_ONLY_FIELDS, LAYOUT_FIELDS } from '../public/js/home-steward.js?v=9f236092';
+} from '../public/js/home-decor.js?v=e3a293f4';
+import { FURNITURE_FIELDS, applySnapshot, snapshotRows } from '../public/js/home-arrange.js?v=6f2183ff';
+import { ARRANGE_ONLY_FIELDS, LAYOUT_FIELDS } from '../public/js/home-steward.js?v=207f47c3';
 import { sitePath, skipWithoutSite } from '../tools/repos.mjs';
 
 const LAMP = 'furniture_walllamp';

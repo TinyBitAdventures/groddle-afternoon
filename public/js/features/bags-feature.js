@@ -164,7 +164,7 @@ import { KEPT_TEXT, isKept, isKeptBag, keptFree, keptReason, normalizeKept, prun
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';
 import { BAG_NOT_FOUND, noteBagAction } from '../bag-trail.js?v=fe9c0e14';
 import { BAG_LOOK_TEXT, bagLookView } from '../bag-look.js?v=933fec04';
-import { openListDialog } from '../ui/storage-windows.js?v=9ddf98ec';
+import { openListDialog } from '../ui/storage-windows.js?v=302d091e';
 import { ARRIVAL_NAME_MS, bagArrivals, noteArrivalLine } from '../pack-arrivals.js?v=1b996635';
 import { filterText } from '../word-filter.js?v=bbb92ee0';
 import { sanitizeObjectName, strippedNameNotice } from '../object-names.js?v=7bf96d88';

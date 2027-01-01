@@ -28,10 +28,10 @@ import {
   heartsShown,
   layoutStreetHearts,
   toggleHeart,
-} from '../map-hearts.js?v=975aa32b';
-import { findCurrentStreet, layoutHubMapMarks } from '../map-graph.js?v=d1d5b6b0';
+} from '../map-hearts.js?v=86b053fa';
+import { findCurrentStreet, layoutHubMapMarks } from '../map-graph.js?v=f9851c9f';
 import { WORLD_MAP } from '../map-views-data.js?v=07734585';
-import { STREET_INDEX } from '../street-loader.js?v=af8c5e02';
+import { STREET_INDEX } from '../street-loader.js?v=40f3b4b8';
 import { tsidAliases } from '../street-graph.js?v=f8e1e050';
 
 export const MAP_HEARTS_FEATURE_ID = 'map-hearts';

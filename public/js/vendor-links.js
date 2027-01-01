@@ -16,7 +16,7 @@
  */
 import { STORE_CATALOG } from './store-catalog.js?v=45414817';
 import { VENDOR_LINK_STORES } from './vendor-links-data.js?v=5f76d182';
-import { VENDOR_FINDER_TEXT } from './vendor-finder.js?v=9df71b5d';
+import { VENDOR_FINDER_TEXT } from './vendor-finder.js?v=f49da7ee';
 
 const KEY_BY_STORE = new Map(STORE_CATALOG.map((s) => [s.storeId, s.key]));
 

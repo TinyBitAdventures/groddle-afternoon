@@ -6,7 +6,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { getVerbsFor } from '../public/content.js?v=ca5e9b08';
+import { getVerbsFor } from '../public/content.js?v=f94b4f70';
 import { GARDEN_HOUR_MS, createGarden, plotClickAction, plotClickOpensMenu, plotWaterMs, sowPlot, wetPlot } from '../public/js/garden.js?v=61c570c5';
 import { plotCardInfo } from '../public/js/garden-plot-card.js?v=b5d817fd';
 import { createInventory } from '../public/js/inventory.js?v=f2b875a0';

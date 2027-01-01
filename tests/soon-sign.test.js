@@ -8,8 +8,8 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { QUARTERS, WAITING_QUARTERS, groundYAt, soonSignAt } from '../public/js/quarter.js?v=47b0a150';
-import { signpostSpan } from '../public/js/street-furniture.js?v=7bfe078a';
+import { QUARTERS, WAITING_QUARTERS, groundYAt, soonSignAt } from '../public/js/quarter.js?v=9277bcdc';
+import { signpostSpan } from '../public/js/street-furniture.js?v=c2c8a09f';
 
 const pub = join(import.meta.dirname, '..', 'public');
 const street = (tsid) => JSON.parse(readFileSync(join(pub, 'assets/streets', `${tsid}.json`), 'utf8'));

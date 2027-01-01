@@ -4,7 +4,7 @@
  */
 
 import { fetchRetry } from './load-retry.js?v=477aa7a7';
-import { assertStreetGeometry, navigableSignposts } from './street-model.js?v=d92cdb5d';
+import { assertStreetGeometry, navigableSignposts } from './street-model.js?v=df7f514c';
 import { isSolo, resolveGameMode } from './game-mode.js?v=3c344dd8';
 import { withoutZoneRows, withoutZoneConnects } from './zone-streets.js?v=b40010d5';
 

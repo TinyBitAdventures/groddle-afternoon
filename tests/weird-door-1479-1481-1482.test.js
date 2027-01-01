@@ -21,17 +21,17 @@ import {
   TESTER_LAB_TSID,
   TESTER_LAB_WEIRD_ROOMS,
   WEIRD_ROOM_IGNORED_WALLS,
-} from '../public/js/tester-lab.js?v=0a7c8036';
-import { availableHubStreets, hasNoWayIn } from '../public/js/exploration.js?v=6c5574a2';
+} from '../public/js/tester-lab.js?v=740c7481';
+import { availableHubStreets, hasNoWayIn } from '../public/js/exploration.js?v=5a610e8b';
 import {
   enterWeirdRoom,
   leaveTesterLab,
   returnFromWeirdRoom,
   testerLabFeature,
-} from '../public/js/features/tester-lab-feature.js?v=fdd1596d';
-import { deadEndActive } from '../public/js/features/dead-ends-feature.js?v=fbbd19f9';
+} from '../public/js/features/tester-lab-feature.js?v=0bdb795d';
+import { deadEndActive } from '../public/js/features/dead-ends-feature.js?v=c11a641a';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
-import { barriersScreen, blockBarrierCrossing, worldToScreen } from '../public/js/street-model.js?v=d92cdb5d';
+import { barriersScreen, blockBarrierCrossing, worldToScreen } from '../public/js/street-model.js?v=df7f514c';
 
 const root = join(import.meta.dirname, '..');
 const OCULAR_TSID = 'GNV1T7PCUM53T25';

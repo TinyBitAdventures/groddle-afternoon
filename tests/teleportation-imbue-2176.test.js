@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { addItem, createInventory } from '../public/js/inventory.js?v=f2b875a0';
 import { bindToolInventory, copyTag, createToolConditionState, setCopyTag } from '../public/js/tools.js?v=4c56dd02';
 import { cleanCopyTagOf } from '../public/js/copy-tags.js?v=4883dc8f';
-import { copyIcon } from '../public/js/books.js?v=14c92705';
+import { copyIcon } from '../public/js/books.js?v=19bce10a';
 import { hiresIconUrl } from '../public/js/icon-hires.js?v=06107dec';
 import { worldArtFor } from '../public/js/world-art.js?v=a1b0f089';
 import {
@@ -27,7 +27,7 @@ import {
   scriptTag,
   useScript,
 } from '../public/js/teleportation.js?v=f2b7d6a2';
-import { teleportationFeature as feature } from '../public/js/features/teleportation-feature.js?v=9760680d';
+import { teleportationFeature as feature } from '../public/js/features/teleportation-feature.js?v=394ffd1b';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const T1 = ['teleportation_1'];

@@ -6,7 +6,7 @@
  *
  * QA: canvas data roofSlide ('on', 'off:<px a second>' at the eave, 'jump', 'landed').
  */
-import { GROUND_POSE } from '../sit-lie.js?v=d3b9e1fa';
+import { GROUND_POSE } from '../sit-lie.js?v=590b082b';
 import { poseSheetFor } from '../avatar-anims.js?v=6f84ecbc';
 import { slideHeading, slideUnder, startSlide, stepSlide } from '../roof-slide.js?v=f454d860';
 

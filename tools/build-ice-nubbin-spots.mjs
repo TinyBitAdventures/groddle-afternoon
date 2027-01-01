@@ -22,10 +22,10 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { iceMaskSprites, iceNubbinReach, iceNubbinWallSpots } from '../public/js/ice-nubbin-walls.js?v=461239fe';
-import { DECO_TWINS, SIGN_ARM_H, SIGN_POST_H, SIGN_SCALE } from '../public/js/street-render.js?v=19cd6a9e';
-import { ecologyForStreet, populationForStreet, setStreetEcologyCatalog, streetReservedSpots } from '../public/js/street-ecology.js?v=f53b39f5';
-import { worldToScreen } from '../public/js/street-model.js?v=d92cdb5d';
+import { iceMaskSprites, iceNubbinReach, iceNubbinWallSpots } from '../public/js/ice-nubbin-walls.js?v=cc3885d0';
+import { DECO_TWINS, SIGN_ARM_H, SIGN_POST_H, SIGN_SCALE } from '../public/js/street-render.js?v=e61b590c';
+import { ecologyForStreet, populationForStreet, setStreetEcologyCatalog, streetReservedSpots } from '../public/js/street-ecology.js?v=0e5e2c11';
+import { worldToScreen } from '../public/js/street-model.js?v=df7f514c';
 import { fixedPictureBoxes } from './build-barnacle-wall-spots.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

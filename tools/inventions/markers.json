@@ -3020,6 +3020,7 @@
     "ours: * #1024 (ours, Austin 2026-12-05: \"visiting someone's house": "friend-apartment-door",
     "ours: * Alakol Estates (ours; Austin 2026-12-26: \"Let's do 4X the price of": "own-a-model-home",
     "ours: * An apartment's words where a lot's differ (ours; Glitch's own were \"Purchase location for": "tower-apartments",
+    "ours: * PURE (W465, ours): what the Modern card says before you buy the": "picture-dialog-card",
     "ours: * The home street's quarter arm (ours, Austin 2026-11-27): for the owner's lot ({": "home-quarter-arm",
     "ours: * takes (ours: no Bortola quarter template": "bortola-quarter-block",
     "ours: // The home street's quarter arm (ours): its verb and tip, the arm's words being the": "home-quarter-arm",
@@ -3904,6 +3905,10 @@
   "public/js/ui/context-menu.js": {
     "glitch-had-none: * Glitch had no right-click (glitch-client BootStrap.as 38-55);": "right-click-menus",
     "ours: * not ours); `open(thing, { at, keys, swallowClick, event": "right-click-menus"
+  },
+  "public/js/ui/dialog-card.js": {
+    "ours: Line icons on a 20 px grid, ours.": "picture-dialog-card",
+    "ours: his pick of three drafts: the picture on top). Ours: Glitch": "picture-dialog-card"
   },
   "public/js/ui/dressing-room.js": {
     "invented: * The player card as a dressing room (Modern; inventions dressing-room). Glitch's player": "dressing-room",

@@ -5,10 +5,10 @@
 // homeFringeMovers now counts the Mailbox where it is drawn (drawnMailboxSpan) like a cultivation.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { drawnMailboxSpan, homeFringeMovers, houseFixtureX, landscapeNearSpots, streetNearSkip, streetTrimSpots } from '../public/js/features/homes-feature.js?v=dfabeb84';
+import { drawnMailboxSpan, homeFringeMovers, houseFixtureX, landscapeNearSpots, streetNearSkip, streetTrimSpots } from '../public/js/features/homes-feature.js?v=4321a9af';
 import { STREET_STYLE_BY_KEY, streetLook } from '../public/js/home-styles.js?v=7a8a172f';
-import { HOUSE_STYLE_IDS } from '../public/js/home-house.js?v=e884a5db';
-import { homeStreetLayout } from '../public/js/home-cultivation.js?v=d65b6948';
+import { HOUSE_STYLE_IDS } from '../public/js/home-house.js?v=3beb44b2';
+import { homeStreetLayout } from '../public/js/home-cultivation.js?v=91c473f1';
 
 const CORE = 0.5;
 const onIt = (spot, box) => spot.x + spot.half * CORE > box.x1 && spot.x - spot.half * CORE < box.x2;

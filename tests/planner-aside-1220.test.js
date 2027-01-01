@@ -18,13 +18,13 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=af8c5e02';
-import { isModelHome } from '../public/js/model-home.js?v=ace98645';
-import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=d92cdb5d';
-import { ESTIMATED_ANIMAL_GROUPS, estimatedAnimalRequests, planStreetPlacements, populationForStreet, setStreetEcologyCatalog, streetReservedSpots } from '../public/js/street-ecology.js?v=f53b39f5';
+import { applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=40f3b4b8';
+import { isModelHome } from '../public/js/model-home.js?v=0d774d68';
+import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=df7f514c';
+import { ESTIMATED_ANIMAL_GROUPS, estimatedAnimalRequests, planStreetPlacements, populationForStreet, setStreetEcologyCatalog, streetReservedSpots } from '../public/js/street-ecology.js?v=0e5e2c11';
 import { crabPlacementGroups } from '../public/js/crabs.js?v=b830ce0f';
 import { fireDragonPlacementGroups } from '../public/js/fire-dragon.js?v=b7f3d751';
-import { BATTERFLY_GROUP } from '../public/js/features/animal-husbandry-feature.js?v=5e7a2feb';
+import { BATTERFLY_GROUP } from '../public/js/features/animal-husbandry-feature.js?v=4abd78f7';
 import { creatureRequests, placementRequests, plannedStreet, setCreatureEcology, streetEcology } from '../tools/build-realtime-objects.mjs';
 import { placementRequests as quoinRequests } from '../tools/build-realtime-quoins.mjs';
 

@@ -25,9 +25,9 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { requireServer, serverPath } from './repos.mjs';
 
-import { loadStreetDataFromFs } from '../public/js/street-loader.js?v=af8c5e02';
-import { isStandable, platformYAt, platformsScreen, resolveGround, streetWidth, worldToScreen } from '../public/js/street-model.js?v=d92cdb5d';
-import { planStreetPlacements } from '../public/js/street-ecology.js?v=f53b39f5';
+import { loadStreetDataFromFs } from '../public/js/street-loader.js?v=40f3b4b8';
+import { isStandable, platformYAt, platformsScreen, resolveGround, streetWidth, worldToScreen } from '../public/js/street-model.js?v=df7f514c';
+import { planStreetPlacements } from '../public/js/street-ecology.js?v=0e5e2c11';
 import { HOG_HAUL_GOAL, HOG_HAUL_STREET_ID } from '../public/js/hog-haul.js?v=50d2e072';
 import { HOG_HAUL_TICKET } from '../public/js/races.js?v=060fe935';
 

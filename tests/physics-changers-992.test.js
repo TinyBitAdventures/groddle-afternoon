@@ -13,12 +13,12 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { homedir } from 'node:os';
-import { AVATAR_BODY_H, NORMAL_BUFF, avatarGround, stepAvatar } from '../public/js/avatar-step.js?v=7d051e08';
-import { platformsScreen, worldToScreen } from '../public/js/street-model.js?v=d92cdb5d';
+import { AVATAR_BODY_H, NORMAL_BUFF, avatarGround, stepAvatar } from '../public/js/avatar-step.js?v=256ba8e8';
+import { platformsScreen, worldToScreen } from '../public/js/street-model.js?v=df7f514c';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const mod = await import('../public/js/physics-changers.js?v=3e5ce031').catch(() => ({}));
-const feat = await import('../public/js/features/physics-changers-feature.js?v=793d3d04').catch(() => ({}));
+const feat = await import('../public/js/features/physics-changers-feature.js?v=d7219505').catch(() => ({}));
 const {
   KRISTEL_KAOS_TSID, OPPIDAN_AVENUE_TSID, PHYSICS_CHANGERS, PHYSICS_CHANGER_CENSUS,
   addChanger, changerCheck, changersOn, regionScaleAt, stackedChangers,

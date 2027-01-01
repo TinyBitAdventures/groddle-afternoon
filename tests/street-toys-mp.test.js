@@ -10,10 +10,10 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { TOY_CLICK, catchUpDangles, catchUpGaare, catchUpKoulato, catchUpLotha, createToyTracker, ownJars, toyEvents, toyMessageFor, toyServerState } from '../public/js/street-toys-mp.js?v=50385a5e';
-import { STREET_TOYS } from '../public/js/street-toys.js?v=4a9fbed2';
+import { STREET_TOYS } from '../public/js/street-toys.js?v=c384930e';
 import { JAR_ARRIVALS, JAR_BOXES, JAR_FLIES, KOULATO_TSID } from '../public/js/koulato-jars.js?v=384a33e3';
 import { createEventRuntime, runLocationEvent } from '../public/js/location-events.js?v=51d98b1c';
-import { koulatoJarsFeature } from '../public/js/features/koulato-jars-feature.js?v=efcc5afa';
+import { koulatoJarsFeature } from '../public/js/features/koulato-jars-feature.js?v=514e6013';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

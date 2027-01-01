@@ -7,12 +7,12 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { FROM_LIST_VERBS, PLAYER_TARGET_FEATURE, listPlayerTarget, opensPlayerMenu, playerMenuRows } from '../public/js/ui/player-menu.js?v=a55c8af2';
+import { FROM_LIST_VERBS, PLAYER_TARGET_FEATURE, listPlayerTarget, opensPlayerMenu, playerMenuRows } from '../public/js/ui/player-menu.js?v=e0f21378';
 import { PROFILE_PAGE_VERB } from '../public/js/profiles.js?v=de7bfb6f';
 import { IM_VERB_ID } from '../public/js/player-im.js?v=4735734c';
 import { BUDDY_VERBS } from '../public/js/buddies.js?v=b2348885';
-import { VISIT_VERB } from '../public/js/neighbours-mp.js?v=dfb161f8';
-import { PARTY_FEATURE_ID } from '../public/js/features/party-feature.js?v=7093321e';
+import { VISIT_VERB } from '../public/js/neighbours-mp.js?v=778f2e8f';
+import { PARTY_FEATURE_ID } from '../public/js/features/party-feature.js?v=a7abcbf5';
 
 const game = readFileSync(new URL('../public/game.js', import.meta.url), 'utf8');
 const glue = game.slice(game.indexOf('let playerCtxMenu = null;'), game.indexOf('function openPlayerListMenu('));

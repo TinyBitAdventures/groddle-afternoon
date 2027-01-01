@@ -36,19 +36,19 @@
  */
 
 import { noteCurrants } from '../currants-note.js?v=413baa0a';
-import { loadDecoManifest } from '../street-render.js?v=19cd6a9e';
+import { loadDecoManifest } from '../street-render.js?v=e61b590c';
 import { DOOR_Z, buildDoorSprite } from '../door-view.js?v=3fd64ff7';
-import { loadStreetData } from '../street-loader.js?v=af8c5e02';
+import { loadStreetData } from '../street-loader.js?v=40f3b4b8';
 import { createMinnAccount } from '../minn-account.js?v=ff61d470';
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
 import { plankBanner, plankDoorLabel, plankWords, treehousePlankView } from '../treehouse-name-plank.js?v=98c7e1ef';
 import { QUARTER_LOT_WORD } from '../quarter-lot-look.js?v=02205595';
-import { closedHomeQuarterOf, closedHomeQuarters, closedQuarterGate, closedQuarterLine, closedRoadText } from '../home-quarter-road.js?v=e6cfe113';
+import { closedHomeQuarterOf, closedHomeQuarters, closedQuarterGate, closedQuarterLine, closedRoadText } from '../home-quarter-road.js?v=463ea900';
 import { cleanRoomNo, freeRoomNo, placeName } from '../home-rooms.js?v=6bb87bd6';
-import { doorAccessVerb } from '../door-access.js?v=d1da9e65';
-import { HOME_TREEHOUSE_TSID } from '../homes.js?v=77d87237';
+import { doorAccessVerb } from '../door-access.js?v=fb724978';
+import { HOME_TREEHOUSE_TSID } from '../homes.js?v=739f72ec';
 import { abodeReturnStillValid, snapshotAbodeOrigin } from '../abode-return.js?v=a1236db2';
-import { closeTreehousePicker, openTreehousePicker, refreshTreehousePicker, treehousePickerOpen } from '../ui/treehouse-picker.js?v=31c93f04';
+import { closeTreehousePicker, openTreehousePicker, refreshTreehousePicker, treehousePickerOpen } from '../ui/treehouse-picker.js?v=fa83c2e0';
 import {
   LEGACY_TREEHOUSE_TSID,
   TREEHOUSE_BLOCKS,
@@ -68,16 +68,18 @@ import {
   treehouseQaAsk,
   treehouseQaSpot,
   treehouseSliceSave,
-} from '../treehouse.js?v=69d9bea0';
+} from '../treehouse.js?v=51237b2f';
 import { abodeDeedHint } from '../ui/abode-slots.js?v=6583e136';
 import { hallDoorsOf } from '../door-gnome.js?v=ed52ffa7';
-import { dressDeco, ownTreehouseLamp } from '../home-front.js?v=c3657df1';
-import { PORCH_DOOR_FX, PORCH_RISE, QUARTER_ART, TREEHOUSE_ROOF_LINE_PREFIX, lotDoorSpot, lotStyled, quarterLot, treehouseRoofLines } from '../treehouse-quarter.js?v=1b2e7356';
-import { homeSaleDialog } from '../home-sale.js?v=c64933a4';
-import { buybackLine } from '../home-buyback.js?v=362d7675';
-import { MOVE_TEXT, moveCost, moveKind, moveText, moveWhy, movedTreeStyle } from '../home-move.js?v=a381ffe6';
-import { GAZETTE_TEXT } from '../gazette.js?v=6fd26a18';
-import { heldKey, isListed, listingDay, normalizeListing, openListing, treehouseListing } from '../treehouse-listing.js?v=79e923a6';
+import { dressDeco, ownTreehouseLamp } from '../home-front.js?v=92abe15f';
+import { PORCH_DOOR_FX, PORCH_RISE, QUARTER_ART, TREEHOUSE_ROOF_LINE_PREFIX, lotDoorSpot, lotStyled, quarterLot, treehouseRoofLines } from '../treehouse-quarter.js?v=f3bb9b77';
+import { homeSaleDialog } from '../home-sale.js?v=6590b348';
+import { buyButton } from '../quarter.js?v=9277bcdc';
+import { doorSaleArt } from '../door-sign-art.js?v=e9759562';
+import { buybackLine } from '../home-buyback.js?v=308e3ded';
+import { MOVE_TEXT, moveCost, moveKind, moveText, moveWhy, movedTreeStyle } from '../home-move.js?v=96a2a21b';
+import { GAZETTE_TEXT } from '../gazette.js?v=b37caf07';
+import { heldKey, isListed, listingDay, normalizeListing, openListing, treehouseListing } from '../treehouse-listing.js?v=5b6aa1db';
 
 export const TREEHOUSE_FEATURE_ID = 'treehouse';
 const DOOR_CLASS = 'treehouse_door';
@@ -675,10 +677,16 @@ function whyText(why, price, engine = null) {
 }
 
 /** A yes or no before currants move (the Quarters' scriptedDialogue); without one (a test) the yes is taken. */
-function confirm(engine, { title, kicker, text, yes, no, onYes }) {
+function confirm(engine, { title, kicker, text, yes, no, card = null, onYes }) {
   if (typeof engine.scriptedDialogue !== 'function') return onYes();
-  engine.scriptedDialogue({ title, kicker, beats: [{ text, response: yes }], cancelable: true, primaryLabel: yes, cancelLabel: no, onComplete: onYes });
+  engine.scriptedDialogue({ title, kicker, beats: [{ text, response: yes }], cancelable: true, primaryLabel: yes, cancelLabel: no, card, onComplete: onYes });
   return true;
+}
+
+/** The picture of the treehouse on `lot` as it hangs here, with its For Sale sign when asked (the card's, js/ui/dialog-card.js), or ''. */
+function treehousePicture(lot, sale = false) {
+  const sprite = TREEHOUSE_STYLES[views.find((v) => v.lot === lot)?.style]?.sprite;
+  return sprite ? (sale && doorSaleArt(sprite)) || `assets/decos/groddle/${sprite}.webp` : '';
 }
 
 /** The For Sale board: the familiar's offer (inc_houses.js 333-356), then the purchase. */
@@ -687,7 +695,7 @@ function offer(engine, lot) {
   const why = buyWhy(engine, lot);
   if (why === 'checking' && multiplayer(engine)) askListing(engine);
   if (why) return tell(engine, whyText(why, price, engine) || TREEHOUSE_TEXT.notTodayLine);
-  return confirm(engine, { title: TREEHOUSE_TEXT.saleTip, kicker: treehouseLotName(lot, engine.street?.tsid), text: TREEHOUSE_TEXT.buyAsk(price), yes: TREEHOUSE_TEXT.buyTip(price), no: 'Just walk away', onYes: () => buy(engine, lot) });
+  return confirm(engine, { title: TREEHOUSE_TEXT.saleTip, kicker: treehouseLotName(lot, engine.street?.tsid), text: TREEHOUSE_TEXT.buyAsk(price), yes: TREEHOUSE_TEXT.buyTip(price), no: 'Just walk away', card: { title: 'Buy this treehouse?', lead: 'Its door will lead to your treehouse, with a yard of its own.', facts: [{ icon: 'back', text: `Sells back for ${Math.floor((price * 4) / 5).toLocaleString('en-US')}` }], art: treehousePicture(lot, true), ...buyButton(price, Math.floor(Number(engine.pc?.currants) || 0)) }, onYes: () => buy(engine, lot) });
 }
 
 function buy(engine, lot) {
@@ -785,7 +793,7 @@ function askSell(engine, targetLot = 0) {
   const label = treehouseLotName(h.lot, h.street);
   // #1123: the question names what goes with it; its Sell is red, apart from Keep it and slow to arm (js/home-sale.js).
   if (typeof engine.scriptedDialogue !== 'function') return sell(engine, targetLot);
-  engine.scriptedDialogue(homeSaleDialog({ kind: 'treehouse', label, back: Math.floor((paid * 4) / 5), left: engine.query?.('homeSaleLeft', engine, { kind: 'treehouse', room: h.room || 0 }) || [], title: `${TREEHOUSE_TEXT.sellVerb}?`, onYes: () => sell(engine, targetLot) }));
+  engine.scriptedDialogue(homeSaleDialog({ kind: 'treehouse', label, back: Math.floor((paid * 4) / 5), left: engine.query?.('homeSaleLeft', engine, { kind: 'treehouse', room: h.room || 0 }) || [], title: `${TREEHOUSE_TEXT.sellVerb}?`, art: treehousePicture(h.lot), onYes: () => sell(engine, targetLot) }));
   return true;
 }
 

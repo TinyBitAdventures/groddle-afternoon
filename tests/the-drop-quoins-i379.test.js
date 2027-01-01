@@ -13,9 +13,9 @@ import { before, describe, it } from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=af8c5e02';
-import { platformsScreen } from '../public/js/street-model.js?v=d92cdb5d';
-import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=f53b39f5';
+import { applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=40f3b4b8';
+import { platformsScreen } from '../public/js/street-model.js?v=df7f514c';
+import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=0e5e2c11';
 import { QUOIN_TOUCH } from '../public/js/quoins.js?v=73c94511';
 import { streetQuoinLayout } from '../tools/build-realtime-quoins.mjs';
 import { serverPath } from '../tools/repos.mjs';

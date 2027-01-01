@@ -13,8 +13,8 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { KOULATO_CLUSTER_TSID, RUTA_ASUNCION_TSID, TELEPORTER_CENSUS, collisionTeleportersOn } from '../public/js/collision-teleporters.js?v=bc9c3d63';
-import { jumpArc, reachStreet, runArc, streetWorld } from '../public/js/builder/reach-graph.js?v=5901380a';
-import { inTeleporter } from '../public/js/hidden-floors.js?v=b6c6ff5c';
+import { jumpArc, reachStreet, runArc, streetWorld } from '../public/js/builder/reach-graph.js?v=fcabb8d6';
+import { inTeleporter } from '../public/js/hidden-floors.js?v=f68839a7';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pub = join(spike, 'public');

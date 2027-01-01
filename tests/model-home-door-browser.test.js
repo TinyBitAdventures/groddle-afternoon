@@ -54,7 +54,7 @@ describe('a model home of your own, from its street (solo)', { skip: !chromium &
 
         await house();
         await onScreen('Buy this home').click();
-        await onScreen('only half back').waitFor({ timeout: 8000 });
+        await onScreen('Sells back for half').waitFor({ timeout: 8000 });
         await shot('model-1-ask');
         assert.equal((await state()).model, null, 'nothing before yes');
         await tab.locator('.quest-dialogue button').filter({ hasText: /^Yes|^Buy/ }).filter({ visible: true }).first().click();

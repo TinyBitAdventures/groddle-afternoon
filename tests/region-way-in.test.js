@@ -15,9 +15,9 @@ import { ROUTE_TEXT, regionWayIn, subwayRides } from '../public/js/map-routes.js
 import { streetGraph } from '../public/js/street-graph.js?v=f8e1e050';
 import { SUBWAY_STREETS, closedStreets, normalizeStreetJobState } from '../public/js/street-jobs.js?v=a45bfb57';
 import { locationLinkTarget, renderQuestText } from '../public/js/quest-text.js?v=3e50b508';
-import { mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=a2210efa';
+import { mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=ab91b89c';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
-import { applyStreetIndex } from '../public/js/street-loader.js?v=af8c5e02';
+import { applyStreetIndex } from '../public/js/street-loader.js?v=40f3b4b8';
 
 const root = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

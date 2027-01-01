@@ -18,7 +18,10 @@ export const PICK_PORTRAIT = Object.freeze({ w: 100, h: 144 });
 const PORTRAIT_PAD = 6;
 
 export const PICK_STYLE = `
-.pverb-modal .verb-menu-card:has(.pverb-grid) { width: min(400px, 94%); max-height: 90%; display: flex; flex-direction: column; }
+/* Over the pack and the top bar, which the other verb windows lie under: a crowd's faces reach the bottom of the screen (#2258, #2259). */
+.pverb-modal.verb-menu:has(.pverb-grid) { z-index: calc(var(--z-dialog) + 2); grid-template-rows: minmax(0, 1fr); padding-block: calc(var(--safe-t, 0px) + 12px) calc(var(--safe-b, 0px) + 12px); box-sizing: border-box; }
+.pverb-modal .verb-menu-head { flex: none; }
+.pverb-modal .verb-menu-card:has(.pverb-grid) { width: min(400px, 94%); max-height: 100%; display: flex; flex-direction: column; }
 .pverb-modal .pverb-body:has(.pverb-grid) { min-height: 0; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: thin; }
 .pverb-grid { display: grid; grid-template-columns: repeat(${PICK_COLUMNS}, minmax(0, 1fr)); gap: var(--sp-4); padding: var(--sp-2) var(--sp-7) var(--sp-7); }
 .pverb-who { display: grid; justify-items: center; align-content: start; gap: var(--sp-2); min-width: 0; padding: var(--sp-4) var(--sp-2) var(--sp-3); border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface-bright); color: var(--text); font: inherit; font-size: var(--fs-md); font-weight: 600; line-height: var(--lh-snug); text-align: center; cursor: pointer; }

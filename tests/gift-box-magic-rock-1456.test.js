@@ -22,7 +22,7 @@ import {
   roomFor,
   vendorRockAllowance,
 } from '../public/js/pack-slots.js?v=faee49b7';
-import { bagsFeature } from '../public/js/features/bags-feature.js?v=4dca39da';
+import { bagsFeature } from '../public/js/features/bags-feature.js?v=64056475';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const game = readFileSync(join(ROOT, 'public/game.js'), 'utf8');

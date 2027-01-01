@@ -159,7 +159,7 @@ export const SNAP_COPY = Object.freeze({
   emptyTouch: 'No snaps yet. Open Menu -> Camera Mode, then tap Snap.',
   emptyNoCardTouch: 'No snaps yet. The Snapshottery upgrade lets you take them in Camera Mode.',
   openCamera: 'Camera Mode',
-  count: (n, max) => `${n} of ${max}`,
+  count: (n, max) => `${n} of ${max} saved`, // what the album holds, not a page of it (a player looked for the rest)
   remove: 'Delete',
   removing: 'Deleting…',
   close: 'Close',

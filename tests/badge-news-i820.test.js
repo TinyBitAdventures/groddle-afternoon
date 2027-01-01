@@ -3,8 +3,8 @@ import { afterEach, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { EVERY_MS, GATHER_MS, STALE_MS, badgeNewsLine, badgeNewsMpFeature as feature, knownBadges } from '../public/js/features/badge-news-mp-feature.js?v=4e4cb15d';
-import { getAchievementCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=d195f209';
+import { EVERY_MS, GATHER_MS, STALE_MS, badgeNewsLine, badgeNewsMpFeature as feature, knownBadges } from '../public/js/features/badge-news-mp-feature.js?v=09250460';
+import { getAchievementCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=ba5d10d9';
 import { SERVER_DIR, skipWithoutServer } from '../tools/repos.mjs';
 
 const pub = (...p) => readFileSync(join(import.meta.dirname, '..', 'public', ...p), 'utf8');

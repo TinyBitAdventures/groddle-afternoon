@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 import { HOME_SHOT_COPY, buildingShotState } from '../public/js/home-shot.js?v=d093837b';
 import { renderHomeShot } from '../public/js/home-shot-render.js?v=0cb77d8c';
 import { isBogApartmentStreet } from '../public/js/bog-apartments.js?v=1f5b2a60';
-import { WHOLE_SNAP } from '../public/js/snaps.js?v=5a95a853';
+import { WHOLE_SNAP } from '../public/js/snaps.js?v=ef73cea3';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const dir = join(here, '../public/assets/streets');

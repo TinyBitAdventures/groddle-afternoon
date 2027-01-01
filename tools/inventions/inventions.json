@@ -21113,6 +21113,29 @@
         "W456"
       ],
       "noCompare": "Tiny Speck's own hall and door decos; nothing new was drawn."
+    },
+    {
+      "id": "picture-dialog-card",
+      "title": "The Modern look's plain dialogs (yes and no questions, talks, choice lists) as one cream card: the speaker's or the thing's picture on its top edge, a short line as the headline, facts as chips, what a sale loses and keeps in two columns, and the price on the Buy button",
+      "kind": "UI",
+      "status": "kept",
+      "where": [
+        {
+          "file": "public/js/ui/dialog-card.js",
+          "symbol": "dressDialogCard, dressChoices, cardHeading, artFor"
+        },
+        {
+          "file": "public/js/quarter.js",
+          "symbol": "homeBuyCard, buyButton"
+        },
+        {
+          "file": "public/js/home-sale.js",
+          "symbol": "homeSaleParts, homeSaleLead"
+        }
+      ],
+      "why": "Glitch asked in its dark panels and bubbles over the speaker, which the rock's looks and Classic still draw. The Modern look had a plain white card with the speaker's name twice. Pictures are Glitch's own art (tests/dialog-card-w465.test.js).",
+      "ruling": "Austin 2026-12-31: picked B of three drafts, \"Let's go with B\"",
+      "rows": []
     }
   ]
 }

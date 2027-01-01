@@ -2519,6 +2519,10 @@ footer a { color: inherit; }
   width: min(470px, calc(100vw - 28px));
 }
 .emotional-bear-picker-grid {
+  max-height: min(430px, 60vh);
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--sp-4);
@@ -5442,6 +5446,189 @@ html[data-street-cards] .quest-dialogue { visibility: hidden; }
   overflow-y: auto;
   overscroll-behavior: contain;
 }
+
+/* —— DIALOG CARD —— (W465, Austin 2026-12-31: his pick, the picture on top; js/ui/dialog-card.js)
+   The plain dialogs in the Modern look: yes and no questions, talks and choice lists. One cream card in the reward
+   card's family (the award screen): the thing's own picture stands on its top edge, the answers are pills, and a long
+   card scrolls its words while the buttons stay. The rock's dark panels and bubbles (data-look) and Classic keep theirs. */
+[data-ui="modern"] { --qd-art: 200px; --qd-rise: 112px; --qd-pad: 32px; }
+[data-ui="modern"] #qi-dialogue.quest-dialogue[data-look="plain"] { inset: 0; z-index: calc(var(--z-modal) + 30); } /* over the pack, as its twin */
+[data-ui="modern"] .quest-dialogue[data-look="plain"] .quest-dialogue-shade { background: var(--scrim-strong); backdrop-filter: none; }
+[data-ui="modern"] .quest-dialogue[data-look="plain"] .quest-dialogue-card {
+  display: flex;
+  flex-direction: column;
+  width: min(520px, 100%);
+  max-height: 100%;
+  box-sizing: border-box;
+  overflow: visible;
+  padding: 28px var(--qd-pad) 26px;
+  border: 0;
+  border-radius: var(--radius-l);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-3);
+  color: var(--text);
+  font-family: var(--font-ui);
+  text-align: center;
+}
+[data-ui="modern"] .quest-dialogue[data-look="plain"][data-qd-wide] .quest-dialogue-card { width: min(660px, 100%); }
+[data-ui="modern"] .quest-dialogue[data-look="plain"]:not([data-speaker-place]) { grid-template-rows: minmax(0, 1fr); padding-inline: var(--space-4); } /* a row as high as the screen: max-height 100% holds */
+[data-ui="modern"] .quest-dialogue[data-look="plain"] :is(.quest-dialogue-card, .quest-dialogue-bubble) > * { flex: none; }
+[data-ui="modern"] .quest-dialogue[data-look="plain"] .quest-dialogue-bubble { display: flex; flex: 0 1 auto; flex-direction: column; min-height: 0; }
+/* The picture, its foot on the card and the rest over the edge. */
+.qd-art { display: none; }
+[data-ui="modern"] .quest-dialogue[data-look="plain"][data-qd-art]:not([data-speaker-place]) { padding-top: calc(var(--qd-rise) + var(--safe-t) + var(--space-3)); }
+[data-ui="modern"] .quest-dialogue[data-look="plain"][data-qd-art]:not([data-speaker-place]) .quest-dialogue-card { padding-top: calc(var(--qd-art) - var(--qd-rise) + 12px); }
+[data-ui="modern"] .quest-dialogue[data-look="plain"][data-qd-art]:not([data-speaker-place]) .qd-art {
+  display: block;
+  position: absolute;
+  left: 50%;
+  top: calc(var(--qd-rise) * -1);
+  width: calc(var(--qd-art) * 1.3);
+  height: var(--qd-art);
+  margin-left: calc(var(--qd-art) * -0.65);
+  object-fit: contain;
+  object-position: center bottom;
+  filter: drop-shadow(0 6px 10px var(--art-shadow));
+  pointer-events: none;
+}
+[data-ui="modern"] .quest-dialogue[data-look="plain"] .mr-kicker {
+  margin: 0;
+  font-size: var(--fs-l);
+  font-weight: var(--fw-bold);
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--text-muted);
+}
+[data-ui="modern"] .quest-dialogue[data-look="plain"]:is([data-qd-no-kicker]) .mr-kicker,
+[data-ui="modern"] .quest-dialogue[data-look="plain"]:is([data-qd-no-title]) .quest-dialogue-card h2 { display: none; }
+[data-ui="modern"] .quest-dialogue[data-look="plain"] .quest-dialogue-card h2,
+[data-ui="modern"] .quest-dialogue[data-look="plain"][data-qd-head] .quest-dialogue-copy {
+  min-height: 0;
+  margin: 4px 0 0;
+  font-size: var(--fs-4xl);
+  font-weight: var(--fw-heavy);
+  line-height: 1.15;
+  color: var(--text);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+[data-ui="modern"] .quest-dialogue[data-look="plain"]:not([data-qd-head]) .quest-dialogue-copy {
+  flex: 0 1 auto;
+  min-height: 0;
+  margin: 12px calc(var(--qd-pad) * -1) 0;
+  padding: 0 var(--qd-pad);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  font-size: var(--fs-lead);
+  line-height: var(--lh-body);
+  color: var(--text-muted);
+  text-align: center;
+  text-wrap: pretty;
+}
+/* A talk of several pages keeps its height a little, so the answer stays near the same spot. */
+[data-ui="modern"] .quest-dialogue[data-look="plain"][data-qd-pages]:not([data-qd-head]) .quest-dialogue-copy { min-height: calc(3em * var(--lh-body)); }
+[data-ui="modern"] .quest-dialogue[data-look="plain"] .quest-dialogue-note { margin: var(--space-3) 0 0; font-size: var(--fs-l); font-weight: var(--fw-bold); color: var(--accent); }
+/* What a caller adds: a few facts, what goes and what stays, how far your currants reach. */
+.qd-facts, .qd-rows { margin: 0; padding: 0; list-style: none; }
+.qd-facts { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: var(--space-4); }
+.qd-facts li {
+  display: inline-flex; align-items: center; gap: 7px; min-height: 36px; padding: 0 14px 0 11px; box-sizing: border-box;
+  border-radius: var(--radius-pill); background: var(--surface-sunken); font-size: var(--fs-l); font-weight: var(--fw-bold); line-height: var(--lh-snug); color: var(--text);
+}
+.qd-ic { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.qd-facts .qd-ic { color: var(--text-muted); }
+.qd-cols { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 12px; margin-top: var(--space-4); text-align: left; }
+.qd-col { padding: 14px 16px; border-radius: var(--radius-l); }
+.qd-col.is-lost { --qd-tone: var(--danger); background: color-mix(in srgb, var(--danger) 8%, var(--surface-raised)); }
+.qd-col.is-kept { --qd-tone: var(--good); background: color-mix(in srgb, var(--good) 9%, var(--surface-raised)); }
+.qd-col-head { margin: 0 0 10px; font-size: var(--fs-lg); font-weight: var(--fw-heavy); color: var(--qd-tone); }
+.qd-rows { display: flex; flex-direction: column; gap: 9px; font-size: var(--fs-l); line-height: var(--lh-snug); color: var(--text); text-wrap: pretty; }
+.qd-rows li { display: flex; gap: 9px; align-items: flex-start; }
+.qd-rows .qd-ic { color: var(--qd-tone); }
+.qd-meter { margin-top: var(--space-4); }
+.qd-bar { height: 12px; overflow: hidden; border-radius: var(--radius-pill); background: var(--surface-sunken); }
+.qd-bar > i { display: block; height: 100%; border-radius: var(--radius-pill); background: var(--currants); }
+.qd-ends { display: flex; justify-content: space-between; gap: 12px; margin-top: 8px; font-size: var(--fs-l); }
+.qd-foot { margin: 12px 0 0; font-size: var(--fs-l); color: var(--text-muted); }
+.qd-coin { flex: none; width: 20px; height: 20px; margin-right: 8px; object-fit: contain; }
+/* The answers: pills the same height, the way out on the left of two. */
+[data-ui="modern"] .quest-dialogue[data-look="plain"] :is(.quest-dialogue-actions, [data-qi-choices]) {
+  display: flex !important;
+  flex-flow: row-reverse nowrap !important;
+  justify-content: center !important;
+  align-items: stretch !important;
+  gap: 12px !important;
+  margin: 22px 0 0;
+}
+[data-ui="modern"] .quest-dialogue[data-look="plain"][data-danger] .quest-dialogue-actions,
+[data-ui="modern"] .quest-dialogue[data-look="plain"] [data-qi-choices][data-qd="row"]:not([data-out-last]) { flex-direction: row !important; }
+[data-ui="modern"] .quest-dialogue[data-look="plain"] [data-qi-choices][data-qd="stack"] { flex-direction: column !important; }
+[data-ui="modern"] .quest-dialogue[data-look="plain"] :is(.quest-dialogue-actions, [data-qi-choices]) button:not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 320px;
+  min-height: 46px;
+  margin: 0;
+  padding: 6px 18px;
+  box-sizing: border-box;
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--surface-raised);
+  box-shadow: none;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-heavy);
+  line-height: var(--lh-snug);
+  text-decoration: none;
+  text-shadow: none;
+  cursor: pointer;
+}
+[data-ui="modern"] .quest-dialogue[data-look="plain"] [data-qi-choices][data-qd="stack"] button { flex: none; width: 100%; max-width: none; }
+[data-ui="modern"] .quest-dialogue[data-look="plain"] :is(.quest-dialogue-actions, [data-qi-choices]) button:hover { background: var(--surface-hover); filter: none; }
+[data-ui="modern"] .quest-dialogue[data-look="plain"]:not([data-danger]) :is(.quest-dialogue-actions, [data-qi-choices]:not([data-qd="list"])) .btn-glitch-primary,
+[data-ui="modern"] .quest-dialogue[data-look="plain"][data-danger] #quest-dialogue-cancel { border-color: transparent; background: var(--accent); color: var(--accent-text); }
+[data-ui="modern"] .quest-dialogue[data-look="plain"][data-danger] #quest-dialogue-cancel:not([hidden]) { display: inline-flex; padding: 6px 18px; border: 1.5px solid transparent; border-radius: var(--radius-pill); background: var(--accent); color: var(--accent-text); font-size: var(--fs-lg); font-weight: var(--fw-heavy); }
+[data-ui="modern"] .quest-dialogue[data-look="plain"]:not([data-danger]) :is(.quest-dialogue-actions, [data-qi-choices]:not([data-qd="list"])) .btn-glitch-primary:hover,
+[data-ui="modern"] .quest-dialogue[data-look="plain"][data-danger] #quest-dialogue-cancel:not([hidden]):hover { background: var(--accent-hover); }
+[data-ui="modern"] .quest-dialogue[data-look="plain"][data-danger] #quest-dialogue-next.btn-danger { border: 1.5px solid var(--danger) !important; color: var(--danger) !important; }
+[data-ui="modern"] .quest-dialogue[data-look="plain"][data-danger] #quest-dialogue-next.btn-danger:not(:disabled):is(:hover, :focus-visible) { background: var(--danger) !important; color: var(--accent-text) !important; }
+[data-ui="modern"] .quest-dialogue[data-look="plain"] button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+/* More than two: every answer a row of the same kind, and "Never mind" quiet under them. */
+[data-ui="modern"] .quest-dialogue[data-look="plain"] [data-qi-choices][data-qd="list"] { flex: 0 1 auto; flex-flow: column nowrap !important; gap: 8px !important; min-height: 0; }
+[data-ui="modern"] .quest-dialogue[data-look="plain"] [data-qi-choices][data-qd="list"]:not(:has(> .qi-choice-list)),
+[data-ui="modern"] .quest-dialogue[data-look="plain"] .qi-choice-list {
+  display: grid !important; grid-template-columns: minmax(0, 1fr); gap: 8px !important; padding: 4px; margin-inline: -4px; overflow-y: auto;
+}
+[data-ui="modern"] .quest-dialogue[data-look="plain"] [data-qi-choices][data-cols="2"]:not(:has(> .qi-choice-list)),
+[data-ui="modern"] .quest-dialogue[data-look="plain"] [data-qi-choices][data-cols="2"] .qi-choice-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+[data-ui="modern"] .quest-dialogue[data-look="plain"] [data-qi-choices][data-qd="list"] button:not([data-qi-cancel]) {
+  flex: none; flex-direction: column; align-items: flex-start; max-width: none; padding: 8px 16px; border-color: var(--border); border-radius: var(--radius-m); font-weight: var(--fw-bold); text-align: left;
+}
+[data-ui="modern"] .quest-dialogue[data-look="plain"] [data-qi-choices][data-qd="list"] button:not([data-qi-cancel]):hover { border-color: var(--accent); background: var(--accent-soft); }
+[data-ui="modern"] .quest-dialogue[data-look="plain"] .qi-choice-hint { margin: 0; font-size: var(--fs-base); font-weight: var(--fw-regular); color: var(--text-muted); opacity: 1; }
+[data-ui="modern"] .quest-dialogue[data-look="plain"] [data-qi-choices] > [data-qi-cancel] { flex: none; align-self: center; min-width: 160px; border-color: transparent; color: var(--text-muted); }
+@media (max-width: 560px) {
+  [data-ui="modern"] { --qd-art: 150px; --qd-rise: 84px; --qd-pad: 20px; }
+  [data-ui="modern"] .quest-dialogue[data-look="plain"] .quest-dialogue-card { padding-bottom: 20px; }
+  [data-ui="modern"] .quest-dialogue[data-look="plain"] .quest-dialogue-card h2,
+  [data-ui="modern"] .quest-dialogue[data-look="plain"][data-qd-head] .quest-dialogue-copy { font-size: var(--fs-3xl); }
+  [data-ui="modern"] .quest-dialogue[data-look="plain"]:not([data-qd-head]) .quest-dialogue-copy { font-size: var(--fs-lg); }
+  .qd-cols, [data-ui="modern"] .quest-dialogue[data-look="plain"] [data-qi-choices][data-cols="2"]:not(:has(> .qi-choice-list)),
+  [data-ui="modern"] .quest-dialogue[data-look="plain"] [data-qi-choices][data-cols="2"] .qi-choice-list { grid-template-columns: minmax(0, 1fr); }
+  /* One over the other, the yes first; what gives a home up stays last, apart from Keep it. */
+  [data-ui="modern"] .quest-dialogue[data-look="plain"] .quest-dialogue-actions:has(> button + button:not([hidden])) { flex-direction: column !important; }
+  [data-ui="modern"] .quest-dialogue[data-look="plain"] .quest-dialogue-actions:has(> button + button:not([hidden])) button { flex: none; max-width: none; }
+}
+/* A low screen (a phone on its side): a smaller picture, so the words have the room. */
+@media (max-height: 520px) { [data-ui="modern"] { --qd-art: 84px; --qd-rise: 48px; } }
+@media (prefers-reduced-motion: no-preference) {
+  [data-ui="modern"] .quest-dialogue[data-look="plain"]:not([data-speaker-place], [data-size="bubble"]) .quest-dialogue-card { animation: qdCardIn 180ms var(--ease-out) both; }
+}
+@keyframes qdCardIn { from { opacity: 0; transform: translateY(8px) scale(0.97); } }
 
 .rook-museum-exhibit {
   position: absolute;
@@ -18419,7 +18606,7 @@ html[data-social-big] :is(.touch-controls, #touch-controls, #practice-badge),
 html[data-social-big] .social-drawer > .social-rail { display: none !important; }
 /* What the game opens lies over the whole window, not in the street's box, and nothing under it moves. */
 html[data-social-big] #wrap > #game-root { --inset-l: 0px !important; --inset-r: 0px !important; }
-html[data-social-big] #game-root > :is(.glitch-modal, .side-panel, .ui-sheet, [id$="-panel"], .award-screen, .new-day-screen, .quest-dialogue, .feed-picker, .emotional-bear-picker, .imagination-hub, .familiar-dialog, .sw-shade, .pack-bar) { position: fixed; }
+html[data-social-big] #game-root > :is(.glitch-modal, .pverb-modal, .side-panel, .ui-sheet, [id$="-panel"], .award-screen, .new-day-screen, .quest-dialogue, .feed-picker, .emotional-bear-picker, .imagination-hub, .familiar-dialog, .sw-shade, .pack-bar) { position: fixed; }
 html[data-social-big][data-ui="modern"] #wrap > #game-root > :is(.ui-sheet:not(.ui-sheet-center), #achieve-panel, #skills-panel, #buffs-panel) { position: fixed; top: calc(8px + var(--safe-t)); left: calc(8px + env(safe-area-inset-left, 0px)); max-height: calc(100% - 16px - var(--safe-t) - var(--safe-b)); }
 html[data-social-big="stack"][data-ui="modern"] #wrap > #game-root > :is(.ui-sheet:not(.ui-sheet-center), #achieve-panel, #skills-panel, #buffs-panel) { width: calc(100% - 16px); max-width: 440px; }
 html[data-social-big]:not([data-big-pack]) #game-root > .glitch-modal { --pack-live-height: 0px; }

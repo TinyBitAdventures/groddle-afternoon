@@ -10,10 +10,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import * as arrival from '../public/js/street-arrival.js?v=44536117';
-import { tripStartSpot } from '../public/js/trip-save.js?v=8102ee03';
+import * as arrival from '../public/js/street-arrival.js?v=a82006ba';
+import { tripStartSpot } from '../public/js/trip-save.js?v=a24aaf07';
 import { oneWayRoads, startCut } from '../public/js/map-routes.js?v=980e90b2';
-import { platformYAt, platformsScreen, isStandable, screenToWorld, streetWidth, stuckWay } from '../public/js/street-model.js?v=d92cdb5d';
+import { platformYAt, platformsScreen, isStandable, screenToWorld, streetWidth, stuckWay } from '../public/js/street-model.js?v=df7f514c';
 import { mapTeleport, normalizeTeleportState } from '../public/js/teleportation.js?v=f2b7d6a2';
 
 const { arrivalsFor, defaultArrival, groundAt } = arrival;

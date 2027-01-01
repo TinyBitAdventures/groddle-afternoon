@@ -13,8 +13,8 @@
  * animals a page moves itself keep to it.
  */
 
-import { worldToScreen } from './street-model.js?v=d92cdb5d';
-import { walkSurfaceY } from './walk-surface.js?v=e5eacad7';
+import { worldToScreen } from './street-model.js?v=df7f514c';
+import { walkSurfaceY } from './walk-surface.js?v=f6454e7e';
 
 /** The part of an animal over its feet that a wall stops (px): a wall ending over its back or at its feet does not. */
 export const ANIMAL_WALL_BODY = Object.freeze({ feet: 4, back: 40 });

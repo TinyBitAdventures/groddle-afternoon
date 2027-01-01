@@ -14,10 +14,10 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { SERVER_NODE_VERBS, SHARED_NODE_CLASSES, createStreetCopy, sharedNodeVerb, takeObjs } from '../public/js/street-objects.js?v=31e7285e';
+import { SERVER_NODE_VERBS, SHARED_NODE_CLASSES, createStreetCopy, sharedNodeVerb, takeObjs } from '../public/js/street-objects.js?v=0bbcfd29';
 import { createResourceNode } from '../public/js/resource-nodes.js?v=d10e661e';
-import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=c30c7233';
-import { resourceNodesFeature } from '../public/js/features/resource-nodes-feature.js?v=4a5985f1';
+import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=5fa0b7fb';
+import { resourceNodesFeature } from '../public/js/features/resource-nodes-feature.js?v=d532ddc1';
 import { ruleTables } from '../tools/build-realtime-objects.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

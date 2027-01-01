@@ -52,8 +52,8 @@ import {
   touchesToSolve,
 } from '../public/js/quest-rooms/an-autumn-day.js?v=f499ed98';
 import { FEELING_ROOM, WOOD } from '../public/js/quest-rooms/an-autumn-day-art.js?v=1b2e5dd0';
-import { buildReachGraph } from '../public/js/builder/reach-graph.js?v=5901380a';
-import { NORMAL_BUFF } from '../public/js/avatar-step.js?v=7d051e08';
+import { buildReachGraph } from '../public/js/builder/reach-graph.js?v=fcabb8d6';
+import { NORMAL_BUFF } from '../public/js/avatar-step.js?v=256ba8e8';
 import { Display, FakeEl, fakePixi as basePixi } from './fake-scene.js';
 import {
   setAmbientMusicConfig,

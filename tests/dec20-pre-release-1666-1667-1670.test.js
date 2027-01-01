@@ -13,9 +13,9 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { defaultArrival, groundAt } from '../public/js/street-arrival.js?v=44536117';
-import { applyStreetIndex, loadStreetDataFromFs } from '../public/js/street-loader.js?v=af8c5e02';
-import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=d92cdb5d';
+import { defaultArrival, groundAt } from '../public/js/street-arrival.js?v=a82006ba';
+import { applyStreetIndex, loadStreetDataFromFs } from '../public/js/street-loader.js?v=40f3b4b8';
+import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=df7f514c';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

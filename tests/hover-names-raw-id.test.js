@@ -9,7 +9,7 @@ import { describe, it } from 'node:test';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { RAW_CLASS_ID, buildEnterChoices, hoverText, playerName } from '../public/js/enter-chooser.js?v=c2da94a1';
-import { STREET_TOYS } from '../public/js/street-toys.js?v=4a9fbed2';
+import { STREET_TOYS } from '../public/js/street-toys.js?v=c384930e';
 
 const root = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

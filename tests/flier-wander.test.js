@@ -21,8 +21,8 @@ import { before, describe, it } from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { FLIER_LIFT, FLY_WANDER, flierAt, flierPlan, flierSeed, flightFloor, hourlyGuanoDrops, pathTime } from '../public/js/street-creatures.js?v=799c3d0d';
-import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=d92cdb5d';
+import { FLIER_LIFT, FLY_WANDER, flierAt, flierPlan, flierSeed, flightFloor, hourlyGuanoDrops, pathTime } from '../public/js/street-creatures.js?v=653b62c2';
+import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=df7f514c';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
 import { GAME_EPOCH_MS } from '../public/js/game-day.js?v=fbd5cf0d';
 

@@ -13,7 +13,7 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=d92cdb5d';
+import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=df7f514c';
 import {
   TREE_CANOPY,
   UNDER_CANOPY_HEIGHTS,
@@ -23,7 +23,7 @@ import {
   populationForStreet,
   setStreetEcologyCatalog,
   streetReservedSpots,
-} from '../public/js/street-ecology.js?v=f53b39f5';
+} from '../public/js/street-ecology.js?v=0e5e2c11';
 import { RACE_DISPENSER_STREETS } from '../public/js/races.js?v=060fe935';
 import { creatureRequests, setCreatureEcology } from '../tools/build-realtime-objects.mjs';
 

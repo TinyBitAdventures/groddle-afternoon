@@ -7,11 +7,11 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { TRANT_TEND_MINUTES, openTrantTend, performTrantCare, quoteTrantCare, tendAgainLine, trantTendMs } from '../public/js/trant-care.js?v=e1fe2fe3';
 import { createTrantState, resetTrantDay, trantStatusLabel } from '../public/js/trants.js?v=b9577da7';
-import { applyTreeState } from '../public/js/street-objects.js?v=31e7285e';
+import { applyTreeState } from '../public/js/street-objects.js?v=0bbcfd29';
 import { pickTendBubble, tendVerbStates } from '../public/js/tend-status.js?v=7d5653b7';
 import { brokenToolIcon, createToolConditionState, setToolRemaining } from '../public/js/tools.js?v=4c56dd02';
 import { verbRowInner } from '../public/js/ui/verb-menu.js?v=b15bc77b';
-import { getVerbsFor } from '../public/content.js?v=ca5e9b08';
+import { getVerbsFor } from '../public/content.js?v=f94b4f70';
 
 const T0 = 1_700_000_000_000;
 const tree = (over = {}) => ({ ...createTrantState('trant_fruit', { maturity: 10, health: 7 }), ...over });

@@ -32,10 +32,10 @@ after(() => {
   else globalThis.document = docBefore;
 });
 
-const { APARTMENT, APARTMENT_TSID } = await import('../public/js/apartment.js?v=1185aecd');
-const { HOME_INTERIOR_TSID } = await import('../public/js/homes.js?v=77d87237');
-const { TREEHOUSE, TREEHOUSE_GROUND_YARD, TREEHOUSE_TSID, treehouseFloorLines } = await import('../public/js/treehouse.js?v=69d9bea0');
-const { ANIMAL_SURFACE_REACH_PX, nearestSurfaceY } = await import('../public/js/walk-surface.js?v=e5eacad7');
+const { APARTMENT, APARTMENT_TSID } = await import('../public/js/apartment.js?v=7c202b70');
+const { HOME_INTERIOR_TSID } = await import('../public/js/homes.js?v=739f72ec');
+const { TREEHOUSE, TREEHOUSE_GROUND_YARD, TREEHOUSE_TSID, treehouseFloorLines } = await import('../public/js/treehouse.js?v=51237b2f');
+const { ANIMAL_SURFACE_REACH_PX, nearestSurfaceY } = await import('../public/js/walk-surface.js?v=f6454e7e');
 const {
   YARD_EDGE,
   YARD_WALL_DX,
@@ -44,12 +44,12 @@ const {
   resolveAnimalBounds,
   yardWanderAt,
   yardWindow,
-} = await import('../public/js/yard-wander.js?v=f1fffa28');
-const { homeAnimalBoundsFor, homeAnimalWallFor } = await import('../public/js/features/homes-feature.js?v=dfabeb84');
-const { animalHusbandryFeature } = await import('../public/js/features/animal-husbandry-feature.js?v=5e7a2feb');
+} = await import('../public/js/yard-wander.js?v=9ffb0b1e');
+const { homeAnimalBoundsFor, homeAnimalWallFor } = await import('../public/js/features/homes-feature.js?v=4321a9af');
+const { animalHusbandryFeature } = await import('../public/js/features/animal-husbandry-feature.js?v=4abd78f7');
 const { setLazySheets } = await import('../public/js/sprite-sheets.js?v=fcc21d48');
-const { crowdLimit } = await import('../public/js/features/animal-mood-feature.js?v=fec21d54');
-const { normalizeYardView } = await import('../public/js/yard-verbs-mp.js?v=d4da1ca1');
+const { crowdLimit } = await import('../public/js/features/animal-mood-feature.js?v=9f404e88');
+const { normalizeYardView } = await import('../public/js/yard-verbs-mp.js?v=541bdc4b');
 
 const read = (rel) => readFileSync(join(GAME_DIR, rel), 'utf8');
 const skipSite = !HAS_SITE ? 'no groddle-afternoon-site checkout' : !HAS_PHP ? 'no php' : false;

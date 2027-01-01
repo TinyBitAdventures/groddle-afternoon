@@ -13,11 +13,11 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { assertStreetGeometry } from '../public/js/street-model.js?v=d92cdb5d';
+import { assertStreetGeometry } from '../public/js/street-model.js?v=df7f514c';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=68e6d462';
-import { reachStreet } from '../public/js/builder/reach-graph.js?v=5901380a';
+import { reachStreet } from '../public/js/builder/reach-graph.js?v=fcabb8d6';
 import { ENCHANTED_FORESTS, hollowTreeSpots } from '../public/js/enchanted-forests.js?v=f280df86';
-import { treeScreenSpots } from '../public/js/features/enchanted-forest-feature.js?v=95e0568d';
+import { treeScreenSpots } from '../public/js/features/enchanted-forest-feature.js?v=ab74a720';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (tsid) => JSON.parse(readFileSync(join(spike, 'public/assets/streets', `${tsid}.json`), 'utf8'));

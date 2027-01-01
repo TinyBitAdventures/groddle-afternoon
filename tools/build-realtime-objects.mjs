@@ -88,8 +88,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { requireServer, serverPath } from './repos.mjs';
 
-import { STREET_INDEX, applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=af8c5e02';
-import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=d92cdb5d';
+import { STREET_INDEX, applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=40f3b4b8';
+import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=df7f514c';
 import {
   animalPatrolRange,
   ecologyForStreet,
@@ -104,8 +104,8 @@ import {
   rockSpawnPlan,
   setStreetEcologyCatalog,
   streetReservedSpots,
-} from '../public/js/street-ecology.js?v=f53b39f5';
-import { animalStretch, itemWalls } from '../public/js/item-walls.js?v=51cfe772';
+} from '../public/js/street-ecology.js?v=0e5e2c11';
+import { animalStretch, itemWalls } from '../public/js/item-walls.js?v=fbb5ba27';
 import { ROCK_CATALOG } from '../public/js/mining.js?v=a2e53372';
 import { MEGA_ROCK_CHANCE, MEGA_ROCK_CHUNKS } from '../public/js/imagination-effects.js?v=97efb054';
 import { ROCK_RESPAWN_EXTRA_AFTER, ROCK_RESPAWN_EXTRA_MS, ROCK_RESPAWN_MS } from '../public/js/pace.js?v=c07dfbd8';
@@ -115,16 +115,16 @@ import { TRANT_CARE_PACKAGES } from '../public/js/trant-care.js?v=e1fe2fe3';
 import { WOOD_TREE_MATURITY_MAP } from '../public/js/woodcutting.js?v=d085f0a1';
 import { ANIMAL_KINSHIP_PACKAGES } from '../public/js/animal-kinship.js?v=b2b7e50d';
 import { locationIsDepressing } from '../public/js/animal-mood.js?v=c8cc8797';
-import { resourcePlacementGroups, resourceSpawnPlan } from '../public/js/features/resource-nodes-feature.js?v=4a5985f1';
-import { soilCountsForStreet, soilPlacementGroups } from '../public/js/features/patches-feature.js?v=03825d62';
-import { KITTY_GROUP, kittyPlacementGroups } from '../public/js/features/heli-kitties-feature.js?v=b65304c1';
-import { BATTERFLY_GROUP, batterflyPlacementGroups } from '../public/js/features/animal-husbandry-feature.js?v=5e7a2feb';
+import { resourcePlacementGroups, resourceSpawnPlan } from '../public/js/features/resource-nodes-feature.js?v=d532ddc1';
+import { soilCountsForStreet, soilPlacementGroups } from '../public/js/features/patches-feature.js?v=8c4f8394';
+import { KITTY_GROUP, kittyPlacementGroups } from '../public/js/features/heli-kitties-feature.js?v=1fa4f070';
+import { BATTERFLY_GROUP, batterflyPlacementGroups } from '../public/js/features/animal-husbandry-feature.js?v=4abd78f7';
 import { hasRaceDispenser } from '../public/js/races.js?v=060fe935';
-import { setWildlifeCatalog, wildlifeFor } from '../public/js/wildlife.js?v=d43f64c7';
-import { boardSpotRow, furnitureFor, furniturePlacementGroups, stoneSpotRow } from '../public/js/street-furniture.js?v=7bfe078a';
-import { INCUBATION } from '../public/js/animal-husbandry.js?v=a4aba1f4';
-import { SHARED_NODE_CLASSES, freshTreePlan, SERVER_NODE_VERBS } from '../public/js/street-objects.js?v=31e7285e';
-import { PIGGY_TRIP } from '../public/js/street-creatures.js?v=799c3d0d';
+import { setWildlifeCatalog, wildlifeFor } from '../public/js/wildlife.js?v=daa90839';
+import { boardSpotRow, furnitureFor, furniturePlacementGroups, stoneSpotRow } from '../public/js/street-furniture.js?v=c2c8a09f';
+import { INCUBATION } from '../public/js/animal-husbandry.js?v=dc678d62';
+import { SHARED_NODE_CLASSES, freshTreePlan, SERVER_NODE_VERBS } from '../public/js/street-objects.js?v=0bbcfd29';
+import { PIGGY_TRIP } from '../public/js/street-creatures.js?v=653b62c2';
 import { CRAB_PLACEMENT_KEY, CRAB_WALK, crabPlacementGroups } from '../public/js/crabs.js?v=b830ce0f';
 import { KITTY_PET } from '../public/js/heli-kitties.js?v=741e5bfd';
 import { FIRE_DRAGON_PLACEMENT_KEY, FIRE_DRAGON_WALK, fireDragonPlacementGroups } from '../public/js/fire-dragon.js?v=b7f3d751';
@@ -134,7 +134,7 @@ import { hallStreetEcology, hallStreetJob } from '../public/js/group-hall-street
 import { HALL_UPGRADES, hallStreetAt, hallUpgradeCounts } from '../public/js/group-hall-upgrades.js?v=39c307d6';
 import { partyEcologyEntry, partyExitSignpost, partySpaceForStreet } from '../public/js/party-spaces.js?v=d3bbc51d';
 import { applyStreetFixes } from '../public/js/street-fixes.js?v=398278a4';
-import { FIRST_SKILLS } from '../public/js/newxp.js?v=bd03ae5a';
+import { FIRST_SKILLS } from '../public/js/newxp.js?v=b8fb0e5c';
 import { EZ_COOKIN_TSID, SOIL_TSID } from '../public/js/practice-streets.js?v=35465121';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

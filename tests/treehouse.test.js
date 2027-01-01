@@ -9,7 +9,7 @@
  *
  * Run: node --test tests/treehouse.test.js
  */
-import { homeSaleText } from '../public/js/home-sale.js?v=c64933a4';
+import { homeSaleText } from '../public/js/home-sale.js?v=6590b348';
 import { treehouseStoreLadder } from '../public/js/treehouse-store.js?v=f6203f08';
 import assert from 'node:assert/strict';
 import { after, beforeEach, describe, it } from 'node:test';
@@ -76,23 +76,23 @@ const {
   TREEHOUSE_GROUND_YARD,
   setTreehouseGround,
   treehouseEdgePieces,
-} = await import('../public/js/treehouse.js?v=69d9bea0');
-const { HOME_TREEHOUSE_TSID, homePlaceOf, isHomePlaceTsid } = await import('../public/js/homes.js?v=77d87237');
-const { treehouseFeature, resetTreehouseForTests, _treehouseOnline, _treehouseStreetForTests, buyTreehouse, sellTreehouse } = await import('../public/js/features/treehouse-feature.js?v=cb844eee');
-const { homesFeature, normalizeTreehouseAt } = await import('../public/js/features/homes-feature.js?v=dfabeb84');
+} = await import('../public/js/treehouse.js?v=51237b2f');
+const { HOME_TREEHOUSE_TSID, homePlaceOf, isHomePlaceTsid } = await import('../public/js/homes.js?v=739f72ec');
+const { treehouseFeature, resetTreehouseForTests, _treehouseOnline, _treehouseStreetForTests, buyTreehouse, sellTreehouse } = await import('../public/js/features/treehouse-feature.js?v=f2bd8fb5');
+const { homesFeature, normalizeTreehouseAt } = await import('../public/js/features/homes-feature.js?v=4321a9af');
 const { expandQaTreehouse } = await import('../public/js/qa-treehouse.js?v=ee5132e9');
-const { placementRoom, INTERIOR, SEGMENT_W } = await import('../public/js/home-decor.js?v=84ce1abb');
+const { placementRoom, INTERIOR, SEGMENT_W } = await import('../public/js/home-decor.js?v=e3a293f4');
 const { DOOR_SALE_ART } = await import('../public/js/door-sign-art.js?v=e9759562');
-const { groundYAt } = await import('../public/js/quarter.js?v=47b0a150');
+const { groundYAt } = await import('../public/js/quarter.js?v=9277bcdc');
 
-const { HANG_ART, PORCH_RISE, floorYAt, lotDoorSpot, treehouseQuarterSignpost, treehouseQuarterStreet } = await import('../public/js/treehouse-quarter.js?v=1b2e7356');
+const { HANG_ART, PORCH_RISE, floorYAt, lotDoorSpot, treehouseQuarterSignpost, treehouseQuarterStreet } = await import('../public/js/treehouse-quarter.js?v=f3bb9b77');
 const { buildTreehouseQuarter } = await import('../tools/build-treehouse-quarter.mjs');
-const { LISTING_DAY_MS, LISTING_EPOCH_MS, fnv1a, heldKey, isListed, listingDay, listingDayEnds, normalizeListing, treehouseListing } = await import('../public/js/treehouse-listing.js?v=79e923a6');
-const { ladderTopDeck } = await import('../public/js/street-model.js?v=d92cdb5d');
+const { LISTING_DAY_MS, LISTING_EPOCH_MS, fnv1a, heldKey, isListed, listingDay, listingDayEnds, normalizeListing, treehouseListing } = await import('../public/js/treehouse-listing.js?v=5b6aa1db');
+const { ladderTopDeck } = await import('../public/js/street-model.js?v=df7f514c');
 const { HAS_SERVER, serverPath } = await import('../tools/repos.mjs');
-const { balconyJumpFeature, _resetBalconyJump } = await import('../public/js/features/balcony-jump-feature.js?v=c0506b64');
-const { BALCONY_JUMP } = await import('../public/js/balcony-jump.js?v=5a6af247');
-const { QUARTERS } = await import('../public/js/quarter.js?v=47b0a150');
+const { balconyJumpFeature, _resetBalconyJump } = await import('../public/js/features/balcony-jump-feature.js?v=55f12ab6');
+const { BALCONY_JUMP } = await import('../public/js/balcony-jump.js?v=cbf51ff9');
+const { QUARTERS } = await import('../public/js/quarter.js?v=9277bcdc');
 
 const DOON = JSON.parse(readFileSync(join(root, 'public/assets/streets/GLIF37ASJFE1AVQ.json'), 'utf8'));
 const QUARTER = JSON.parse(readFileSync(join(root, 'public/assets/streets', `${TREEHOUSE_BLOCKS[0].tsid}.json`), 'utf8'));

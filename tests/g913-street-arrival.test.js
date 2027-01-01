@@ -12,11 +12,11 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildArrivals, render } from '../tools/build-street-arrivals.mjs';
-import { arrivalsFor, defaultArrival, loadStreetArrivals, STREET_ARRIVALS_URL } from '../public/js/street-arrival.js?v=44536117';
-import { applyStreetIndex, loadStreetDataFromFs } from '../public/js/street-loader.js?v=af8c5e02';
-import { platformYAt, platformsScreen, streetWidth } from '../public/js/street-model.js?v=d92cdb5d';
-import { planStreetPlacements, streetReservedSpots } from '../public/js/street-ecology.js?v=f53b39f5';
-import { newxpFeature, pickOpenExit } from '../public/js/features/newxp-feature.js?v=197fec42';
+import { arrivalsFor, defaultArrival, loadStreetArrivals, STREET_ARRIVALS_URL } from '../public/js/street-arrival.js?v=a82006ba';
+import { applyStreetIndex, loadStreetDataFromFs } from '../public/js/street-loader.js?v=40f3b4b8';
+import { platformYAt, platformsScreen, streetWidth } from '../public/js/street-model.js?v=df7f514c';
+import { planStreetPlacements, streetReservedSpots } from '../public/js/street-ecology.js?v=0e5e2c11';
+import { newxpFeature, pickOpenExit } from '../public/js/features/newxp-feature.js?v=07d4f7bf';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

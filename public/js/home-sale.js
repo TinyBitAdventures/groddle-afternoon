@@ -131,11 +131,61 @@ export function homeSaleText({ kind, label = '', back = 0, paid = 0, left = [], 
   return [head, '', '<b>You lose, and it can\'t be undone:</b>', ...lost.map((line) => `<b>• ${line}</b>`), '', 'What you keep:', ...lines].join('<br>');
 }
 
+const BACK_FOR = `${HOME_BUYBACK_HOURS} hours to buy it back`;
+const OWN_MACHINES = { icon: 'tool', text: 'Machines, with what you made in them. What others made goes to them' };
+const CROPS = { icon: 'leaf', text: 'Crops, as seeds or a harvest in the Moving Box' };
+
+/**
+ * PURE (W465): homeSaleLines and homeSaleLost as the Modern card's two columns (js/ui/dialog-card.js), a few words each: what is gone
+ * for good, and what you keep. `left` (what can't be packed) is gone. Classic shows the whole lines (homeSaleText).
+ */
+export function homeSaleParts(kind, { room = 0, left = [] } = {}) {
+  const gone = left.map((text) => ({ icon: 'box', text: String(text).replace(/\.$/, '') }));
+  const sofa = { icon: 'sofa', text: 'Furniture, back in your Furniture tab' };
+  const packed = (what) => ({ icon: 'box', text: `${what}, and animals as eggs, in a Moving Box in your house` });
+  if (kind === 'apartment') {
+    return {
+      lost: [{ icon: 'leaf', text: 'What you built on the balcony with imagination. It goes back to one garden' }, ...gone],
+      keep: [sofa, packed('What cabinets, display boxes and the floor hold'), OWN_MACHINES, CROPS, { icon: 'brush', text: 'Your walls, floor and ceiling, for your next apartment' }, { icon: 'clock', text: `${BACK_FOR} with furniture and name plaque in place` }],
+    };
+  }
+  if (kind === 'treehouse') {
+    return {
+      lost: [{ icon: 'leaf', text: 'What you built in the yard with imagination. It goes back to bare ground' }, { icon: 'brush', text: 'Its walls, floor, style and the name on its porch' }, ...gone],
+      keep: [sofa, packed('What cabinets and the deck hold'), OWN_MACHINES, CROPS, { icon: 'clock', text: `${BACK_FOR} with furniture, walls, style and name in place` }],
+    };
+  }
+  if (kind === 'model') {
+    return {
+      lost: [{ icon: 'leaf', text: 'Gardens, Patches and trees there, and the imagination they cost' }, { icon: 'key', text: 'Every key you gave out' }, { icon: 'home', text: 'The home itself. Anybody can buy it at once' }, ...gone],
+      keep: [sofa, { icon: 'box', text: 'Things and animals, in a Moving Box in your house' }, CROPS, { icon: 'clock', text: `${BACK_FOR} at the full price, with furniture in place` }],
+    };
+  }
+  if (kind !== 'lot') return { lost: gone, keep: [] };
+  if (Number(room) > 0) {
+    return {
+      lost: [{ icon: 'leaf', text: 'What you built in the back yard with imagination. It goes back to bare ground' }, { icon: 'sign', text: 'Its name sign' }, ...gone],
+      keep: [sofa, packed('What cabinets, display boxes and the floor hold'), OWN_MACHINES, CROPS, { icon: 'home', text: 'Your home street and your other homes' }, { icon: 'clock', text: `${BACK_FOR} with furniture, sign and house style in place` }],
+    };
+  }
+  return {
+    lost: [{ icon: 'sign', text: 'Its name sign' }, { icon: 'home', text: "This lot's own house. If yours shows it, you get back the one you had before" }, ...gone],
+    keep: [{ icon: 'home', text: 'Your home street and your house' }, { icon: 'clock', text: `${BACK_FOR} with its name sign and house in place` }],
+  };
+}
+
+/** PURE: the line over the two columns: what comes back, of what you paid. */
+export function homeSaleLead({ back = 0, paid = 0 } = {}) {
+  const n = Math.max(0, Math.floor(Number(back) || 0));
+  if (!n) return 'You got it free, so nothing comes back.';
+  return Number(paid) > n ? `You get ${currantsText(n)} currants back, of the ${currantsText(paid)} you paid.` : `You get ${currantsText(n)} currants back.`;
+}
+
 /**
  * The options for engine.scriptedDialogue (game.js openScriptedQuestDialogue `danger`) that ask before
  * a home is sold; `onYes` sells it.
  */
-export function homeSaleDialog({ kind, label, back, paid = 0, left = [], room = 0, title, onYes }) {
+export function homeSaleDialog({ kind, label, back, paid = 0, left = [], room = 0, title, art = '', onYes }) {
   const yes = homeSaleYes(back);
   return {
     title: title || `Sell this ${kind === 'lot' ? 'lot' : homeKindRow(kind)?.noun || 'home'}?`,
@@ -145,6 +195,7 @@ export function homeSaleDialog({ kind, label, back, paid = 0, left = [], room = 
     primaryLabel: yes,
     cancelLabel: HOME_SALE_NO,
     danger: true,
+    card: { art, lead: homeSaleLead({ back, paid }), ...homeSaleParts(kind, { room, left }) },
     onComplete: onYes,
   };
 }

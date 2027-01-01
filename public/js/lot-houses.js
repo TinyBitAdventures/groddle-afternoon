@@ -155,16 +155,17 @@ export const LOT_HOUSE_ROOFS = Object.freeze({
   door_asset_alakol_4: Object.freeze([Object.freeze([0.01, 0.99, 0.272]), Object.freeze([0.18, 0.93, 0.1])]),
   // Back edge 0.029, front edge 0.134.
   door_asset_alakol_5: Object.freeze([Object.freeze([0.11, 0.875, 0.08])]),
-  // The wooden lid's edge (0.177 to 0.186), the chimney's foot at its left end.
-  door_asset_house_small_01: Object.freeze([Object.freeze([0.2, 0.975, 0.19])]),
-  // The thatch mat (0.006 to 0.04).
-  door_asset_house_small_02: Object.freeze([Object.freeze([0.25, 0.95, 0.035])]),
-  // The snow slab (0.004 to 0.03).
-  door_asset_house_small_03: Object.freeze([Object.freeze([0.24, 0.975, 0.035])]),
-  // The laid logs (0 to 0.028).
-  door_asset_house_small_04: Object.freeze([Object.freeze([0.17, 0.98, 0.025])]),
-  // The plank lid (0.009 to 0.03).
-  door_asset_house_small_05: Object.freeze([Object.freeze([0.33, 0.965, 0.035])]),
+  // The five small ones' tops are seen from above too: the feet stand halfway across (Austin 2026-12-31: on the back edge you float).
+  // Back edge 0.18, front edge 0.27, the chimney's foot at its left end.
+  door_asset_house_small_01: Object.freeze([Object.freeze([0.14, 0.95, 0.237])]),
+  // The thatch mat, its back edge 0.01, its front 0.2.
+  door_asset_house_small_02: Object.freeze([Object.freeze([0.14, 0.97, 0.1])]),
+  // The snow slab, its back edge 0.01, its front 0.15.
+  door_asset_house_small_03: Object.freeze([Object.freeze([0.18, 0.97, 0.085])]),
+  // The laid logs, from the back one's top (0) to the front one's (0.09).
+  door_asset_house_small_04: Object.freeze([Object.freeze([0.14, 0.95, 0.075])]),
+  // The plank lid, its back edge 0.01, its front 0.16.
+  door_asset_house_small_05: Object.freeze([Object.freeze([0.23, 0.95, 0.085])]),
   // The ice castle's battlements, where the gaps between the teeth end: the keep's, and the near tower's a little lower.
   k03_snowcastle_01: Object.freeze([Object.freeze([0.29, 0.72, 0.07]), Object.freeze([0.725, 0.915, 0.11])]),
 });

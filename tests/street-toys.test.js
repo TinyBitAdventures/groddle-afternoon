@@ -17,7 +17,7 @@ import {
   streetToysFor,
   toyDecoId,
   toyHitBox,
-} from '../public/js/street-toys.js?v=4a9fbed2';
+} from '../public/js/street-toys.js?v=c384930e';
 import { GLITCH_ONE_CLICK, oneClickChoice } from '../public/js/world-context-menu.js?v=d1719b0d';
 import { createEventRuntime, runLocationEvent } from '../public/js/location-events.js?v=51d98b1c';
 import { SOUND_FILES } from '../public/js/sound-keys.js?v=b4692b1e';
@@ -134,7 +134,7 @@ describe('the click', () => {
     assert.equal(BROADCAST_DISTANCE, 1000);
     assert.ok(inBroadcastReach(0, 0, 600, 800));
     assert.ok(!inBroadcastReach(0, 0, 700, 800));
-    assert.deepEqual(toyHitBox({ hit: 'tip' }, { x: 100, y: 500, w: 200, h: 400 }), { x: 100, y: 508, w: 140, h: 200 });
+    assert.deepEqual(toyHitBox({ hit: 'tip' }, { x: 100, y: 500, w: 200, h: 400 }), { x: 100, y: 508, w: 170, h: 280 });
     assert.deepEqual(toyHitBox({ hit: 'whole' }, { x: 100, y: 500, w: 212, h: 153 }), { x: 100, y: 500, w: 212, h: 153 });
     assert.equal(streetToysFor('LHV88RQU60B3Q0G')?.name, 'Lotha Harte');
     assert.equal(streetToysFor('GA9TKSRJ7LD3SGK'), null);

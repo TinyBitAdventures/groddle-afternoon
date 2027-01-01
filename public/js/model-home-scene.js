@@ -15,16 +15,16 @@
 import { cleanRoomNo, homeRoomKey } from './home-rooms.js?v=6bb87bd6';
 import { isRoomOf } from './home-kinds.js?v=c82a73fb';
 import { cleanModelLayout, keepModelHome, modelHomeOf, modelRoomAt } from './model-home-rooms.js?v=417b734e';
-import { dressChimney } from './home-front.js?v=c3657df1';
+import { dressChimney } from './home-front.js?v=92abe15f';
 import { buildDoorSprite } from './door-view.js?v=3fd64ff7';
-import { loadDecoManifest, oneArmSignpost } from './street-render.js?v=19cd6a9e';
+import { loadDecoManifest, oneArmSignpost } from './street-render.js?v=e61b590c';
 import { fetchRetry } from './load-retry.js?v=477aa7a7';
-import { snowHouseId } from './lot-houses.js?v=54249699';
-import { SNOW_LAYOUT, hasSnowHatch, snowChimney, withSnowHome } from './snow-homes.js?v=f9a1ab9c';
-import { SNOW_HATCH_TEXT, drawLoftHatch, snowHatchVerb } from './snow-hatch.js?v=33f2c863';
+import { snowHouseId } from './lot-houses.js?v=7cf712c4';
+import { SNOW_LAYOUT, hasSnowHatch, snowChimney, withSnowHome } from './snow-homes.js?v=0ee076bf';
+import { SNOW_HATCH_TEXT, drawLoftHatch, snowHatchVerb } from './snow-hatch.js?v=3f4439ad';
 import { withRoofBeds } from './roof-beds.js?v=001fd706';
-import { wallsScreen } from './street-model.js?v=d92cdb5d';
-import { blockLabel, blockOf, modelHouseOf, modelLayoutOf, pickedHouse, quarterOfStreet } from './quarter.js?v=47b0a150';
+import { wallsScreen } from './street-model.js?v=df7f514c';
+import { blockLabel, blockOf, modelHouseOf, modelLayoutOf, pickedHouse, quarterOfStreet } from './quarter.js?v=9277bcdc';
 
 export const MODEL_HOME_DIR = 'assets/home-interiors/';
 export const MODEL_DOOR_CLASS = 'model_home_door';

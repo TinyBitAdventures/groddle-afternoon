@@ -45,11 +45,11 @@ import { getGameDayKey } from '../game-day.js?v=fbd5cf0d';
 import { levelInfoForXp, XP_FOR_LEVEL } from '../progression.js?v=03407362';
 import { itemVerbAchievementCounters } from '../item-verbs.js?v=d503a7dd';
 import { hasPouch, POUCH_CLASS } from '../elemental-pouch.js?v=7634f49a';
-import { GENTLE_ISLAND_TSIDS, isNewxpSceneTsid } from '../newxp.js?v=bd03ae5a';
+import { GENTLE_ISLAND_TSIDS, isNewxpSceneTsid } from '../newxp.js?v=b8fb0e5c';
 import { SKILLQUEST_AK_TSID } from '../skillquest-ak.js?v=397a9d19';
 import { getToolCondition, migrateClassValue, setToolRemaining, TOOL_CONDITION_CATALOG, toolCopies, useToolCondition } from '../tools.js?v=4c56dd02';
 import { copyChargesLeft, keepsCopies, spendCopyCharge, verbCopy } from '../copy-charges.js?v=5a589a64';
-import { HERDKEEPING, hogtieEscapeDelayMs, husbandryPack } from '../animal-husbandry.js?v=a4aba1f4';
+import { HERDKEEPING, hogtieEscapeDelayMs, husbandryPack } from '../animal-husbandry.js?v=dc678d62';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=fcc21d48';
 import { sourceFromUrl, frameTexture, isLoaded, onLoaded } from '../textures.js?v=fd83a729';
 import {
@@ -61,7 +61,7 @@ import {
   nextBlockLetter,
   withBlockLetterTag,
 } from '../letter-block.js?v=fd0c8619';
-import { landingY, walkSurfaceY } from '../walk-surface.js?v=e5eacad7';
+import { landingY, walkSurfaceY } from '../walk-surface.js?v=f6454e7e';
 import { overlayOrStandIn } from '../overlay-stand-in.js?v=ba33fd43';
 import {
   BUNDLE_OF_JOY,
@@ -129,7 +129,7 @@ import {
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { forceMetabolic } from '../metabolics.js?v=48f784bf';
 import { standOnFeet } from '../sprite-feet.js?v=236c05d2';
-import { TESTER_LAB_BUTTON_GAGS, TESTER_LAB_REBOOT_LINE, TESTER_LAB_TEXT, isTesterLabTsid } from '../tester-lab.js?v=0a7c8036';
+import { TESTER_LAB_BUTTON_GAGS, TESTER_LAB_REBOOT_LINE, TESTER_LAB_TEXT, isTesterLabTsid } from '../tester-lab.js?v=740c7481';
 
 export const ITEM_VERBS_MORE_FEATURE_ID = 'item-verbs-more';
 

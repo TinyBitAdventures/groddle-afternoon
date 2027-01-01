@@ -37,12 +37,12 @@
 
 /** The camera quests, in the order their files chain them. */
 import { withOursQuests } from '../../public/js/vine-radio.js?v=73986513';
-import { withReplayQuest } from '../../public/js/newxp-replay.js?v=9477bba1';
+import { withReplayQuest } from '../../public/js/newxp-replay.js?v=ea445db4';
 import { withRefrigeratorQuest } from '../../public/js/refrigerator.js?v=80989f10';
 import { withCraftyBotQuests } from '../../public/js/crafty-bot-quests.js?v=b3122661';
 import { withMakeItYoursQuest } from '../../public/js/make-it-yours-quest.js?v=88ef7cd2';
 import { withHallTourQuest } from '../../public/js/hall-tour-quest.js?v=23f35141';
-import { withFindingYourWayQuest } from '../../public/js/finding-your-way-quest.js?v=c22a5f14';
+import { withFindingYourWayQuest } from '../../public/js/finding-your-way-quest.js?v=d0905315';
 import { withEveryToolQuest } from '../../public/js/big-toolbox.js?v=699978a8';
 import { withAbodeDeedQuests } from '../../public/js/abode-deed-quests.js?v=0d391900';
 import { withDaysWorkQuest } from '../../public/js/days-work-quest.js?v=81795a51';

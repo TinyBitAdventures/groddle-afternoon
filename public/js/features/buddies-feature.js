@@ -68,7 +68,7 @@
 
 import { createMinnAccount } from '../minn-account.js?v=ff61d470';
 import { bindContextTrigger } from '../ui/context-menu.js?v=b9bc25fb';
-import { STREET_INDEX } from '../street-loader.js?v=af8c5e02';
+import { STREET_INDEX } from '../street-loader.js?v=40f3b4b8';
 import { BUDDY_DESTINATION_TEXT, BUDDY_DESTINATION_VERB, buddyDestination, buddyFaceUrl } from '../buddy-list.js?v=cf1b1f9d';
 import {
   BUDDY_COUNTER,
@@ -93,9 +93,9 @@ import {
   sortBuddies,
 } from '../buddies.js?v=b2348885';
 import { createBuddyTrail } from '../buddy-trail.js?v=8645fb32';
-import { namedPlace } from '../named-place.js?v=d7ed26a3';
+import { namedPlace } from '../named-place.js?v=84cacee2';
 import { BUDDY_PIN_TEXT, BUDDY_PIN_VERBS, pinVerbs } from '../buddy-pins.js?v=c29bd31b';
-import { AUCTION_TEXT } from '../auctions.js?v=059abcbb';
+import { AUCTION_TEXT } from '../auctions.js?v=10a14f4f';
 import { BUDDY_FIND_MAX, BUDDY_FIND_TEXT, createBuddyFind, nameHeld, wholeName } from '../buddy-find.js?v=c215dd65';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { PLAYER_REPORT_TEXT, playerReportView } from '../player-report.js?v=d52afad8';

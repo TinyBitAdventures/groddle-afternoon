@@ -5,9 +5,9 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { HALL_FURNITURE_DECOR, HALL_FURNITURE_PLATS, LIBRARY_FURNITURE_DECOR } from '../public/js/group-hall-furniture.js?v=c772d853';
-import { FRONT_STEP_CLEAR, INTERIOR, createHomeDecorState, furniturePlatforms, piecePlatRows, placeFurniture } from '../public/js/home-decor.js?v=84ce1abb';
-import { hallRoomDecor } from '../public/js/group-hall-social.js?v=2e83bf2b';
-import { hasSeat, seatVerbs } from '../public/js/sit-lie.js?v=d3b9e1fa';
+import { FRONT_STEP_CLEAR, INTERIOR, createHomeDecorState, furniturePlatforms, piecePlatRows, placeFurniture } from '../public/js/home-decor.js?v=e3a293f4';
+import { hallRoomDecor } from '../public/js/group-hall-social.js?v=a7260857';
+import { hasSeat, seatVerbs } from '../public/js/sit-lie.js?v=590b082b';
 
 const DEFS = { ...HALL_FURNITURE_DECOR, ...LIBRARY_FURNITURE_DECOR };
 const roomWith = (cls, plat) => {

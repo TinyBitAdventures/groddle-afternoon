@@ -104,10 +104,10 @@ describe('SAFE FRAME: the lint', () => {
   });
 
   it('every top offset under the top bar (var(--hud-h)) adds --safe-t', () => {
-    const bad = [];
+    const bad = []; // --new-ur-top has --safe-t in it
     for (const f of files) {
       for (const { prop, value } of declarations(stripComments(read(f)))) {
-        if (value.includes('var(--hud-h') && !value.includes('--safe-t')) bad.push(`${f}: ${prop}: ${value.slice(0, 120)}`);
+        if (value.includes('var(--hud-h') && !/--safe-t|--new-ur-top/.test(value)) bad.push(`${f}: ${prop}: ${value.slice(0, 120)}`);
       }
     }
     assert.deepEqual(bad, []);

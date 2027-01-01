@@ -23,12 +23,12 @@ import {
   scareChance,
   stepKitty,
 } from '../public/js/heli-kitties.js?v=741e5bfd';
-import { KITTY_SHEETS, heliKittiesFeature, kittyPlacementGroups, sharedKittyFloorY } from '../public/js/features/heli-kitties-feature.js?v=b65304c1';
-import { platformsScreen } from '../public/js/street-model.js?v=d92cdb5d';
-import { walkSurfaceY } from '../public/js/walk-surface.js?v=e5eacad7';
-import { foxesFeature } from '../public/js/features/foxes-feature.js?v=638b3a6e';
+import { KITTY_SHEETS, heliKittiesFeature, kittyPlacementGroups, sharedKittyFloorY } from '../public/js/features/heli-kitties-feature.js?v=1fa4f070';
+import { platformsScreen } from '../public/js/street-model.js?v=df7f514c';
+import { walkSurfaceY } from '../public/js/walk-surface.js?v=f6454e7e';
+import { foxesFeature } from '../public/js/features/foxes-feature.js?v=68d514bf';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
-import { setWildlifeCatalog } from '../public/js/wildlife.js?v=d43f64c7';
+import { setWildlifeCatalog } from '../public/js/wildlife.js?v=daa90839';
 import { readFileSync } from 'node:fs';
 
 const flat = (y = 300) => ({ geo: { l: 0, r: 3000 }, groundY: y, surfaceY: () => y, landY: () => y });

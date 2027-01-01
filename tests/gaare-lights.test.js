@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { createGaareState, gaareLight, prepareToyStreet, streetToysFor, toyDecoId } from '../public/js/street-toys.js?v=4a9fbed2';
+import { createGaareState, gaareLight, prepareToyStreet, streetToysFor, toyDecoId } from '../public/js/street-toys.js?v=c384930e';
 import { SYNTH_KEY_RECIPES, SYNTH_RECIPES } from '../public/js/synth-sfx.js?v=9244e180';
 
 const root = join(import.meta.dirname, '..');

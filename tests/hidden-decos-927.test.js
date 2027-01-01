@@ -22,8 +22,8 @@ import {
   runLocationEvent,
   streetOwner,
 } from '../public/js/location-events.js?v=51d98b1c';
-import { locationEventsFeature } from '../public/js/features/location-events-feature.js?v=204cc6ff';
-import { STREET_TOYS } from '../public/js/street-toys.js?v=4a9fbed2';
+import { locationEventsFeature } from '../public/js/features/location-events-feature.js?v=bc0c8dbd';
+import { STREET_TOYS } from '../public/js/street-toys.js?v=c384930e';
 
 const root = join(import.meta.dirname, '..');
 const streetsDir = join(root, 'public/assets/streets');

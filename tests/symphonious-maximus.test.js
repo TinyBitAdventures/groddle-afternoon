@@ -9,7 +9,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { assertStreetGeometry } from '../public/js/street-model.js?v=d92cdb5d';
+import { assertStreetGeometry } from '../public/js/street-model.js?v=df7f514c';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=68e6d462';
 import { inEventBox, runLocationEvent, createEventRuntime } from '../public/js/location-events.js?v=51d98b1c';
 import {
@@ -36,8 +36,8 @@ import {
   touchesStar,
 } from '../public/js/symphonious-maximus.js?v=3c61f67b';
 import { symphoniousMaximusFeature, isSymphonious } from '../public/js/features/symphonious-maximus-feature.js?v=515c02ad';
-import { FEATURES } from '../public/js/features/index.js?v=9783ca26';
-import { parallaxLayerOffset } from '../public/js/street-render.js?v=19cd6a9e';
+import { FEATURES } from '../public/js/features/index.js?v=e71a502b';
+import { parallaxLayerOffset } from '../public/js/street-render.js?v=e61b590c';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pub = join(spike, 'public');

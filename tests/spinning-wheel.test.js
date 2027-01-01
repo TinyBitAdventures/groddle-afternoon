@@ -31,8 +31,8 @@ import {
 import {
   createShrineState,
   donateToShrine,
-} from '../public/js/shrines.js?v=688e80eb';
-import { getVerbsFor } from '../public/content.js?v=ca5e9b08';
+} from '../public/js/shrines.js?v=542cb733';
+import { getVerbsFor } from '../public/content.js?v=f94b4f70';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 

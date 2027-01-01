@@ -4,11 +4,11 @@
  */
 
 import { fetchRetry } from './load-retry.js?v=477aa7a7';
-import { avatarHeadReach, groundBeneath, isItemSolid, isStandable, platformYAt, worldToScreen } from './street-model.js?v=d92cdb5d';
+import { avatarHeadReach, groundBeneath, isItemSolid, isStandable, platformYAt, worldToScreen } from './street-model.js?v=df7f514c';
 import { behindFloor } from './reach.js?v=1cb48301';
-import { animalStretch, itemWalls } from './item-walls.js?v=51cfe772';
-import { followFloorY, walkSurfaceY } from './walk-surface.js?v=e5eacad7';
-import { MAILBOX_SHEETS, signpostSpan, streetMailboxes, streetStones } from './street-furniture.js?v=7bfe078a';
+import { animalStretch, itemWalls } from './item-walls.js?v=fbb5ba27';
+import { followFloorY, walkSurfaceY } from './walk-surface.js?v=f6454e7e';
+import { MAILBOX_SHEETS, signpostSpan, streetMailboxes, streetStones } from './street-furniture.js?v=c2c8a09f';
 import { QUOIN_SPOTS } from './quoin-spots-data.js?v=f23a39a6';
 import { PICTURE_QUOIN_SPOTS } from './quoin-picture-spots-data.js?v=5f570c49';
 import { footageQuoinRow } from './quoin-footage-spots.js?v=9a678742';
@@ -31,14 +31,14 @@ import { HALL_LOT_TREE_SPOTS, WOOD_TREE_SPOTS } from './wood-tree-spots.js?v=0c6
 import { gardenBedWidth, measuredGardenBeds, pictureGardenBeds } from './garden-beds.js?v=04d74264';
 import { JELLISAC_HOLE_SPOTS } from './jellisac-hole-spots-data.js?v=256c00e9';
 import { STONE_FRONT_MASKS } from './stone-front-masks-data.js?v=31b2b54a';
-import { decoCovers } from './barnacle-walls.js?v=02302727';
+import { decoCovers } from './barnacle-walls.js?v=7ad85be7';
 import { SLOTH_SPOTS } from './sloth-spots-data.js?v=0fb481e0';
 import { slothGeometry } from './sloth-geometry.js?v=c1b4e6f3';
 import { SLOTH_KNOCKER_ART } from './sloth-art.js?v=01556b75';
 import { ICE_NUBBIN_SPOTS } from './ice-nubbin-spots-data.js?v=f7bfc5f2';
 import { slothSpotFromRow } from './sloth-trees.js?v=775bef07';
-import { GRODDLE_PACE, floorRun, paceRange, spiritVariantForHub } from './street-spirits.js?v=9b6ee505';
-import { STREET_INDEX } from './street-loader.js?v=af8c5e02';
+import { GRODDLE_PACE, floorRun, paceRange, spiritVariantForHub } from './street-spirits.js?v=e92921ea';
+import { STREET_INDEX } from './street-loader.js?v=40f3b4b8';
 import { PUZZLE_TRIGGER_BOXES } from './puzzle-trigger-boxes-data.js?v=7b40e3ae';
 
 export const STREET_ECOLOGY_URL = 'assets/content/street-ecology.json?v=official-ecology-6';

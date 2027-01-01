@@ -8,7 +8,7 @@
  * the You star, a project sign, a season's pin or another heart (layoutStreetHearts). The map's own
  * layout (map-graph.js layoutHubMapMarks) comes first; hearts take the room it leaves.
  */
-import { boxQuad, escapeXml, goLabelY, goSignX, quadsOverlap, rotatedQuad, segmentHitsQuad, youBox } from './map-graph.js?v=d1d5b6b0';
+import { boxQuad, escapeXml, goLabelY, goSignX, quadsOverlap, rotatedQuad, segmentHitsQuad, youBox } from './map-graph.js?v=f9851c9f';
 
 /** The most hearts a player has. */
 export const STREET_HEARTS_MAX = 10;

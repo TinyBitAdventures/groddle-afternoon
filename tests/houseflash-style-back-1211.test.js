@@ -15,9 +15,9 @@
 import assert from 'node:assert/strict';
 import { after, beforeEach, describe, it } from 'node:test';
 
-import { defaultHouseConfig } from '../public/js/home-house.js?v=e884a5db';
+import { defaultHouseConfig } from '../public/js/home-house.js?v=3beb44b2';
 import { homeLivePrints } from '../public/js/home-live.js?v=40923b85';
-import { createHomeState, setHomeHouse, setHomeLotHouse } from '../public/js/homes.js?v=77d87237';
+import { createHomeState, setHomeHouse, setHomeLotHouse } from '../public/js/homes.js?v=739f72ec';
 import { Display, fakePixi } from './fake-scene.js';
 import { FakeEl } from './social-fake-dom.js';
 
@@ -70,9 +70,9 @@ const doc = {
 globalThis.PIXI = testPixi;
 globalThis.Image ??= class { set src(_) {} };
 globalThis.document = doc;
-const { quarterFeature, _resetQuarter } = await import('../public/js/features/quarter-feature.js?v=7b7f20d4');
-const { closeHousePicker, housePickerOpen } = await import('../public/js/ui/house-picker.js?v=6a1ec3b1');
-const { openHouseCustomize, visitorHomeState } = await import('../public/js/features/homes-feature.js?v=dfabeb84');
+const { quarterFeature, _resetQuarter } = await import('../public/js/features/quarter-feature.js?v=b5208033');
+const { closeHousePicker, housePickerOpen } = await import('../public/js/ui/house-picker.js?v=b0b01c28');
+const { openHouseCustomize, visitorHomeState } = await import('../public/js/features/homes-feature.js?v=4321a9af');
 globalThis.window = { addEventListener() {}, removeEventListener() {}, matchMedia: () => ({ matches: false }) };
 after(() => {
   closeHousePicker();

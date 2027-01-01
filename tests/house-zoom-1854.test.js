@@ -7,7 +7,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { HOUSE_STYLE_IDS, houseFitViewH } from '../public/js/home-house.js?v=e884a5db';
+import { HOUSE_STYLE_IDS, houseFitViewH } from '../public/js/home-house.js?v=3beb44b2';
 import { MIN_PACK_HEIGHT, houseZoomGroundLine, houseZoomStart, stageFor, zoomMovesStage } from '../public/js/location-view.js?v=68229b53';
 import { HOUSE_ZOOM_STORAGE_KEY, ZOOM_STORAGE_KEY, createWorldZoom } from '../public/js/world-zoom.js?v=eb181164';
 

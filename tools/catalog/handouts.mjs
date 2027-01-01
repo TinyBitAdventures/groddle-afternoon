@@ -14,8 +14,8 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { COLLECTION_TROPHIES } from '../../public/js/collection-trophies.js?v=a67c4657';
-import { FIRST_SKILLS, PRACTICE_TOOLS } from '../../public/js/newxp.js?v=bd03ae5a';
-import { TESTER_LAB_KEEPSAKES, TESTER_LAB_KEEPSAKE_META, testerLabTierInfo } from '../../public/js/tester-lab.js?v=0a7c8036';
+import { FIRST_SKILLS, PRACTICE_TOOLS } from '../../public/js/newxp.js?v=b8fb0e5c';
+import { TESTER_LAB_KEEPSAKES, TESTER_LAB_KEEPSAKE_META, testerLabTierInfo } from '../../public/js/tester-lab.js?v=740c7481';
 
 const PUB = join(import.meta.dirname, '..', '..', 'public');
 const mod = (name) => import(join(PUB, 'js', name));

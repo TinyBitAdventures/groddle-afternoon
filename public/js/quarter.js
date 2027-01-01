@@ -73,7 +73,7 @@ import { homeKindRow, isRoomOf } from './home-kinds.js?v=c82a73fb';
 import { TOWERS, towerFloorDoorSpots } from './tower-floors.js?v=f3c6975a';
 import { DOOR_PLATES, doorPlateDigits } from './door-plate-art.js?v=65132bed';
 import { doorSaleArt } from './door-sign-art.js?v=e9759562';
-import { ALAKOL_HOUSES, MEADOW_HOUSES, QUARTER_HOUSES, lotHouseName, SNOW_HOUSE_PICKS, snowHouseSprite } from './lot-houses.js?v=54249699';
+import { ALAKOL_HOUSES, MEADOW_HOUSES, QUARTER_HOUSES, lotHouseName, SNOW_HOUSE_PICKS, snowHouseSprite } from './lot-houses.js?v=7cf712c4';
 import { BOG_QUARTERS } from './bog-quarters.js?v=8857e634';
 import { WINTER_QUARTERS } from './winter-block.js?v=b63b6c01';
 import { QUARTER_LOT_HOUSES } from './quarter-lot-houses.js?v=225f037f';
@@ -923,6 +923,32 @@ export function liftFloorNote(free, { soon = false } = {}) {
 /** The words for a home on `street`: QUARTER_TEXT, with APARTMENT_TEXT's on an apartment floor and MODEL_TEXT's on a street of model homes. */
 export function quarterTextFor(street) {
   return { lot: QUARTER_TEXT, apartment: { ...QUARTER_TEXT, ...APARTMENT_TEXT }, model: { ...QUARTER_TEXT, ...MODEL_TEXT, ...(isSnowStreet(street) ? SNOW_TEXT : {}) } }[homeKind(street)];
+}
+
+/**
+ * PURE (W465, ours): what the Modern card says before you buy the home on `lot` of `street` (js/ui/dialog-card.js): the same facts as
+ * the kind's buyAsk, which Classic shows whole, as a short line, a few facts and the price on the button.
+ */
+export function homeBuyCard({ street, lot, price = 0, have = 0, art = '' } = {}) {
+  const kind = homeKind(street);
+  const snow = isSnowStreet(street);
+  const size = modelSizeOf(street);
+  const house = snow ? lotHouseName(modelHouseOf(street, lot) || '').toLowerCase() : '';
+  const back = { icon: 'back', text: `Sells back for ${sellBackWords(kind) === 'half' ? 'half: ' : ''}${currantsText(sellBack(price, kind))}` };
+  const own = [{ icon: 'home', text: 'One more home, on top of yours' }, { icon: 'slot', text: 'Uses 1 extra abode slot' }];
+  const said = snow
+    ? { title: `Buy this ${house}?`, lead: 'It comes empty: a snowy yard, a great room, a loft and an ice cave to fill. Change it for any of the four winter houses, free.', facts: [...own, back] }
+    : kind === 'model'
+      ? { title: `Buy this ${size ? `${size} ` : ''}home?`, lead: 'It comes empty: every room and the yard are yours to fill. It keeps this size and this look for good.', facts: [...own, back] }
+      : kind === 'apartment'
+        ? { title: 'Buy this apartment?', lead: 'Its door will lead to your apartment.', facts: [back] }
+        : { title: 'Buy this lot?', lead: 'Its front will lead to your home street.', facts: [back] };
+  return { ...said, art, ...buyButton(price, have) };
+}
+
+/** PURE: the price on the yes, and what you have and keep under it. */
+export function buyButton(price, have) {
+  return { yes: `Buy for ${currantsText(price)}`, coin: true, foot: have >= price ? `You have ${currantsText(have)}. That leaves ${currantsText(have - price)}.` : '' };
 }
 
 const pad2 = (n) => String(Math.max(0, Math.floor(Number(n) || 0))).padStart(2, '0');

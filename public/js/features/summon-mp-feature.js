@@ -59,8 +59,8 @@ import {
   summonRefusal,
   summonVerb,
 } from '../summon-mp.js?v=7f607935';
-import { STREET_INDEX } from '../street-loader.js?v=af8c5e02';
-import { homeStreetName, houseName, isHallClubOrLibStreet, readAnyHomeStreet, readHomeStreet } from '../neighbours-mp.js?v=dfb161f8';
+import { STREET_INDEX } from '../street-loader.js?v=40f3b4b8';
+import { homeStreetName, houseName, isHallClubOrLibStreet, readAnyHomeStreet, readHomeStreet } from '../neighbours-mp.js?v=778f2e8f';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { createMinnAccount } from '../minn-account.js?v=ff61d470';
 

@@ -17,9 +17,9 @@
  *
  * Every change is an op (creature.set), so undo, autosave and an agent's edits work as for all else.
  */
-import { whenChips } from './editor-quests.js?v=0f658d56';
-import { manners, verbRoutines } from './editor-routine.js?v=2f827553';
-import { CLIP_NAME, CREATURE_LIMITS, CREATURE_RANGES, PATH_POINTS, MOVE_DEFAULTS, MOVE_KINDS, MOVE_WORDS, normaliseCreature, sheetFrames } from '../map-creatures.js?v=7bb75c31';
+import { whenChips } from './editor-quests.js?v=e1fac598';
+import { manners, verbRoutines } from './editor-routine.js?v=64b94cc7';
+import { CLIP_NAME, CREATURE_LIMITS, CREATURE_RANGES, PATH_POINTS, MOVE_DEFAULTS, MOVE_KINDS, MOVE_WORDS, normaliseCreature, sheetFrames } from '../map-creatures.js?v=0e87a7cb';
 
 const clamp = (v, [lo, hi]) => Math.max(lo, Math.min(hi, v));
 

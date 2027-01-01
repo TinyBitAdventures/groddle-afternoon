@@ -15,7 +15,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { OVERLAY_USES } from '../public/js/overlays.js?v=924ecd7a';
-import { overAt, runDrop } from '../public/js/features/world-drop-feature.js?v=12f1b3bd';
+import { overAt, runDrop } from '../public/js/features/world-drop-feature.js?v=38e8cb0d';
 
 const ROOT = join(import.meta.dirname, '..');
 const GSJS = join(ROOT, '..', 'glitch-GameServerJS');

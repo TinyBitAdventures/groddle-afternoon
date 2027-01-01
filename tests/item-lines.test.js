@@ -22,12 +22,12 @@ import {
   platformsScreen,
   resolveGround,
   streetWidth,
-} from '../public/js/street-model.js?v=d92cdb5d';
-import { buildPlatformCandidates, planStreetPlacements } from '../public/js/street-ecology.js?v=f53b39f5';
-import { landingY, nearestSurfaceY, walkSurfaceY } from '../public/js/walk-surface.js?v=e5eacad7';
+} from '../public/js/street-model.js?v=df7f514c';
+import { buildPlatformCandidates, planStreetPlacements } from '../public/js/street-ecology.js?v=0e5e2c11';
+import { landingY, nearestSurfaceY, walkSurfaceY } from '../public/js/walk-surface.js?v=f6454e7e';
 import { parseLocationEvents, runLocationEvent, createEventRuntime } from '../public/js/location-events.js?v=51d98b1c';
 import { convertLocationXml } from '../public/js/location-xml.js?v=cf8168ae';
-import { ARCADE_COTTAGES, LAB_HOMES, MODEL_HOMES } from '../public/js/model-home.js?v=ace98645';
+import { ARCADE_COTTAGES, LAB_HOMES, MODEL_HOMES } from '../public/js/model-home.js?v=0d774d68';
 
 const root = join(import.meta.dirname, '..');
 const streetsDir = join(root, 'public/assets/streets');

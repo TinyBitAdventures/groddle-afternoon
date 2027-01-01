@@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { edgeStatus, inFilter, marksJson, reviewOrder, startIndex, statusText, stepIndex } from '../public/js/edge-review-qa.js?v=73887c6d';
+import { edgeStatus, inFilter, marksJson, reviewOrder, startIndex, statusText, stepIndex } from '../public/js/edge-review-qa.js?v=ba89eda6';
 
 const root = join(import.meta.dirname, '..');
 const json = (p) => JSON.parse(readFileSync(join(root, p), 'utf8'));

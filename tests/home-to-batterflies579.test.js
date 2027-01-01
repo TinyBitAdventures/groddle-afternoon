@@ -14,9 +14,9 @@ import { describe, it, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=f53b39f5';
-import { animalHusbandryFeature, husbandryPendingRows } from '../public/js/features/animal-husbandry-feature.js?v=5e7a2feb';
-import { homeToFeatures, streetFeaturesFromTargets } from '../public/js/exploration.js?v=6c5574a2';
+import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=0e5e2c11';
+import { animalHusbandryFeature, husbandryPendingRows } from '../public/js/features/animal-husbandry-feature.js?v=4abd78f7';
+import { homeToFeatures, streetFeaturesFromTargets } from '../public/js/exploration.js?v=5a610e8b';
 
 const pub = join(import.meta.dirname, '../public');
 const LEVEL_1_WEST = 'GHH110KCF411NK6';

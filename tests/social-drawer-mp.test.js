@@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
 import { FakeEl, memoryStore, page } from './social-fake-dom.js';
 import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=7255f7b0';
 import { createNotifier } from '../public/js/notify.js?v=ad1a1b27';
-import { partyFeature } from '../public/js/features/party-feature.js?v=7093321e';
+import { partyFeature } from '../public/js/features/party-feature.js?v=a7abcbf5';
 import { groupsFeature } from '../public/js/features/groups-feature.js?v=5d25d82c';
 
 const ANSWER = {

@@ -43,9 +43,9 @@ import {
   reopensAt,
 } from '../public/js/solo-feats.js?v=59e4ffba';
 import { DAY_NAMES, GAME_DAY_MS } from '../public/js/game-day.js?v=fbd5cf0d';
-import { soloFeatsFeature } from '../public/js/features/solo-feats-feature.js?v=4b93370a';
-import { FEATURES } from '../public/js/features/index.js?v=9783ca26';
-import { createPlayerSave, parsePlayerSave, serializePlayerSave } from '../public/js/player-save.js?v=d9c197e0';
+import { soloFeatsFeature } from '../public/js/features/solo-feats-feature.js?v=d315f3aa';
+import { FEATURES } from '../public/js/features/index.js?v=e71a502b';
+import { createPlayerSave, parsePlayerSave, serializePlayerSave } from '../public/js/player-save.js?v=adaadd8c';
 import { createResourceNode, harvestResourceNode } from '../public/js/resource-nodes.js?v=d10e661e';
 
 const ROOT = join(import.meta.dirname, '..');

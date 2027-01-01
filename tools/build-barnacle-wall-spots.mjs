@@ -32,12 +32,12 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { BARNACLE_VARIANT_FACES, RULE_VARIANTS, barnacleMaskSprites, barnacleWallSpots } from '../public/js/barnacle-walls.js?v=02302727';
-import { DECO_TWINS } from '../public/js/street-render.js?v=19cd6a9e';
+import { BARNACLE_VARIANT_FACES, RULE_VARIANTS, barnacleMaskSprites, barnacleWallSpots } from '../public/js/barnacle-walls.js?v=7ad85be7';
+import { DECO_TWINS } from '../public/js/street-render.js?v=e61b590c';
 import { nudgedBarnacleSpots } from '../public/js/barnacle-nudges.js?v=159f11bf';
-import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=d92cdb5d';
+import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=df7f514c';
 import { applyStreetFixes } from '../public/js/street-fixes.js?v=398278a4';
-import { resourcePlacementGroups } from '../public/js/features/resource-nodes-feature.js?v=4a5985f1';
+import { resourcePlacementGroups } from '../public/js/features/resource-nodes-feature.js?v=d532ddc1';
 import {
   MEASURED_NODE_COVERS,
   ecologyForStreet,
@@ -51,7 +51,7 @@ import {
   shrinePlacementRequest,
   streetReservedSpots,
   treePlacementRequest,
-} from '../public/js/street-ecology.js?v=f53b39f5';
+} from '../public/js/street-ecology.js?v=0e5e2c11';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = 'public/js/barnacle-wall-spots-data.js';

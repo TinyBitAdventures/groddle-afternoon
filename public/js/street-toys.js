@@ -153,14 +153,14 @@ export function prepareToyStreet(street, def = streetToysFor(street?.tsid)) {
 
 /**
  * The hit box of a toy in the layer's own space, from its deco (x, y = the art's bottom centre):
- * `tip` covers an icicle's lower half, `whole` the deco. { x, y, w, h }, bottom-centre.
+ * `tip` covers an icicle below its root (its lower two thirds), `whole` the deco. { x, y, w, h }, bottom-centre.
  */
 export function toyHitBox(toy, deco) {
   const w = Math.max(30, Number(deco?.w) || 60);
   const h = Math.max(30, Number(deco?.h) || 60);
   const x = Number(deco?.x) || 0;
   const y = Number(deco?.y) || 0;
-  if (toy?.hit === 'tip') return { x, y: y + 8, w: Math.max(40, w * 0.7), h: Math.max(60, h * 0.5) };
+  if (toy?.hit === 'tip') return { x, y: y + 8, w: Math.max(40, w * 0.85), h: Math.max(60, h * 0.7) };
   return { x, y, w, h };
 }
 

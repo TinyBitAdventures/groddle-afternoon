@@ -5,14 +5,14 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
-import { SLIDE_ROOFS, lotHouseRoofLines } from '../public/js/lot-houses.js?v=54249699';
+import { SLIDE_ROOFS, lotHouseRoofLines } from '../public/js/lot-houses.js?v=7cf712c4';
 import { ROOF_SLIDE, slideHeading, slideUnder, startSlide, stepSlide } from '../public/js/roof-slide.js?v=f454d860';
 import { buildEnterChoices } from '../public/js/enter-chooser.js?v=c2da94a1';
-import { castleRoofSpot } from '../public/js/features/model-home-feature.js?v=9f958d3a';
-import { roofSlideFeature } from '../public/js/features/roof-slide-feature.js?v=1e76bfe9';
-import { SNOW_HATCH, SNOW_ROOF_PREFIX } from '../public/js/snow-homes.js?v=f9a1ab9c';
-import { platformYAt, platformsScreen } from '../public/js/street-model.js?v=d92cdb5d';
-import { MODEL_HOMES, MODEL_STREET } from '../public/js/model-home.js?v=ace98645';
+import { castleRoofSpot } from '../public/js/features/model-home-feature.js?v=bff6cea4';
+import { roofSlideFeature } from '../public/js/features/roof-slide-feature.js?v=e13bfc11';
+import { SNOW_HATCH, SNOW_ROOF_PREFIX } from '../public/js/snow-homes.js?v=0ee076bf';
+import { platformYAt, platformsScreen } from '../public/js/street-model.js?v=df7f514c';
+import { MODEL_HOMES, MODEL_STREET } from '../public/js/model-home.js?v=0d774d68';
 
 const file = (tsid) => JSON.parse(readFileSync(new URL(`../public/assets/streets/${tsid}.json`, import.meta.url), 'utf8'));
 const street = file(MODEL_STREET.tsid);

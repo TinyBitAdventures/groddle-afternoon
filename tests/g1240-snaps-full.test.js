@@ -27,7 +27,7 @@ import { join } from 'node:path';
 import {
   SNAP_MAX_H, SNAP_MAX_W, SNAP_QUALITY, SNAP_QUALITY_LOW, SNAP_WIDTHS,
   isSnapUrl, savedActions, snapResolution, snapShareUrl, snapSteps, viewerActions, viewerStep,
-} from '../public/js/snaps.js?v=5a95a853';
+} from '../public/js/snaps.js?v=ef73cea3';
 import { snapsFeature } from '../public/js/features/snaps-feature.js?fresh=g1240';
 import { GAME_DIR, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';

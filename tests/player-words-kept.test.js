@@ -62,7 +62,7 @@ describe('a notice says a player\'s words as they typed them', () => {
   it('through notify.js, which takes markup out of every line', async () => {
     const { asWritten } = await import('../public/js/html-text.js?v=4835aba1');
     const { plainText } = await import('../public/js/notify.js?v=ad1a1b27');
-    const { BOARD_MP_TEXT } = await import('../public/js/boards-mp.js?v=01b991b5');
+    const { BOARD_MP_TEXT } = await import('../public/js/boards-mp.js?v=5e6810cf');
     for (const words of ['I <3 you all >:)', 'a <b>bold</b> note', 'x &lt;y&gt; & z', 'wo<i>rd']) {
       assert.equal(plainText(asWritten(words)), words);
       assert.equal(plainText(BOARD_MP_TEXT.took(words)), `You took a note from the notice board: ${words}`, 'and a word a tag split stays split');

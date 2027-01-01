@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { before, describe, it } from 'node:test';
-import { AUCTIONS_HANDOFF_CHANNEL, auctionable, auctionsLinkFrom, unitPrice } from '../public/js/auctions.js?v=059abcbb';
+import { AUCTIONS_HANDOFF_CHANNEL, auctionable, auctionsLinkFrom, unitPrice } from '../public/js/auctions.js?v=10a14f4f';
 import { askGame, eachText, load, words } from '../public/encyclopedia/auctions-now.js?v=0286fb82';
 import { buildCatalog } from '../tools/catalog/build.mjs';
 import { GAME_DIR, SITE_DIR } from '../tools/repos.mjs';

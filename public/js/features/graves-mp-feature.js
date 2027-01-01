@@ -47,12 +47,12 @@ import {
 } from '../graves-mp.js?v=2466faca';
 import { HELL_SPRITES, graveMarkerPhase } from '../hell.js?v=500c9a3c';
 import { MOURN_TEXT, createMournAsk } from '../mourn-ask.js?v=f03f9dd1';
-import { namedPlace } from '../named-place.js?v=d7ed26a3';
+import { namedPlace } from '../named-place.js?v=84cacee2';
 import { sharedStreet } from '../shared-street.js?v=db8ffbbe';
 import { frameTexture, sourceFromUrl } from '../textures.js?v=fd83a729';
 import { standOnFeet } from '../sprite-feet.js?v=236c05d2';
-import { hellFeature } from './hell-feature.js?v=7269e8b4';
-import { hellTicketsFeature } from './hell-tickets-feature.js?v=488ee519';
+import { hellFeature } from './hell-feature.js?v=e366e492';
+import { hellTicketsFeature } from './hell-tickets-feature.js?v=673c2add';
 
 export const GRAVES_MP_FEATURE_ID = 'graves-mp';
 const CLASS_ID = 'graveside_marker';

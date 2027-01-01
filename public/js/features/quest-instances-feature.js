@@ -132,7 +132,7 @@ import {
 import { loadStreetGraph, worldRoads } from '../street-graph.js?v=f8e1e050';
 import { FAMILIAR_GATES, HELD_ITEM_ROOMS, QUEST_ROOMS, REMINISCE_ITEMS, ROOM_ITEMS, isBuiltRoom, questGiver, roomForStreet, roomHub, roomModulePath } from '../quest-rooms/catalog.js?v=c1d5dc9c';
 import * as kit from '../quest-rooms/kit.js?v=f59f3d22';
-import { locationEventsApi } from './location-events-feature.js?v=204cc6ff';
+import { locationEventsApi } from './location-events-feature.js?v=bc0c8dbd';
 import {
   acceptOffer,
   ensureQuestOfferState,
@@ -143,25 +143,26 @@ import {
   questMoveNote,
   releaseFailedQuest,
   turnInQuest,
-} from '../quest-offers.js?v=c1160103';
-import { holdChainOffer } from '../chain-offers.js?v=670e323d';
-import { parseQuestConversation } from '../quests.js?v=5246641f';
-import { getQuestCatalog } from '../content-catalogs.js?v=d195f209';
+} from '../quest-offers.js?v=3498f4fa';
+import { holdChainOffer } from '../chain-offers.js?v=9c66f061';
+import { parseQuestConversation } from '../quests.js?v=88d338c2';
+import { getQuestCatalog } from '../content-catalogs.js?v=ba5d10d9';
 import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=f2b875a0';
-import { runStreetTransition } from '../screen-fx.js?v=4bee3e83';
+import { runStreetTransition } from '../screen-fx.js?v=7cfd4a6a';
 import { pokeScreenQueue } from '../screen-queue.js?v=14576d36';
 import { tripSound } from '../street-trip.js?v=4ec34cee';
-import { HOME_INTERIOR_TSID, HOME_STREET_TSID } from '../homes.js?v=77d87237';
-import { armPromptTimeout, promptTimeoutMs } from '../prompt-timeout.js?v=4fc5c7ee';
+import { HOME_INTERIOR_TSID, HOME_STREET_TSID } from '../homes.js?v=739f72ec';
+import { armPromptTimeout, promptTimeoutMs } from '../prompt-timeout.js?v=25739ae8';
 import { applyFamiliarLook, familiarLook } from '../familiar.js?v=3e8b85a8';
 import { placeDialogueBySpeaker } from '../speaker-card.js?v=1b69fa6e';
+import { dressChoices, dressDialogCard } from '../ui/dialog-card.js?v=d50491a3';
 import { ENTER_CHOICE, ENTER_PRIMARY, armEnterCard, resetEnterHighlight, setEnterCancel, typingIn } from '../ui/enter-primary.js?v=498e0525';
 import { collectQuoin, QUOIN_SHEET, QUOIN_TYPES } from '../quoins.js?v=73c94511';
 import { EVERY_QUOIN_ROOMS } from '../quoin-focus.js?v=bbaa46fd';
 import { sourceFromUrl } from '../textures.js?v=fd83a729';
-import { FIRST_SKILLS } from '../newxp.js?v=bd03ae5a';
+import { FIRST_SKILLS } from '../newxp.js?v=b8fb0e5c';
 import { COLOUR_LEVEL_STREETS, NO_EXIT_PUZZLE_STREETS } from '../puzzle-triggers.js?v=7a6034de';
-import { REMAKE_ROOM_PHYSICS } from '../avatar-step.js?v=7d051e08';
+import { REMAKE_ROOM_PHYSICS } from '../avatar-step.js?v=256ba8e8';
 import { playRoomAutoplay } from '../autoplay-log.js?v=55bb4823';
 
 let quoinFrames = null;
@@ -227,22 +228,22 @@ const ROOM_MODULES = {
   top_of_tree: () => import('../quest-rooms/top-of-tree.js?v=0af83931'),
   color_unblocking: () => import('../quest-rooms/color-unblocking.js?v=87ff0ad5'),
   vision_quest: () => import('../quest-rooms/vision-quest.js?v=a0650420'),
-  kids_room: () => import('../quest-rooms/kids-room.js?v=e0f5e334'),
+  kids_room: () => import('../quest-rooms/kids-room.js?v=55e434f6'),
   rube_yard: () => import('../quest-rooms/rube-yard.js?v=0af0fe8f'),
   le_miserable: () => import('../quest-rooms/le-miserable.js?v=6dcbf928'),
-  juju_camp: () => import('../quest-rooms/juju-camp.js?v=0ba1d816'),
+  juju_camp: () => import('../quest-rooms/juju-camp.js?v=cda053d9'),
   picto_pattern: () => import('../quest-rooms/picto-pattern.js?v=f49e875e'),
   radiant_glare: () => import('../quest-rooms/radiant-glare.js?v=0433a901'),
   an_autumn_day: () => import('../quest-rooms/an-autumn-day.js?v=f499ed98'),
-  being_watched: () => import('../quest-rooms/being-watched.js?v=0ce7081e'),
-  back_alley: () => import('../quest-rooms/back-alley.js?v=e4bb55f9'),
-  clubhouse: () => import('../quest-rooms/clubhouse.js?v=f69c5070'),
+  being_watched: () => import('../quest-rooms/being-watched.js?v=60ef296b'),
+  back_alley: () => import('../quest-rooms/back-alley.js?v=55eadda6'),
+  clubhouse: () => import('../quest-rooms/clubhouse.js?v=44c10223'),
   light_perspective: () => import('../quest-rooms/light-perspective.js?v=3daf1bf4'),
   tile_puzzle: () => import('../quest-rooms/tile-puzzle.js?v=95964540'),
   operation_grow: () => import('../quest-rooms/operation-grow.js?v=f0910797'),
-  gwendolyn: () => import('../quest-rooms/gwendolyn.js?v=7f3cacb4'),
+  gwendolyn: () => import('../quest-rooms/gwendolyn.js?v=e95ba96a'),
   mental_block: () => import('../quest-rooms/mental-block.js?v=d5ed7595'),
-  penalty: () => import('../quest-rooms/penalty.js?v=46014a89'),
+  penalty: () => import('../quest-rooms/penalty.js?v=e7026f23'),
   esquibeth: () => import('../quest-rooms/esquibeth.js?v=52e5d49a'),
   ez_cookin: () => import('../quest-rooms/ez-cookin.js?v=39718d37'),
   soil_appreciation: () => import('../quest-rooms/soil-appreciation.js?v=3e66d9da'),
@@ -691,7 +692,7 @@ export function cancelChoice(choices, cancel) {
  * `size: 'bubble'` (#356): a one-line conversation as Glitch drew it, a talk bubble no wider than
  * its words beside the speaker, with no title and no shade over the world (ChoicesDialog chat_bubble).
  */
-function converse(engine, { title = '', kicker = '', text = '', beats = null, choices = null, timeout = 0, timeoutValue = null, look: lookOpt = '', width = 0, note = '', cancel: cancelOpt, speaker = null, size = '' } = {}) {
+function converse(engine, { title = '', kicker = '', text = '', beats = null, choices = null, timeout = 0, timeoutValue = null, look: lookOpt = '', width = 0, note = '', cancel: cancelOpt, speaker = null, size = '', card = null } = {}) {
   // G225: Magic Rock lines take the FamiliarDialog CONVERSATION panel unless the caller names a look.
   const look = familiarLook({ look: lookOpt, kicker });
   buildChrome(engine);
@@ -771,6 +772,9 @@ function converse(engine, { title = '', kicker = '', text = '', beats = null, ch
       setEnterCancel(dialog.modal, wayOut || (cancel === undefined && look === 'conversation' ? dialog.close : null));
       engine.setData('qiDialog', `${title}:${index + 1}/${pages.length}`);
       const opening = dialog.modal.hidden;
+      // W465: the plain card's picture and headline, and how its answers stand (js/ui/dialog-card.js).
+      dressChoices(dialog.choices, opts, { pinned, cancel });
+      dressDialogCard(dialog.modal, { look, title, kicker, text: page.text, card, last, pages: pages.length, bubble: size === 'bubble' });
       if (size === 'bubble' && look === 'plain') dialog.modal.dataset.size = 'bubble';
       else delete dialog.modal.dataset.size;
       if (opening) armEnterCard(dialog.modal);

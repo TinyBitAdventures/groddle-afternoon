@@ -13,7 +13,7 @@
  * Pure, no DOM. js/builder/draft-play.js makes the region and hands it to js/community-map.js; game.js
  * (loadHubMapData, ensureMapIndex) and js/street-graph.js read it.
  */
-import { mapWithStreet } from './builder/templates.js?v=328dd7b7';
+import { mapWithStreet } from './builder/templates.js?v=ceee0fc5';
 import { rideInsides } from './map-rides.js?v=8b6caac6';
 import { hubColour } from './hub-colour.js?v=51e3ad0e';
 

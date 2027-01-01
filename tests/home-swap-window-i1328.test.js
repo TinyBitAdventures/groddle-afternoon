@@ -9,8 +9,8 @@ import assert from 'node:assert/strict';
 import { after, beforeEach, describe, it } from 'node:test';
 import {
   cleanSwaps, demoSwapSite, HOME_SWAP_TEXT as T, homeSwapEnabled, newSwapOp, sameHome, setHomeSwapChoice, swapLeft, swapPick, swapThings,
-} from '../public/js/home-swap.js?v=29ba72ce';
-import { homeSwapFeature as feature } from '../public/js/features/home-swap-feature.js?v=cf283123';
+} from '../public/js/home-swap.js?v=ef091f0f';
+import { homeSwapFeature as feature } from '../public/js/features/home-swap-feature.js?v=ddaf385a';
 import { page } from './social-fake-dom.js';
 
 const savedDoc = globalThis.document;
