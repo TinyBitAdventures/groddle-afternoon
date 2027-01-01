@@ -192,10 +192,13 @@ describe('the archived streets', () => {
     assert.deepEqual(plan.groups.trees.flatMap((spot, i) => (spot.pinned ? [[i, spot.x, spot.y]] : [])), [[3, 1220, 1115]]);
     assert.ok(shown.length >= 5 && shown.every((spot) => spot.y > 1000), shown.map((p) => `${p.x},${p.y}`).join(' '));
     const byId = new Map(buildPlatformCandidates(platformsScreen(data), { worldW: streetWidth(data), seed: data.tsid }).map((c) => [c.id, c]));
-    // #892: the tree planned on the rock face (tree 6) had the rock's top ledge in its crown; it moves up
-    // onto that ledge (room for it, every floor spot near covers a signpost, the subway door or the shrine's place).
+    // The Shrine to Friendly stands on top of the central rock, as in 2012 (2027-01-01): no tree has that ledge now. Tree 6,
+    // which #892 lifted onto it, stands on the floor, and tree 7 moves along its own floor to keep a ledge out of its crown.
+    const shrine = plan.groups.shrine[0];
+    assert.ok(shrine.fixed && shrine.y < 860, `the shrine is up on the rock: ${shrine.x},${shrine.y}`);
+    assert.ok(plan.groups.trees.every((spot) => spot.y > 1000), 'every tree stands on the floor, none up with the shrine');
     const lifted = new Set((plan.crownMoved || []).map((m) => m.index));
-    assert.deepEqual([...lifted], [6]);
+    assert.deepEqual([...lifted], [7]);
     for (const [i, spot] of plan.groups.trees.entries()) {
       if (spot.fixed) continue;
       const c = byId.get(spot.id);
