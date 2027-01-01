@@ -562,6 +562,8 @@ function finish(engine) {
 
 async function leave(engine) {
   const back = record.returnTo;
+  const onArena = engine.streetTsid === CROWNS_STREET;
+  const dead = engine.query?.('isDead', engine) === true;
   engine.hideGameSplash?.();
   hud.bar.hidden = true;
   game = null;
@@ -569,7 +571,7 @@ async function leave(engine) {
   record.returnTo = null;
   engine.instanceHold = null;
   engine.save();
-  if (back?.tsid) await engine.enter(back.tsid, { spawnX: back.x, spawnY: back.y, quiet: true, bypassFeatureGates: true });
+  if (back?.tsid && onArena && !dead) await engine.enter(back.tsid, { spawnX: back.x, spawnY: back.y, quiet: true, bypassFeatureGates: true });
   publish(engine);
 }
 
@@ -1650,8 +1652,16 @@ export const crownsFeature = {
       else setupArena(street, engine);
       return;
     }
-    // Anywhere else, a multiplayer game is over for this player.
+    // Anywhere else, a multiplayer or solo game is over for this player (#2336 sibling).
     if (mp && street.tsid !== CROWNS_STREET) mpDrop(engine);
+    if (game && street.tsid !== CROWNS_STREET) {
+      engine.hideGameSplash?.();
+      hud.bar.hidden = true;
+      game = null;
+      pending = null;
+      record.returnTo = null;
+      if (engine.instanceHold === CROWNS_ID) engine.instanceHold = null;
+    }
     if (mpLeftNote && street.tsid !== CROWNS_STREET) {
       mpLeftNote = false;
       mpLeftTold = true;

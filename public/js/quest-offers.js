@@ -1164,7 +1164,8 @@ export const COUNTER_ROUTES = Object.freeze([
   // G456: the street label is "The Great Hole to Ix" (location.js 524-526 checks the tsid).
   { system: 'travel', counter: 'find_ix_hole', event: 'street_entered_tsid:{a}', a: GREAT_HOLE_STREETS },
   { system: 'travel', counter: 'find_ix_hole', event: 'street_entered:the_great_hole_to_ix' },
-  { system: 'travel', counter: 'find_groddle_ladder', event: 'street_entered:groddle_ladder' },
+  // #2313: require finding the hole first so climbing UP from Ix into Groddle Forest does not satisfy "Jump in".
+  { system: 'travel', counter: 'find_groddle_ladder', event: 'street_entered:groddle_ladder', whenProgress: { find_ix_hole: 1 } },
   { system: 'travel', counter: 'arrive_at_neva_neva', event: 'street_entered:neva_neva' },
   { system: 'travel', counter: 'arrive_at_ajaya_bliss', event: 'street_entered:ajaya_bliss' },
   { system: 'travel', counter: 'go_to_eastwest_spice', event: 'street_entered:eastwest_spice' },

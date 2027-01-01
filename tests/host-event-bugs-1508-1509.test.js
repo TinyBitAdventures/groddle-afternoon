@@ -471,23 +471,23 @@ describe('Bug D: Decoration Mode preserves swapCard across Move & echoed event_s
     const moveRight = card.querySelector('[data-hev-move="right"]');
     assert.ok(moveLeft && moveRight);
 
-    // Move left from -800 -> clamped to -820 (Party Hall bound)
+    // Move left from -800 -> clamped to -796 (#2332: Party Hall inner wall 844 minus disco_ball half-width 48)
     moveLeft.click();
-    assert.equal(hostEventFeature.activeHostEvent().decor.pieces[0].x, -820);
+    assert.equal(hostEventFeature.activeHostEvent().decor.pieces[0].x, -796);
     assert.equal(hostEventFeature._swapCard(), card, 'swapCard stays open after Move click');
     assert.equal(patches.length, 1);
 
-    // Move right while PATCH is still in-flight -> -780; stale echo with -820 must not overwrite or close card
+    // Move right while PATCH is still in-flight -> -756; stale echo with -796 must not overwrite or close card
     moveRight.click();
-    assert.equal(hostEventFeature.activeHostEvent().decor.pieces[0].x, -780);
+    assert.equal(hostEventFeature.activeHostEvent().decor.pieces[0].x, -756);
     rt.emit('msg:event_state', {
       event: {
         ...ev,
-        decor: { ...ev.decor, pieces: [{ slot: 'ceiling_center', piece: 'disco_ball', x: -820 }] },
+        decor: { ...ev.decor, pieces: [{ slot: 'ceiling_center', piece: 'disco_ball', x: -796 }] },
       },
     });
     assert.equal(hostEventFeature._swapCard(), card, 'swapCard stays open across echoed msg:event_state');
-    assert.equal(hostEventFeature.activeHostEvent().decor.pieces[0].x, -780, 'in-flight move not yanked back by stale echo');
+    assert.equal(hostEventFeature.activeHostEvent().decor.pieces[0].x, -756, 'in-flight move not yanked back by stale echo');
 
     // Finish PATCH and receive normal echoed msg:event_state -> card stays open and further Move updates new row object
     resolvePatch?.({ ok: true });
@@ -495,12 +495,12 @@ describe('Bug D: Decoration Mode preserves swapCard across Move & echoed event_s
     rt.emit('msg:event_state', {
       event: {
         ...ev,
-        decor: { ...ev.decor, pieces: [{ slot: 'ceiling_center', piece: 'disco_ball', x: -780 }] },
+        decor: { ...ev.decor, pieces: [{ slot: 'ceiling_center', piece: 'disco_ball', x: -756 }] },
       },
     });
     assert.equal(hostEventFeature._swapCard(), card, 'swapCard stays open after settled echo');
     moveRight.click();
-    assert.equal(hostEventFeature.activeHostEvent().decor.pieces[0].x, -740, 'Move button mutates live row after event_state replacement');
+    assert.equal(hostEventFeature.activeHostEvent().decor.pieces[0].x, -716, 'Move button mutates live row after event_state replacement');
   });
 });
 

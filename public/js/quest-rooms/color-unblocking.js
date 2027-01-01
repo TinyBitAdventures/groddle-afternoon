@@ -388,7 +388,7 @@ export const room = {
     crab.x = layout.crab.x;
     crab.y = layout.crab.y + 6;
     crab.scale.x = -0.56;
-    ctx.data.crab = ctx.register({ classId: 'npc_crab', label: 'Crab', subtitle: 'Loves a good tune', sprite: crab });
+    ctx.data.crab = ctx.register({ classId: 'npc_crab', label: 'Crab', subtitle: 'Cheering by the exit', sprite: crab });
     const doorHit = new ctx.PIXI.Graphics();
     doorHit.rect(-42, -146, 84, 146).fill({ color: 0xffffff, alpha: 0.001 });
     doorHit.x = layout.door.x;
@@ -449,7 +449,7 @@ export const room = {
       return true;
     }
     if (target === ctx.data.crab && verbId === 'talk_to') {
-      ctx.say(target, `Hey! Hey! ${ctx.engine.pc?.label || 'Ur'}! I want to listen to some tunes! What do you have for me?`, 5000);
+      ctx.say(target, `Hey! Hey! ${ctx.engine.pc?.label || 'Ur'}! Nice work clearing those blocks. Head through the purple door whenever you're ready!`, 5000);
       return true;
     }
     if (target === ctx.data.door && verbId === 'enter') {

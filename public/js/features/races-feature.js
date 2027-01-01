@@ -1280,9 +1280,12 @@ function showResult(engine, { stay = false } = {}) {
 
 async function leaveRace(engine) {
   if (!run || raceIsLive(run)) return false;
+  const wasInScene = engine.inScene?.() !== false;
+  const dead = engine.query?.('isDead', engine) === true;
   const { back, outcome } = endRaceHere(engine);
   const tsid = back?.tsid || null;
-  if (tsid) await engine.enter(tsid, { spawnX: back.x, spawnY: back.y, quiet: true, bypassFeatureGates: true });
+  // #2336/#2338: if a croak or teleport already moved the player off the race scene, never bounce them back to returnTo.
+  if (tsid && wasInScene && !dead) await engine.enter(tsid, { spawnX: back.x, spawnY: back.y, quiet: true, bypassFeatureGates: true });
   engine.setData('raceStatus', 'left');
   engine.setData('raceOutcome', outcome);
   publish(engine);
@@ -2155,6 +2158,15 @@ export const racesFeature = {
   onStreetEnter(street, engine) {
     buildChrome(engine);
     if (engine.mode === 'multiplayer') mpAttach(engine);
+    // #2336/#2338: if a real street (e.g. Hell One on croak, or a teleport) replaced an active race scene,
+    // tear down the race cleanly right away so late race_end/race_removed frames cannot bounce the player back.
+    if (run && !isRaceSceneTsid(street?.tsid)) {
+      if (soonTimer) { clearTimeout(soonTimer); soonTimer = null; }
+      if (startTimer) { clearTimeout(startTimer); startTimer = null; }
+      starting = false;
+      endRaceHere(engine);
+      record.returnTo = null;
+    }
     if (!run) {
       // G349: solo's reload rule. In multiplayer the server says (mpAskPending), never a street change.
       if (engine.mode === 'multiplayer') mpAskPending(engine);

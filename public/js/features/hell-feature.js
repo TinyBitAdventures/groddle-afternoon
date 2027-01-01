@@ -485,6 +485,12 @@ export const hellFeature = {
     return redirect ? { tsid: redirect.tsid, spawnX: redirect.x, spawnY: redirect.y } : null;
   },
 
+  /** #2336/#2338: unbypassable Hell enforcement so minigame/party/home exits with bypassFeatureGates can never pull a dead player out of Naraka. */
+  hellRedirect(tsid) {
+    const redirect = enforceHellOnEnter(state, tsid, narakaStreet(tsid) ? HELL_LOCATION.hubId : '');
+    return redirect ? { tsid: redirect.tsid, spawnX: redirect.x, spawnY: redirect.y } : null;
+  },
+
   travelGate(tsid, engine, meta = {}) {
     // Ticket 823: Pooped holds only a real teleport (teleportation-feature passes via 'teleport').
     const gate = canTeleport(state, tsid, Date.now(), narakaStreet(tsid) ? HELL_LOCATION.hubId : '', { teleport: meta?.via === 'teleport' });
@@ -537,6 +543,13 @@ export const hellFeature = {
     if (!engine.started) return;
     checkGoreWarning(engine, now);
     if (state.isDead) {
+      // #2336/#2338 safety net: a dead player must always be in Naraka (never stranded in a party room or public street).
+      const onHell = isInHell(engine.streetTsid, engine.street?.hubId);
+      if (!onHell && engine.param('helldemo') !== 'dead' && !holeDropping && !engine.streetArriving) {
+        holeDropping = true;
+        engine.enter(HELL_LOCATION.tsid, { bypassFeatureGates: true, spawnX: HELL_LOCATION.spawnX, spawnY: HELL_LOCATION.spawnY });
+        return;
+      }
       // The Hell Hole: falling through Hell One's only floor gap.
       const hole = HELL_LOCATION.hellHole;
       const player = engine.player;

@@ -395,6 +395,8 @@ function onEnd(engine, msg) {
 async function leave(engine) {
   if (!mp) return false;
   const outcome = mp.outcome || 'forfeit';
+  const onArena = engine.streetTsid === mp.home;
+  const dead = engine.query?.('isDead', engine) === true;
   client?.send('race_leave', { match: mp.match });
   if (mp.splash) engine.hideGameSplash?.();
   if (outcome === 'won') engine.questFlag?.('race_leave');
@@ -402,7 +404,7 @@ async function leave(engine) {
   const back = record.returnTo;
   record.returnTo = null;
   engine.save();
-  if (back?.tsid) await engine.enter(back.tsid, { spawnX: back.x, spawnY: back.y, quiet: true, bypassFeatureGates: true });
+  if (back?.tsid && onArena && !dead) await engine.enter(back.tsid, { spawnX: back.x, spawnY: back.y, quiet: true, bypassFeatureGates: true });
   if (outcome === 'won') engine.toast(HOG_MP_TEXT.done, 3600);
   engine.setData?.('hogMpOutcome', outcome);
   publish(engine);
@@ -594,8 +596,9 @@ export const hogHaulMpFeature = {
       // Taken off the haul's street (a croak, a teleport): out of the game (instance.js player_exited_location 343-366).
       client?.send('race_leave', { match: mp.match });
       finish(engine);
+      record.returnTo = null;
     }
-    if (!mp && !pending && record.returnTo && street.tsid === record.returnTo.tsid) record.returnTo = null;
+    if (!mp && !pending && record.returnTo) record.returnTo = null;
     publish(engine);
   },
 

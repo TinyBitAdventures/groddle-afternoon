@@ -38,10 +38,18 @@ export const isWideHall = (ev) => ev?.venue === 'party_hall' && ev.decor?.size =
 
 /** The room an event with walls of ours is in: { bounds, floorY, arrive, halfW } (halfW: how far from the middle a piece may stand). */
 export function eventRoom(ev) {
-  if (ev?.venue === 'staff_room') return { bounds: EVENT_STAFF_BOUNDS, floorY: INTERROGATION_FLOOR_Y, arrive: EVENT_STAFF_ARRIVE, halfW: 480 };
+  if (ev?.venue === 'staff_room') return { bounds: EVENT_STAFF_BOUNDS, floorY: INTERROGATION_FLOOR_Y, arrive: EVENT_STAFF_ARRIVE, halfW: 480, innerHalfW: 504 };
   return isWideHall(ev)
-    ? { bounds: EVENT_HALL_WIDE_BOUNDS, floorY: EVENT_HALL_FLOOR_Y, arrive: EVENT_HALL_WIDE_ARRIVE, halfW: 1270 }
-    : { bounds: EVENT_HALL_BOUNDS, floorY: EVENT_HALL_FLOOR_Y, arrive: EVENT_HALL_ARRIVE, halfW: 820 };
+    ? { bounds: EVENT_HALL_WIDE_BOUNDS, floorY: EVENT_HALL_FLOOR_Y, arrive: EVENT_HALL_WIDE_ARRIVE, halfW: 1270, innerHalfW: 1294 }
+    : { bounds: EVENT_HALL_BOUNDS, floorY: EVENT_HALL_FLOOR_Y, arrive: EVENT_HALL_ARRIVE, halfW: 820, innerHalfW: 844 };
+}
+
+/** #2332: furthest center x a piece may sit without clipping past the room's inner walls. */
+export function decorXLimit(ev, pieceDef = null) {
+  const room = eventRoom(ev);
+  const w = Number(pieceDef?.w) || 0;
+  if (w > 0) return Math.max(0, Math.min(room.halfW, room.innerHalfW - Math.ceil(w / 2)));
+  return room.halfW;
 }
 
 export const EVENT_LENGTH_OPTIONS = Object.freeze([10, 30, 60, 120]);
@@ -256,14 +264,14 @@ export const EVENT_PIECES = Object.freeze({
   wall_spotlight: Object.freeze({ id: 'wall_spotlight', slot: 'wall', label: 'Wall Spotlight', desc: 'Focused wall spotlight.', art: 'assets/sprites/furniture/upgrades/furniture_walllamp/542@3x.webp', w: 86, h: 86 }),
   vanity_lights: Object.freeze({ id: 'vanity_lights', slot: 'wall', label: 'Vanity Lights', desc: 'Backstage bulb lights.', art: 'assets/sprites/furniture/upgrades/furniture_walllamp/600@3x.webp', w: 150, h: 54 }),
 
-  // Tables
-  long_table: Object.freeze({ id: 'long_table', slot: 'table', label: 'Long Banquet Table', desc: 'A sturdy wooden banquet table.', art: 'assets/decos/groddle/k04_table_03.webp', w: 290, h: 124 }),
-  mosaic_table: Object.freeze({ id: 'mosaic_table', slot: 'table', label: 'Mosaic Cafe Table', desc: 'Round mosaic cafe table.', art: 'assets/sprites/furniture/upgrades/furniture_table/62@3x.webp', w: 150, h: 110 }),
-  white_tablecloth: Object.freeze({ id: 'white_tablecloth', slot: 'table', label: 'White Tablecloth Table', desc: 'Dressed banquet table.', art: 'assets/sprites/furniture/upgrades/furniture_table/63@3x.webp', w: 175, h: 112 }),
-  hamburger_table: Object.freeze({ id: 'hamburger_table', slot: 'table', label: 'Hearty Hamburger Table', desc: 'Whimsical diner table.', art: 'assets/sprites/furniture/upgrades/furniture_table/534@3x.webp', w: 165, h: 108 }),
-  show_stage: Object.freeze({ id: 'show_stage', slot: 'table', label: 'Show Stage', desc: 'Center stage counter.', art: 'assets/sprites/furniture/upgrades/furniture_counter/591@3x.webp', w: 230, h: 132 }),
-  snocone_counter: Object.freeze({ id: 'snocone_counter', slot: 'table', label: 'Sno Cone Counter', desc: 'Refreshments counter.', art: 'assets/sprites/furniture/upgrades/furniture_counter/579@3x.webp', w: 210, h: 130 }),
-  snobunny_table: Object.freeze({ id: 'snobunny_table', slot: 'table', label: 'SnoBunny Coffee Table', desc: 'Low lounge coffee table.', art: 'assets/sprites/furniture/upgrades/furniture_coffeetable/698@3x.webp', w: 148, h: 72 }),
+  // Tables (#2337: furClass/furId/platScale or plats let players stand on Party Hall tables just like house tables)
+  long_table: Object.freeze({ id: 'long_table', slot: 'table', label: 'Long Banquet Table', desc: 'A sturdy wooden banquet table.', art: 'assets/decos/groddle/k04_table_03.webp', w: 290, h: 124, plats: Object.freeze([Object.freeze([-138, -86, 138, -86, -1])]), platScale: 1 }),
+  mosaic_table: Object.freeze({ id: 'mosaic_table', slot: 'table', label: 'Mosaic Cafe Table', desc: 'Round mosaic cafe table.', art: 'assets/sprites/furniture/upgrades/furniture_table/62@3x.webp', w: 150, h: 110, furClass: 'furniture_table', furId: '62', platScale: 150 / 181 }),
+  white_tablecloth: Object.freeze({ id: 'white_tablecloth', slot: 'table', label: 'White Tablecloth Table', desc: 'Dressed banquet table.', art: 'assets/sprites/furniture/upgrades/furniture_table/63@3x.webp', w: 175, h: 112, furClass: 'furniture_table', furId: '63', platScale: 175 / 229 }),
+  hamburger_table: Object.freeze({ id: 'hamburger_table', slot: 'table', label: 'Hearty Hamburger Table', desc: 'Whimsical diner table.', art: 'assets/sprites/furniture/upgrades/furniture_table/534@3x.webp', w: 165, h: 108, furClass: 'furniture_table', furId: '534', platScale: 165 / 174 }),
+  show_stage: Object.freeze({ id: 'show_stage', slot: 'table', label: 'Show Stage', desc: 'Center stage counter.', art: 'assets/sprites/furniture/upgrades/furniture_counter/591@3x.webp', w: 230, h: 132, furClass: 'furniture_counter', furId: '591', platScale: 230 / 235 }),
+  snocone_counter: Object.freeze({ id: 'snocone_counter', slot: 'table', label: 'Sno Cone Counter', desc: 'Refreshments counter.', art: 'assets/sprites/furniture/upgrades/furniture_counter/579@3x.webp', w: 210, h: 130, furClass: 'furniture_counter', furId: '579', platScale: 210 / 281 }),
+  snobunny_table: Object.freeze({ id: 'snobunny_table', slot: 'table', label: 'SnoBunny Coffee Table', desc: 'Low lounge coffee table.', art: 'assets/sprites/furniture/upgrades/furniture_coffeetable/698@3x.webp', w: 148, h: 72, furClass: 'furniture_coffeetable', furId: '698', platScale: 72 / 78 }),
 
   // Table tops
   chocolate_cake: Object.freeze({
@@ -783,8 +791,9 @@ export function normalizeEventDecor(raw, styleId = 'birthday') {
     const n = perSlot[slot] || 0;
     if (n >= slotDef.max) continue;
     perSlot[slot] = n + 1;
-    const x = Math.max(-halfW, Math.min(halfW, Math.round(Number(row.x) || 0)));
-    pieces.push({ slot, piece: pieceDef.id, x });
+    const limit = decorXLimit({ venue: venue.id, decor: { size } }, pieceDef);
+    const x = Math.max(-limit, Math.min(limit, Math.round(Number(row.x) || 0)));
+    pieces.push(row.flip === true && !pieceDef.isSign ? { slot, piece: pieceDef.id, x, flip: true } : { slot, piece: pieceDef.id, x });
   }
   let swatches = null;
   if (venue.swatches) {

@@ -449,6 +449,7 @@ const PLUS_SPECIES = [
   ['mortar_barnacle', 'Mortar Barnacle', 'Mortar Barnacles'],
   ['peat', 'Peat Bog', 'Peat Bogs'],
   ['dirt_pile', 'Dirt Pile', 'Dirt Piles'],
+  ['dust_trap', 'Dust Trap', 'Dust Traps'],
   ['ice_knob', 'Ice Nubbin', 'Ice Nubbins'],
   ['npc_salmon', 'Salmon', 'Salmen'],
 ];

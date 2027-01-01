@@ -21093,6 +21093,16 @@ const engine = {
   async enter(tsid, opts = {}) {
     const say = (line) => toast(line, 4000);
     const warn = (err) => console.warn('engine.enter', tsid, err);
+    // #2336/#2338: never let a home/party/minigame exit pull a dead player out of Naraka, even with bypassFeatureGates.
+    const hellRedir = features.query('hellRedirect', tsid, engine);
+    if (hellRedir?.tsid && hellRedir.tsid !== tsid) {
+      return engine.enter(resolveIndexTsid(hellRedir.tsid) || hellRedir.tsid, {
+        ...opts,
+        spawnX: hellRedir.spawnX,
+        spawnY: hellRedir.spawnY,
+        bypassFeatureGates: true,
+      });
+    }
     if (isHomePlaceTsid(tsid)) {
       // tutleak: a feature's way into a home room asks the tutorial too.
       const held = tutorialHoldFor(tsid);
@@ -35090,6 +35100,16 @@ async function enterStreet(tsid, opts = {}) {
   // tutleak: every street load asks the tutorial first, a gate bypass too (bypassFeatureGates skips
   // the features' redirects, never this).
   stopHeldTrip(tsid);
+  // #2336/#2338: dead players stay in Naraka even when a minigame or room exit sets bypassFeatureGates.
+  const hellRedir = features.query('hellRedirect', tsid, engine);
+  if (hellRedir?.tsid && hellRedir.tsid !== tsid) {
+    return enterStreet(resolveIndexTsid(hellRedir.tsid) || hellRedir.tsid, {
+      ...opts,
+      spawnX: hellRedir.spawnX,
+      spawnY: hellRedir.spawnY,
+      bypassFeatureGates: true,
+    });
+  }
   // Ticket 67: your home is no street file (it resolved to the arrival street, a stay still set).
   if (isHomePlaceTsid(tsid) && homeState.owned) return arriveInHome(tsid, { ...opts, useTransition: false });
   const firstVisit = !persistentWorldState.streets?.[tsid];

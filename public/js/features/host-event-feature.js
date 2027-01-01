@@ -56,6 +56,7 @@ import {
   eventRefreshmentScope,
   eventShareUrl,
   formatEventCountdown,
+  decorXLimit,
   eventHallStreet,
   eventRoom,
   isHostEventStreetTsid,
@@ -878,9 +879,9 @@ function openStylePicker(engine, state, onBack) {
 
 const sameRadio = (a, b) => Boolean(a && b) && a.on === b.on && a.pick === b.pick && a.at === b.at && a.locked === b.locked && a.lockedBy === b.lockedBy;
 
-function clampDecorX(x, ev) {
-  const { halfW } = eventRoom(ev);
-  return Math.max(-halfW, Math.min(halfW, Math.round(Number(x) || 0)));
+function clampDecorX(x, ev, pieceDef = null) {
+  const limit = decorXLimit(ev, pieceDef);
+  return Math.max(-limit, Math.min(limit, Math.round(Number(x) || 0)));
 }
 
 const LIVE_EVENT_PHASES = new Set(['prep', 'queued', 'gathering', 'running']);
@@ -1121,14 +1122,19 @@ function clearDecorPlatforms(engine) {
   }
 }
 
-function stagePlatformsFor(pos, idx) {
-  const rows = FURNITURE_PLATS.furniture_counter?.upgrades?.['591']
-    || [[-88, -64, -49, -59, -1], [-49, -59, 50, -60, -1], [50, -60, 85, -65, -1]];
+function decorPlatformsFor(def, row, pos, idx) {
+  if (!def || def.slot !== 'table') return [];
+  const rows = def.plats
+    || (def.furClass && def.furId && FURNITURE_PLATS[def.furClass]?.upgrades?.[def.furId])
+    || (def.id === 'show_stage' ? [[-88, -64, -49, -59, -1], [-49, -59, 50, -60, -1], [50, -60, 85, -65, -1]] : null);
+  if (!Array.isArray(rows) || !rows.length) return [];
+  const scale = Number(def.platScale) || SHOW_STAGE_SCALE;
+  const dir = row?.flip && !def.isSign ? -1 : 1;
   return rows.map(([ax1, ay1, ax2, ay2, itemPerm = -1], i) => {
-    let x1 = Math.round(pos.x + ax1 * SHOW_STAGE_SCALE);
-    let y1 = Math.round(pos.y + ay1 * SHOW_STAGE_SCALE);
-    let x2 = Math.round(pos.x + ax2 * SHOW_STAGE_SCALE);
-    let y2 = Math.round(pos.y + ay2 * SHOW_STAGE_SCALE);
+    let x1 = Math.round(pos.x + ax1 * scale * dir);
+    let y1 = Math.round(pos.y + ay1 * scale);
+    let x2 = Math.round(pos.x + ax2 * scale * dir);
+    let y2 = Math.round(pos.y + ay2 * scale);
     if (x1 > x2) [x1, y1, x2, y2] = [x2, y2, x1, y1];
     const ip = itemPerm === -1 ? -1 : 0;
     return {
@@ -1299,17 +1305,18 @@ function makeRoomHitbox(engine, PIXI, { classId, label, subtitle, x, y, w, h, st
   }) || null;
 }
 
-function fitEventSprite(sp, tex, maxW, maxH) {
+function fitEventSprite(sp, tex, maxW, maxH, flip = false) {
   const apply = () => {
     if (sp.destroyed || !sp.scale) return;
     const nw = tex.width || 0;
     const nh = tex.height || 0;
     if (nw > 2 && nh > 2) {
       const s = Math.min(maxW / nw, maxH / nh);
-      sp.scale.set(s, s);
+      sp.scale.set(flip ? -s : s, s);
     } else {
       sp.width = maxW;
       sp.height = maxH;
+      if (flip && sp.scale.x > 0) sp.scale.x = -sp.scale.x;
     }
   };
   apply();
@@ -1398,7 +1405,10 @@ function bindDecorDrag(engine) {
   if (decorDrag || typeof document === 'undefined') return;
   const root = document.getElementById('game-root') || document.body;
   if (!root?.addEventListener || typeof window === 'undefined') return;
-  const at = (dx) => clampDecorX((draggedRow()?.x || 0) + dx, activeEv);
+  const at = (dx) => {
+    const row = draggedRow();
+    return clampDecorX((row?.x || 0) + dx, activeEv, row ? EVENT_PIECES[row.piece] : null);
+  };
   decorDrag = bindEventDrag(root, {
     active: () => mayDrag(engine) && (!dragged || Boolean(draggedRow())),
     boxes: () => slotOverlays,
@@ -1513,7 +1523,7 @@ function drawRoomDecor(engine, { keepPopovers = false } = {}) {
       const tex = textureFromUrl(def.art);
       const sp = new PIXI.Sprite(tex);
       sp.anchor.set(0.5, pos.anchorY);
-      fitEventSprite(sp, tex, def.w, def.h);
+      fitEventSprite(sp, tex, def.w, def.h, Boolean(row.flip && !def.isSign));
       holder.addChild(sp);
       if (def.id === 'disco_ball') {
         // Its own turning pictures (the homes feature's tick plays every loop; the still under reduced motion and lite graphics).
@@ -1540,9 +1550,8 @@ function drawRoomDecor(engine, { keepPopovers = false } = {}) {
     roomLayer.addChild(holder);
     decorSprites.push({ holder, def, row, idx, baseX: pos.x });
 
-    if (row.piece === 'show_stage') {
-      decorPlats.push(...stagePlatformsFor(pos, idx));
-    }
+    const plats = decorPlatformsFor(def, row, pos, idx);
+    if (plats.length) decorPlats.push(...plats);
 
     if (!showHandles && (def.isGame === 'race' || def.isGame === 'crowns')) {
       const gt = makeRoomHitbox(engine, PIXI, {
@@ -1747,7 +1756,9 @@ function openSwapCard(engine, idx) {
         const cur = activeEv?.decor?.pieces?.[idx];
         if (!cur) return;
         pushUndo();
-        activeEv.decor.pieces[idx] = { ...cur, piece: c.id };
+        const nextRow = { ...cur, piece: c.id, x: clampDecorX(cur.x, activeEv, c) };
+        if (c.isSign) delete nextRow.flip;
+        activeEv.decor.pieces[idx] = nextRow;
         commitDecor(engine, { keepPopovers: true });
         openSwapCard(engine, idx);
       },
@@ -1767,7 +1778,7 @@ function openSwapCard(engine, idx) {
             const cur = activeEv?.decor?.pieces?.[idx];
             if (!cur) return;
             pushUndo();
-            cur.x = clampDecorX(cur.x - 40, activeEv);
+            cur.x = clampDecorX(cur.x - 40, activeEv, EVENT_PIECES[cur.piece]);
             commitDecor(engine, { keepPopovers: true });
           },
         }),
@@ -1781,10 +1792,26 @@ function openSwapCard(engine, idx) {
             const cur = activeEv?.decor?.pieces?.[idx];
             if (!cur) return;
             pushUndo();
-            cur.x = clampDecorX(cur.x + 40, activeEv);
+            cur.x = clampDecorX(cur.x + 40, activeEv, EVENT_PIECES[cur.piece]);
             commitDecor(engine, { keepPopovers: true });
           },
         }),
+        ...(!curDef?.isSign ? [el('button', {
+          type: 'button',
+          class: 'hev-btn',
+          'data-hev-flip': '1',
+          style: 'padding:5px 10px',
+          text: row.flip ? 'Flip ↔ (flipped)' : 'Flip ↔',
+          onclick: () => {
+            const cur = activeEv?.decor?.pieces?.[idx];
+            if (!cur) return;
+            pushUndo();
+            if (cur.flip) delete cur.flip;
+            else cur.flip = true;
+            commitDecor(engine, { keepPopovers: true });
+            openSwapCard(engine, idx);
+          },
+        })] : []),
       ]),
       el('button', {
         type: 'button',
@@ -1905,11 +1932,14 @@ function renderTray(engine) {
             pushUndo();
             const existing = list.map((r, i) => (r.slot === slotId ? i : -1)).filter((i) => i >= 0);
             if (slotDef.max === 1 && existing.length >= 1) {
-              list[existing[0]] = { ...list[existing[0]], piece: p.id };
+              const cur = list[existing[0]];
+              const nextRow = { ...cur, piece: p.id, x: clampDecorX(cur.x, activeEv, p) };
+              if (p.isSign) delete nextRow.flip;
+              list[existing[0]] = nextRow;
               selectedIdx = existing[0];
             } else if (existing.length < slotDef.max && list.length < EVENT_MAX_DECOR) {
               const offset = ((existing.length % 2 === 0 ? 1 : -1) * Math.ceil(existing.length / 2)) * 140;
-              list.push({ slot: slotId, piece: p.id, x: offset });
+              list.push({ slot: slotId, piece: p.id, x: clampDecorX(offset, activeEv, p) });
               selectedIdx = list.length - 1;
             } else {
               engine.toast?.(`Maximum ${slotDef.max} ${slotDef.label.toLowerCase()} reached. Click one in the room to swap or remove it.`, 3000);
