@@ -36,7 +36,7 @@
  */
 
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=c1e7c6b1';
-import { loadWildlifeCatalog, wildlifeCatalog } from '../wildlife.js?v=4efbaf70';
+import { loadWildlifeCatalog, wildlifeCatalog } from '../wildlife.js?v=6be622bf';
 import { VENDOR_PROFILES } from '../vendor.js?v=bbd0153d';
 import { addItem, countItem, removeItem } from '../inventory.js?v=f2b875a0';
 import { parseQuestConversation, questUnlockNotices } from '../quests.js?v=059b8f90';
@@ -65,7 +65,7 @@ import {
   vendorStrip,
 } from '../vendor-npcs.js?v=90b0c123';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
-import { chickenSeed, walkerSpan } from '../street-creatures.js?v=94d013eb';
+import { chickenSeed, walkerSpan } from '../street-creatures.js?v=926475b5';
 import { measuredGardenVendor } from '../garden-beds.js?v=04d74264';
 import { followFloorY, landingY } from '../walk-surface.js?v=b3938bb1';
 import { GAME_EPOCH_MS } from '../game-day.js?v=fbd5cf0d';
@@ -81,7 +81,7 @@ import {
   vendorHeld,
   vendorPlan,
   vendorWalkAt,
-} from '../vendor-walk.js?v=404e1b2e';
+} from '../vendor-walk.js?v=75d34d73';
 import { APRIL_TALK, aprilFirstOn, aprilRole, createAprilTalk, stepAprilTalk } from '../april-first.js?v=8f703a85';
 
 export const VENDOR_NPCS_FEATURE_ID = 'vendor-npcs';

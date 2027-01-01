@@ -14,8 +14,8 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { extname, join, normalize } from 'node:path';
 import { GAME_DIR } from '../repos.mjs';
 import { openBrowser } from '../qa/browser.mjs';
-import { validateZone, placementRequests, hash16 } from '../../public/js/builder/validate.js?v=8f964c2f';
-import { planStreetPlacements, populationForStreet, streetReservedSpots } from '../../public/js/street-ecology.js?v=9729efcc';
+import { validateZone, placementRequests, hash16 } from '../../public/js/builder/validate.js?v=4bc0d62c';
+import { planStreetPlacements, populationForStreet, streetReservedSpots } from '../../public/js/street-ecology.js?v=70b96171';
 import { platformsScreen, streetWidth } from '../../public/js/street-model.js?v=f049b36b';
 import { plannedSpots } from '../../public/js/builder/editor-zone.js?v=f2452076';
 

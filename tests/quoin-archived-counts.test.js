@@ -29,7 +29,7 @@ import {
   quoinSlotCount,
   setStreetEcologyCatalog,
   streetReservedSpots,
-} from '../public/js/street-ecology.js?v=9729efcc';
+} from '../public/js/street-ecology.js?v=70b96171';
 import { QUOIN_SPOTS } from '../public/js/quoin-spots-data.js?v=f23a39a6';
 import { placementRequests, streetQuoinLayout } from '../tools/build-realtime-quoins.mjs';
 

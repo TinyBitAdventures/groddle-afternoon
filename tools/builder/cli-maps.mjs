@@ -245,7 +245,7 @@ export async function runMaps(cmd, ctx) {
       }
       if (!report) {
         where = 'local';
-        const [{ validateZone }, { loadValidatorContext }] = await Promise.all([import('../../public/js/builder/validate.js?v=8f964c2f'), import('./validator-context.mjs')]);
+        const [{ validateZone }, { loadValidatorContext }] = await Promise.all([import('../../public/js/builder/validate.js?v=4bc0d62c'), import('./validator-context.mjs')]);
         const { zone, rev } = await ctx.target().zone();
         let extra;
         if (context) {

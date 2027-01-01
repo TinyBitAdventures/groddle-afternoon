@@ -23,7 +23,7 @@ import { join } from 'node:path';
 
 import { applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=59ab0eb2';
 import { streetHeight, streetWidth } from '../public/js/street-model.js?v=f049b36b';
-import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=9729efcc';
+import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=70b96171';
 import { JUMP_SPEED, NORMAL_BUFF, WALK_MAX, avatarFall } from '../public/js/avatar-step.js?v=69c3b8bb';
 import { QUOIN_TOUCH, QUOIN_TYPES, measuredStreetQuoins } from '../public/js/quoins.js?v=73c94511';
 import { QUOIN_SPOTS } from '../public/js/quoin-spots-data.js?v=f23a39a6';

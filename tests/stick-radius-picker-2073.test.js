@@ -10,8 +10,8 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { STICK_DISTANCE, STICK_RADIUS_CHOICES } from '../public/js/animal-husbandry.js?v=09db64ee';
-import { STICK_RADIUS_TEXT, pickStickRadius, stickRadiusAskText, stickRadiusChoices, stickRadiusSubtitle } from '../public/js/stick-radius.js?v=e1f64d35';
+import { STICK_DISTANCE, STICK_RADIUS_CHOICES } from '../public/js/animal-husbandry.js?v=fc7b7017';
+import { STICK_RADIUS_TEXT, pickStickRadius, stickRadiusAskText, stickRadiusChoices, stickRadiusSubtitle } from '../public/js/stick-radius.js?v=16af780d';
 
 const GSJS = join(import.meta.dirname, '../../glitch-GameServerJS/items');
 const FEATURE = readFileSync(join(import.meta.dirname, '../public/js/features/animal-husbandry-feature.js'), 'utf8');

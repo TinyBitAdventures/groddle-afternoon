@@ -22,8 +22,8 @@ import {
   UNDER_CANOPY_HEIGHTS,
   UNDER_CANOPY_WIDTHS,
   slopeRuled,
-} from '../public/js/street-ecology.js?v=9729efcc';
-import { groundAt } from '../public/js/street-arrival.js?v=72f4d431';
+} from '../public/js/street-ecology.js?v=70b96171';
+import { groundAt } from '../public/js/street-arrival.js?v=0935e752';
 import { CROWN_KINDS, crownOverlaps, crownOverlapsInPlan, streetPlans } from '../tools/canopy-placements.mjs';
 
 const MOSSYSTEP = 'GCR15ST40FM1M1I';

@@ -62,7 +62,7 @@ import { requireServer, requireSite, serverPath, sitePath } from './repos.mjs';
 
 import { STREET_INDEX, applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=59ab0eb2';
 import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=f049b36b';
-import { ecologyForStreet, planStreetPlacements, populationForStreet, setStreetEcologyCatalog, streetReservedSpots } from '../public/js/street-ecology.js?v=9729efcc';
+import { ecologyForStreet, planStreetPlacements, populationForStreet, setStreetEcologyCatalog, streetReservedSpots } from '../public/js/street-ecology.js?v=70b96171';
 import {
   CAN_PLANT_MAPPINGS,
   DEAD_TRANT_CLASSES,
@@ -80,7 +80,7 @@ import {
 import { ARBOROLOGY_HARVEST, TRANT_META } from '../public/js/trants.js?v=b9577da7';
 import { TRANT_CARE_PACKAGES } from '../public/js/trant-care.js?v=ec1bff1f';
 import { WOOD_TREE_HARVEST } from '../public/js/woodcutting.js?v=a7a80c02';
-import { soilCountsForStreet, soilSpawnPlan } from '../public/js/features/patches-feature.js?v=ff2c58ef';
+import { soilCountsForStreet, soilSpawnPlan } from '../public/js/features/patches-feature.js?v=13d546f4';
 import { isZoneTsid } from '../public/js/zone-streets.js?v=b40010d5';
 import { creatureRequests, setCreatureEcology } from './build-realtime-objects.mjs';
 

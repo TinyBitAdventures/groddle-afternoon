@@ -5706,7 +5706,7 @@
       "encyclopedia/facts/recipe.rows.json": "843461d2",
       "encyclopedia/facts/recipes.json": "7b70eb46",
       "encyclopedia/facts/skills.json": "1a104cce",
-      "encyclopedia/facts/sounds.json": "ec8342de",
+      "encyclopedia/facts/sounds.json": "da24fab7",
       "encyclopedia/facts/sounds.rows.json": "cec7497a",
       "encyclopedia/facts/stores.json": "543e186c",
       "encyclopedia/facts/streets.json": "49677d9a",

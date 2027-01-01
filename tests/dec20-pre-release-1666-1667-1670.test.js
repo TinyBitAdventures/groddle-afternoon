@@ -13,7 +13,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { defaultArrival, groundAt } from '../public/js/street-arrival.js?v=72f4d431';
+import { defaultArrival, groundAt } from '../public/js/street-arrival.js?v=0935e752';
 import { applyStreetIndex, loadStreetDataFromFs } from '../public/js/street-loader.js?v=59ab0eb2';
 import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=f049b36b';
 

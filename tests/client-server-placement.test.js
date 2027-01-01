@@ -22,13 +22,13 @@ import { join } from 'node:path';
 
 import { STREET_INDEX, applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=59ab0eb2';
 import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=f049b36b';
-import { ecologyForStreet, estimatedAnimalRequests, gardenPlacementRequest, planStreetPlacements, populationForStreet, rockPlacementRequest, rockSpawnPlan, setStreetEcologyCatalog, shrinePlacementRequest, streetGardenBoxBeds, streetReservedSpots, treePlacementRequest } from '../public/js/street-ecology.js?v=9729efcc';
-import { resourceSpawnPlan } from '../public/js/features/resource-nodes-feature.js?v=c9c16709';
-import { FEATURES } from '../public/js/features/index.js?v=9d0211b1';
+import { ecologyForStreet, estimatedAnimalRequests, gardenPlacementRequest, planStreetPlacements, populationForStreet, rockPlacementRequest, rockSpawnPlan, setStreetEcologyCatalog, shrinePlacementRequest, streetGardenBoxBeds, streetReservedSpots, treePlacementRequest } from '../public/js/street-ecology.js?v=70b96171';
+import { resourceSpawnPlan } from '../public/js/features/resource-nodes-feature.js?v=7bb1d79b';
+import { FEATURES } from '../public/js/features/index.js?v=97e88309';
 import { streetGardenBeds } from '../public/js/garden.js?v=e14b05cc';
 import { partySpaceForStreet } from '../public/js/party-spaces.js?v=d3bbc51d';
-import { setWildlifeCatalog } from '../public/js/wildlife.js?v=4efbaf70';
-import { arrivalsFor, defaultArrival } from '../public/js/street-arrival.js?v=72f4d431';
+import { setWildlifeCatalog } from '../public/js/wildlife.js?v=6be622bf';
+import { arrivalsFor, defaultArrival } from '../public/js/street-arrival.js?v=0935e752';
 import { streetQuoinLayout } from '../tools/build-realtime-quoins.mjs';
 import { sharedObjectsStreet } from '../tools/build-realtime-objects.mjs';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';

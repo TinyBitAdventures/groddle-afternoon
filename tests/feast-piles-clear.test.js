@@ -14,7 +14,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { applyStreetIndex, setZoneStreetsShown } from '../public/js/street-loader.js?v=59ab0eb2';
 import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=f049b36b';
-import { PLACEMENT_FOOTPRINTS, ecologyForStreet, planStreetPlacements, populationForStreet, setStreetEcologyCatalog, streetReservedSpots } from '../public/js/street-ecology.js?v=9729efcc';
+import { PLACEMENT_FOOTPRINTS, ecologyForStreet, planStreetPlacements, populationForStreet, setStreetEcologyCatalog, streetReservedSpots } from '../public/js/street-ecology.js?v=70b96171';
 import { placementRequests } from '../tools/build-realtime-objects.mjs';
 import { FEAST_SPOTS, PILE_HALF, PILE_MARGIN } from '../public/js/feast-day.js?v=4afff4d1';
 import { TABLE_AT, TABLE_STREET } from '../public/js/pot-luck-feast.js?v=971888be';

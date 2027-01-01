@@ -49,7 +49,7 @@ const read = (p) => readFileSync(join(root, p), 'utf8');
 const scenes = await import('../public/js/puzzle-scenes.js?v=306892eb');
 const { BEAM_ME_DOWN, beamAt, beamQuoins } = scenes;
 const { puzzleScenesFeature } = await import('../public/js/features/puzzle-scenes-feature.js?v=13f6089f');
-const { getVerbsFor } = await import('../public/content.js?v=6182c662');
+const { getVerbsFor } = await import('../public/content.js?v=128d9c49');
 const { GLITCH_ONE_CLICK_DOORS, oneClickChoice } = await import('../public/js/world-context-menu.js?v=d1719b0d');
 
 function makeEngine() {

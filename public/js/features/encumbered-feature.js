@@ -27,7 +27,7 @@ import { ROCK_PLACE, stackMaxOf } from '../pack-slots.js?v=faee49b7';
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
 import { createContextMenu } from '../ui/context-menu.js?v=774eaf44';
 import { hellFeature } from './hell-feature.js?v=6ff6414d';
-import { inGameLocation } from './item-verbs-feature.js?v=03674148';
+import { inGameLocation } from './item-verbs-feature.js?v=cde2751d';
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';
 
 const LOOK_MS = 250;

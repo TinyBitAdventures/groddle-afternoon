@@ -77,7 +77,7 @@ import {
   teleportCounters,
   teleportKindOf,
   trailingX,
-} from '../follow-mp.js?v=e25ed4bd';
+} from '../follow-mp.js?v=b477ae01';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { sharedStreet } from '../shared-street.js?v=db8ffbbe';
 import { isHallClubOrLibStreet, readAnyHomeStreet } from '../neighbours-mp.js?v=666848e3';

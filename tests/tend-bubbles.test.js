@@ -30,8 +30,8 @@ import {
   tendTouchBox,
   TEND_TOUCH,
 } from '../public/js/tend-status.js?v=7d5653b7';
-import { getVerbsFor } from '../public/content.js?v=6182c662';
-import { applyPigState, applyTreeState } from '../public/js/street-objects.js?v=7bf9cb2a';
+import { getVerbsFor } from '../public/content.js?v=128d9c49';
+import { applyPigState, applyTreeState } from '../public/js/street-objects.js?v=22111427';
 import { PIGGY_LINES } from '../public/js/animal-mood.js?v=c8cc8797';
 
 const here = dirname(fileURLToPath(import.meta.url));

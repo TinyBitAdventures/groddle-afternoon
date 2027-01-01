@@ -10,8 +10,8 @@ import { readFileSync } from 'node:fs';
 import { ERRAND_MAX, ERRAND_TEXT, cleanErrand, errandOf, normalizeGoal, withErrand } from '../public/js/map-errand.js?v=8262edbc';
 import { addRouteStop, createRouteState, enterStreet, normalizeRouteState, planRoute } from '../public/js/map-routes.js?v=e17118ab';
 import { mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=904b6dbb';
-import { vendorFinderFeature } from '../public/js/features/vendor-finder-feature.js?v=05cbb415';
-import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=9729efcc';
+import { vendorFinderFeature } from '../public/js/features/vendor-finder-feature.js?v=28c7111f';
+import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=70b96171';
 import { applyStreetIndex } from '../public/js/street-loader.js?v=59ab0eb2';
 
 const PUB = new URL('../public/', import.meta.url);

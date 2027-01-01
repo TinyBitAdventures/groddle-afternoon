@@ -22,7 +22,7 @@ import { assertStreetGeometry, barriersScreen, platformsScreen } from '../public
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=68e6d462';
 import { checkDoorEntry, doorAt, doorDestination } from '../public/js/doors.js?v=c68aff30';
 import { exemptForEveryone } from '../public/js/open-roads.js?v=47e24943';
-import { populationForStreet } from '../public/js/street-ecology.js?v=9729efcc';
+import { populationForStreet } from '../public/js/street-ecology.js?v=70b96171';
 import { isNonCountingStreet } from '../public/js/exploration.js?v=9d8dfabe';
 import { DECO_SEAT_FACES, decoSeatLabel, streetDecoSeats } from '../public/js/deco-seats.js?v=d0717f8a';
 import { hasSeat, seatFor, seatVerbs } from '../public/js/sit-lie.js?v=bcc41322';

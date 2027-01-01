@@ -25,7 +25,7 @@
 
 import { COMPANION_FOLLOW_TRAIL_DISTANCE, STALKER_ACHIEVEMENT_ID, companionFollowVelocity } from './local-companions.js?v=188f756c';
 import { GRAVITY, JUMP_SPEED } from './avatar-step.js?v=69c3b8bb';
-import { groundAt } from './street-arrival.js?v=72f4d431';
+import { groundAt } from './street-arrival.js?v=0935e752';
 import { isStandable } from './street-model.js?v=f049b36b';
 import { walkSurfaceY } from './walk-surface.js?v=b3938bb1';
 

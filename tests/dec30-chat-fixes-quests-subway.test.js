@@ -21,7 +21,7 @@ import {
   routeQuestEvent,
   turnInQuest,
 } from '../public/js/quest-offers.js?v=438a1411';
-import { questOffersFeature } from '../public/js/features/quest-offers-feature.js?v=d81740a5';
+import { questOffersFeature } from '../public/js/features/quest-offers-feature.js?v=908ad70c';
 import { SUBWAY_LINE } from '../public/js/subway-line.js?v=d74b3ee0';
 import {
   listHubsFromIndex,

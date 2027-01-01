@@ -22,7 +22,7 @@ import { join } from 'node:path';
 import { DOON_LAYOUT, DOON_TEMPLATE_TSID, DOON_WAY_HALL, HALL_STREET_JOBS, hallStreetEcology, hallStreetJob } from '../public/js/group-hall-street.js?v=e3313d1f';
 import { LOT_CLASS, LOT_PLACEMENT, OWNED_TEXT, hallStreetOpen, setHallFeatures } from '../public/js/group-hall-lot.js?v=12bd1d08';
 import { HALL_TEXT } from '../public/js/street-jobs-mp.js?v=3a233956';
-import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=3cb5eb1b';
+import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=c2a05146';
 import { groupHallStreetFeature as F, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=9443b22e';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=68e6d462';
 import { ladderTopDeck } from '../public/js/street-model.js?v=f049b36b';
