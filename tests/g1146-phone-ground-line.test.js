@@ -157,8 +157,8 @@ describe('G1229 (#654): the feet stand over the phone\'s controls, not only the 
     assert.equal(phoneCameraAnchor({ viewH: 600, packCoverCss: 64, scale: 1 }), phoneCameraAnchor({ viewH: 600, packCoverCss: 64, scale: 1, floorCoverCss: NaN }));
   });
   it('game.js: the region model\'s floor (phone-layout streetFloor) is the camera\'s safe area', () => {
-    assert.match(game, /phoneLayout\?\.streetFloor\?\.\(\)/);
+    assert.match(game, /phoneLayout\?\.streetFloor\?\.\(\{ push: cameraEndPush\(\) \}\)/);
     assert.match(game, /phoneFeetWorldHeight\(\{ worldHeight: ground, floorY: deepest/);
-    assert.match(game, /floorCoverCss: cameraFloorCoverCss \}\);/);
+    assert.match(game, /floorCoverCss: phoneFloorCover\(\) \}\);/);
   });
 });

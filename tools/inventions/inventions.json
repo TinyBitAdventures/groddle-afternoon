@@ -21563,6 +21563,59 @@
       "why": "With many players in one place the names were drawn over each other and none could be read. Party and buddies come first, then the nearest; the rest show when pointed at or tapped.",
       "ruling": "Austin 2027-01-01 (I1479)",
       "rows": []
+    },
+    {
+      "id": "gather-flight-gap",
+      "title": "Several gathered things fly to the pack side by side",
+      "kind": "visual",
+      "status": "kept",
+      "where": [
+        {
+          "file": "public/js/gather-flight.js",
+          "symbol": "FLIGHT_GAP"
+        }
+      ],
+      "why": "Glitch drew flights that left together on one spot, where one icon hid the next one's count.",
+      "ruling": "Austin 2027-01-01 (W574)",
+      "rows": [],
+      "noCompare": "Where a flight starts, not a picture: the icons are Glitch's own."
+    },
+    {
+      "id": "unlock-hints",
+      "title": "Camera Mode and Quoins today say which skill unlocks Snaps and Quoin Focus",
+      "kind": "UI",
+      "status": "kept",
+      "where": [
+        {
+          "file": "public/js/snaps.js"
+        },
+        {
+          "file": "public/js/ui/quoin-panel.js",
+          "symbol": "focusLocked"
+        }
+      ],
+      "why": "A player without the skill saw nothing to say the feature was there or how to get it (#2339).",
+      "ruling": "Austin 2027-01-01 (jan-1-evening-check)",
+      "rows": [
+        "#2339"
+      ]
+    },
+    {
+      "id": "desktop-site-tip",
+      "title": "A large note when a phone's browser is set to Desktop site",
+      "kind": "UI",
+      "status": "proposed",
+      "where": [
+        {
+          "file": "public/js/home-screen-tip.js",
+          "symbol": "DESKTOP_SITE_TIP_TEXT desktopSiteScale"
+        }
+      ],
+      "why": "The setting shrinks the whole game to two fifths of its size and a page cannot turn it off (#2347).",
+      "ruling": "",
+      "rows": [
+        "#2347"
+      ]
     }
   ]
 }

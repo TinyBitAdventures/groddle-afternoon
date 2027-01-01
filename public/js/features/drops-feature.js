@@ -49,6 +49,7 @@ import {
   rollPackageDrop,
   tableItemOdds,
 } from '../drop-tables.js?v=e2bd83de';
+import { flyOrFloat } from '../gather-flight.js?v=60cb22c8';
 
 export const DROPS_FEATURE_ID = 'drops';
 const BATCH_GAP_MS = 4000;
@@ -100,7 +101,7 @@ function ensureDropItem(classTsid) {
 }
 
 /** Pay a rolled drop to the player with the source lines and float text. */
-export function payDrop(engine, result, { source = '' } = {}) {
+export function payDrop(engine, result, { source = '', at = null, side = 0 } = {}) {
   if (isEmptyDrop(result)) return { lines: [], landed: null };
   for (const it of result.items) ensureDropItem(it.classTsid);
   const shrine = engine.shrineState;
@@ -114,18 +115,28 @@ export function payDrop(engine, result, { source = '' } = {}) {
   });
   const p = engine.player;
   let lift = 0;
+  const finds = [];
+  const words = new Map();
+  const floatWords = (line, icon) => {
+    if (p) engine.floatText?.(p.x, (p.y || 0) - 130 - lift, line.replace(/^You got /, '+').replace(/!$/, ''), 0xffe39a, icon ? { icon } : undefined);
+    lift += icon ? 22 : 18;
+  };
   paid.lines.forEach((line, i) => {
     engine.pushActivity?.(line);
     // #146: an item line (applyDropResult lists the items first, in order) floats with the item's icon,
     // as a resource node's own gains do (resource-nodes-feature floatGain): a Dust Trap's finds come here.
     const icon = paid.landed?.items?.[i]?.classTsid;
-    if (p) engine.floatText?.(p.x, (p.y || 0) - 130 - lift, line.replace(/^You got /, '+').replace(/!$/, ''), 0xffe39a, icon ? { icon } : undefined);
-    lift += icon ? 22 : 18;
+    // W574: a find flies to the pack from what gave it, `at` (runDropTable's createItemFromSource); a Cracker's stays in its own show.
+    if (icon && source !== 'glitchmas_cracker') {
+      finds.push([icon, paid.landed.items[i].qty]);
+      words.set(icon, line);
+    } else floatWords(line, icon);
   });
   engine.playSound?.('DISCOVER_USEFUL_NEW_ITEM', { volume: 0.5 });
   hits += 1;
   last = `${source ? `${source}:` : ''}${result.table}:${paid.lines.join(' ')}`;
   engine.refreshPack?.();
+  flyOrFloat(engine, finds, at || (p ? { x: p.x, y: (p.y || 0) - 60 } : null), (id) => floatWords(words.get(id), id), { side });
   engine.save?.();
   publish(engine);
   return paid;
@@ -133,16 +144,16 @@ export function payDrop(engine, result, { source = '' } = {}) {
 
 /** runSkillPackage's drop step for a package the player just completed. */
 export function rollDropFor(engine, packageId, opts = {}) {
-  const { pay = true, ...rest } = opts;
+  const { pay = true, at = null, side = 0, ...rest } = opts;
   const res = rollPackageDrop(packageId, { ...ctxFor(engine), ...(forceLuck ? { maxLuck: true } : {}), ...rest });
   rolls += 1;
   engine.setData?.('dropPackage', `${packageId}@${res.chance}%:${res.hit ? 'hit' : 'miss'}`);
-  return pay ? payRolledDrop(engine, res) : res;
+  return pay ? payRolledDrop(engine, res, { at, side }) : res;
 }
 
 /** Pay a roll made earlier (rollDropFor with pay: false). */
-export function payRolledDrop(engine, res) {
-  if (res?.hit && res.result) payDrop(engine, res.result, { source: res.packageId || '' });
+export function payRolledDrop(engine, res, from = {}) {
+  if (res?.hit && res.result) payDrop(engine, res.result, { ...from, source: res.packageId || '' });
   else publish(engine);
   return res;
 }
@@ -161,14 +172,14 @@ export const RESOURCE_NODE_DROP_PACKAGES = Object.freeze({
  * Hook for features/resource-nodes-feature.js: call after a successful
  * harvest result ({ ok, classTsid, verbId }). Returns the roll or null.
  */
-export function rollResourceNodeDrop(engine, result, { pay = true } = {}) {
+export function rollResourceNodeDrop(engine, result, { pay = true, at = null, side = 0 } = {}) {
   if (!result?.ok) return null;
   // Rolled already, before the verb's own result (jellisac.js 182 reads got_drop): pay it now.
-  if (result.preDrop) return pay ? payRolledDrop(engine, result.preDrop) : result.preDrop;
+  if (result.preDrop) return pay ? payRolledDrop(engine, result.preDrop, { at, side }) : result.preDrop;
   const pkg = RESOURCE_NODE_DROP_PACKAGES[`${result.classTsid}:${result.verbId}`];
   // Party Scraping runs the package with no_img_upgrades (mortar_barnacle.js 343-345,
   // inc_skill_packages.js 589-611): the drop card is an imagination upgrade, so no drop.
-  return pkg ? rollDropFor(engine, pkg, { pay, ...(result.noImgUpgrades ? { upgrades: [] } : {}) }) : null;
+  return pkg ? rollDropFor(engine, pkg, { pay, at, side, ...(result.noImgUpgrades ? { upgrades: [] } : {}) }) : null;
 }
 
 function nearestGardenType(engine) {

@@ -1834,6 +1834,9 @@
     "remake-own: * Day too (G982, the remake's own rule: inventions register": "pot-luck-pumpkin-seeds",
     "remake-own: every dry plot in the bed with the can: the remake's own Water all (Glitch's beds had": "ours-garden-water-all"
   },
+  "public/js/gather-flight.js": {
+    "ours: apart, so no icon covers the next one's count (ours: Glitch drew them on one spot).": "gather-flight-gap"
+  },
   "public/js/gazette.js": {
     "invented: to look for the location of the random paper\"; inventions: treehouse-gazette). Glitch": "treehouse-gazette",
     "ours: * - Recycle (Austin 2026-12-07, idea I383; ours: Glitch's papers had only pick up, give, drop,": "gazette-recycle",
@@ -3590,6 +3593,7 @@
     "invented: // Hidden by moderators (ours, inventions snap-report-hide; the site's SnapModeration):": "snap-report-hide",
     "invented: of the site (snapFileName); a remake addition (inventions:": "camera-solo-download",
     "ours: // Hidden by moderators (ours, inventions snap-report-hide; the site's": "snap-report-hide",
+    "ours: imagination-data.js), for a player without it. Ours.": "unlock-hints",
     "remake-own: * device instead of the site (snapFileName); a remake addition (inventions:": "camera-solo-download",
     "remake-own: CAPTION_MAX).join('')); // the remake's own word filter (the site's Snaps::caption": "word-filter"
   },

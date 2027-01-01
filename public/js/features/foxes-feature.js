@@ -97,6 +97,7 @@ import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { offlineLine, sharedOffline } from '../online-request.js?v=5fa7a635';
 // {name} in the Fox Ranger's lines (npc_fox_ranger.js pc.label): your name online, "friend" solo.
 import { pcLabel } from '../pc-label.js?v=d54da634';
+import { flyOrFloat } from '../gather-flight.js?v=60cb22c8';
 
 export const FOX_FEATURE_ID = 'foxes';
 const FOX_SCALE = 0.95;
@@ -795,11 +796,13 @@ function performBrush(engine, entity) {
   entity.flashUntil = nowMs + 420;
   brushFx(engine, entity.fox.x, entity.fox.y, 'hit');
   engine.playSound('FOX_BRUSH_HIT', { volume: 0.55 });
+  // npc_fox.js 349-352: the Fiber flies from the fox to the pack; its flight is the gain's picture (pushActivity floats what did not fly).
+  engine.refreshPack?.();
+  flyOrFloat(engine, [[FIBER_ID, result.fibers]], { x: entity.fox.x, y: entity.fox.y }, (id, n) => engine.floatText(entity.fox.x, entity.fox.y - 96, `+${n} Fiber`, 0xfff1c2));
   engine.pushActivity({
     base: 'You brushed a Fox',
-    effects: { energy: result.energy, xp: result.xp, items: { Fiber: result.fibers } },
+    effects: { energy: result.energy, xp: result.xp, items: { [FIBER_ID]: result.fibers } },
   });
-  engine.floatText(entity.fox.x, entity.fox.y - 96, `+${result.fibers} Fiber`, 0xfff1c2);
   // npc_fox.js 421-438: sendResponse('brushed', pc, slugs), the package's energy and iMG. sendResponse
   // sends every line for 3.5 s (items/item.js 1060-1065); the two brushed lines are 4 and 6 words, so
   // the source's time is kept exactly (G636: it was 2.5 s here, held to a 5.2 s reading time on screen).

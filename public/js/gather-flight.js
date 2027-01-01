@@ -22,26 +22,30 @@ export function gathers(classId, verbId) {
   return (GATHER[c] || (c.startsWith('trant_') ? 'harvest' : /^rock_[a-z]+_\d$/.test(c) ? 'mine' : '')) === verbId && Boolean(verbId);
 }
 
-/**
- * W573 (Austin 2027-01-01, "others like lumps of earth don't"): the nodes that hand their yield over with
- * pc.createItemFromSource fly it too: dirt_pile.js 413 and 431, peat_1.js 268, ice_knob.js 273,
- * mortar_barnacle.js 261, jellisac.js 202, paper_tree.js 498, npc_sloth.js 425. A Dust Trap's and a Salmon's
- * never did (their items came straight to the pack), so those float as words.
- */
-const NODES = new Set(['dirt_pile', 'peat_1', 'peat_2', 'peat_3', 'ice_knob', 'mortar_barnacle', 'jellisac', 'paper_tree', 'npc_sloth']);
-export const nodeFlies = (classId) => NODES.has(String(classId || ''));
-/** A Patch's dig (patch.js 587) and a dead tree's Planks (trant_bean_dead.js 171). */
+/** A Patch's dig (patch.js 587) and a dead tree's Planks (trant_bean_dead.js 171): a Patch's other verbs give nothing to fly. */
 export const plotFlies = (verbId) => verbId === 'dig' || verbId === 'clear';
 
-/** Flies each [classTsid, qty] from `sprite`, or hands it to `float(classTsid, qty, i)` where it can't fly (i counts the floated). Call it once the pack is redrawn. */
-export function flyOrFloat(engine, gains, sprite, float) {
+/** Flights that leave together stand this far apart, so no icon covers the next one's count (ours: Glitch drew them on one spot). */
+export const FLIGHT_GAP = 120;
+
+/**
+ * W573, W574 (Austin 2027-01-01: "extend the harvest gather animation to ... anything else harvestable"): what any
+ * node, animal or find gives flies to the pack from where it was, as Glitch's pc.createItemFromSource and
+ * createItemFromOffset drew it (dirt_pile.js 431, peat_1.js 268, npc_salmon.js 201, dust_trap.js 76 by its drop table).
+ *
+ * Flies each [classTsid, qty] from `source` (a street sprite, or a point in the player's space), or hands it to
+ * `float(classTsid, qty, i)` where it can't fly (i counts the floated). Call it once the pack is redrawn. `side`
+ * starts them that many steps beside the source, for a find that comes with a yield already flying from it.
+ */
+export function flyOrFloat(engine, gains, source, float, { side = 0 } = {}) {
+  const from = source && !source.destroyed && (source.parent || (typeof source.toGlobal !== 'function' && Number.isFinite(source.x))) ? source : null;
+  const first = side || -(gains.length - 1) / 2;
   let i = 0;
-  for (const [id, n] of gains) {
-    const source = sprite && !sprite.destroyed && sprite.parent ? sprite : null;
-    if (source && engine.flyToPack?.(id, n, source)) continue;
+  gains.forEach(([id, n], k) => {
+    if (from && engine.flyToPack?.(id, n, from, { dx: (first + k) * FLIGHT_GAP })) return;
     float(id, n, i);
     i += 1;
-  }
+  });
 }
 
 /**

@@ -381,19 +381,36 @@ export function stickRegionOf(rect, { float = false } = {}) {
   return { left: rect.left, top: rect.bottom - STICK, right: rect.left + Math.min(STICK, rect.right - rect.left), bottom: rect.bottom };
 }
 
+/** How far (CSS px) a street's end has pushed the avatar from the middle of the screen once the floor is all the way up. */
+export const FEET_LIFT_PUSH = 56;
+
 /**
- * PURE (G1229, #654): the free street area's floor in the root's px: the lowest the avatar's feet may
- * stand and stay clear of the controls and the pack row (game.js gives it to the camera). Upright the
- * stick, Act and Jump stand over the pack row across the narrow screen, so it is over all of them;
- * sideways they stand at the sides and the street's middle runs down to the pack row. NaN under a
- * sheet or a bag (the street is docked above it) and with neither controls nor a pack row.
+ * PURE (G1229, #654; #2341, Austin 2027-01-01): the free street area's floor in the root's px: the lowest the
+ * avatar's feet may stand and stay clear of the controls and the pack row (game.js gives it to the camera).
+ * It is the pack row's top: upright the stick, Act and Jump stand over that row at the sides, and the avatar
+ * walks between them. Only near a street's end, where the camera stops and the avatar walks on toward the side,
+ * does it rise over the controls there, little by little: `push` is how far the avatar stands from its usual
+ * place (CSS px, left below 0). Before, it was over all of them everywhere, and a third of the screen was the
+ * ground under the street. `over`: over all of them, as before (game.js phoneFloorCover: a scene too short
+ * to fill the screen needs some of it back). A pinned quest's card reaches the middle, so the floor is
+ * over it. NaN under a sheet or a bag (the street is docked above it) and with neither controls nor a pack row.
  */
-export function streetFloorOf(regions) {
+export function streetFloorOf(regions, { push = 0, over = false } = {}) {
   if (!regions || regions.sheet) return NaN;
-  const tops = [regions.pack];
-  if (regions.upright) tops.push(regions.stick, regions.act, regions.jump);
-  const shown = tops.filter((b) => b && b.bottom > b.top).map((b) => b.top);
-  return shown.length ? Math.min(...shown) - GAP : NaN;
+  const real = (b) => b && b.bottom > b.top;
+  const pack = real(regions.pack) ? regions.pack : null;
+  const controls = regions.upright ? [regions.stick, regions.act, regions.jump].filter(real) : [];
+  const top = (list) => Math.min(...list.map((b) => b.top));
+  if (!pack || over) {
+    const all = pack ? [pack, ...controls] : controls;
+    return all.length ? top(all) - GAP : NaN;
+  }
+  const rest = regions.upright && real(regions.pin) ? Math.min(pack.top, regions.pin.top) : pack.top;
+  const mid = (pack.left + pack.right) / 2;
+  const beside = controls.filter((b) => (push < 0 ? b.left < mid : b.left >= mid));
+  if (!push || !beside.length) return rest - GAP;
+  const t = Math.min(1, Math.abs(push) / FEET_LIFT_PUSH);
+  return rest + (Math.min(rest, top(beside)) - rest) * t * t * (3 - 2 * t) - GAP;
 }
 
 /** PURE: true when two boxes share any area. */
@@ -873,9 +890,9 @@ export function mountPhoneLayout({ doc = globalThis.document, root, sheets = {},
     /** The room an interaction menu may take (menuRoomOf), in the root's px; null when not laid out. */
     menuRoom: () => (on && current ? menuRoomOf(current, { width: root.getBoundingClientRect().width }) : null),
     /** G1229: the free street area's floor in page px (streetFloorOf), NaN when not laid out or under a sheet. */
-    streetFloor: () => {
+    streetFloor: (at) => {
       if (!on || !current) return NaN;
-      const y = streetFloorOf(current);
+      const y = streetFloorOf(current, at);
       return Number.isFinite(y) ? y + root.getBoundingClientRect().top : NaN;
     },
     /** The notices' region in page px (js/notify-view.js), null when not laid out. */

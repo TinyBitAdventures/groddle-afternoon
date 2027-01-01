@@ -46,12 +46,13 @@ import {
 } from '../master-garden.js?v=6dd41df5';
 import { rollDropTable } from '../drop-tables.js?v=e2bd83de';
 import { engineCollectionOwnedCounter } from '../collection-trophies.js?v=a67c4657';
-import { payDrop } from './drops-feature.js?v=3635f333';
+import { payDrop } from './drops-feature.js?v=1b639e4e';
 import { textureFromUrl } from '../textures.js?v=11bd5173';
 import { playPotionBottle } from '../potion-bottle-fx.js?v=ee393792';
 import { copyFromLedger, keepsCopies, verbCopy } from '../copy-charges.js?v=8cca5fc8';
 import { gardenGrowModifier } from '../imagination-effects.js?v=97efb054';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
+import { flyOrFloat } from '../gather-flight.js?v=60cb22c8';
 
 export const MASTER_GARDEN_FEATURE_ID = 'master-garden';
 
@@ -271,6 +272,7 @@ function applyPour(engine, { potionClass, seedId, target, copy }, { use = null }
     }
   }
   engine.refreshPack?.();
+  if (potion.action === 'pick') flyOrFloat(engine, Object.entries(res.items || {}), target?.sprite, () => {});
   engine.save?.();
   publish(engine);
 }

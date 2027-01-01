@@ -27,8 +27,8 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  CHOOSER_MIN_W, GAP, PILL_IDS, STICK, TAP_H, boxesOverlap, chooserRoomOf, fullScreenWay, layoutProblems, menuRoomOf, phoneRegions, pillBadge, socialPillCount, stickRegionOf, streetFloorOf,
-} from '../public/js/ui/phone-layout.js?v=85a19726';
+  CHOOSER_MIN_W, FEET_LIFT_PUSH, GAP, PILL_IDS, STICK, TAP_H, boxesOverlap, chooserRoomOf, fullScreenWay, layoutProblems, menuRoomOf, phoneRegions, pillBadge, socialPillCount, stickRegionOf, streetFloorOf,
+} from '../public/js/ui/phone-layout.js?v=ffb40a1d';
 import { phonePins } from '../public/js/ui/quest-pin-button.js?v=d7554c74';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -146,7 +146,7 @@ describe('phone layout: the regions (pure)', () => {
       if (!(r.pin.top >= r.stick.bottom + GAP)) bad.push(`${name}: the card is not under the stick`);
       if (!(r.pin.bottom <= r.pack.top)) bad.push(`${name}: the card is not over the pack row`);
       for (const p of layoutProblems(named(r), { width, height })) bad.push(`${name}: ${p}`);
-      // The street's floor is over the stick standing up, so the avatar never walks under the card.
+      // The card reaches the middle, so the street's floor is over it.
       if (streetFloorOf(r) > r.pin.top - GAP) bad.push(`${name}: the street's floor is under the card's top`);
     }
     assert.deepEqual(bad, []);
@@ -155,15 +155,21 @@ describe('phone layout: the regions (pure)', () => {
     assert.ok(side.pin.left >= side.stick.right && side.pin.bottom === side.stick.bottom, 'beside it, as before');
   });
 
-  it('G1229 (#654): the free street area\'s floor is over the stick, Act, Jump and the pack row upright, over the pack row sideways, none under a sheet', () => {
-    for (const [width, height] of [[390, 844], [384, 748], [375, 667]]) {
+  it('G1229 (#654), #2341: the street\'s floor is the pack row\'s top, over the controls at a street\'s end; none under a sheet', () => {
+    for (const [width, height] of [[390, 844], [384, 748], [375, 667], [402, 812]]) {
       const pack = { left: width / 2 - 165, right: width / 2 + 165, top: height - 66, bottom: height - 6 };
       const r = phoneRegions({ width, height, pack });
-      assert.equal(streetFloorOf(r), Math.min(r.stick.top, r.act.top, r.jump.top) - GAP, `${width}x${height}`);
+      const at = (push) => streetFloorOf(r, { push });
+      const all = Math.min(r.stick.top, r.act.top, r.jump.top) - GAP;
+      assert.equal(streetFloorOf(r), pack.top - GAP, `${width}x${height}`);
+      assert.equal(at(-FEET_LIFT_PUSH), r.stick.top - GAP, 'over the stick at the left end');
+      assert.equal(at(FEET_LIFT_PUSH), Math.min(r.act.top, r.jump.top) - GAP, 'over Act and Jump at the right end');
+      assert.equal(streetFloorOf(r, { over: true }), all, 'over every control');
+      for (let x = -200; x < 200; x += 1) assert.ok(Math.abs(at(x + 1) - at(x)) < 8, `${width}x${height}: no jump at ${x}`);
       assert.ok(Number.isNaN(streetFloorOf(phoneRegions({ width, height, pack, sheet: 'half' }))), 'none under a sheet');
     }
     const side = phoneRegions({ width: 748, height: 384, pack: { left: 209, right: 539, top: 318, bottom: 378 } });
-    assert.equal(streetFloorOf(side), 318 - GAP);
+    assert.equal(streetFloorOf(side, { push: -200 }), 318 - GAP);
     assert.ok(Number.isNaN(streetFloorOf(null)));
   });
 
@@ -720,14 +726,14 @@ describe('phone layout: no overlaps on the real game (Chrome)', { skip: !chromiu
     return { feet: r.top + Number(c.dataset.playerScreenY) * Number(c.dataset.stageScale), controls, pack: top('#pack-row'), dock: c.dataset.phoneDock || '' };
   });
 
-  it('G1229 (#654): on a low-floor street (Kala Close) the avatar\'s feet stand over the controls at 390x844, 384x748 and 375x667', { timeout: 120_000 }, async () => {
+  it('G1229 (#654), #2341: on a low-floor street (Kala Close) the avatar\'s feet stand over the pack row, between the stick and Act, at 390x844, 384x748 and 375x667', { timeout: 120_000 }, async () => {
     const { ctx, tab, errors } = await kalaClose(390, 844);
     const bad = [];
     for (const [w, h] of [[390, 844], [384, 748], [375, 667]]) {
       await tab.setViewportSize({ width: w, height: h });
       await tab.waitForTimeout(1500);
       const m = await feetAndControls(tab);
-      if (!(m.feet < m.controls)) bad.push(`${w}x${h}: the feet at ${Math.round(m.feet)}, the controls from ${Math.round(m.controls)}`);
+      if (!(m.feet < m.pack - 8)) bad.push(`${w}x${h}: the feet at ${Math.round(m.feet)}, the pack row from ${Math.round(m.pack)}`);
     }
     await ctx.close();
     assert.deepEqual(bad, []);

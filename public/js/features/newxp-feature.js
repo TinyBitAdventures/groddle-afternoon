@@ -205,6 +205,7 @@ import { hasTouchControls, isPhoneDevice, phoneScreenFrame, safeAreaInsets, touc
 import { energyMax, forceMetabolic, moodMax } from '../metabolics.js?v=48f784bf';
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=c11b1587';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
+import { flyOrFloat } from '../gather-flight.js?v=60cb22c8';
 
 export const NEWXP_FEATURE_ID = 'newxp';
 /** newxp_training1.js 705-706 slothRemove: deleteWithPoof, then hideTree 0.5 s later. */
@@ -2382,6 +2383,8 @@ function harvestEgg(engine) {
   addItem(engine.inv, 'egg_plain', 1);
   engine.refreshPack();
   engine.playSound('HARVEST', { volume: 0.5 });
+  const plant = run.data.eggTarget?.sprite;
+  if (plant) flyOrFloat(engine, [['egg_plain', 1]], plant, () => {});
   engine.pushActivity('You harvested 1 Egg.');
   engine.setData('newxpLast', 'harvest:egg_plain');
   return true;

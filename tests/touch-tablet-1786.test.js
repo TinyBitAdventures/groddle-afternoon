@@ -162,7 +162,7 @@ describe('#1786, #1789 and #1790 in Chrome', { skip: !chromium && 'no playwright
   });
 
   for (const [name, query] of [['house', '&homedemo=interior&homeyarddemo=cultivate'], ['Ground treehouse', '&qa=treehouse-ground-inside']]) {
-    it(`a phone: in a ${name}'s yard the feet stand over the controls, in and out of Cultivate`, { timeout: 100_000 }, async () => {
+    it(`a phone: in a ${name}'s yard the feet stand over the pack row, in and out of Cultivate`, { timeout: 100_000 }, async () => {
       const { ctx, page } = await open(PHONE, query);
       if (name !== 'house') {
         const hold = (type) => page.evaluate((t) => window.dispatchEvent(new KeyboardEvent(t, { key: 'ArrowLeft', code: 'ArrowLeft', bubbles: true })), type);
@@ -175,15 +175,14 @@ describe('#1786, #1789 and #1790 in Chrome', { skip: !chromium && 'no playwright
       const feet = () => page.evaluate(() => {
         const c = document.querySelector('#game-root > canvas');
         const d = c.dataset;
-        const stick = document.querySelector('.touch-stick').getBoundingClientRect();
-        return { feet: c.getBoundingClientRect().top + (Number(d.playerY) - Number(d.cameraY)) * Number(d.stageScale), controls: Math.min(stick.top, document.querySelector('.touch-act').getBoundingClientRect().top) };
+        return { feet: c.getBoundingClientRect().top + (Number(d.playerY) - Number(d.cameraY)) * Number(d.stageScale), pack: document.querySelector('#pack-row').getBoundingClientRect().top };
       });
       const first = await feet();
-      assert.ok(first.feet < first.controls, JSON.stringify(first));
+      assert.ok(first.feet < first.pack - 8, JSON.stringify(first));
       await page.evaluate(() => { const open = document.querySelector('[data-home-builder]'); const b = [...document.querySelectorAll('button')].find((e) => e.checkVisibility() && /^\s*Cultivate/.test(e.textContent)); if (open) [...document.querySelectorAll('.hb-banner button')].pop()?.click(); else b?.click(); });
       await page.waitForTimeout(1800);
       const second = await feet();
-      assert.ok(second.feet < second.controls, JSON.stringify(second));
+      assert.ok(second.feet < second.pack - 8, JSON.stringify(second));
       await ctx.close();
     });
   }

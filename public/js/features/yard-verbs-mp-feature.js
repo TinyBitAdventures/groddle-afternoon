@@ -122,9 +122,9 @@ import { frameTexture, onLoaded, sourceFromUrl, textureFromUrl } from '../textur
 import { BOG_CELLAR_BED, balconySpotDepth, balconySpotY, createBackYardState, createModelYardState, createTreeYardState, homeStreetLayout, isBalcony, isBogCellar, isModelYard, modelSpotY, normalizeCultivationState } from '../home-cultivation.js?v=4db3a3ac';
 import { INSIDE_HOUSE, NEIGHBOUR_COUNTERS, insideQuery, readVisitScene } from '../neighbours-mp.js?v=72fc7790';
 import { savedThrough, saveStore } from '../save-store.js?v=26cb01ad';
-import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, homesFeature, wearHomeCultivation, yardRowShifts } from './homes-feature.js?v=6109ed4d';
-import { holdYardAnimal } from './animal-husbandry-feature.js?v=d5f67ecd';
-import { patchesFeature, treeFrameUrl } from './patches-feature.js?v=c0ac94c6';
+import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, homesFeature, wearHomeCultivation, yardRowShifts } from './homes-feature.js?v=e8053734';
+import { holdYardAnimal } from './animal-husbandry-feature.js?v=4edcf022';
+import { patchesFeature, treeFrameUrl } from './patches-feature.js?v=ba2c9232';
 import { greyWaitingVerbs } from '../street-objects.js?v=18b25817';
 import {
   BACK_YARD_STREET,
@@ -168,7 +168,7 @@ import { quoteTrantCare } from '../trant-care.js?v=ec1bff1f';
 import { quoteAnimalKinship } from '../animal-kinship.js?v=29956fb9';
 import { singToVerbState } from '../animal-flattery.js?v=00eec4db';
 import { piggyNibbleRefusal } from '../animal-mood.js?v=c8cc8797';
-import { resourceNodesFeature } from './resource-nodes-feature.js?v=df779c4d';
+import { resourceNodesFeature } from './resource-nodes-feature.js?v=75824dbb';
 import {
   ROCK_RESPAWN_MS,
   STOCK_NODE_VERBS,
@@ -183,6 +183,7 @@ import { standOnFeet } from '../sprite-feet.js?v=c11b1587';
 import { animalFloorY, nearestSurfaceY } from '../walk-surface.js?v=b3938bb1';
 import { answerWaitMs, offlineLine } from '../online-request.js?v=5fa7a635';
 import { askHome } from '../home-route.js?v=c847a705';
+import { flyOrFloat } from '../gather-flight.js?v=60cb22c8';
 
 export { YARD_VERBS_MP_ID };
 
@@ -1161,11 +1162,6 @@ function createSession(engine, client) {
     }
     if (result.toolUse?.broke) notice(result.toolUse.msg, 3600);
     engine.pushActivity?.(result.activity);
-    let lift = 0;
-    for (const out of result.outputs || []) {
-      engine.floatText?.(x, y - 60 - lift, itemGain(out.classTsid, out.qty), 0xfff4d6);
-      lift += 18;
-    }
     const p = engine.player;
     if (p && result.costs?.energy) engine.floatText?.(p.x, p.y - 70, `-${result.costs.energy} energy`, 0xff8888);
     if (p && result.costs?.mood) engine.floatText?.(p.x + 20, p.y - 90, `+${result.costs.mood} mood`, 0xffe066);
@@ -1173,6 +1169,7 @@ function createSession(engine, client) {
     for (const row of result.counters || []) engine.achievement?.(row.counter, row.amount);
     if (verbId !== 'pet') engine.playSound?.(verbId === 'dig' ? 'SHOVEL' : 'HOE', { volume: 0.6, jitter: 0.05 });
     engine.refreshPack?.();
+    flyOrFloat(engine, (result.outputs || []).map((out) => [out.classTsid, out.qty]), { x, y }, (id, n, k) => engine.floatText?.(x, y - 60 - k * 18, itemGain(id, n), 0xfff4d6));
     // Report #200: the third pet past its least time grew the Seedling (performPlotVerb growTree): the tree is drawn, with its verbs.
     if (e.plot.stage === 'tree') redrawPatch(e, e.plot);
     else redrawPlot(e);

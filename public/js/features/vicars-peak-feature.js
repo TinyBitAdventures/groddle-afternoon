@@ -37,6 +37,7 @@ import {
   vicarsPeakSpawnPoint,
   vicarsPeakSpawnPresent,
 } from '../vicars-peak.js?v=81830d8f';
+import { flyOrFloat } from '../gather-flight.js?v=60cb22c8';
 
 export const VICARS_PEAK_FEATURE_ID = 'vicars-peak';
 export const VICARS_PEAK_SPAWN_CLASS = 'vicars_peak_spawn';
@@ -139,11 +140,11 @@ function pickUp(engine, target) {
   addItem(engine.inv, out.classTsid, out.count);
   const label = labelOf(out.classTsid, out.count);
   const { x, y } = target.spawnPoint;
-  engine.floatText?.(x, y - 55, `+${out.count} ${label}`, 0x7dcea0);
   engine.playSound?.('ITEM_PICKUP', { volume: 0.65, jitter: 0.04 });
   engine.pushActivity?.(out.count > 1 ? `You picked up ${out.count} ${label}.` : `You picked up an ${label}.`);
   removeSpot(engine, id);
   engine.refreshPack?.();
+  flyOrFloat(engine, [[out.classTsid, out.count]], { x, y }, () => engine.floatText?.(x, y - 55, `+${out.count} ${label}`, 0x7dcea0));
   engine.save?.();
   publish(engine, true);
 }

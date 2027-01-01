@@ -110,7 +110,7 @@ describe('#498 an item given from the street flies into the pack', () => {
 describe('#498 who flies what', () => {
   it('the engine offers flyToPack, landing on the slot that shows the item (else the pack bar)', () => {
     const g = read('public/game.js');
-    assert.match(g, /flyToPack: \(classTsid, count, source\) => flyToPackFrom\(classTsid, count, source\)/);
+    assert.match(g, /flyToPack: \(classTsid, count, source, opts\) => flyToPackFrom\(classTsid, count, source, opts\)/);
     const fn = g.slice(g.indexOf('function packFlightTarget('), g.indexOf('function slugFlightTarget('));
     assert.match(fn, /findPackSlotElement\(classTsid\)/);
     assert.match(fn, /getElementById\('pack-items'\)/);

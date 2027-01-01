@@ -1694,6 +1694,14 @@ header .sub {
   width: 100% !important;
   height: auto !important;
 }
+/* #2341: what lies under a street's ground, where a phone shows it, fades to dark behind the controls (game.js syncGroundScrim). */
+#ground-scrim {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: var(--z-world);
+  pointer-events: none;
+  background: linear-gradient(transparent, rgb(18 14 10 / 0.82) 72px);
+}
 /* The world canvas takes the keyboard (tabIndex 0) so keys walk the avatar; when focus comes back to
    it by keyboard (Esc from chat, Tab) the browser's ring would outline the whole screen. The game
    itself is the focus, so no ring; buttons and panels keep theirs. */

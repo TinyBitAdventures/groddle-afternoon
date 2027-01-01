@@ -79,6 +79,7 @@ import {
   removeMiner,
 } from '../help-mine.js?v=27f9d276';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
+import { flyOrFloat } from '../gather-flight.js?v=60cb22c8';
 
 // js/node-tools.js PICK_SHEETS.pick (the SWF's 30 fps swing). A companion's pick stays beside it.
 const PICK_SHEET = 'assets/sprites/tools/pick-tool@3x.webp';
@@ -428,6 +429,11 @@ function sharedMined(target, result, engine) {
   }
 }
 
+/** What the others' help added flies to the pack beside your own yield (dirt_pile.js 451 createItemFromOffset, 100 px over). */
+function flyBonus(engine, target, classTsid, n) {
+  flyOrFloat(engine, [[classTsid, n]], target.sprite, () => engine.floatText?.(target.sprite?.x ?? 0, (target.sprite?.y ?? 0) - 120, `+${n}`, 0xfff4d6), { side: 1 });
+}
+
 /** A landed swing's help bonus into the pack, with the source's line; ownRock: it comes off the rock here too. */
 function mineBonus(target, rock, help, engine, { ownRock = false } = {}) {
   const bonus = Math.max(0, Math.floor(Number(help?.bonus) || 0));
@@ -435,7 +441,7 @@ function mineBonus(target, rock, help, engine, { ownRock = false } = {}) {
   addItem(engine.inv, rock.chunkId, bonus);
   const names = Array.isArray(help.by) ? help.by.map(String) : [];
   engine.pushActivity(helpBonusMessage(rock.rockType, bonus, names));
-  engine.floatText?.(target.sprite.x, target.sprite.y - 120, `+${bonus}`, 0xfff4d6);
+  flyBonus(engine, target, rock.chunkId, bonus);
   engine.setData('helpMineLast', `bonus:${bonus}:${names.join(',')}`);
   if (ownRock) {
     takeFromRock(rock, bonus, engine);
@@ -526,8 +532,8 @@ function digBonus(target, help, engine) {
   if (help.items > 0) {
     addItem(engine.inv, help.classTsid, help.items);
     engine.pushActivity(helpDigMessage(help.items, help.classTsid, help.by));
-    engine.floatText?.(target.sprite?.x ?? 0, (target.sprite?.y ?? 0) - 120, `+${help.items}`, 0xfff4d6);
     engine.refreshPack?.();
+    flyBonus(engine, target, help.classTsid, help.items);
   }
   // dirt_pile.js 481-483: a dig that had help counts for It Takes Two.
   digHelps += 1;
@@ -546,7 +552,7 @@ function sharedScraped(target, result, engine) {
   }
   addItem(engine.inv, 'ice', help.items);
   engine.pushActivity(helpScrapeMessage(help.items, help.by));
-  engine.floatText?.(target.sprite?.x ?? 0, (target.sprite?.y ?? 0) - 120, `+${help.items}`, 0xfff4d6);
+  flyBonus(engine, target, 'ice', help.items);
   // ice_knob.js 300: achievements_increment('ice', 'ice_received', got + bonus).
   engine.achievement('ice:ice_received', help.items);
   engine.refreshPack?.();
@@ -595,7 +601,7 @@ function playerMined(target, result, engine) {
     addItem(engine.inv, rock.chunkId, bonus);
     const msg = helpBonusMessage(rock.rockType, bonus, helperIds(crew, PLAYER_MINER));
     engine.pushActivity(msg);
-    engine.floatText?.(target.sprite.x, target.sprite.y - 120, `+${bonus}`, 0xfff4d6);
+    flyBonus(engine, target, rock.chunkId, bonus);
     engine.setData('helpMineLast', `bonus:${bonus}:${helperIds(crew, PLAYER_MINER).join(',')}`);
     // mining.js 383: the rock gives up the bonus too.
     takeFromRock(rock, bonus, engine);

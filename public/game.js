@@ -13,7 +13,7 @@ import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=7998862b';
 import { itemCount, itemGain, itemName, setItemNameMissHook } from './js/item-names.js?v=02574403';
 import { createErrorOnce, createFeatureHost, createFrameStages, reportPageError } from './js/feature-host.js?v=658580e9';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=9bfe479d';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=edc00420';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=4f233f1d';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt, onlyInspectOpen, nextRecentInspectAttempts, shouldYieldRecentToChooser } from './js/enter-chooser.js?v=693d90ae';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -873,7 +873,7 @@ import { onOutfitChange, outfitLook, wornOutfit } from './js/map-wardrobe.js?v=0
 import { takeGateReturn } from './js/map-gates.js?v=062d4ccd';
 import { WORLD_MAP } from './js/map-views-data.js?v=07734585';
 import { MAP_VIEW_COPY, mapViewMinute, mountMapViewPanel } from './js/map-view-panel.js?v=ef8a5769';
-import { bootHouseFile } from './js/house-file-loader.js?v=2f51ee08';
+import { bootHouseFile } from './js/house-file-loader.js?v=7e510727';
 import {
   ladderTopDeck,
   groundBeneath,
@@ -1345,7 +1345,7 @@ import { INTERFACE_SOUNDS } from './js/sound-groups.js?v=f8ce4774';
 import { createAudioBuses, fadeGain, holdGain } from './js/audio-buses.js?v=d6463138';
 import { musicBusGain, musicPeak, musicRoom } from './js/music-scale.js?v=b5851b1e';
 import { applyAudioSession, streetMusicWanted } from './js/other-music.js?v=5758c002';
-import { EMBLEM_READY, drawHudCount, installTopBar, renderTopBar, writeStreetName } from './js/ui/topbar.js?v=48d73b96';
+import { EMBLEM_READY, drawHudCount, installTopBar, renderTopBar, writeStreetName } from './js/ui/topbar.js?v=6e0d0b16';
 import { focusBack, focusWorld, installFocusReturn, lastInput } from './js/ui/focus-return.js?v=da190597';
 import { bindPackKeys } from './js/ui/pack-keys.js?v=7b756018';
 import { mountLowEnergy } from './js/ui/low-energy.js?v=a4fa7592';
@@ -1357,7 +1357,7 @@ import { textureBytes } from './js/onscreen-sharp.js?v=75b8a30d';
 import { wholeStatAmounts, wholeEffects } from './js/stat-text.js?v=f96d8fd3';
 import { createNotifier, effectTokens, floatKey, offerCardDrop, stackFloat, tokenText, wordsOverNotices } from './js/notify.js?v=ad1a1b27';
 import { flyItemToPack, noteFlown, unflownItems } from './js/pack-flight.js?v=b9a14cea';
-import { MAX_FLIGHTS, bonusPoint, createBonusQueue, gatherPlan } from './js/gather-flight.js?v=f5e753a5';
+import { MAX_FLIGHTS, bonusPoint, createBonusQueue, flyOrFloat, gatherPlan } from './js/gather-flight.js?v=60cb22c8';
 import { BAG_LIT_MS, arrivalNote } from './js/pack-arrivals.js?v=1b996635';
 import { createMusicVoice } from './js/music-voice.js?v=de904e14';
 import { CUE_STREET_FADE_SEC, createCueHolds, cueStopsStreet, streetMusicStep } from './js/music-cues.js?v=98389a2d';
@@ -1370,7 +1370,7 @@ import { PLAY_HERE_STATES } from './js/online-request.js?v=5fa7a635';
 import { mountSocialDrawer } from './js/ui/social-drawer.js?v=d99c94cc';
 import { mountSocialBig } from './js/ui/social-big.js?v=9b8e374b';
 import { handleCanvasHoverFocus } from './js/ui/social-drawer.js?v=d99c94cc';
-import { installPhonePill, mountPhoneLayout, socialPillCount } from './js/ui/phone-layout.js?v=85a19726';
+import { installPhonePill, mountPhoneLayout, socialPillCount } from './js/ui/phone-layout.js?v=ffb40a1d';
 import { mountPhoneHi } from './js/ui/phone-hi.js?v=8564dce2';
 import { bindChatLinks, setGameLinkLabels } from './js/chat-links.js?v=b227b1a5';
 import { GAME_LINK_TEXT } from './js/chat-game-links.js?v=f6935cd8';
@@ -1398,13 +1398,13 @@ import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard, shopWarnin
 import { THINGS, thingInfoClass } from './js/thing-info.js?v=5b546eee';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=e17e3c1c';
 import { createDiscoveryDeck } from './js/item-discovery-deck.js?v=f204cb12';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=53386568';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=8d358493';
 import { ticketPlayersLine } from './js/races.js?v=9f77d5be'; // I1255: a race ticket's players on its Get Info card
 import { doorKeyOpensShort, doorKeyOpensText } from './js/door-key-opens.js?v=96829f78';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=639cc988';
 import { bootStep } from './js/boot-progress.js?v=915ea4c2';
 import { finishBootTree } from './js/boot-scene.js?v=1f3cc8c8';
-import { HOME_SCREEN_TIP_CACHE, iosSafari, mountHomeScreenTip, runsStandalone } from './js/home-screen-tip.js?v=b77f6241';
+import { HOME_SCREEN_TIP_CACHE, iosSafari, mountHomeScreenTip, runsStandalone } from './js/home-screen-tip.js?v=a9931371';
 import { ZOOM_HINT_CACHE, ZOOM_HINT_MS, watchZoomHint } from './js/zoom-hint.js?v=75b745c7';
 import { installCanvasColourTint } from './js/canvas-colour-matrix.js?v=7d97eb14';
 import { formatLossDiagnostics, watchGraphicsLoss } from './js/graphics-loss.js?v=356d8415';
@@ -1440,7 +1440,7 @@ import { freezeSoloSaves, keepUnreadableSave, savedAtOf, saveStore } from './js/
 import { leftHomeSince } from './js/save-claim.js?v=079df520';
 import { createSavePace } from './js/save-pace.js?v=7d154f78';
 import { pickReadOnly, qaHandlesAllowed } from './js/qa-gate.js?v=49b01be4';
-import { questRoomConverse } from './js/features/quest-instances-feature.js?v=fbe45618';
+import { questRoomConverse } from './js/features/quest-instances-feature.js?v=562f426b';
 import { buildRefuses, pageBuild, saveStampOf } from './js/save-build.js?v=588eae75';
 import { createSaveHealth, mountSaveTrouble } from './js/save-trouble.js?v=bbec104f';
 import { grantSoloStarterItems, isNewMultiplayerPlayer, newPlayerInventory, newPlayerStats } from './js/new-player.js?v=f76dcbaf';
@@ -3802,17 +3802,30 @@ function streetCameraAnchor({ viewH = LOCATION_VIEW_H, scale = STAGE_SCALE } = {
   const anchor = yCamOffsetAnchor(offset, viewH);
   // G673: on a phone, that share of the room over the real pack row (js/location-view.js phoneCameraAnchor).
   if (!TOUCH_PHONE || !modernUi() || PINNED_VIEW_H > 0) return anchor;
-  return phoneCameraAnchor({ anchor, viewH, packReserve: PACK_VIEW_RESERVE, packCoverCss: cameraPackCoverCss, scale, clearance: MIN_GROUND_CLEARANCE, floorCoverCss: cameraFloorCoverCss });
+  return phoneCameraAnchor({ anchor, viewH, packReserve: PACK_VIEW_RESERVE, packCoverCss: cameraPackCoverCss, scale, clearance: MIN_GROUND_CLEARANCE, floorCoverCss: phoneFloorCover(scale) });
 }
 
 /** G673: CSS px of the canvas's bottom the pack row covers (syncCameraSafeArea; phones and, G1157, computers); NaN when not shown. */
 let cameraPackCoverCss = NaN;
 /**
  * G1229 (#654): on the phone layout, CSS px of the canvas's bottom under the free street area's floor
- * (js/ui/phone-layout.js streetFloorOf: upright over the stick, Act, Jump and the pack row; sideways
- * over the row), the camera's safe area from the region model; NaN elsewhere and under a sheet.
+ * (js/ui/phone-layout.js streetFloorOf: over the pack row, and over the stick, Act and Jump upright where
+ * the avatar comes to them), the camera's safe area from the region model; NaN elsewhere and under a sheet.
  */
 let cameraFloorCoverCss = NaN;
+/** #2341: the same over every control, the most it may be. */
+let cameraControlsCoverCss = NaN;
+
+/**
+ * #2341: the cover the camera keeps the feet over. On a scene too short to fill an upright phone's screen it is
+ * more: just enough that the scene's top stays at the screen's top, never more than over every control.
+ */
+function phoneFloorCover(scale = STAGE_SCALE) {
+  if (!(cameraFloorCoverCss >= 0) || !(cameraControlsCoverCss > cameraFloorCoverCss)) return cameraFloorCoverCss;
+  const H = document.getElementById('game-root')?.clientHeight || 0;
+  const fill = H - (deepestWalkableGroundY() + MIN_GROUND_CLEARANCE) * scale;
+  return Math.min(cameraControlsCoverCss, Math.max(cameraFloorCoverCss, fill || 0));
+}
 
 /**
  * G928 (#459): upright on a phone the top bar and the street's name stand over the canvas's top, and the
@@ -3872,7 +3885,8 @@ function ceilingThingY() {
   return ceilingThing.y;
 }
 function cameraHoldFeetMaxScreenY() {
-  if (cameraFloorCoverCss > 0 && STAGE_SCALE > 0) return LOCATION_VIEW_H + PACK_VIEW_RESERVE - cameraFloorCoverCss / STAGE_SCALE - MIN_GROUND_CLEARANCE;
+  const cover = phoneFloorCover();
+  if (cover > 0 && STAGE_SCALE > 0) return LOCATION_VIEW_H + PACK_VIEW_RESERVE - cover / STAGE_SCALE - MIN_GROUND_CLEARANCE;
   return cameraFeetMaxScreenY();
 }
 
@@ -3949,10 +3963,45 @@ function syncPackCoverSoon(now = performance.now()) {
   syncCameraPackCover();
 }
 
+/** #2341: how far (CSS px, left below 0) a street's end keeps the avatar from its usual place on the screen. */
+function cameraEndPush() {
+  if (!player || !(STAGE_SCALE > 0) || !Number.isFinite(WORLD_W)) return 0;
+  const FAR = 1e6;
+  const v = player.vx || 0;
+  const usual = FAR - cameraTargetX(FAR, v, 2 * FAR, VIEW_W, 4.4, cameraRightInset);
+  return (player.x - cameraTargetForPlayer(player.x, v) - usual) * STAGE_SCALE;
+}
+
 /** G1229: the free street area's floor over the canvas (cameraFloorCoverCss), from the phone layout's regions. */
 function syncCameraFloorCover(c = app?.canvas?.isConnected ? app.canvas.getBoundingClientRect() : null) {
-  const floor = TOUCH_PHONE && modernUi() && PINNED_VIEW_H <= 0 ? phoneLayout?.streetFloor?.() : NaN;
-  cameraFloorCoverCss = Number.isFinite(floor) && c?.height > 0 ? Math.max(0, c.bottom - floor) : NaN;
+  // #2341: over the pack row, and over the stick or Act and Jump where a street's end brings the avatar to them.
+  const on = TOUCH_PHONE && modernUi() && PINNED_VIEW_H <= 0;
+  const coverOf = (floor) => (Number.isFinite(floor) && c?.height > 0 ? Math.max(0, c.bottom - floor) : NaN);
+  cameraFloorCoverCss = coverOf(on ? phoneLayout?.streetFloor?.({ push: cameraEndPush() }) : NaN);
+  cameraControlsCoverCss = coverOf(on ? phoneLayout?.streetFloor?.({ over: true }) : NaN);
+  syncGroundScrim(on ? c : null);
+}
+
+/**
+ * #2341 (Austin 2027-01-01): where a phone still shows what lies under the street's ground (a street's end, whose
+ * camera rises over the controls), that part fades to dark behind them. `c`: the canvas's box, null off a phone.
+ */
+let groundScrimEl = null;
+let groundScrimPx = -1;
+function syncGroundScrim(c) {
+  const line = c?.height > 0 && Number.isFinite(camY) ? phoneGroundLine() : NaN;
+  const px = line > 0 ? Math.max(0, Math.round(c.height - (line - camY) * STAGE_SCALE)) : 0;
+  const shown = px > 8 ? px : 0;
+  if (shown === groundScrimPx) return;
+  groundScrimPx = shown;
+  if (!groundScrimEl) {
+    if (!shown) return;
+    groundScrimEl = document.createElement('div');
+    groundScrimEl.id = 'ground-scrim';
+    groundScrimEl.setAttribute('aria-hidden', 'true');
+    app.canvas.after(groundScrimEl);
+  }
+  groundScrimEl.style.height = `${shown}px`;
 }
 
 /**
@@ -4013,7 +4062,7 @@ function cameraModeWorldHeight(height) {
 function cameraRestBottomAt(floorY) {
   const viewH = LOCATION_VIEW_H;
   let anchor = yCamOffsetAnchor(effectiveYCamOffset(currentStreet?.physics?.setting?.y_cam_offset, { homeInterior: false }), viewH);
-  if (TOUCH_PHONE && modernUi() && !(PINNED_VIEW_H > 0)) anchor = phoneCameraAnchor({ anchor, viewH, packReserve: PACK_VIEW_RESERVE, packCoverCss: cameraPackCoverCss, scale: STAGE_SCALE, clearance: MIN_GROUND_CLEARANCE, floorCoverCss: cameraFloorCoverCss });
+  if (TOUCH_PHONE && modernUi() && !(PINNED_VIEW_H > 0)) anchor = phoneCameraAnchor({ anchor, viewH, packReserve: PACK_VIEW_RESERVE, packCoverCss: cameraPackCoverCss, scale: STAGE_SCALE, clearance: MIN_GROUND_CLEARANCE, floorCoverCss: phoneFloorCover() });
   return cameraTargetY(floorY, activeCameraWorldHeight(anchor, { floorY }), viewH, anchor) + viewH;
 }
 
@@ -4033,7 +4082,7 @@ function activeCameraWorldHeight(anchorRatio = 0.75, { viewH = LOCATION_VIEW_H, 
     : world;
   // G1229 (#654): on the phone layout the feet on the deepest floor stay over the controls and the pack
   // row (the region model's free street area), past the street's bottom where both cannot hold.
-  return phoneFeetWorldHeight({ worldHeight: ground, floorY: deepest, packReserve: PACK_VIEW_RESERVE, floorCoverCss: socialBig?.shape() ? SOCIAL_STAGE_CUT * scale : cameraFloorCoverCss, scale, clearance: MIN_GROUND_CLEARANCE });
+  return phoneFeetWorldHeight({ worldHeight: ground, floorY: deepest, packReserve: PACK_VIEW_RESERVE, floorCoverCss: socialBig?.shape() ? SOCIAL_STAGE_CUT * scale : phoneFloorCover(scale), scale, clearance: MIN_GROUND_CLEARANCE });
 }
 
 /**
@@ -12720,8 +12769,10 @@ function packFlightTarget(classTsid) {
  * the client's FLOOR_TO_PACK for pc.createItemFromSource). `source` is a Pixi display object in the
  * street (from its anchor, where it stands) or a point in the player's space. Call it after the pack is redrawn.
  */
-function flyToPackFrom(classTsid, count = 1, source = null) {
+function flyToPackFrom(classTsid, count = 1, source = null, { dx = 0 } = {}) {
   if (!classTsid || !source || !app?.canvas || !fxLayer || fxLayer.destroyed) return null;
+  // W574: a handful at once is plenty; past it the caller's words float instead.
+  if (document.querySelectorAll('.pack-flight').length >= MAX_FLIGHTS) return null;
   let g = null;
   try {
     // orig_pt is the source stack's own point (its feet, as the street places it).
@@ -12734,7 +12785,7 @@ function flyToPackFrom(classTsid, count = 1, source = null) {
   const to = packFlightTarget(classTsid);
   if (!g || !to) return null;
   const c = app.canvas.getBoundingClientRect();
-  const from = { x: c.left + g.x * (c.width / VIEW_W), y: c.top + g.y * (c.height / VIEW_H) };
+  const from = { x: c.left + g.x * (c.width / VIEW_W) + dx, y: c.top + g.y * (c.height / VIEW_H) };
   const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   setCanvasData('packFlightLast', `${classTsid}:${count}`);
   const flight = flyItemToPack({ doc: document, from, to, iconUrl: itemIconUrl(classTsid), count, reduced });
@@ -12746,17 +12797,16 @@ function flyToPackFrom(classTsid, count = 1, source = null) {
 /** I1407: one flight for what was gathered (js/gather-flight.js), from its giver; the words float instead where it can't fly. */
 function showGathered(item, sprite) {
   const from = sprite?.parent && !sprite.destroyed ? sprite : player;
-  const room = document.querySelectorAll('.pack-flight').length < MAX_FLIGHTS;
-  if (!from || (room && flyToPackFrom(item.id, item.n, from))) return;
+  if (!from || flyToPackFrom(item.id, item.n, from)) return;
   floatText(from.x, from.y - 90, itemGain(item.id, item.n), 0x7dcea0);
 }
 
 /** I1407: a Super Harvest's bonus, in the pack since the harvest: its line and its flight, 4 s later. */
 const harvestBonuses = createBonusQueue({
-  show({ id, n, line, street }) {
+  show({ id, n, line, words = line, street }) {
     logGain(line);
     if (!player || !state.started || street !== currentStreetTsid) return;
-    if (!flyToPackFrom(id, n, bonusPoint(player, player.x + world.x, VIEW_W))) floatText(player.x, player.y - 110, line, 0xfff4d6, { life: 110 });
+    if (!flyToPackFrom(id, n, bonusPoint(player, player.x + world.x, VIEW_W))) floatText(player.x, player.y - 110, words, 0xfff4d6, { life: 110 });
   },
 });
 
@@ -14946,12 +14996,17 @@ function runVerbFinish(target, verbId) {
   if (result.effects?.items && target.sprite && !target.sprite.destroyed) {
     // G953: the ordinary yield; a Super Harvest's bonus floats in its own line.
     Object.entries(ordinaryItems(result.effects)).forEach(([id, n]) => {
-      if (n > 0 && id !== gathered?.item?.id) floatText(target.sprite.x, target.sprite.y - 90, itemGain(id, n), 0x7dcea0);
+      if (n > 0 && !gathered) floatText(target.sprite.x, target.sprite.y - 90, itemGain(id, n), 0x7dcea0);
     });
   }
 
   updateHud();
-  if (gathered?.item) showGathered(gathered.item, target.sprite);
+  if (gathered?.item) {
+    showGathered(gathered.item, target.sprite);
+    // W574: a find beside the yield (a gem, a Piggy's Bacon) flies next to it.
+    const finds = Object.entries(ordinaryItems(result.effects)).filter(([id, n]) => n > 0 && id !== gathered.item.id);
+    flyOrFloat({ flyToPack: flyToPackFrom }, finds, target.sprite, (id, n, i) => floatText(player.x, player.y - 110 - i * 18, itemGain(id, n), 0x7dcea0), { side: 1 });
+  }
   checkQuest();
 }
 
@@ -19839,7 +19894,9 @@ const engine = {
   },
   floatText: (x, y, text, color, opts) => floatText(x, y, text, color, opts),
   /** #498: an item given from `source` (a street display object or a point) flies into its pack slot; after refreshPack. */
-  flyToPack: (classTsid, count, source) => flyToPackFrom(classTsid, count, source),
+  flyToPack: (classTsid, count, source, opts) => flyToPackFrom(classTsid, count, source, opts),
+  /** I1407: a Super Harvest's bonus, in the pack already: it flies from beside you 4 s later. */
+  laterBonus: (id, n) => harvestBonuses.add({ id, n, line: '', words: itemGain(id, n), street: currentStreetTsid }),
   /** #1026: something just went into these closed bags (features/bags-feature.js): Modern lights their slots. */
   packBagsArrived: (keys) => lightArrivedBags(keys),
   /** An item's label as the pack and the log show it. */

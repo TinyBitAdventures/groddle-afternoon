@@ -81,7 +81,7 @@ import { ITEM_CATALOG, addItem, countItem } from '../inventory.js?v=f2b875a0';
 import { setToolRemaining, toolCopies } from '../tools.js?v=b7d8e78e';
 import { isItemFloor, platformYAt } from '../street-model.js?v=f049b36b';
 import { hiresSpriteUrl } from '../sprite-hires.js?v=8e0d2c0c';
-import { rollResourceNodeDrop } from './drops-feature.js?v=3635f333';
+import { rollResourceNodeDrop } from './drops-feature.js?v=1b639e4e';
 import { peekToolChoice, takeToolChoice } from '../tool-choice.js?v=e0dcb60e';
 import { slugsFromEffects } from '../speech-slugs.js?v=2fb98575';
 import { resourceNodeResponseKey, verbResponse } from '../verb-responses.js?v=a6c50890';
@@ -139,7 +139,7 @@ import { salmonSwimAt } from '../street-creatures.js?v=e5e32d32';
 import { GAME_EPOCH_MS } from '../game-day.js?v=fbd5cf0d';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { anchorBottomCentre } from '../sprite-feet.js?v=c11b1587';
-import { flyOrFloat, nodeFlies } from '../gather-flight.js?v=f5e753a5';
+import { flyOrFloat } from '../gather-flight.js?v=60cb22c8';
 
 export const RESOURCE_FEATURE_ID = 'resource-nodes';
 export const RESOURCE_GROUP_PREFIX = 'resource:';
@@ -1678,6 +1678,12 @@ function bindSlothRefusal() {
   });
 }
 
+/** Where a node stands, in the player's space: what it gives flies from here. */
+function nodePoint(entity) {
+  const s = entity.view?.sprite;
+  return s && !s.destroyed ? { x: s.x, y: s.y } : { x: entity.x, y: entity.y };
+}
+
 function applyResult(engine, entity, result) {
   notePublishResult(result);
   if (!result.ok) {
@@ -1702,16 +1708,20 @@ function applyResult(engine, entity, result) {
   // G953 (#436): a Super Harvest's bonus floats on its own, beside its own log line (jellisac.js
   // 182-205 granted it apart), so no float says the sum while the log says the parts.
   for (const out of result.outputs || []) if (!out.due && !out.superHarvest) merged.set(out.classTsid, (merged.get(out.classTsid) || 0) + out.qty);
-  // W573: what Glitch flew to the pack flies here too, once the pack is redrawn (below); a bonus and the rest float.
-  const flights = nodeFlies(result.classTsid) ? [...merged] : [];
-  const floats = (flights.length ? [] : [...merged]).concat((result.outputs || []).filter((o) => o.superHarvest && !o.due).map((o) => [o.classTsid, o.qty]));
+  // W574: the yield flies from the node once the pack is redrawn (below), a Super Harvest's bonus 4 s later
+  // (jellisac.js 195). The point is read now: a caught Salmon is gone by then.
+  const flights = [...merged];
+  const spot = nodePoint(entity);
+  const bonuses = (result.outputs || []).filter((o) => o.superHarvest && !o.due).map((o) => [o.classTsid, o.qty]);
+  const floats = [];
+  for (const [classTsid, qty] of bonuses) if (engine.laterBonus) engine.laterBonus(classTsid, qty); else floats.push([classTsid, qty]);
   for (const [classTsid, qty] of floats) {
     floatGain(engine, anchorX, anchorY - lift, classTsid, qty);
     lift += 28;
   }
   for (const counter of result.achievementCounters || []) engine.achievement(counter.counter, counter.amount);
   // Skill-package rare drops (scraping, jellisac, peat, paper tree): features/drops-feature.js.
-  const drop = rollResourceNodeDrop(engine, result);
+  const drop = rollResourceNodeDrop(engine, result, { at: spot, side: flights.length });
   // The node's talkback with the package's slugs (barnacle, ice, peat, dirt; see talkbackFor).
   const answer = talkbackFor(result, drop);
   if (answer && entity.target) engine.say(entity.target, answer.text, answer.durationMs, { slugs: answer.slugs });
@@ -1754,7 +1764,7 @@ function applyResult(engine, entity, result) {
     entities = entities.filter((other) => other !== entity);
   }
   engine.refreshPack();
-  flyOrFloat(engine, flights, entity.view?.sprite, (classTsid, qty, i) => floatGain(engine, anchorX, anchorY - lift - i * 28, classTsid, qty));
+  flyOrFloat(engine, flights, spot, (classTsid, qty, i) => floatGain(engine, anchorX, anchorY - lift - i * 28, classTsid, qty));
   engine.save();
   publish(engine);
 }

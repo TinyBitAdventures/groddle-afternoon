@@ -6,7 +6,7 @@
  * - playing, the street stood in #654's band between the top bar and the controls, a dark strip about a
  *   third of the screen tall under it holding the stick, Act, Jump, the pinned quest and the pack row. The
  *   street now runs the whole screen and the controls stand over it, as the top bar does; the camera
- *   keeps the feet over the controls (js/ui/phone-layout.js streetFloorOf, game.js cameraFloorCoverCss),
+ *   keeps the feet over the pack row (js/ui/phone-layout.js streetFloorOf, game.js cameraFloorCoverCss),
  *   and Act and the pack row take taps;
  * - Make and Quests (85% of the room above the pack row), Social and the Menu (60%) started a third of the
  *   way down, a strip of street over them, and ended above the pack row, the controls' band left empty
@@ -22,7 +22,7 @@
  * - WebKit as an iPhone 15 Pro at 390x844 and 430x932 (insets forced: Playwright has no env() inset) and
  *   Chrome touch at 390x844: Social, Make, Quests and the Menu reach the home bar and start under the top
  *   bar, the Menu shows every tile, the pack row steps aside and comes back; on Kala Close the street fills
- *   the screen with the feet over the controls on arrival, at the closest pinch level and after walking.
+ *   the screen with the feet over the pack row on arrival, at the closest pinch level and after walking.
  * Run: node --test tests/phone-full-sheets.test.js (GRODDLE_TEST_PURE=1: the pure checks only).
  */
 import { after, before, describe, it } from 'node:test';
@@ -30,7 +30,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { COLUMN_W, GAP, STREET_MIN_W, TAP_H, TASK_SHEETS, phoneRegions } from '../public/js/ui/phone-layout.js?v=85a19726';
+import { COLUMN_W, GAP, STREET_MIN_W, TAP_H, TASK_SHEETS, phoneRegions } from '../public/js/ui/phone-layout.js?v=ffb40a1d';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');
@@ -126,13 +126,12 @@ const sheetLook = (sel) => {
   };
 };
 
-/** The canvas, the top bar, the controls and the feet, in page px; and whether Act and the pack row take a tap at their centres. */
+/** The canvas, the top bar, the pack row and the feet, in page px; and whether Act and the pack row take a tap at their centres. */
 const streetLook = () => {
   const rect = (el) => (el && el.getClientRects().length ? el.getBoundingClientRect() : null);
   const c = document.querySelector('#game-root canvas');
   const r = c.getBoundingClientRect();
   const tops = ['#wrap > header.top-bar', '#street-nameplate'].map((s) => rect(document.querySelector(s))).filter(Boolean);
-  const lows = ['#game-root .touch-stick', '#game-root .touch-act', '#game-root .touch-jump', '#pack-row'].map((s) => rect(document.querySelector(s))).filter(Boolean);
   const hit = (sel) => {
     const b = rect(document.querySelector(sel));
     if (!b) return false;
@@ -143,7 +142,7 @@ const streetLook = () => {
     canvas: { top: r.top, bottom: r.bottom },
     H: innerHeight,
     barBottom: Math.max(...tops.map((b) => b.bottom)),
-    controlsTop: Math.min(...lows.map((b) => b.top)),
+    packTop: rect(document.querySelector('#pack-row'))?.top, // #2341: the feet may stand between the stick and Act
     feet: r.top + Number(c.dataset.playerScreenY) * Number(c.dataset.stageScale),
     act: hit('#game-root .touch-act'),
     pack: hit('#pack-row'),
@@ -154,7 +153,7 @@ function streetProblems(m, when) {
   const out = [];
   if (m.canvas.top > m.barBottom - 20) out.push(`${when}: the street starts at ${Math.round(m.canvas.top)}, under the top bar's foot ${Math.round(m.barBottom)} (it should run under the bar)`);
   if (m.canvas.bottom < m.H - 1) out.push(`${when}: the street ends at ${Math.round(m.canvas.bottom)} of ${m.H} (a band under it)`);
-  if (!(m.feet < m.controlsTop) || !(m.feet > m.barBottom)) out.push(`${when}: the feet at ${Math.round(m.feet)}, the top bar to ${Math.round(m.barBottom)}, the controls from ${Math.round(m.controlsTop)}`);
+  if (!(m.feet < m.packTop - 8) || !(m.feet > m.barBottom)) out.push(`${when}: the feet at ${Math.round(m.feet)}, the top bar to ${Math.round(m.barBottom)}, the pack row from ${Math.round(m.packTop)}`);
   if (!m.act) out.push(`${when}: Act takes no tap`);
   if (!m.pack) out.push(`${when}: the pack row takes no tap`);
   return out;
@@ -267,7 +266,7 @@ for (const [engine, label, sizes, ctxOf] of RUNS) {
       if (engine === 'chromium') await server?.stop();
     });
     for (const [w, h] of sizes) {
-      it(`${w}x${h}: Social, Make, Quests and the Menu run from the top bar to the home bar; the street fills the screen, the feet over the controls`, { timeout: 180_000 }, async (t) => {
+      it(`${w}x${h}: Social, Make, Quests and the Menu run from the top bar to the home bar; the street fills the screen, the feet over the pack row`, { timeout: 180_000 }, async (t) => {
         if (!br) { t.skip(`no ${engine}`); return; }
         const { ctx, tab, errors } = await onPhone(br.browser, ctxOf(w, h), SAFE);
         try {

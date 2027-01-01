@@ -6,7 +6,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { BONUS_DELAY_MS, BONUS_GAP_MS, bonusPoint, createBonusQueue, flyOrFloat, gatherPlan, gathers, nodeFlies } from '../public/js/gather-flight.js?v=f5e753a5';
+import { BONUS_DELAY_MS, BONUS_GAP_MS, bonusPoint, createBonusQueue, flyOrFloat, gatherPlan, gathers, FLIGHT_GAP } from '../public/js/gather-flight.js?v=60cb22c8';
 import { ordinaryItems, runVerb } from '../public/content.js?v=7998862b';
 import { createTrantState } from '../public/js/trants.js?v=b9577da7';
 
@@ -49,20 +49,28 @@ describe('W573: nodes fly their yield too, as pc.createItemFromSource did', () =
     assert.deepEqual(plan('rock_sparkly_1', 'mine', r).item, { id: 'sparkly', n: 3 });
   });
 
-  it('dirt, peat, ice, barnacles, jellisacs, paper and Snails; not a Dust Trap or a Salmon', () => {
-    for (const c of ['dirt_pile', 'peat_1', 'ice_knob', 'mortar_barnacle', 'jellisac', 'paper_tree', 'npc_sloth']) assert.equal(nodeFlies(c), true, c);
-    for (const c of ['dust_trap', 'npc_salmon', '', undefined]) assert.equal(nodeFlies(c), false, String(c));
-  });
-
-  it('flies from the node, and floats the words where it cannot', () => {
+  it('flies from the node, side by side, and floats the words where it cannot', () => {
     const sprite = { parent: {} };
     const flew = [];
     const words = [];
-    flyOrFloat({ flyToPack: (...a) => flew.push(a) }, [['earth', 4]], sprite, (...a) => words.push(a));
-    assert.deepEqual([flew, words], [[['earth', 4, sprite]], []]);
-    flyOrFloat({ flyToPack: () => null }, [['earth', 4], ['loam', 2]], sprite, (...a) => words.push(a));
-    flyOrFloat({}, [['peat', 1]], null, (...a) => words.push(a));
-    assert.deepEqual(words, [['earth', 4, 0], ['loam', 2, 1], ['peat', 1, 0]]);
+    const engine = { flyToPack: (...a) => flew.push(a) };
+    const float = (...a) => words.push(a);
+    flyOrFloat(engine, [['earth', 4]], sprite, float);
+    flyOrFloat(engine, [['a', 1], ['b', 2]], { x: 5, y: 9 }, float);
+    flyOrFloat(engine, [['gem', 1]], sprite, float, { side: 1 });
+    assert.deepEqual(flew.map(([id, , , o]) => [id, o.dx]), [['earth', 0], ['a', -FLIGHT_GAP / 2], ['b', FLIGHT_GAP / 2], ['gem', FLIGHT_GAP]]);
+    assert.deepEqual(words, []);
+    flyOrFloat({ flyToPack: () => null }, [['earth', 4], ['loam', 2]], sprite, float);
+    flyOrFloat({}, [['peat', 1]], null, float);
+    flyOrFloat(engine, [['salmon', 1]], { destroyed: true, parent: null }, float);
+    assert.deepEqual(words, [['earth', 4, 0], ['loam', 2, 1], ['peat', 1, 0], ['salmon', 1, 0]]);
+  });
+
+  it('a Dust Trap, a Salmon and every other node: nothing a node gives is left to words alone', () => {
+    const f = readFileSync(new URL('../public/js/features/resource-nodes-feature.js', import.meta.url), 'utf8');
+    const apply = f.slice(f.indexOf('function applyResult('), f.indexOf('npc_sloth.js:290-301'));
+    assert.match(apply, /const flights = \[\.\.\.merged\];\n\s+const spot = nodePoint\(entity\);/);
+    assert.match(apply, /engine\.refreshPack\(\);\n\s+flyOrFloat\(engine, flights, spot,/);
   });
 });
 

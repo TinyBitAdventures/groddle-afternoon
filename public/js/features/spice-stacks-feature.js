@@ -36,6 +36,7 @@ import {
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';
 import { sharedStreet } from '../shared-street.js?v=db8ffbbe';
 import { answerWaitMs, createOnlineRequests } from '../online-request.js?v=5fa7a635';
+import { flyOrFloat } from '../gather-flight.js?v=60cb22c8';
 
 export const SPICE_STACKS_FEATURE_ID = 'spice-stacks';
 const TICK_MS = 400;
@@ -175,9 +176,9 @@ function onGot(engine, msg) {
   const line = `You picked up ${row.count}× ${label}.`;
   engine.toast?.(line);
   engine.pushActivity?.(line);
-  if (street === openStreet(engine)) engine.floatText?.(row.x, row.y - 55, `+${row.count} ${label}`, 0x7dcea0);
   engine.playSound?.('ITEM_PICKUP', { volume: 0.65, jitter: 0.04 });
   engine.refreshPack?.();
+  if (street === openStreet(engine)) flyOrFloat(engine, [[row.classTsid, row.count]], { x: row.x, y: row.y }, () => engine.floatText?.(row.x, row.y - 55, `+${row.count} ${label}`, 0x7dcea0));
   engine.save?.();
   mark(engine, street, i, false, `got:${i}`);
 }

@@ -77,7 +77,7 @@
  */
 
 import { homeRoomOfKey, placeKey } from '../home-rooms.js?v=6bb87bd6';
-import { homeAnimalBoundsFor, homesFeature } from './homes-feature.js?v=6109ed4d';
+import { homeAnimalBoundsFor, homesFeature } from './homes-feature.js?v=e8053734';
 import { packPickupRefused, packPickupRoom, packPickupVerb } from '../pickup-room.js?v=1acc430c';
 import { slugsFromEffects } from '../speech-slugs.js?v=2fb98575';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=c1e7c6b1';
@@ -175,6 +175,7 @@ import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { artOfClass } from '../ui/dialog-card.js?v=88d134b3';
 import { ownGroundPlaces, ownGroundRows, pruneOwnGround, sharedGroundStacks } from '../ground-stacks.js?v=22792362';
 import { pickStickRadius, stickRadiusAskText, stickRadiusChoices, stickRadiusSubtitle } from '../stick-radius.js?v=1c1ab75b';
+import { flyOrFloat } from '../gather-flight.js?v=60cb22c8';
 
 export const HUSBANDRY_FEATURE_ID = 'animal-husbandry';
 export const BATTERFLY_GROUP = 'batterfly';
@@ -813,11 +814,15 @@ function syncSharedPiles(engine) {
   }
 }
 
+/** Where the shared pile last asked for lies, for its flight to the pack. */
+let askedPile = null;
+
 /** Pick up on a shared pile: the server decides who has it (sharedGuanoPicked brings it in). */
 function pickSharedGuano(engine, pile) {
   if (packPickupRefused(engine, 'guano')) return;
   const b = batterflies.find((row) => row.key === pile.bkey);
   const asked = b ? engine.query?.('sharedGuanoPick', b.target, engine, pile.x) : null;
+  askedPile = pile.sprite && !pile.sprite.destroyed ? { street: engine.streetTsid, x: pile.sprite.x, y: pile.sprite.y } : null;
   if (asked !== true) syncSharedPiles(engine);
   lastAction = `pickup:shared:${pile.bkey}:${asked === true ? 'asked' : 'gone'}`;
   publish(engine, true);
@@ -2553,7 +2558,14 @@ function setupDemo(engine) {
 
 // —— Verb handlers ——————————————————————————————————————————————————————
 
+/** A picked up pile, in the pack already, flies there from where it lay; words over you where it can't. */
+function flyPile(engine, kind, n, spot) {
+  engine.refreshPack?.();
+  flyOrFloat(engine, [[kind, n]], spot, () => engine.floatText(engine.player.x, engine.player.y - 90, `+${n} ${itemLabel(kind, n)}`, 0x7dcea0));
+}
+
 function heliPick(engine, pile) {
+  const spot = pile.sprite && !pile.sprite.destroyed ? { x: pile.sprite.x, y: pile.sprite.y } : null;
   const want = pile.kind === 'guano' ? pile.row.count : 1;
   if (packPickupRefused(engine, { cls: pile.kind, count: want })) return;
   // takeable_pickup 84-93: a part that fits is taken, the rest of the pile stays down.
@@ -2570,7 +2582,7 @@ function heliPick(engine, pile) {
     pile.row.count = want - n;
     buildPile(engine, 'guano', pile.row);
   } else removePile(engine, pile);
-  engine.floatText(engine.player.x, engine.player.y - 90, `+${n} ${itemLabel(pile.kind, n)}`, 0x7dcea0);
+  flyPile(engine, pile.kind, n, spot);
   engine.pushActivity(`You picked up ${n} ${itemLabel(pile.kind, n)}.`);
   emit(engine, `${pile.kind}:pickup`, n);
   lastAction = `pickup:${pile.kind}:${n}`;
@@ -2618,7 +2630,8 @@ function collect(engine, entity) {
     return;
   }
   engine.pushActivity(res.msg);
-  engine.floatText(entity.sprite.x, entity.sprite.y - 90, `+${res.count} ${itemLabel(res.item, res.count)}`, 0x7dcea0);
+  engine.refreshPack?.();
+  flyOrFloat(engine, [[res.item, res.count]], entity.sprite, () => engine.floatText(entity.sprite.x, entity.sprite.y - 90, `+${res.count} ${itemLabel(res.item, res.count)}`, 0x7dcea0));
   emit(engine, `${entity.row.classTsid}:collect`);
   emit(engine, res.questCounter, res.count);
   engine.playSound('COLLECT', { volume: 0.6 });
@@ -3252,7 +3265,8 @@ export const animalHusbandryFeature = {
     const count = Math.max(0, Math.floor(Number(n) || 0));
     if (!count) return true;
     engine.inv.guano = (engine.inv.guano || 0) + count;
-    if (engine.player) engine.floatText(engine.player.x, engine.player.y - 90, `+${count} ${itemLabel('guano', count)}`, 0x7dcea0);
+    if (engine.player) flyPile(engine, 'guano', count, askedPile?.street === engine.streetTsid ? askedPile : null);
+    askedPile = null;
     engine.pushActivity(`You picked up ${count} ${itemLabel('guano', count)}.`);
     emit(engine, 'guano:pickup', count);
     lastAction = `pickup:guano:${count}`;
