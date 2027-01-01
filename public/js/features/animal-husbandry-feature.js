@@ -2043,6 +2043,13 @@ function runGroundBabyVerb(target, babyClass, verbId, engine) {
 
 // —— Incubation watch ————————————————————————————————————————————————————
 
+/** I1407: the hatchling, in the pack already, flies there from `sprite` (giveIncubatedItem's createItemFromSource, npc_chicken.js 921); words where it can't. */
+function flyHatchling(engine, { itemClass, count }, sprite) {
+  const from = sprite && !sprite.destroyed ? sprite : engine.player;
+  if (engine.flyToPack?.(itemClass, count, from)) return;
+  engine.floatText(engine.player.x, engine.player.y - 100, `+${count} ${itemLabel(itemClass, count)}`, 0x7dcea0);
+}
+
 function watchIncubations(engine) {
   const t = now();
   const timing = incubationTiming(engine);
@@ -2063,7 +2070,6 @@ function watchIncubations(engine) {
       engine.say(target, res.bubble, 4000);
       // npc_chicken.js only plays HAPPY_CHICKEN on butter_up (195), never on incubation hatch.
       engine.playSound('ITEM_PICKUP', { volume: 0.45 });
-      engine.floatText(engine.player.x, engine.player.y - 100, `+${res.count} ${itemLabel(res.itemClass, res.count)}`, 0x7dcea0);
       engine.pushActivity(`The Chicken hatched your ${itemLabel(res.egg)}: +${res.count} ${itemLabel(res.itemClass, res.count)}.`);
       if (res.count > 1) engine.pushActivity(INCUBATION.twinLine);
       emit(engine, res.counter);
@@ -2072,6 +2078,7 @@ function watchIncubations(engine) {
       // W147: ten of its life (npc_chicken.js 926). A shared Chicken's is the server's (sharedHatchAscends).
       if (!engine.query?.('sharedStreetAnimal', target, engine) && spendLife(engine, target, 'hatch')) ascendNow(engine, target, { verb: 'hatch' });
       engine.updateHud();
+      flyHatchling(engine, res, target.sprite);
       engine.save();
       publish(engine, true);
     }

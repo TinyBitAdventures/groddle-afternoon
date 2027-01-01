@@ -1352,6 +1352,7 @@ import { textureBytes } from './js/onscreen-sharp.js?v=75b8a30d';
 import { wholeStatAmounts, wholeEffects } from './js/stat-text.js?v=f96d8fd3';
 import { createNotifier, effectTokens, floatKey, offerCardDrop, stackFloat, tokenText, wordsOverNotices } from './js/notify.js?v=ad1a1b27';
 import { flyItemToPack, noteFlown, unflownItems } from './js/pack-flight.js?v=8da4ab78';
+import { MAX_FLIGHTS, bonusPoint, createBonusQueue, gatherPlan } from './js/gather-flight.js';
 import { BAG_LIT_MS, arrivalNote } from './js/pack-arrivals.js?v=1b996635';
 import { createMusicVoice } from './js/music-voice.js?v=de904e14';
 import { CUE_STREET_FADE_SEC, createCueHolds, cueStopsStreet, streetMusicStep } from './js/music-cues.js?v=98389a2d';
@@ -12664,6 +12665,23 @@ function flyToPackFrom(classTsid, count = 1, source = null) {
   return flight;
 }
 
+/** I1407: one flight for what was gathered (js/gather-flight.js), from its giver; the words float instead where it can't fly. */
+function showGathered(item, sprite) {
+  const from = sprite?.parent && !sprite.destroyed ? sprite : player;
+  const room = document.querySelectorAll('.pack-flight').length < MAX_FLIGHTS;
+  if (!from || (room && flyToPackFrom(item.id, item.n, from))) return;
+  floatText(from.x, from.y - 90, itemGain(item.id, item.n), 0x7dcea0);
+}
+
+/** I1407: a Super Harvest's bonus, in the pack since the harvest: its line and its flight, 4 s later. */
+const harvestBonuses = createBonusQueue({
+  show({ id, n, line, street }) {
+    logGain(line);
+    if (!player || !state.started || street !== currentStreetTsid) return;
+    if (!flyToPackFrom(id, n, bonusPoint(player, player.x + world.x, VIEW_W))) floatText(player.x, player.y - 110, line, 0xfff4d6, { life: 110 });
+  },
+});
+
 /** The HUD point a slug's amount flies to, in client pixels (SlugAnimator.as 110-132). */
 function slugFlightTarget(type) {
   const id = SLUG_TARGETS[type];
@@ -14594,8 +14612,11 @@ function runVerbFinish(target, verbId) {
     toast(result.snack, 5200);
     pushActivity(result.snack);
   }
+  // I1407: what was gathered flies to the pack at the end, and a Super Harvest's bonus 4 s later.
+  const gathered = gatherPlan(target.classId, baseVerb, result, ordinaryItems(result.effects));
   (result.msgs || []).forEach((m, i) => {
     if (i === 0) return; // already toasted / fed above
+    if (gathered && (m === result.effects.gatherLine || m === gathered.bonus?.line)) return;
     if (reactionText && m === reactionText) return; // rendered in a wrapped speech bubble
     // RESULT_FLOAT_MAX_CHARS: too long to float, so a notice (the verb's one activity line is above).
     if (String(m).length > RESULT_FLOAT_MAX_CHARS) {
@@ -14609,7 +14630,8 @@ function runVerbFinish(target, verbId) {
   });
   // G953 (#436): a Super Harvest's own line ("Super Harvest! +6 Sprigs of Silvertongue", floated above)
   // is its own log entry, as the source's delayed grant sent it (players/inc_items.js 443-445).
-  if (result.ok && result.effects?.superLine) logGain(result.effects.superLine);
+  if (gathered?.bonus) harvestBonuses.add({ ...gathered.bonus, street: currentStreetTsid });
+  else if (result.ok && result.effects?.superLine) logGain(result.effects.superLine);
   // #672: a drop-table find on a verb (a gem while mining) is its own Activity line, as runDropTable's
   // sendOnlineActivity("You got 1 Showy Sapphire!") was beside the verb's line (inc_skill_packages.js 38, 123).
   if (result.ok) for (const line of result.effects?.dropLines || []) logGain(line);
@@ -14837,11 +14859,12 @@ function runVerbFinish(target, verbId) {
   if (result.effects?.items && target.sprite && !target.sprite.destroyed) {
     // G953: the ordinary yield; a Super Harvest's bonus floats in its own line.
     Object.entries(ordinaryItems(result.effects)).forEach(([id, n]) => {
-      if (n > 0) floatText(target.sprite.x, target.sprite.y - 90, itemGain(id, n), 0x7dcea0);
+      if (n > 0 && id !== gathered?.item?.id) floatText(target.sprite.x, target.sprite.y - 90, itemGain(id, n), 0x7dcea0);
     });
   }
 
   updateHud();
+  if (gathered?.item) showGathered(gathered.item, target.sprite);
   checkQuest();
 }
 
@@ -43899,6 +43922,8 @@ function runGardenPlotAction(key, action) {
   const plotEvents = gardenPlotEvents({ verb: action, gardenType: activeGarden.gardenType, home: Boolean(plotTarget?.state?.detached), seedId: r.seedId, cropId: r.cropId, count: r.count, baseCount: r.baseCount, superHarvest: r.superHarvest }, currentStreet?.tsid || 'street');
   const gardenDetail = { garden: activeGarden };
   for (const row of plotEvents) announceAchievementUpdates(applyAchievementProgress(achieveState, row.event, row.amount, pc, gardenDetail));
+  // I1407: as a pick in the street flies (first, so pushActivity does not float it too).
+  if (action === 'harvest' && plotTarget?.sprite?.parent) flyToPackFrom(r.cropId, r.baseCount, plotTarget.sprite);
   if (r.effects) {
     pushActivity({
       base: r.msgs?.[0] || 'You tended a plot',
@@ -43908,7 +43933,7 @@ function runGardenPlotAction(key, action) {
   } else {
     pushActivity(r.msgs?.[0]);
   }
-  if (r.superLine) pushActivity(r.superLine);
+  if (r.superLine) harvestBonuses.add({ id: r.cropId, n: r.bonusCount, line: r.superLine, street: currentStreetTsid });
   toast(r.msgs?.[0] || 'Done.');
   playSound(soundForGardenAction(action), { volume: 0.6, jitter: 0.05 });
   if (player) floatText(player.x, player.y - 70, r.reason || '✓', 0x7dcea0);

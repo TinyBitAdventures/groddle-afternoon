@@ -1525,7 +1525,9 @@ export function runVerb(target, verbId, ctx) {
     const plural = itemName(result.fruitClass, 2);
     // G953 (#436): the tree's own yield here, the Super Harvest's bonus on its own line, as
     // include/trants.js 281-305 granted them (it was "SUPER harvest! 9 Cherries (3×)").
+    // gatherLine: the flight to the pack shows the same count (I1407), so game.js does not float it too.
     msgs.push(`Harvested ${result.baseAmount === 1 ? `1 ${label}` : `${result.baseAmount} ${plural}`}.`);
+    effects.gatherLine = msgs.at(-1);
     if (result.superHarvest) {
       addSuperHarvest(effects, { [result.fruitClass]: result.superAmount }, superHarvestWords(result.superAmount, label, plural));
     }
