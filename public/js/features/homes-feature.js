@@ -418,7 +418,7 @@ import { applyCarry, carryStacks, sameLine } from '../house-carry.js?v=5434f634'
 import { SHARP_DECOS } from '../deco-sharp-list.js?v=923d30c9';
 import { resourceNodeStill, resourceNodesFeature } from './resource-nodes-feature.js?v=c4a3954e';
 import { patchesFeature, plotStill } from './patches-feature.js?v=7bae5410';
-import { BAND_Z, depthZ } from '../item-bands.js?v=ef8603a4';
+import { BAND_Z, depthZ, WORLD_LABEL_Z } from '../item-bands.js?v=ef8603a4';
 import { ATTIC_BAND } from '../drops-mp.js?v=00aec2c5';
 import { GROWN_TREE_LABELS, createPlot, growTree, normalizePlot, plotLabel } from '../patches.js?v=5f74b821';
 import { WOTD_DEPLETE_MS, WOTD_TEXT, nearestPourTarget, pourButton, pourConditions, pourConfirmText } from '../wine-pour.js?v=6daa23a7';
@@ -531,6 +531,7 @@ import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=71ae6b18';
 import { drawnCopy } from '../drawn-copy.js?v=62b6da09';
 import { DOOR_ACCESS_VERB, doorAccessVerb } from '../door-access.js?v=b329f9e8';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
+import { LIFE_TAG, drawLifeTags, lifePercent, lifeTagText } from '../home-life-tags.js?v=d7f81a23';
 import { makeWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { farLayerTint, gradientColourAt, mixColour, starField } from '../sky-clock.js?v=1cff67cf';
 import { ROOF_VIEW, roofViewClimb, roofViewRise } from '../roof-horizon.js?v=28ff2770';
@@ -6356,7 +6357,7 @@ function drawCultivationMarkers(engine) {
   if (!scene) return;
   scene.markers?.destroy({ children: true });
   scene.markers = null;
-  if (!inYard()) return;
+  if (!inYard()) return clearLifeTags();
   const st = activeCult();
   const Y = yardGroundY(st);
   const g = new PIXI.Container();
@@ -6370,22 +6371,6 @@ function drawCultivationMarkers(engine) {
     const pad = new PIXI.Graphics();
     pad.roundRect(x - half, Y - 4, half * 2, 14, 7).fill({ color: sel ? 0xffd76a : 0xffffff, alpha: sel ? 0.28 : 0.14 });
     pad.roundRect(x - half, Y - 4, half * 2, 14, 7).stroke({ width: 2, color: sel ? 0xffd76a : 0xffffff, alpha: sel ? 0.95 : 0.4 });
-    if (cultivationDef(item.protoClass)?.kind === 'tower') {
-      g.addChild(pad);
-      continue;
-    }
-    if (item.depleted) {
-      // A proto: its Restore project's progress instead of a lifespan.
-      const perc = projectApi.percent(restoreJobId(item, st));
-      pad.roundRect(x - 30, Y + 16, 60, 6, 3).fill({ color: 0x2b2a33, alpha: 0.55 });
-      if (perc > 0) pad.roundRect(x - 30, Y + 16, 60 * perc, 6, 3).fill(0xe8b23d);
-      g.addChild(pad);
-      continue;
-    }
-    // Lifespan bar (buildConfig lifespan.percentage_left)
-    const left = lifespanLeft(item, qaWear(engine));
-    pad.roundRect(x - 30, Y + 16, 60, 6, 3).fill({ color: 0x2b2a33, alpha: 0.55 });
-    pad.roundRect(x - 30, Y + 16, 60 * left, 6, 3).fill(left > 0.3 ? 0x7cc35a : 0xe0a84a);
     g.addChild(pad);
   }
   // HOMEMAIL / PORCH: the Mail Dispatcher, the Mailbox and the Magic Rock can be picked up here too.
@@ -6401,6 +6386,77 @@ function drawCultivationMarkers(engine) {
   }
   engine.entityLayer.addChild(g);
   scene.markers = g;
+  syncLifeTags(engine, 0, true);
+}
+
+/** How high each kind stands until its art is there to measure (syncLifeTags). */
+const LIFE_TAG_TOP = { rock: 110, garden: 70, patch: 40, node: 145, hive: 107, tower: LIFE_TAG.top };
+let lifeTagsAt = 0;
+
+function clearLifeTags() {
+  if (!scene) return;
+  if (scene.lifeTags && !scene.lifeTags.destroyed) scene.lifeTags.destroy({ children: true });
+  scene.lifeTags = null;
+  scene.lifeTagsKey = '';
+}
+
+/**
+ * I1404: the name and lifespan over each thing in your yard while you Cultivate (js/home-life-tags.js), put
+ * away while you carry one (CultManager.as showCLIs). Looked at twice a second, only in this mode, and drawn
+ * again only when something they show changed: a harvest, a restore, a tree grown, the zoom, the look.
+ */
+function syncLifeTags(engine, now, force = false) {
+  if (!scene) return;
+  if (mode !== 'cultivate' || placing || !inYard()) return clearLifeTags();
+  if (!force && now - lifeTagsAt < 500) return;
+  if (!force) lifeTagsAt = now;
+  const st = activeCult();
+  const f = canvasFrame(engine);
+  const a = engine.entityLayer.toGlobal(new engine.PIXI.Point(0, 0));
+  const b = engine.entityLayer.toGlobal(new engine.PIXI.Point(100, 0));
+  // CSS px to a world px: the words stay readable when the view is zoomed out or the screen is small.
+  const css = f ? Math.abs(b.x - a.x) / 100 / f.k : 1;
+  const scale = Math.round(Math.max(1, Math.min(2, 1 / (css || 1))) * 20) / 20;
+  const small = isPhoneDevice() || (f ? f.rect.width < 700 : false);
+  const classic = globalThis.document?.documentElement?.dataset?.ui === 'classic';
+  const soil = engine.streetSlot?.('patches', yardTsid(st))?.plots || {};
+  const soilKeys = soilKeyMap(st.items);
+  const art = (engine.interactables || []).map((t) => t?.sprite).filter((s) => s && !s.destroyed && s !== engine.player && Number.isFinite(s.x));
+  const tags = st.items.map((item) => {
+    const def = cultivationDef(item.protoClass);
+    const x = cultivationWorldX(item, st);
+    const ground = itemGroundY(st, item);
+    const plot = def.kind === 'patch' && !item.depleted ? soil[soilKeys.get(item.id)?.[0]] : null;
+    const tower = def.kind === 'tower';
+    let top = LIFE_TAG_TOP[def.kind] || 60;
+    for (const s of tower ? [] : art) {
+      if (Math.abs(s.x - x) > 12 || Math.abs(s.y - ground) > 24) continue;
+      const up = ground - (s.y + (s.getLocalBounds?.()?.y ?? 0) * Math.abs(s.scale?.y ?? 1));
+      if (up > 10) { top = up; break; }
+    }
+    return {
+      ...lifeTagText({
+        name: tower ? towerApi.label() : plot && ['tree', 'seedling', 'dead'].includes(plot.stage) ? plotLabel(plot) : def.label,
+        left: tower ? null : lifespanLeft(item, qaWear(engine)),
+        tree: plot?.stage === 'tree',
+        depleted: !tower && item.depleted,
+        restored: item.depleted ? projectApi.percent(restoreJobId(item, st)) : 0,
+      }),
+      x: Math.round(x),
+      bottom: Math.round(ground - Math.min(LIFE_TAG.top, top) - 6),
+      selected: selected?.kind === 'cultivation' && selected.id === item.id,
+    };
+  });
+  const key = JSON.stringify([scale, small, classic, tags]);
+  if (key === scene.lifeTagsKey && scene.lifeTags && !scene.lifeTags.destroyed) return;
+  clearLifeTags();
+  const g = drawLifeTags(engine.PIXI, tags, { scale, small, classic, resolution: Math.min(4, Math.max(1, css) * (globalThis.devicePixelRatio || 1)) });
+  // Over everything in the yard, its floating names too, and under you: a tag never hides your own face.
+  g.zIndex = WORLD_LABEL_Z + 0.005;
+  engine.entityLayer.addChild(g);
+  scene.lifeTags = g;
+  scene.lifeTagsKey = key;
+  engine.setData?.('homeLifeTags', tags.map((t) => `${t.name}|${t.line}`).join(';'));
 }
 
 function cultivationAt(x, y = null) {
@@ -9356,7 +9412,7 @@ function cultivationPop(engine) {
     ? (item.endClass === TOWER_CHASSIS ? 'Built. Step inside to decorate its floors.' : 'A Tower project. Click it in the yard to see what it needs.')
     : item.depleted
       ? `Worn out. A Restore project brings it back${item.wotd ? '' : ` with ${Math.round(Math.min(2, lifespanMultiplier(item) + 0.05) * 100)}% of its lifespan`}.`
-      : `Lifespan ${Math.round(lifespanLeft(item, qaWear(engine)) * 100)}% (${usesLeft(item, qaWear(engine))} uses left; ${life}% of the original).`;
+      : `Lifespan ${lifePercent(lifespanLeft(item, qaWear(engine)))}% (${usesLeft(item, qaWear(engine))} uses left; ${life}% of the original).`;
   return {
     key: `c:${item.id}:${item.depleted ? 1 : 0}:${running ? 1 : 0}:${wine ? 1 : 0}:${nudge ? 1 : 0}:${fineTouch(engine) ? 1 : 0}:${sub}`,
     title: isTower ? towerApi.label() : item.depleted ? `${def.label} (worn out)` : def.label,
@@ -9426,6 +9482,7 @@ function setMode(engine, next) {
   else if (scene) {
     scene.markers?.destroy({ children: true });
     scene.markers = null;
+    clearLifeTags();
   }
   if (scene?.room === 'interior') renderFurniture(engine);
   // ARRANGE: the grid shows while a mode is on (Nudgery II, grid on).
@@ -22191,6 +22248,7 @@ export const homesFeature = {
       if (inBogApartment()) syncBogLightPodBar(engine);
       // CultManager: what you carry by walking rides at your feet.
       if (placing && carryBy === 'avatar') updateGhost(engine);
+      if (mode === 'cultivate') syncLifeTags(engine, now);
       syncFloating(engine);
     }
     // Ticket 52: the style column stays beside its piece while the camera eases.
@@ -23055,7 +23113,7 @@ export const homesFeature = {
    */
   snapHighlights() {
     if (!scene) return null;
-    return [scene.furnSel, ...(scene.furnPicked || []), scene.pickBoxView, scene.stackSel, ...(scene.thingSel || []), scene.hoverGlow, scene.sdbMarker, scene.caseMarker, scene.markers, scene.background?.marks]
+    return [scene.furnSel, ...(scene.furnPicked || []), scene.pickBoxView, scene.stackSel, ...(scene.thingSel || []), scene.hoverGlow, scene.sdbMarker, scene.caseMarker, scene.markers, scene.lifeTags, scene.background?.marks]
       .filter((node) => node && !node.destroyed);
   },
 

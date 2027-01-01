@@ -25,7 +25,7 @@ export default {
         'Each thing costs a little more than the last, so start with the ones you will use most.',
         'A grey tile needs a higher level. Its price is swapped for the level it asks for.',
         'To move a planted thing later, learn Nudgery I in the Skills window. Then click it and choose **Nudge**.',
-        'Something worn out? Click it in Cultivate and choose **Restore**.',
+        'The tag over each thing says how much of its life is left, and turns red at 20% or less. Something worn out? Click it and choose **Restore**.',
       ],
     },
     {
