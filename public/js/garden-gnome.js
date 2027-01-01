@@ -4,6 +4,7 @@
  * - Place: in your own home only (pols_is_pol and pols_is_owner, 102-144): the home street, the
  *   house and a Tower floor. The source's other case, 300 px from the door of your house on a public
  *   street (houses_get_entrances), is your apartment door in its hallway: js/door-gnome.js (I704).
+ *   Ours: an estate's rooms too (I1397), each estate a place of its own, 'model:1'.
  * - Teach: three phrases at most (343-414), each up to 150 characters (520-576), chat-filtered when
  *   said (talk_onRun 611-619). Flip faces it the other way (221-265). Pick up puts it back (292-319).
  * - A bump: one player's first in 60 s turns it towards them and hops; a later one has a 25% chance
@@ -22,7 +23,8 @@
  *   so only the one who bumped it sees that hop.
  */
 
-import { housePlace, isHousePlace } from './home-floors.js?v=50d0b6aa';
+import { housePlace, isHousePlace } from './home-floors.js?v=28f76c2f';
+import { placeName, readPlaceName } from './home-rooms.js?v=0';
 
 export const GNOME_CLASS = 'npc_garden_gnome';
 export const GNOME_MAX_PHRASES = 3;
@@ -93,12 +95,19 @@ export function normalizeGnomeSlice(seed = {}) {
   return { placed, packed };
 }
 
-/** The place in your own home you stand in, or null: a home street, a house floor, a Tower floor. */
-export function gnomePlaceFor(scene, { inHome = false, visiting = false } = {}) {
+/** An estate's rooms as a gnome's place (I1397): 'model:1'. */
+export const isEstatePlace = (place) => readPlaceName(place)?.kind === 'model';
+
+/**
+ * The place in your own home you stand in, or null: a home street, a house floor, a Tower floor; with `estates`
+ * (the gnome's own, I1397: the Giant Icons share this rule and stay out) an estate's rooms.
+ */
+export function gnomePlaceFor(scene, { inHome = false, visiting = false, estates = false } = {}) {
   if (!inHome || visiting || !scene) return null;
   if (scene.room === 'street') return 'street';
   if (scene.room !== 'interior') return null;
   if (scene.tower != null) return `tower:${scene.tower}`;
+  if (scene.model === true) return (estates && placeName('model', scene.modelRoom)) || null;
   if (Number(scene.houseFloor) > 0) return `house:${scene.houseFloor}`;
   // #1064: the house's ground floor only when the scene says so (homes-feature place 'house'): the apartment, the treehouse, any later home is not it.
   return scene.place === 'house' ? 'house' : null;
@@ -134,13 +143,14 @@ export const GNOME_VISIT_MAX = 24;
 /**
  * The place a visitor stands in, as a gnome's `place` names it, or null: the home street, any floor
  * of the house (R5, G1313: "house", "house:1", "house:2"), a Tower floor (js/neighbours-mp.js
- * readVisitScene's { room, floor }).
+ * readVisitScene's { room, floor }), an estate ('model:1', I1397).
  */
 export function visitGnomePlace(scene) {
   if (!scene) return null;
   if (scene.room === 'street') return 'street';
   if (scene.room === 'interior') return housePlace(scene.floor);
   if (scene.room === 'tower' && Number.isInteger(scene.floor) && scene.floor >= 0 && scene.floor <= 9) return `tower:${scene.floor}`;
+  if (scene.room === 'model') return placeName('model', scene.floor) || null;
   return null;
 }
 
@@ -150,7 +160,7 @@ export function normalizeVisitGnomes(list) {
     .slice(0, GNOME_VISIT_MAX * 4)
     .filter((g) => g && typeof g === 'object' && Number.isFinite(Number(g.x)) && Number.isFinite(Number(g.y)))
     .map(normalizePlaced)
-    .filter((g) => /^[A-Za-z0-9_-]{1,40}$/.test(g.id) && (/^(street|tower:\d)$/.test(g.place) || isHousePlace(g.place)))
+    .filter((g) => /^[A-Za-z0-9_-]{1,40}$/.test(g.id) && (/^(street|tower:\d)$/.test(g.place) || isHousePlace(g.place) || isEstatePlace(g.place)))
     .slice(0, GNOME_VISIT_MAX);
 }
 

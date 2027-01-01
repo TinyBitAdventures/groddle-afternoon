@@ -59,8 +59,8 @@
 import { noteCurrants } from '../currants-note.js?v=413baa0a';
 import { anchorBottomCentre } from '../sprite-feet.js?v=71ae6b18';
 import { doorSaleArt } from '../door-sign-art.js?v=e9759562';
-import { hasSnowHatch } from '../snow-homes.js?v=d68e2dac';
-import { SNOW_HATCH_TEXT, battlementsAt, drawBattlementHatch, snowHatchVerb } from '../snow-hatch.js?v=4d2ac6a5';
+import { hasSnowHatch } from '../snow-homes.js?v=4369ad32';
+import { SNOW_HATCH_TEXT, battlementsAt, drawBattlementHatch, snowHatchVerb } from '../snow-hatch.js?v=2f20bd60';
 import { SNOW_HOUSES, SNOW_HOUSE_PICKS, lotHouseName, lotHouseRoofLines, snowHouseId, snowHouseSprite } from '../lot-houses.js?v=7cf712c4';
 import { textureFromUrl, isLoaded, onLoaded } from '../textures.js?v=fd83a729';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
@@ -71,13 +71,13 @@ import { exposeQA } from '../qa-gate.js?v=49b01be4';
 import { closedHomeQuarterOf, closedQuarterGate, closedQuarterLine, closedRoadText } from '../home-quarter-road.js?v=463ea900';
 import { ROOM_KINDS, isRoomOf } from '../home-kinds.js?v=c82a73fb';
 import { cleanRoomNo, freeRoomNo, homeRoomKey, homeRoomOfKey, placeName } from '../home-rooms.js?v=6bb87bd6';
-import { doorAccessVerb } from '../door-access.js?v=349f2bd5';
+import { doorAccessVerb } from '../door-access.js?v=b329f9e8';
 import { HOME_APARTMENT_TSID } from '../homes.js?v=739f72ec';
 import { abodeReturnStillValid, snapshotAbodeOrigin } from '../abode-return.js?v=a1236db2';
 import { HOUSE_STYLES, houseLines, houseLot } from '../home-house.js?v=3beb44b2';
 import { dressDeco, dressHouse } from '../home-front.js?v=92abe15f';
-import { openHouseCustomize, STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=63b1087e';
-import { SIGN_FIRST_ARM_Y, SIGN_POST_H, addQuarterBoard, addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=a3f45870';
+import { openHouseCustomize, STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=b07961dd';
+import { SIGN_FIRST_ARM_Y, SIGN_POST_H, addQuarterBoard, addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=6c21cd61';
 import { homeStreetLayout } from '../home-cultivation.js?v=91c473f1';
 import { signpostX } from '../home-street-fixtures.js?v=db14c1f3';
 import { loadStreetData } from '../street-loader.js?v=40f3b4b8';
@@ -87,8 +87,8 @@ import { APARTMENT, APARTMENT_ROOM_TEXT } from '../apartment.js?v=7c202b70';
 import { aptPieceUrl } from '../apartment-style.js?v=01485fb3';
 import { wantsHiresDecos } from '../deco-hires.js?v=bb69728d';
 import { isBogApartmentStreet, bogBoardWords } from '../bog-apartments.js?v=1f5b2a60';
-import { APARTMENT_PLATE_TEXT, NAME_PLATE, apartmentPlateBox, apartmentPlateVerb, apartmentPlateWords } from '../apartment-name-plate.js?v=78a7f341';
-import { ownerIsStaff, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=afa7ee0b';
+import { APARTMENT_PLATE_TEXT, NAME_PLATE, apartmentPlateBox, apartmentPlateVerb, apartmentPlateWords } from '../apartment-name-plate.js?v=b67cd607';
+import { ownerIsStaff, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=d47b5bb7';
 import { walkFloorAt } from '../group-hall-lot.js?v=69600f67';
 import { openTreehousePicker } from '../ui/treehouse-picker.js?v=fa83c2e0';
 import { refreshHousePicker } from '../ui/house-picker.js?v=b0b01c28';
@@ -162,13 +162,13 @@ import {
   REAL_ESTATE_DEED_2,
   abodeDeedOfferFor,
 } from '../abode-deed-quests.js?v=0d391900';
-import { acceptOffer, declineOffer } from '../quest-offers.js?v=5b885ded';
-import { parseQuestConversation } from '../quests.js?v=df9f9583';
-import { towerApi } from './home-tower-feature.js?v=c23bbdda';
+import { acceptOffer, declineOffer } from '../quest-offers.js?v=dd67011d';
+import { parseQuestConversation } from '../quests.js?v=66012263';
+import { towerApi } from './home-tower-feature.js?v=e0f2672f';
 import { TREEHOUSE_STYLES, TREEHOUSE_TEXT, isTreehouseBlock, treehouseLotName } from '../treehouse.js?v=51237b2f';
 import { abodeDeedHint, abodeDeedModel, abodeRows } from '../ui/abode-slots.js?v=6583e136';
 import { homeSaleDialog } from '../home-sale.js?v=6590b348';
-import { buybackLine } from '../home-buyback.js?v=7fe027e2';
+import { buybackLine } from '../home-buyback.js?v=f2270612';
 import { MOVE_TEXT, canMove, moveChangesHouse, moveCost, moveKind, moveText, moveWhy } from '../home-move.js?v=96a2a21b';
 
 export const QUARTER_FEATURE_ID = 'quarter';
@@ -1285,7 +1285,7 @@ function ensureOnline(engine) {
 /** The hallway you stand in: { street, mine: your lots (null: owners not known yet), others: [{ lot, owner, name, gnome }] }, or null. */
 function hallGnomes(engine) {
   const street = engine?.street;
-  if (!isApartmentStreet(street?.tsid) || !hallDoorsOf(street).length) return null;
+  if (!(isApartmentStreet(street?.tsid) || isModelStreet(street?.tsid)) || !hallDoorsOf(street).length) return null;
   if (ownersPending(engine)) return { street, mine: null, others: [] };
   const me = myId(engine);
   const others = [...lots].filter(([, row]) => row.gnome && row.owner.id !== me)
@@ -1293,13 +1293,14 @@ function hallGnomes(engine) {
   return { street, mine: myLotsOnBlock(lots, me), others };
 }
 
-/** The homes you hold whose door may have a gnome by it, apartments and treehouses ({ street, lot }), or null while the site has not said. */
+/** The homes you hold whose door may have a gnome by it, apartments, treehouses and estates ({ street, lot, an estate's room as `estate` }), or null while the site has not said. */
 function apartmentsHeld(engine) {
   if (multiplayer(engine) && !heldKnown) {
     askHeld(engine);
     return null;
   }
-  return ['apartment', 'treehouse'].flatMap((kind) => holdingsOfKind(engine, kind)).map((h) => ({ street: h.street, lot: h.lot }));
+  return ['apartment', 'treehouse', 'model'].flatMap((kind) => holdingsOfKind(engine, kind))
+    .map((h) => ({ street: h.street, lot: h.lot, ...(h.kind === 'model' ? { estate: cleanRoomNo(h.room) || 1 } : {}) }));
 }
 
 /** Your gnome by a door here changed: once the site has the save, everyone in the hallway reads its doors again. */

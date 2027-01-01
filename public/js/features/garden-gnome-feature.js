@@ -32,12 +32,13 @@
  */
 import { addItem, countItem, removeItem } from '../inventory.js?v=f2b875a0';
 import { packPickupRefused, packPickupRoom, packPickupVerb } from '../pickup-room.js?v=1acc430c';
-import { readVisitScene } from '../neighbours-mp.js?v=f218e2cb';
+import { readVisitScene } from '../neighbours-mp.js?v=7b9143d3';
 import { frameTexture, sourceFromUrl } from '../textures.js?v=fd83a729';
 import { GNOME_ART, GNOME_ART_DIR } from '../garden-gnome-art.js?v=994b7c76';
 import { filterText } from '../word-filter.js?v=bbb92ee0';
 import { HOME_INTERIOR_TSID, HOME_STREET_TSID } from '../homes.js?v=739f72ec';
-import { homesFeature } from './homes-feature.js?v=63b1087e';
+import { homeRoomOfKey } from '../home-rooms.js?v=0';
+import { homesFeature } from './homes-feature.js?v=b07961dd';
 import {
   GNOME_CLASS,
   GNOME_PHRASE_MAX,
@@ -47,6 +48,7 @@ import {
   createGnomeRuntime,
   forgetPhrase,
   gnomePlaceFor,
+  isEstatePlace,
   gnomeCell,
   gnomesHere,
   gnomeScaleX,
@@ -60,7 +62,7 @@ import {
   shiftGnomes,
   teachMenu,
   tickGnome,
-} from '../garden-gnome.js?v=ec08ad4d';
+} from '../garden-gnome.js?v=e726bfc3';
 import {
   DOOR_GNOME_TEXT as D,
   doorGnomeSpot,
@@ -102,12 +104,13 @@ let demoDone = false;
 
 function placeHere(engine) {
   const tsid = engine.streetTsid;
-  if (tsid !== HOME_STREET_TSID && tsid !== HOME_INTERIOR_TSID) return null;
+  const estate = homeRoomOfKey(tsid)?.kind === 'model';
+  if (tsid !== HOME_STREET_TSID && tsid !== HOME_INTERIOR_TSID && !estate) return null;
   const scene = homesFeature._state?.()?.scene || null;
   if (scene?.room === 'street' && tsid !== HOME_STREET_TSID) return null;
-  if (scene?.room === 'interior' && tsid !== HOME_INTERIOR_TSID) return null;
+  if (scene?.room === 'interior' && tsid !== HOME_INTERIOR_TSID && !(estate && scene.model === true)) return null;
   const visiting = engine.mode === 'multiplayer' && Boolean(readVisitScene(tsid));
-  return gnomePlaceFor(scene, { inHome: engine.homeContext?.()?.inHome === true, visiting });
+  return gnomePlaceFor(scene, { inHome: engine.homeContext?.()?.inHome === true, visiting, estates: true });
 }
 
 /** I704: the apartment hallway you stand in (quarter-feature hallGnomes), or null; a home is never one. */
@@ -183,7 +186,7 @@ function hallChanged(engine, g) {
  * pack: out of `placed` and into the pack in the same save. With no room it waits where it is, and says so once.
  */
 function gnomesHome(engine) {
-  if (!slice.placed.some((g) => readDoorPlace(g.place))) return;
+  if (!slice.placed.some((g) => readDoorPlace(g.place) || isEstatePlace(g.place))) return;
   const back = gnomesComingHome(slice.placed, engine.query?.('apartmentsHeld', engine) || null);
   if (!back.length) {
     homeWaiting = false;

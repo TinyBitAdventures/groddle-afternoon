@@ -1,5 +1,5 @@
 /**
- * I704: a Garden Gnome outside your apartment door, or on your treehouse's porch (2026-12-28). Pure rules; features/garden-gnome-feature.js draws it.
+ * I704: a Garden Gnome outside your apartment door, on your treehouse's porch (2026-12-28), or by your estate's front door (I1397). Pure rules; features/garden-gnome-feature.js draws it.
  *
  * Glitch let a gnome stand on any street within 300 px of an entrance to your house
  * (items/npc_garden_gnome.js place conditions 124-134, houses_get_entrances). An apartment door in a
@@ -16,6 +16,10 @@
  * (groddle-afternoon-site src/DoorGnomes.php), and every game sets it on a clear spot here (doorGnomeSpot).
  */
 
+import { LOT_HOUSE_DOORS } from './lot-houses.js?v=0';
+import { placeName } from './home-rooms.js?v=0';
+import { isEstatePlace } from './garden-gnome.js?v=0';
+
 /** place conditions 129: distanceFromPlayerXY <= 300. */
 export const DOOR_REACH = 300;
 export const DOOR_GNOME = Object.freeze({
@@ -31,7 +35,7 @@ export const DOOR_GNOME = Object.freeze({
 });
 
 export const DOOR_GNOME_TEXT = Object.freeze({
-  placeOnly: 'The Gnome can only be placed in your house, yard, on your home street or by your apartment or treehouse door.',
+  placeOnly: 'The Gnome can only be placed in your house, your estate, your yard, on your home street or by the door of your apartment, treehouse or estate.',
   closer: 'Stand a few steps from your own door to place it.',
   taken: 'A Garden Gnome is already standing by your door.',
   checking: 'Checking which door is yours. Try again in a moment.',
@@ -65,15 +69,23 @@ const originOf = (street) => ({ l: num(street?.bounds?.l), t: num(street?.bounds
 
 /** A treehouse door's width (its lots say only where it stands): the drawn doors are 50 to 64 px across. */
 export const TREE_DOOR_W = 64;
+/** An estate's front door with its frame; the house round it is 650 px and more, so the door is what a gnome stands by. */
+export const ESTATE_DOOR_W = 110;
 
-/** The apartment or treehouse doors of a street in world px, left to right: { lot, x, w, ground }. None on any other street. */
+/** The apartment, treehouse or estate doors of a street in world px, left to right: { lot, x, w, ground }. None on any other street. */
 export function hallDoorsOf(street) {
   const tree = street?.quarter?.style === 'treehouse';
-  if (!tree && street?.quarter?.style !== 'apartment') return [];
+  const estate = street?.quarter?.kind === 'model';
+  if (!tree && !estate && street?.quarter?.style !== 'apartment') return [];
   const o = originOf(street);
   return (street.quarter.lots || [])
     .filter((d) => Number.isInteger(d?.lot))
-    .map((d) => ({ lot: d.lot, x: num(d.x) - o.l, w: num(d.w) || (tree ? TREE_DOOR_W : 0), ground: num(d.ground ?? d.y) - o.t }))
+    .map((d) => ({
+      lot: d.lot,
+      x: Math.round(num(d.x) - o.l + (estate ? ((LOT_HOUSE_DOORS[d.sprite]?.[0] ?? 0.5) - 0.5) * num(d.w) : 0)),
+      w: estate ? ESTATE_DOOR_W : num(d.w) || (tree ? TREE_DOOR_W : 0),
+      ground: num(d.ground ?? d.y) - o.t,
+    }))
     .sort((a, b) => a.x - b.x);
 }
 
@@ -160,13 +172,16 @@ export function doorPlaceState(street, { mine = null, taken = [], x = 0, y = 0 }
 
 /**
  * PURE: the saved gnomes that must come back to you: a door you no longer hold, or a second gnome by one
- * door. `held`: every home you hold ({ street, lot }), or null while that is not known (none come back then).
+ * door, or an estate's rooms (I1397) you no longer have. `held`: every home you hold ({ street, lot, and an
+ * estate's `estate`, its room }), or null while that is not known (none come back then).
  */
 export function gnomesComingHome(placed, held) {
   if (!Array.isArray(held)) return [];
   const homes = new Set(held.map((h) => doorPlace(h.street, h.lot)));
+  const estates = new Set(held.filter((h) => h.estate).map((h) => placeName('model', h.estate)));
   const seen = new Set();
   return (Array.isArray(placed) ? placed : []).filter((g) => {
+    if (isEstatePlace(g?.place)) return !estates.has(g.place);
     if (!readDoorPlace(g?.place)) return false;
     const stays = homes.has(g.place) && !seen.has(g.place);
     seen.add(g.place);
