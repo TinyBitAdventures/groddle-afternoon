@@ -41,13 +41,13 @@ import {
   housingShowroomFeature,
 } from '../public/js/features/housing-showroom-feature.js?v=09e07000';
 import { homesFeature, showroomEnterPlace, showroomResetRoom } from '../public/js/features/homes-feature.js?v=220318f0';
-import { FEATURES } from '../public/js/features/index.js?v=e2916066';
+import { FEATURES } from '../public/js/features/index.js?v=3ecc1af3';
 import { FURNITURE_CATALOG } from '../public/js/homes-catalog.js?v=b0793a8f';
 import { SNAPSHOTTERY } from '../public/js/snaps.js?v=5a95a853';
 import { bootMapVisit, clearMapVisit, mapVisitParams } from '../public/js/map-visit.js?v=258d6ccd';
 import { createBrowserSaveStore } from '../public/js/save-store.js?v=26cb01ad';
 import { TESTER_LAB_PROTOTYPES } from '../public/js/tester-lab.js?v=0a7c8036';
-import { openTeleporterModal, openWorkbenchModal, closeModal } from '../public/js/features/tester-lab-feature.js?v=6ddff8b2';
+import { openTeleporterModal, openWorkbenchModal, closeModal } from '../public/js/features/tester-lab-feature.js?v=fdd1596d';
 import { reportContext } from '../public/js/features/bug-report-feature.js?v=be70a06d';
 import { HOME_APARTMENT_TSID, HOME_INTERIOR_TSID, HOME_STREET_TSID, HOME_TREEHOUSE_TSID } from '../public/js/homes.js?v=77d87237';
 

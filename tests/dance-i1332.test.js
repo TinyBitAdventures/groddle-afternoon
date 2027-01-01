@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { DANCE_POSE, DANCE_TEXT, danceSeat, danceStep, danceStill } from '../public/js/dance.js?v=3984a4c4';
 import { POSE_STATES, animForState, idleSheetFor, seatedPoseFor } from '../public/js/avatar-anims.js?v=6f84ecbc';
-import { decodeAnim, encodeAnim } from '../public/js/realtime-client.js?v=a8922de0';
+import { decodeAnim, encodeAnim } from '../public/js/realtime-client.js?v=53adae5d';
 import { groundSeat } from '../public/js/sit-lie.js?v=d3b9e1fa';
 import { slashPlan } from '../public/js/slash-commands.js?v=9bec2ec9';
 import { seatsFeature } from '../public/js/features/seats-feature.js?v=06bd6b83';

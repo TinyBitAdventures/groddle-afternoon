@@ -60,7 +60,7 @@
 
 import { chatBubbleText, putSlash } from '../ui/chat-input.js?v=d0290b56';
 import { createMinnAccount } from '../minn-account.js?v=ff61d470';
-import { EMOTES, bindPageLifecycle, createRealtimeClient, createTrack, pushSample, sampleTrack } from '../realtime-client.js?v=a8922de0';
+import { EMOTES, bindPageLifecycle, createRealtimeClient, createTrack, pushSample, sampleTrack } from '../realtime-client.js?v=53adae5d';
 import { DANCE_POSE, danceStep, danceStill } from '../dance.js?v=3984a4c4';
 import { ANIM_FPS, EMOTION_MS, animForState, crowdScaleX, poseSheetFor } from '../avatar-anims.js?v=6f84ecbc';
 import { redrawFrame } from '../avatar-pack.js?v=94cc2eaf';
@@ -84,7 +84,7 @@ import { PUBLIC_HIDE } from '../public-picture.js?v=1a0b03fa';
 import { PLAY_HERE_STATES } from '../online-request.js?v=5fa7a635';
 import { createPlayHerePrompt } from '../play-here-prompt.js?v=9f330d0d';
 import { createRemoteIdles, remoteIdleCap } from '../remote-idles.js?v=25b6a423';
-import { madeId, madeVersion, ownMade } from '../made-for-you.js?v=7500780e';
+import { madeId, madeVersion, ownMade } from '../made-for-you.js?v=e58aa93b';
 
 /** The street the server knows you on (js/shared-street.js, R31); kept here for its callers. */
 export { sharedStreet };

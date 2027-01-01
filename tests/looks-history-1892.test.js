@@ -12,8 +12,8 @@ import { YOUR_LOOKS_KEEP_MS as KEPT, YOUR_LOOKS_MAX, createYourLooks, lookId, me
 import { createClothingSets, isLookSaved, overwriteClothingSet, removeFaceLook, saveClothingSet, saveFaceLook, setOutfitHair } from '../public/js/clothing-sets.js?v=1c13a073';
 import { expandCatalog } from '../public/js/avatar-looks.js?v=7acfdd8b';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
-import { yourLooksFeature } from '../public/js/features/your-looks-feature.js?v=a87ebd60';
-import { clothingSetsFeature } from '../public/js/features/clothing-sets-feature.js?v=f6795d0d';
+import { yourLooksFeature } from '../public/js/features/your-looks-feature.js?v=4253b5cd';
+import { clothingSetsFeature } from '../public/js/features/clothing-sets-feature.js?v=e494b2e2';
 
 const text = readFileSync(new URL('../public/assets/avatar/catalog.json', import.meta.url), 'utf8');
 const catalog = expandCatalog(JSON.parse(text));

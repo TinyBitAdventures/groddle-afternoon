@@ -4,7 +4,7 @@
  * are in js/clothing-reskin.js; this file is the tab, the assets it loads and the closet's real-piece entries.
  */
 
-import { loadArticleCopy } from '../js/avatar-compositor.js?v=86ded78d';
+import { loadArticleCopy } from '../js/avatar-compositor.js?v=55f39a94';
 import { offeredArticles } from '../js/avatar-looks.js?v=7acfdd8b';
 import {
   HIGHLIGHT_HEX,

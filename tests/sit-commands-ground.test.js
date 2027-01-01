@@ -16,7 +16,7 @@ import { GROUND_LIE_HALF, GROUND_LIE_POSE, GROUND_LIE_RISE, GROUND_POSE, GROUND_
 import { platformsScreen } from '../public/js/street-model.js?v=d92cdb5d';
 import { POSE_FRAMES, GROUND_SINK, groundRest, solvePose } from '../public/js/avatar-poses.js?v=4606154a';
 import { ANIMS, POSE_STATES, SHEET_FRAMES, poseSheetFor } from '../public/js/avatar-anims.js?v=6f84ecbc';
-import { decodeAnim, encodeAnim } from '../public/js/realtime-client.js?v=a8922de0';
+import { decodeAnim, encodeAnim } from '../public/js/realtime-client.js?v=53adae5d';
 import { expandRig, mergeIdleRig } from '../public/js/avatar-rig.js?v=c3559f28';
 import { SLASH_TEXT, commandHelp, commandHelpLines, slashPlan } from '../public/js/slash-commands.js?v=9bec2ec9';
 import { commandsGuide, guideCommands } from '../tools/encyclopedia/commands.mjs';

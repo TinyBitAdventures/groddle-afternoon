@@ -32,7 +32,7 @@
  */
 
 import { asWritten } from '../html-text.js?v=4835aba1';
-import { butlerApi } from './butler-feature.js?v=30e0f978';
+import { butlerApi } from './butler-feature.js?v=237e7e2f';
 import { BUTLER_STRINGS } from '../butler.js?v=ec3aad02';
 import { BUTLER_IM_TEXT, BUTLER_IM_VERBS, BUTLER_VISITOR_VERBS, HELP_AGAIN_MS, imDelayMs, imLine, normalizeImPrefs, parseButlerIm } from '../butler-im.js?v=10b453f2';
 import { filterText } from '../word-filter.js?v=bbb92ee0';

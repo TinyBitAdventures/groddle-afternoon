@@ -54,6 +54,8 @@ import {
 export const NEW_UR_PARTY_FEATURE_ID = 'new-ur-party';
 /** The costume pot-luck-feature puts on a street Chicken for us (js/pot-luck.js costumeFrame). */
 export const PARTY_HAT = 'party_hat';
+/** Cap simultaneous Confetti Popper bursts on a crowded street (oldest slot is recycled). */
+export const MAX_ACTIVE_BURSTS = 5;
 
 let state = createPartyState();
 let engineRef = null;
@@ -63,7 +65,8 @@ let demoDone = false;
 let toastAsked = false;
 let last = '';
 let lastSig = '';
-let bursts = []; // { layer, bits: [{ g, bit }], at, x, y }
+let bursts = []; // { layer, bits: [{ g, bit }], at, useSprite }
+let burstPool = []; // recycled { layer, sprites } containers from expired bursts
 let glints = []; // { g, born, life, vx, vy }
 let glintAt = 0;
 let sparkling = 0;
@@ -117,24 +120,72 @@ function grantKeepsake(engine, year, { server = false } = {}) {
 
 /* ----------------------------------------------------------------- bursts */
 
+function releaseBurst(b) {
+  if (!b || b.layer.destroyed) return;
+  if (b.useSprite && burstPool.length < MAX_ACTIVE_BURSTS) {
+    b.layer.visible = false;
+    burstPool.push({ layer: b.layer, sprites: b.bits.map((x) => x.g) });
+  } else {
+    b.layer.destroy({ children: true });
+  }
+}
+
 /** The confetti burst at (x, y) in world px, in a popper's colour. */
 function burst(engine, x, y, colour) {
   const PIXI = engine?.PIXI;
   const fx = engine?.fxLayer;
   if (!PIXI?.Container || !fx) return;
-  const layer = new PIXI.Container();
-  layer.label = 'new-ur-popper';
-  layer.eventMode = 'none';
+  while (bursts.length >= MAX_ACTIVE_BURSTS) releaseBurst(bursts.shift());
+  const spec = burstBits(colour);
+  const useSprite = typeof PIXI.Sprite === 'function' && Boolean(PIXI.Texture?.WHITE);
+  let layer;
+  let bits;
+  if (useSprite) {
+    const pooled = burstPool.pop();
+    if (pooled && !pooled.layer.destroyed && pooled.sprites.length === spec.length) {
+      layer = pooled.layer;
+      layer.visible = true;
+      bits = spec.map((bit, i) => {
+        const g = pooled.sprites[i];
+        g.width = bit.w;
+        g.height = bit.h;
+        g.tint = bit.colour;
+        g.x = 0;
+        g.y = 0;
+        g.rotation = 0;
+        g.alpha = 1;
+        return { g, bit };
+      });
+    } else {
+      if (pooled && !pooled.layer.destroyed) pooled.layer.destroy({ children: true });
+      layer = new PIXI.Container();
+      layer.label = 'new-ur-popper';
+      layer.eventMode = 'none';
+      bits = spec.map((bit) => {
+        const g = new PIXI.Sprite(PIXI.Texture.WHITE);
+        g.anchor?.set?.(0.5);
+        g.width = bit.w;
+        g.height = bit.h;
+        g.tint = bit.colour;
+        layer.addChild(g);
+        return { g, bit };
+      });
+    }
+  } else {
+    layer = new PIXI.Container();
+    layer.label = 'new-ur-popper';
+    layer.eventMode = 'none';
+    bits = spec.map((bit) => {
+      const g = new PIXI.Graphics();
+      g.rect(-bit.w / 2, -bit.h / 2, bit.w, bit.h).fill(bit.colour);
+      layer.addChild(g);
+      return { g, bit };
+    });
+  }
   layer.x = x;
   layer.y = y;
-  const bits = burstBits(colour).map((bit) => {
-    const g = new PIXI.Graphics();
-    g.rect(-bit.w / 2, -bit.h / 2, bit.w, bit.h).fill(bit.colour);
-    layer.addChild(g);
-    return { g, bit };
-  });
-  fx.addChild(layer);
-  bursts.push({ layer, bits, at: performance.now() });
+  if (layer.parent !== fx) fx.addChild(layer);
+  bursts.push({ layer, bits, at: performance.now(), useSprite });
 }
 
 function tickBursts() {
@@ -142,7 +193,7 @@ function tickBursts() {
   bursts = bursts.filter((b) => {
     const t = (now - b.at) / 1000;
     if (b.layer.destroyed || t * 1000 > NEW_UR_PARTY.burstMs) {
-      if (!b.layer.destroyed) b.layer.destroy({ children: true });
+      releaseBurst(b);
       return false;
     }
     const fade = Math.min(1, Math.max(0, (NEW_UR_PARTY.burstMs / 1000 - t) / 0.6));
@@ -160,6 +211,8 @@ function tickBursts() {
 function clearBursts() {
   for (const b of bursts) if (!b.layer.destroyed) b.layer.destroy({ children: true });
   bursts = [];
+  for (const p of burstPool) if (!p.layer.destroyed) p.layer.destroy({ children: true });
+  burstPool = [];
   for (const s of glints) if (!s.g.destroyed) s.g.destroy();
   glints = [];
 }
@@ -465,6 +518,7 @@ export const newUrPartyFeature = {
     last = '';
     lastSig = '';
     bursts = [];
+    burstPool = [];
     glints = [];
     hats = false;
     sparkling = 0;

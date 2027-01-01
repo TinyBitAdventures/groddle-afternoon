@@ -32,7 +32,7 @@ import { ALAKOL_HOUSES, MEADOW_HOUSES, lotHouseArt } from '../public/js/lot-hous
 import { normalizeLots } from '../public/js/quarter.js?v=47b0a150';
 import { apartmentPlateWords } from '../public/js/apartment-name-plate.js?v=6e252906';
 import { normalizeHomeView } from '../public/js/neighbours-mp.js?v=dfb161f8';
-import { bootDataFrom } from '../public/js/online-boot.js?v=ada3f514';
+import { bootDataFrom } from '../public/js/online-boot.js?v=4b3eb208';
 import { HOUSE_STYLE_IDS, composeHouse, houseBounds, lotHouse, randomHouseConfig } from '../public/js/home-house.js?v=e884a5db';
 import { houseContainer, visitorHomeState } from '../public/js/features/homes-feature.js?v=220318f0';
 import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=d6635609';

@@ -16,7 +16,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { adjustDeliveryAt } from '../public/js/features/auctions-feature.js?v=8f5b6c52';
+import { adjustDeliveryAt } from '../public/js/features/auctions-feature.js?v=d41723bc';
 import { dueAuctions, nextAuction } from '../public/js/mail-courier.js?v=bb683bcb';
 import { HAS_SITE, sitePath } from '../tools/repos.mjs';
 

@@ -14,7 +14,7 @@ import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/c
 import { createQuestState } from '../public/js/quests.js?v=5246641f';
 import { acceptOffer, putOffOffer, tickQuestTimers } from '../public/js/quest-offers.js?v=c1160103';
 import { questOffersFeature } from '../public/js/features/quest-offers-feature.js?v=e0ef9dca';
-import { playerVerbsMpFeature } from '../public/js/features/player-verbs-mp-feature.js?v=588eb020';
+import { playerVerbsMpFeature } from '../public/js/features/player-verbs-mp-feature.js?v=043af4bf';
 import { doorKeysFeature, resetDoorKeysForTest, sharedKeyStacks } from '../public/js/features/door-keys-feature.js?v=ca9ce872';
 import { keySpawnsOn, keySpotId } from '../public/js/door-key-spawns.js?v=8e6b40bb';
 import { GAME_DAY_MS } from '../public/js/game-day.js?v=fbd5cf0d';

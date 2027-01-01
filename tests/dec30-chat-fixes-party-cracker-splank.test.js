@@ -36,7 +36,7 @@ import { crackerMpFeature } from '../public/js/features/cracker-mp-feature.js?v=
 import { seasonsFeature } from '../public/js/features/seasons-feature.js?v=6e72f062';
 import { createInventory, addItem, removeItem } from '../public/js/inventory.js?v=f2b875a0';
 import { PLAYER_VERBS, VERB_TEXT } from '../public/js/player-verbs-mp.js?v=679277c4';
-import { playerVerbsMpFeature } from '../public/js/features/player-verbs-mp-feature.js?v=588eb020';
+import { playerVerbsMpFeature } from '../public/js/features/player-verbs-mp-feature.js?v=043af4bf';
 import { FakeEl, page } from './social-fake-dom.js';
 
 const ROOT = join(import.meta.dirname, '..');

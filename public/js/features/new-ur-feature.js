@@ -258,9 +258,20 @@ function dressParty(engine) {
   glow.blendMode = 'add';
   layer.addChild(glow);
   const bits = [];
+  const useSprite = typeof PIXI.Sprite === 'function' && Boolean(PIXI.Texture?.WHITE);
   for (let i = 0; i < CONFETTI_BURST; i += 1) {
-    const g = new PIXI.Graphics();
-    g.rect(-3, -1.5, 6, 3).fill(CONFETTI_COLOURS[i % CONFETTI_COLOURS.length]);
+    const colour = CONFETTI_COLOURS[i % CONFETTI_COLOURS.length];
+    let g;
+    if (useSprite) {
+      g = new PIXI.Sprite(PIXI.Texture.WHITE);
+      g.anchor?.set?.(0.5);
+      g.width = 6;
+      g.height = 3;
+      g.tint = colour;
+    } else {
+      g = new PIXI.Graphics();
+      g.rect(-3, -1.5, 6, 3).fill(colour);
+    }
     g.visible = i < CONFETTI_CALM;
     layer.addChild(g);
     bits.push({ g, rx: Math.random(), ry: Math.random(), vy: 0.03 + Math.random() * 0.05, sway: Math.random() * Math.PI * 2, spin: (Math.random() - 0.5) * 0.2 });

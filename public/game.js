@@ -13,7 +13,7 @@ import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=ca5e9b08';
 import { itemCount, itemGain, itemName, setItemNameMissHook } from './js/item-names.js?v=02574403';
 import { createErrorOnce, createFeatureHost, createFrameStages, reportPageError } from './js/feature-host.js?v=b970334f';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=e2916066';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=3ecc1af3';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=9b6ee505';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt, onlyInspectOpen, nextRecentInspectAttempts, shouldYieldRecentToChooser } from './js/enter-chooser.js?v=c2da94a1';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -861,12 +861,12 @@ import {
   resolveIndexTsid,
 } from './js/street-loader.js?v=af8c5e02';
 import { loadStreetExt } from './js/street-ext.js?v=476c74c3';
-import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=49c6bce4';
+import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=a9f96cc0';
 import { versionGone } from './js/map-versions.js?v=f079bbb6';
 import { startClimbLab } from './js/climb-lab-boot.js?v=8f08c0aa';
 import { communityMap, playRegionNow } from './js/community-map.js?v=d452f4a4';
-import { madeFor, madeLook, ownMade } from './js/made-for-you.js?v=7500780e';
-import { onOutfitChange, outfitLook, wornOutfit } from './js/map-wardrobe.js?v=bb569e9b';
+import { madeFor, madeLook, ownMade } from './js/made-for-you.js?v=e58aa93b';
+import { onOutfitChange, outfitLook, wornOutfit } from './js/map-wardrobe.js?v=f218a22f';
 import { takeGateReturn } from './js/map-gates.js?v=062d4ccd';
 import { WORLD_MAP } from './js/map-views-data.js?v=07734585';
 import { MAP_VIEW_COPY, mapViewMinute, mountMapViewPanel } from './js/map-view-panel.js?v=ef8a5769';
@@ -1070,7 +1070,7 @@ import { climbBobY, ladderAnimState, ladderSwap } from './js/ladder-anim.js?v=6f
 import { VECTOR_AVATAR } from './js/avatar-vector-sheets.js?v=79e10294';
 import { PLACEHOLDER_SHEETS, isPlaceholderPack, ownPackFor, washPlaceholderPixels, whenOwnLookReady } from './js/avatar-placeholder.js?v=ae5c39e4';
 import { createNpcGlitchKit } from './js/npc-glitch.js?v=627afc7a';
-import { avatarBakeScaleFor, bakeIdleSheet, bakeLook, bakeSheet, loadCatalog as loadAvatarCatalog, paintPreview as paintVectorPreview, prepareIdle, prepareLook, repaintSheet } from './js/avatar-compositor.js?v=86ded78d';
+import { avatarBakeScaleFor, bakeIdleSheet, bakeLook, bakeSheet, enqueueBake, loadCatalog as loadAvatarCatalog, paintPreview as paintVectorPreview, prepareIdle, prepareLook, repaintSheet } from './js/avatar-compositor.js?v=55f39a94';
 import { LATE_SHEETS, anchorSheetFrames, createRetireQueue, ensureAnimSheets, ensureLateSheet, fillPackAnims, packComplete, redrawFrame, showsStandIn } from './js/avatar-pack.js?v=94cc2eaf';
 import { HAIR_AGE_ROWS, catalogItem, colourwaySwatches, hairSwatchBackground, lookKey, offeredArticles, randomVectorFields, resolveLook, swatchBackground } from './js/avatar-looks.js?v=7acfdd8b';
 import { TESTER_LAB_LABEL, isTesterLabTsid, normalizeTesterLabState, testerLabAllowed, testerLabPlaceSubtitle } from './js/tester-lab.js?v=0a7c8036';
@@ -1082,10 +1082,10 @@ import {
   APPEARANCE_PRESETS,
   PRESET_GROUPS,
   appearanceCacheKey,
-} from './js/character-builder.js?v=0b024811';
+} from './js/character-builder.js?v=93ba42f2';
 import { clearPresetActive, leavingDialogOpen, renderEmoteTests, renderFaceDims, renderPresetGroups, renderStarterPicker, showLeavingDialog } from './js/avatar-builder-ui.js?v=d597705c';
 import { applyClothing } from './js/clothing-sets.js?v=1c13a073';
-import { NONE_TYPES, TILE_CACHE_MAX, TILE_CACHE_MAX_LITE, braceletNote, createTileArt, focusIn, pickPart, refocus, renderPartSwitch, renderPartTiles, tileJob } from './js/avatar-tiles.js?v=31669b07';
+import { NONE_TYPES, TILE_CACHE_MAX, TILE_CACHE_MAX_LITE, braceletNote, createTileArt, focusIn, pickPart, refocus, renderPartSwitch, renderPartTiles, tileJob } from './js/avatar-tiles.js?v=ba0de6d9';
 import {
   loadAmbientMusicConfig,
   resolveAmbientTheme,
@@ -1432,7 +1432,7 @@ import { freezeSoloSaves, keepUnreadableSave, savedAtOf, saveStore } from './js/
 import { leftHomeSince } from './js/save-claim.js?v=079df520';
 import { createSavePace } from './js/save-pace.js?v=7d154f78';
 import { pickReadOnly, qaHandlesAllowed } from './js/qa-gate.js?v=49b01be4';
-import { questRoomConverse } from './js/features/quest-instances-feature.js?v=d5735f68';
+import { questRoomConverse } from './js/features/quest-instances-feature.js?v=0e0ba383';
 import { buildRefuses, pageBuild, saveStampOf } from './js/save-build.js?v=588eae75';
 import { createSaveHealth, mountSaveTrouble } from './js/save-trouble.js?v=bbec104f';
 import { grantSoloStarterItems, isNewMultiplayerPlayer, newPlayerInventory, newPlayerStats } from './js/new-player.js?v=f76dcbaf';
@@ -16534,7 +16534,7 @@ function finishOwnBake(bake) {
  * animation first needs them (engine.needGlitchAnim), so a visitor who only walks holds one
  * sheet. `full` (the player's own look) hands the pack out only with every sheet in.
  */
-function vectorAnimPack(key, app, { full = false, made = 0 } = {}) {
+function vectorAnimPack(key, app, { full = false, made = 0, crowd = false, priority = 1 } = {}) {
   if (!avatarCatalog) return vectorPlaceholderPack(`${key}#pending`);
   // On a community map your own Glitch may be wearing one of its outfits (js/map-wardrobe.js).
   // I838: a piece made for this player and nobody else (js/made-for-you.js).
@@ -16542,11 +16542,16 @@ function vectorAnimPack(key, app, { full = false, made = 0 } = {}) {
   const worn = full ? outfitLook(look) : look;
   const lk = lookKey(worn);
   if (lk === defaultVectorLookKey()) return vectorDefaultPack(key);
-  let bake = vectorBakes.get(lk);
+  const fullScale = vectorBakeScale();
+  const wantScale = full ? fullScale : (crowd ? 1 : fullScale);
+  // On crowded streets remotes bake at 1x (4x-9x faster & less VRAM), while reusing a full-res
+  // bake if one already exists; own looks always use fullScale under key `lk`.
+  const cacheKey = wantScale < fullScale && !vectorBakes.has(lk) ? `${lk}@1x` : lk;
+  let bake = vectorBakes.get(cacheKey);
   if (bake?.pack && (!full || packComplete(bake.pack))) return { ...bake.pack, key };
   if (!bake) {
-    bake = { promise: null, pack: null, bases: [], prep: null, scale: vectorBakeScale(), late: Promise.resolve(), ownKeys: new Set(), finishing: null, askedAt: 0 };
-    vectorBakes.set(lk, bake);
+    bake = { promise: null, pack: null, bases: [], prep: null, scale: wantScale, late: Promise.resolve(), ownKeys: new Set(), finishing: null, askedAt: 0 };
+    vectorBakes.set(cacheKey, bake);
     const scale = bake.scale;
     const started = performance.now();
     const baseStats = {};
@@ -16562,31 +16567,36 @@ function vectorAnimPack(key, app, { full = false, made = 0 } = {}) {
     bake.promise = prepareLook(worn)
       .then((prep) => {
         bake.prep = prep;
-        // Only the stand and walk sheet now (G614), painted in slices: another player's look
-        // bakes while the street is being played.
-        return bakeLook(prep, scale, { budgetMs: VECTOR_BAKE_BUDGET_MS, sheets: ['base'], stats: baseStats });
+        // Only the stand and walk sheet now (G614), serialized through the global bake queue so
+        // 25+ concurrent arrivals never stall the main thread.
+        return enqueueBake(() => {
+          if (vectorBakes.get(cacheKey) !== bake) return null;
+          return bakeLook(prep, scale, { budgetMs: VECTOR_BAKE_BUDGET_MS, sheets: ['base'], stats: baseStats });
+        }, { priority: full ? 0 : priority });
       })
-      .then(({ sheets }) => {
+      .then((res) => {
+        if (!res || vectorBakes.get(cacheKey) !== bake) return;
+        const { sheets } = res;
         const base = adopt('base', sheets.base.canvas, sheets.base.def, started, baseStats);
-        // The jump, climb and emotion sheets paint when first needed, one at a time for a look.
+        // The jump, climb and emotion sheets paint when first needed, one at a time via the global queue.
         const lateLoader = (name) => {
-          const job = bake.late.then(async () => {
-            if (vectorBakes.get(lk) !== bake) return null;
+          const job = bake.late.then(() => enqueueBake(async () => {
+            if (vectorBakes.get(cacheKey) !== bake) return null;
             const at = performance.now();
             const { canvas, def, stats } = await bakeSheet(bake.prep, name, scale, { budgetMs: VECTOR_BAKE_BUDGET_MS });
             // Freed while it painted (trimVectorBakes): the canvas goes with the look.
-            if (vectorBakes.get(lk) !== bake) return null;
+            if (vectorBakes.get(cacheKey) !== bake) return null;
             const sheet = adopt(name, canvas, def, at, stats);
             return { def, frames: sheet.frames };
-          });
+          }, { priority: bake.ownKeys.size ? 0 : 1 }));
           bake.late = job.catch(() => {});
           return job;
         };
-        // Idle sheets bake one at a time when first needed, painted in slices.
-        const idleLoader = async (name) => {
-          if (!vectorBakes.has(lk)) return null;
+        // Idle sheets bake one at a time when first needed, behind arrival/emote sheets.
+        const idleLoader = (name) => enqueueBake(async () => {
+          if (vectorBakes.get(cacheKey) !== bake) return null;
           const { canvas, def, stats } = await bakeIdleSheet(bake.prep, name, scale);
-          if (!vectorBakes.has(lk)) return null;
+          if (vectorBakes.get(cacheKey) !== bake) return null;
           const base = new PIXI.CanvasSource({ resource: canvas, resolution: scale, scaleMode: 'linear', autoGarbageCollect: true });
           watchLookSheet(bake, base, name);
           bake.bases.push(base);
@@ -16595,7 +16605,7 @@ function vectorAnimPack(key, app, { full = false, made = 0 } = {}) {
             if (!base.destroyed) base.destroy();
           };
           return { def, stats, release, frames: sliceSheet(base, { fw: def.fw, fh: def.fh, cols: def.cols, rows: def.rows }, def.cells) };
-        };
+        }, { priority: 2 });
         // Until the climb sheet is in, a climb shows the placeholder avatar's climb frames:
         // AvatarAnimationDefinitions.as climb standin_frame 0, "instead of showing a frame from the side view".
         // R33 (#537): the placeholder Glitch's (pale, no outfit), not the default outfit's; the default's only
@@ -16603,11 +16613,12 @@ function vectorAnimPack(key, app, { full = false, made = 0 } = {}) {
         const climb = placeholderSheets()?.climb || (textures.vectorAvatarClimb?.frames?.length ? textures.vectorAvatarClimb : null);
         if (climb) anchorSheetFrames(climb, VECTOR_AVATAR.sheets.climb);
         bake.pack = animPackFromSheets(lk, { base: { frames: base.frames } }, { sheets: { base: base.def } }, idleLoader, lateLoader, climb ? { sheets: { climb } } : null);
-        trimVectorBakes(lk);
+        bake.pack.bakeScale = scale;
+        trimVectorBakes(cacheKey);
         if (bake.ownKeys.size) finishOwnBake(bake);
       })
       .catch((err) => {
-        vectorBakes.delete(lk);
+        if (vectorBakes.get(cacheKey) === bake) vectorBakes.delete(cacheKey);
         console.warn('avatar bake failed', err);
       });
   }
@@ -16684,12 +16695,12 @@ function trimVectorBakes(keep) {
  * The animation pack for a look. `full`: only a pack with every sheet in (the player's own
  * look); without it a painted look comes back as soon as its base sheet is in (other players).
  */
-function getAppearanceTextures(appearance, { full = false, made = 0 } = {}) {
+function getAppearanceTextures(appearance, { full = false, made = 0, crowd = false, priority = 1 } = {}) {
   const app = normalizeAppearance(appearance);
   const key = `${appearanceKeyOf(app, made)}${full && wornOutfit() ? `#outfit=${wornOutfit().id}` : ''}`;
   const cached = appearanceTexCache.get(key);
-  if (cached && (!full || packComplete(cached))) return cached;
-  const pack = vectorAnimPack(key, app, { full, made });
+  if (cached && (!full || (packComplete(cached) && (!cached.bakeScale || cached.bakeScale >= vectorBakeScale())))) return cached;
+  const pack = vectorAnimPack(key, app, { full, made, crowd, priority });
   if (pack) {
     if (!pack.pending) appearanceTexCache.set(key, pack);
     return pack;
@@ -18610,15 +18621,18 @@ function avatarOnRoot() {
  * `playing` intact, so gameplay calls to play()/stop() while off-screen are respected on return.
  */
 function setCulledAnimSleep(node, culled) {
-  if (!(node instanceof PIXI.AnimatedSprite)) return;
+  const anim = node instanceof PIXI.AnimatedSprite
+    ? node
+    : (node?._cullAnimSprite instanceof PIXI.AnimatedSprite ? node._cullAnimSprite : null);
+  if (!anim) return;
   if (culled) {
-    if (node.loop && node.autoUpdate) {
-      node._cullSleptAnim = true;
-      node.autoUpdate = false;
+    if (anim.loop && anim.autoUpdate) {
+      anim._cullSleptAnim = true;
+      anim.autoUpdate = false;
     }
-  } else if (node._cullSleptAnim) {
-    node._cullSleptAnim = false;
-    if (!node.destroyed) node.autoUpdate = true;
+  } else if (anim._cullSleptAnim) {
+    anim._cullSleptAnim = false;
+    if (!anim.destroyed) anim.autoUpdate = true;
   }
 }
 
@@ -18897,7 +18911,12 @@ const engine = {
    * until it is ready (R33), so ask again. Hold the packs in use with holdGlitchPacks.
    */
   glitchPack(look, { player: of = 0 } = {}) {
-    return getAppearanceTextures(normalizeAppearance({ vector: look?.vector && typeof look.vector === 'object' ? look.vector : {} }), { made: madeFor(look?.made, of) });
+    const opts = arguments[1] || {};
+    return getAppearanceTextures(normalizeAppearance({ vector: look?.vector && typeof look.vector === 'object' ? look.vector : {} }), {
+      made: madeFor(look?.made, of),
+      crowd: Boolean(opts.crowd),
+      priority: opts.priority ?? 1,
+    });
   },
   /**
    * A Glitch drawn from this pack is about to play this animation (pack.anims name): a painted

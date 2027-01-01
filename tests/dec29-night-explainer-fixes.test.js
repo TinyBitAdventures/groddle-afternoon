@@ -32,7 +32,7 @@ import { setCraftybotSpecs, craftybotSpec } from '../public/js/craftybot.js?v=b6
 import { fullPlaceName, isHallClubStreet, isSharedStreet, shareReason } from '../public/js/drops-mp.js?v=54c87f81';
 import { normalizeHomeDecorState, stackSurfaceAt } from '../public/js/home-decor.js?v=84ce1abb';
 import { hallStackHostAt } from '../public/js/features/group-hall-social-feature.js?v=e0ed78b4';
-import { hallLibraryFeature } from '../public/js/features/hall-library-feature.js?v=daedf433';
+import { hallLibraryFeature } from '../public/js/features/hall-library-feature.js?v=ce8d0bf6';
 
 const ROOT = join(import.meta.dirname, '..');
 

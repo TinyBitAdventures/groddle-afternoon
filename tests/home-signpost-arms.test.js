@@ -22,7 +22,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { SIGN_FIRST_ARM_Y, SIGN_SCALE, addSignBoard, setSignpostHover, setSignpostKeys, signpostBoardAt } from '../public/js/street-render.js?v=905a8abf';
 import { SIGN_PROMPT_LIFT } from '../public/js/features/homes-feature.js?v=220318f0';
-import { FRIENDS_HIT_H } from '../public/js/features/home-street-mp-feature.js?v=8b1040f5';
+import { FRIENDS_HIT_H } from '../public/js/features/home-street-mp-feature.js?v=5746f0c3';
 
 const root = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(root, 'public', p), 'utf8');

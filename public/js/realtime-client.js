@@ -561,7 +561,8 @@ export function createRealtimeClient({
         p.dir = msg.dir < 0 ? -1 : 1;
         p.anim = decodeAnim(msg.anim);
         const ts = Number(msg.ts);
-        p.ts = Number.isFinite(ts) && ts > 0 ? ts : 0;
+        if (Number.isFinite(ts) && ts > 0) p.ts = ts;
+        else delete p.ts;
         // Ticket 71: a triple jump's rise (a follower takes the same step).
         if (msg.anim === TRIPLE_LIFT_WORD) p.triple = true;
         else delete p.triple;

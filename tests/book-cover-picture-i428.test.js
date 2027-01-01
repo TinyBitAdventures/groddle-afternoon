@@ -16,7 +16,7 @@ import { wordsFromRecord } from '../public/js/book-travel.js?v=dc7d2263';
 import { libraryRows } from '../public/js/group-hall-books.js?v=1c895f7f';
 import { BOOK_CLOTH, PICTURES_SHOWN, bookFront, coverPicturePicker, coverPictures, pictureName, pictureUrl } from '../public/js/ui/book-front.js?v=5f8f3d98';
 import { openBookReader, openBookcaseView } from '../public/js/book-view.js?v=22c3a9b4';
-import { giveBook, hallBooksFeature as feature, packBooks } from '../public/js/features/hall-books-feature.js?v=d3fa94da';
+import { giveBook, hallBooksFeature as feature, packBooks } from '../public/js/features/hall-books-feature.js?v=7b91d6cf';
 import { bindToolInventory, createToolConditionState, normalizeToolConditionState } from '../public/js/tools.js?v=4c56dd02';
 import { addItem } from '../public/js/inventory.js?v=f2b875a0';
 import { bookPicturesModule } from '../tools/build-book-pictures.mjs';

@@ -590,9 +590,51 @@ export function paintSheet(prep, layout, scale, canvas = document.createElement(
 }
 
 /**
+ * Yield between avatar bake slices: aligns with requestAnimationFrame on visible pages so at most
+ * one 4 ms bake slice executes per frame (instead of stacking multiple setTimeout(0) slices before
+ * paint), falling back to setTimeout(0) in background tabs or non-DOM test environments.
+ */
+export function yieldBakeSlice() {
+  if (typeof requestAnimationFrame === 'function' && (typeof document === 'undefined' || !document.hidden)) {
+    return new Promise((r) => requestAnimationFrame(r));
+  }
+  return new Promise((r) => setTimeout(r, 0));
+}
+
+const bakeQueue = [];
+let bakeRunning = false;
+let bakeSeq = 0;
+
+function drainBakeQueue() {
+  if (bakeRunning || !bakeQueue.length) return;
+  bakeRunning = true;
+  bakeQueue.sort((a, b) => a.priority - b.priority || a.seq - b.seq);
+  const job = bakeQueue.shift();
+  Promise.resolve()
+    .then(() => job.fn())
+    .then(job.resolve, job.reject)
+    .finally(() => {
+      bakeRunning = false;
+      if (bakeQueue.length) {
+        yieldBakeSlice().then(drainBakeQueue);
+      }
+    });
+}
+
+/**
+ * Global single-flight priority queue for avatar baking (priority 0: own look, 1: nearby remotes,
+ * 2: distant/idle sheets). Prevents 25+ concurrent arrival bakes from stalling the main thread.
+ */
+export function enqueueBake(fn, { priority = 1 } = {}) {
+  return new Promise((resolve, reject) => {
+    bakeQueue.push({ fn, priority: Number(priority) || 0, seq: ++bakeSeq, resolve, reject });
+    drainBakeQueue();
+  });
+}
+
+/**
  * paintSheet spread over several tasks: paints frames until `budgetMs` has
- * passed, then yields (setTimeout 0) so the game keeps drawing while a
- * custom look's idle sheet bakes. Resolves the canvas.
+ * passed, then yields so the game keeps drawing while a custom look bakes. Resolves the canvas.
  */
 export async function paintSheetSpread(prep, layout, scale, { budgetMs = 4, canvas = document.createElement('canvas'), stats = null } = {}) {
   canvas.width = layout.cols * layout.fw * scale;
@@ -612,7 +654,7 @@ export async function paintSheetSpread(prep, layout, scale, { budgetMs = 4, canv
     const spent = performance.now() - t0;
     if (spent >= budgetMs && k < layout.frames.length - 1) {
       if (stats) { stats.slices = (stats.slices || 0) + 1; stats.maxSliceMs = Math.max(stats.maxSliceMs || 0, spent); stats.paintMs = (stats.paintMs || 0) + spent; }
-      await new Promise((r) => setTimeout(r, 0));
+      await yieldBakeSlice();
       t0 = performance.now();
     } else if (stats && k === layout.frames.length - 1) {
       stats.slices = (stats.slices || 0) + 1; stats.maxSliceMs = Math.max(stats.maxSliceMs || 0, spent); stats.paintMs = (stats.paintMs || 0) + spent;
@@ -632,7 +674,7 @@ export async function bakeSheet(prep, name, scale, { budgetMs = 4 } = {}) {
   const t = performance.now();
   const layout = sheetLayout(prep, name);
   stats.layoutMs = performance.now() - t;
-  await new Promise((r) => setTimeout(r, 0));
+  await yieldBakeSlice();
   const canvas = await paintSheetSpread(prep, layout, scale, { budgetMs, stats });
   return { canvas, def: sheetDef(layout, `${name}.png`), stats };
 }
@@ -717,22 +759,22 @@ export async function bakeLook(prep, scale, { onSheet, budgetMs = 0, stats = nul
     warm.height = 1;
     paintItems(cpu2d(warm), stand, prep.sources, [1, 0, 0, 1, 0, 0]);
     const warmed = performance.now();
-    await new Promise((r) => setTimeout(r, 0));
+    await yieldBakeSlice();
     const t2 = performance.now();
     standSoleRow(prep, drawListBounds(stand, prep.shapeOf) || [0, 0, 0, 0]);
     if (stats) stats.maxWarmMs = Math.max(warmed - t, performance.now() - t2);
-    await new Promise((r) => setTimeout(r, 0));
+    await yieldBakeSlice();
   }
   for (const name of names) {
     const t = performance.now();
     const layout = sheetLayout(prep, name);
     if (stats) stats.maxLayoutMs = Math.max(stats.maxLayoutMs || 0, performance.now() - t);
     // The layout measures every frame of the sheet: its own task, then the paint in slices.
-    if (spread) await new Promise((r) => setTimeout(r, 0));
+    if (spread) await yieldBakeSlice();
     const canvas = spread ? await paintSheetSpread(prep, layout, scale, { budgetMs, stats }) : paintSheet(prep, layout, scale);
     sheets[name] = { canvas, def: sheetDef(layout, `${name}.png`) };
     onSheet?.(name, sheets[name]);
-    await new Promise((r) => setTimeout(r, 0));
+    await (spread ? yieldBakeSlice() : new Promise((r) => setTimeout(r, 0)));
   }
   return { sheets, scale };
 }

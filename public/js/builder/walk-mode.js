@@ -182,7 +182,7 @@ export function createWalkMode(ctx) {
     if (lookAsked) return;
     lookAsked = true;
     try {
-      const mod = await import('./walk-look.js?v=ab66ac81');
+      const mod = await import('./walk-look.js?v=9213385f');
       const pick = await mod.readWalkLook({ look: typeof ctx.look === 'function' ? ctx.look : null });
       lookFrom = pick.from;
       own = await mod.bakeWalkLook(PIXI, pick);

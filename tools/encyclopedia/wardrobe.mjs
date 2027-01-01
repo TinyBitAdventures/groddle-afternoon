@@ -29,7 +29,7 @@ import { join } from 'node:path';
 import vm from 'node:vm';
 import { ARTICLE_LABELS } from '../avatar-compositor/labels.mjs';
 import { NOT_OFFERED } from '../../public/js/avatar-looks.js?v=7acfdd8b';
-import { SEARCH_ALIASES } from '../../public/js/avatar-tiles.js?v=31669b07';
+import { SEARCH_ALIASES } from '../../public/js/avatar-tiles.js?v=ba0de6d9';
 import { VANITY_TYPES, WARDROBE_TYPES, cellCount, cellCrop, sheetPath } from '../wardrobe-pictures/build.mjs';
 import { andList, cropVars, esc, fmt, sep } from './parts.mjs';
 

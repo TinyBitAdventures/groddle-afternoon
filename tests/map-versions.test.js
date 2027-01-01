@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { VERSION_COPY, versionHref, versionName, versionParam, versionsFrom } from '../public/js/map-versions.js?v=f079bbb6';
 import { NOTE_MAX, keepRefusal, nameRefusal, versionWords } from '../public/js/builder/editor-versions.js?v=e6e27476';
-import { createMapPlayApi, mapBannerWords, mapDraftParams, startDraftPlay } from '../public/js/builder/draft-play.js?v=49c6bce4';
+import { createMapPlayApi, mapBannerWords, mapDraftParams, startDraftPlay } from '../public/js/builder/draft-play.js?v=a9f96cc0';
 import { communityMap, setCommunityMap } from '../public/js/community-map.js?v=d452f4a4';
 import { mapPlayUrl } from '../public/js/builder/player-mode.js?v=6b614fc1';
 import { sharedByline } from '../public/js/builder/shared-maps.js?v=55c66404';

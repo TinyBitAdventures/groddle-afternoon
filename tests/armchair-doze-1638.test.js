@@ -23,7 +23,7 @@ import {
   poseSheetFor,
   seatedPoseFor,
 } from '../public/js/avatar-anims.js?v=6f84ecbc';
-import { decodeAnim, encodeAnim } from '../public/js/realtime-client.js?v=a8922de0';
+import { decodeAnim, encodeAnim } from '../public/js/realtime-client.js?v=53adae5d';
 import { SEAT_CLASSES, seatFor, seatedAvatarZ } from '../public/js/sit-lie.js?v=d3b9e1fa';
 
 const root = join(import.meta.dirname, '..');

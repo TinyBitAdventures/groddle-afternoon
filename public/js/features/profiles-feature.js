@@ -80,7 +80,7 @@
 
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { createMinnAccount } from '../minn-account.js?v=ff61d470';
-import { drawListFor, loadCatalog, paintItems, prepareLook } from '../avatar-compositor.js?v=86ded78d';
+import { drawListFor, loadCatalog, paintItems, prepareLook } from '../avatar-compositor.js?v=55f39a94';
 import { drawListBounds } from '../avatar-rig.js?v=c3559f28';
 import { lookKey, resolveLook } from '../avatar-looks.js?v=7acfdd8b';
 import {
@@ -106,16 +106,21 @@ let state = null;
 /** Open Profile Page: each player looked up (id -> { status: 'public'|'none'|'', path, level, at }), one fetch at a time. */
 const pages = new Map();
 let pageFetch = null;
-/** A lookup is kept this long (a player who reaches level 5 gets a page). */
+/** A lookup is kept this long for players without a page (a player reaching level 5 gets one). */
 const PAGE_TTL_MS = 10 * 60 * 1000;
+/** Public profile pages stay cached longer (level 5+ players keep their page). */
+const PAGE_PUBLIC_TTL_MS = 60 * 60 * 1000;
 /** A lookup that failed (or never answered) is tried again after this long. */
 const PAGE_RETRY_MS = 15 * 1000;
+/** Skip eager street-wide pre-fetching above this many players; verbOverride still looks up on click. */
+export const EAGER_LOOKUP_MAX = 8;
 
 /** Whether a lookup still stands (or is under way), so no new one is needed. */
 function lookupStands(entry, now = Date.now()) {
   if (!entry) return false;
   if (entry.pending) return true;
-  return now - entry.at < (entry.status === 'public' || entry.status === 'none' ? PAGE_TTL_MS : PAGE_RETRY_MS);
+  const ttl = entry.status === 'public' ? PAGE_PUBLIC_TTL_MS : (entry.status === 'none' ? PAGE_TTL_MS : PAGE_RETRY_MS);
+  return now - entry.at < ttl;
 }
 /** Guards verbOverride's own call to engine.targetVerbs (the composed player menu). */
 let menuGuard = false;
@@ -701,7 +706,7 @@ export const profilesFeature = {
     const t = Date.now();
     if (t < state.checkAt) return;
     state.checkAt = t + CHECK_MS;
-    lookUpPlayersHere(engine);
+    if ((engine.query?.('realtimeClient')?.players?.length || 0) <= EAGER_LOOKUP_MAX) lookUpPlayersHere(engine);
     if (!saving()) return;
     if (!state.avatar.busy) uploadAvatar(engine, state);
     const ctx = engine.homeContext?.();

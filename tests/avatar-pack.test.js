@@ -20,7 +20,7 @@ import {
   createRetireQueue,
 } from '../public/js/avatar-pack.js?v=94cc2eaf';
 import { ANIMS, CORE_SHEETS, FALL_LOOP, SHEET_FRAMES, animForState, frameRef } from '../public/js/avatar-anims.js?v=6f84ecbc';
-import { SHEET_ORDER, bakeLook, bakeSheet } from '../public/js/avatar-compositor.js?v=86ded78d';
+import { SHEET_ORDER, bakeLook, bakeSheet } from '../public/js/avatar-compositor.js?v=55f39a94';
 import { expandRig, lookMatrices, slotAssignments } from '../public/js/avatar-rig.js?v=c3559f28';
 import { expandCatalog, resolveLook } from '../public/js/avatar-looks.js?v=7acfdd8b';
 

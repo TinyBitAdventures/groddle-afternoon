@@ -25,7 +25,7 @@ import { stylesSection } from '../tools/catalog/styles.mjs';
 import { GUIDES } from '../tools/encyclopedia/guides.mjs';
 
 import { TESTER_LAB_KEEPSAKE_META } from '../public/js/tester-lab.js?v=0a7c8036';
-import '../public/js/features/tester-lab-feature.js?v=6ddff8b2';
+import '../public/js/features/tester-lab-feature.js?v=fdd1596d';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=f2b875a0';
 import { itemInfoCard } from '../public/js/item-info.js?v=8b4f86e9';
 
@@ -43,9 +43,9 @@ import {
   slotColour,
 } from '../public/js/avatar-looks.js?v=7acfdd8b';
 import { lookMatrices } from '../public/js/avatar-rig.js?v=c3559f28';
-import { normalizeAppearance } from '../public/js/character-builder.js?v=0b024811';
+import { normalizeAppearance } from '../public/js/character-builder.js?v=93ba42f2';
 import { applyFaceLook, extractFaceLook } from '../public/js/clothing-sets.js?v=1c13a073';
-import { tileJob } from '../public/js/avatar-tiles.js?v=31669b07';
+import { tileJob } from '../public/js/avatar-tiles.js?v=ba0de6d9';
 
 import {
   EVENT_HALL_TSID,

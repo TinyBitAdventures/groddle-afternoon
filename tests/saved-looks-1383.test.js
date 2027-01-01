@@ -25,7 +25,7 @@ import {
   saveClothingSet,
   saveFaceLook,
 } from '../public/js/clothing-sets.js?v=1c13a073';
-import { clothingSetsFeature } from '../public/js/features/clothing-sets-feature.js?v=f6795d0d';
+import { clothingSetsFeature } from '../public/js/features/clothing-sets-feature.js?v=e494b2e2';
 
 const BASE_FACE = {
   outfit: {

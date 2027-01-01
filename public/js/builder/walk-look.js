@@ -16,7 +16,7 @@
  *   readWalkLook({ look, storage }) -> { from: 'online' | 'solo' | 'default', fields }
  *   bakeWalkLook(PIXI, pick, { scale }) -> { from, textures: { base, jump, climb }, defs } | null (the default)
  */
-import { avatarBakeScaleFor, bakeLook, loadCatalog, prepareLook } from '../avatar-compositor.js?v=86ded78d';
+import { avatarBakeScaleFor, bakeLook, loadCatalog, prepareLook } from '../avatar-compositor.js?v=55f39a94';
 import { lookKey, resolveLook } from '../avatar-looks.js?v=7acfdd8b';
 
 /** The solo save's look (js/save-store.js SAVE_KEYS.appearance; that module loads only when a walk reads it). */

@@ -5,7 +5,7 @@ import { join } from 'node:path';
 
 import { GAME_DIR } from '../tools/repos.mjs';
 import { loadContentCatalogsFromDir, getQuestCatalog, resetContentCatalogs } from '../public/js/content-catalogs.js?v=d195f209';
-import { playerVerbsMpFeature } from '../public/js/features/player-verbs-mp-feature.js?v=588eb020';
+import { playerVerbsMpFeature } from '../public/js/features/player-verbs-mp-feature.js?v=043af4bf';
 import { cubimalRaceFeature } from '../public/js/features/cubimal-race-feature.js?v=6d817284';
 import { cubimalBattleFeature } from '../public/js/features/cubimal-battle-feature.js?v=4f8d9fe0';
 import { meditationFeature } from '../public/js/features/meditation-feature.js?v=a9222225';
