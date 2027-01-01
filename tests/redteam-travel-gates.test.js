@@ -49,7 +49,7 @@ const {
   returnFromWeirdRoom,
   rideFromLab,
   testerLabFeature,
-} = await import('../public/js/features/tester-lab-feature.js?v=a02ae52b');
+} = await import('../public/js/features/tester-lab-feature.js?v=336aca6e');
 const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=7a415f34');
 
 after(() => {

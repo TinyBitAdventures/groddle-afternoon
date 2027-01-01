@@ -27,7 +27,7 @@ import { normalizeModelAt } from '../public/js/model-home-scene.js?v=dbdd81fb';
 import { LAB_HOMES, MODEL_HOMES, MODEL_STREET, isLabHome, modelHome, modelHomeEcology } from '../public/js/model-home.js?v=7aeb1ae1';
 import { TESTER_LAB_LABEL, TESTER_LAB_PROTOTYPES, TESTER_LAB_TSID } from '../public/js/tester-lab.js?v=063aa90c';
 import { jumpChain, lineYAt, walk } from './jump-sweep.js';
-import { rideFromLab, testerLabFeature } from '../public/js/features/tester-lab-feature.js?v=a02ae52b';
+import { rideFromLab, testerLabFeature } from '../public/js/features/tester-lab-feature.js?v=336aca6e';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
 import { unlistedStreetWhy } from '../public/js/map-graph.js?v=e2f629f0';
 import { isNonCountingStreet } from '../public/js/exploration.js?v=4722ea92';

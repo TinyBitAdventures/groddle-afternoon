@@ -73,7 +73,7 @@ import { HOME_APARTMENT_TSID, HOME_INTERIOR_TSID, HOME_STREET_TSID, HOME_TREEHOU
 import { homeRoomKey, readRoomStreet } from '../home-rooms.js?v=6bb87bd6';
 import { HALL_STREET_JOBS } from '../group-hall-street.js?v=22ed396c';
 import { hallRoomJob } from '../group-hall-social.js?v=6f3ccb8e';
-import { appendLinkedText } from '../chat-links.js?v=56097d97';
+import { appendLinkedText } from '../chat-links.js?v=b4b1e070';
 import { lineKey } from '../chat-reactions.js?v=e2534d9c';
 import { isPhoneDevice, isTabletDevice } from '../touch-controls.js?v=c7f6f301';
 import { playOverlay } from '../overlays.js?v=2689b768';

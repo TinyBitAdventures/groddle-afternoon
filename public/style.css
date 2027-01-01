@@ -12633,6 +12633,22 @@ html[data-street-cards] .notify-notices { visibility: hidden; }
 .chat-snap-card[data-snap-state="gone"] { border-style: dashed; background: transparent; cursor: default; }
 .chat-snap-card[data-snap-state="gone"]:hover { border-color: var(--border); }
 .chat-snap-card[data-snap-state="gone"] .chat-snap-card-caption { font-weight: var(--fw-regular); color: var(--text-muted); }
+/* W523: a video alone on its line (js/chat-video.js) wears the Snap card, with a play mark; it plays in a window over
+   the game (js/ui/chat-video-window.js). */
+.chat-video-card .chat-snap-card-pic { position: relative; background: var(--c-black); }
+.chat-video-play { position: absolute; inset: 0; width: 28px; height: 28px; margin: auto; border-radius: var(--radius-round); background: color-mix(in srgb, var(--c-black) 62%, transparent); }
+.chat-video-play::after { content: ""; position: absolute; top: 8px; left: 10px; border: solid transparent; border-width: 6px 0 6px 10px; border-left-color: var(--c-white); }
+.chat-video-card:hover .chat-video-play { background: var(--accent); }
+.chat-video-window { width: min(1040px, calc(100vw - 32px), calc((100dvh - 150px) * 16 / 9)); min-width: min(300px, calc(100vw - 16px)); max-width: none; max-height: none; margin: auto; padding: 0; overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface-card); color: var(--text); font-family: var(--font-ui); }
+.chat-video-window::backdrop { background: color-mix(in srgb, var(--c-black) 72%, transparent); }
+.chat-video-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-5); padding: var(--sp-4) var(--sp-5) var(--sp-4) var(--sp-7); }
+.chat-video-bar h2 { margin: 0; min-width: 0; font: 800 var(--fs-lg)/var(--lh-snug) var(--font-ui); overflow-wrap: anywhere; }
+.chat-video-frame { aspect-ratio: 16 / 9; background: var(--c-black); }
+.chat-video-frame iframe { display: block; width: 100%; height: 100%; border: 0; }
+.chat-video-foot { display: flex; justify-content: flex-end; padding: var(--sp-4) var(--sp-5); }
+.chat-video-btn { flex: none; padding: var(--sp-3) var(--sp-7); border: 1px solid var(--border-strong); border-radius: var(--radius-pill); background: var(--surface-raised); color: var(--text); font: 700 var(--fs-md) var(--font-ui); text-decoration: none; cursor: pointer; }
+.chat-video-btn.is-main { border-color: var(--accent); background: var(--accent); color: var(--accent-text); }
+.chat-video-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 /* A link to another site asks first, naming where it goes. It opens from a click on a link, so it sits over
    whatever window holds the link (the Reports window is at z-modal + 32; #669 follow-up, 2026-11-25). */
 .chat-link-confirm {

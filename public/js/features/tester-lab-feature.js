@@ -43,7 +43,7 @@ import { HALL_TEXTURES, LIBRARY_TEXTURES, hallSwatchUrl } from '../group-hall-st
 import { labQuarterHouseChoices } from '../home-house.js?v=836c4cca';
 import { lotHouseArt } from '../lot-houses.js?v=27435189';
 import { ownStaffPlaque } from '../staff-plaque.js?v=51cd9afd';
-import { enterEventRoom, openGuestInviteCard, openHostEventPlan } from './host-event-feature.js?v=84f5602e';
+import { enterEventRoom, openGuestInviteCard, openHostEventPlan } from './host-event-feature.js?v=3b9ec486';
 import { hallStreetJob } from '../group-hall-street.js?v=22ed396c';
 import { hallRoomJob as hallClubJob } from '../group-hall-social.js?v=6f3ccb8e';
 import { libraryJob } from '../group-hall-library.js?v=a05d59b2';

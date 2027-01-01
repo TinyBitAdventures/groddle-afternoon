@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 
 import { seatFor } from '../public/js/sit-lie.js?v=4bdd898b';
 import { seatsFeature } from '../public/js/features/seats-feature.js?v=8b911ce0';
-import { poseOf } from '../public/js/features/realtime-feature.js?v=ff90c760';
+import { poseOf } from '../public/js/features/realtime-feature.js?v=930ae08e';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 

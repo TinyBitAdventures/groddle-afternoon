@@ -124,7 +124,7 @@ import {
 } from '../groups.js?v=ca6292b1';
 import { webMark } from '../name-marks.js?v=67512463';
 import { OWNED_TEXT, hallFeatures, hallStreetOpen } from '../group-hall-lot.js?v=69600f67';
-import { appendLinkedText } from '../chat-links.js?v=56097d97';
+import { appendLinkedText } from '../chat-links.js?v=b4b1e070';
 import { lineKey as reactKey, normalReactions } from '../chat-reactions.js?v=e2534d9c';
 import { DELETE_TEXT, deletableChannel, lineLidOf, mayDelete } from '../chat-delete.js?v=c13de035';
 import { chatSwears } from '../chat-swears.js?v=fd38a349';

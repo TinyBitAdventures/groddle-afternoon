@@ -8,7 +8,7 @@
 import { installClassicFrame } from './classic-frame.js?v=935f8177';
 import { installClassicTopbar } from './classic-topbar.js?v=09835873';
 import { installClassicGrowl } from './classic-growl.js?v=eeacbabe';
-import { installClassicPanes } from './classic-panes.js?v=0fd3e347';
+import { installClassicPanes } from './classic-panes.js?v=3fcb99eb';
 import { installClassicPack } from './classic-pack.js?v=9dfd114f';
 import { installClassicHub } from './classic-hub.js?v=0489df26';
 import { installClassicSkills } from './classic-skills.js?v=c7e97bb2';

@@ -14,7 +14,7 @@ import * as races from '../public/js/races.js?v=060fe935';
 import * as floors from '../public/js/hidden-floors.js?v=b2573d6b';
 import * as places from '../public/js/map-places.js?v=0c0a15a6';
 import { isNonCountingStreet } from '../public/js/exploration.js?v=4722ea92';
-import { MENU_ROWS, MODERN_MENU_ROWS, backRowFor } from '../public/js/ui/topbar.js?v=fed63dab';
+import { MENU_ROWS, MODERN_MENU_ROWS, backRowFor } from '../public/js/ui/topbar.js?v=f7075b24';
 import { SHRINE_CHOICE_MIN_SEC, shrineAsks, shrineChoiceRows } from '../public/js/ui/shrine-choice.js?v=084c28b7';
 import { syncWorkCard, workCardWords } from '../public/js/ui/work-card.js?v=8c7edf69';
 

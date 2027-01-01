@@ -21361,6 +21361,23 @@
       "why": "Glitch popped a circle for every change; several quoins picked up at once come as one readable amount here.",
       "ruling": "Austin 2027-01-01 (I1083)",
       "rows": []
+    },
+    {
+      "id": "chat-video-cards",
+      "title": "A YouTube link alone on a line in chat is a card that plays over the game",
+      "kind": "UI",
+      "status": "kept",
+      "where": [
+        {
+          "file": "public/js/chat-video.js"
+        },
+        {
+          "file": "public/js/ui/chat-video-window.js"
+        }
+      ],
+      "why": "Glitch linked addresses in chat and played none. A link with words beside it stays a link, so the card is the writer's choice.",
+      "ruling": "Austin 2027-01-01 (W523)",
+      "rows": []
     }
   ]
 }

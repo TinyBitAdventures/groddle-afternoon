@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 import { Display, FakeEl as SceneFakeEl, chain, fakePixi } from './fake-scene.js';
 import { memoryStore, page } from './social-fake-dom.js';
 import { createNotifier } from '../public/js/notify.js?v=ad1a1b27';
-import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=e9895f60';
+import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=05ba53e7';
 import { applyBuff, createBuffState } from '../public/js/buffs.js?v=2530b91e';
 import { getBuffCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=f5e9184c';
 import { polCardTitle } from '../public/js/screen-fx.js?v=e8bda5e1';

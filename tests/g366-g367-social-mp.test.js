@@ -12,11 +12,11 @@ import { join } from 'node:path';
 import { readZip } from '../tools/avatar-compositor/xfl.mjs';
 
 import { createRealtimeClient, CORE_KINDS } from '../public/js/realtime-client.js?v=53adae5d';
-import { TYPING_EVERY_MS, TYPING_MS, TYPING_OVERLAY, typingCounts } from '../public/js/features/realtime-feature.js?v=ff90c760';
+import { TYPING_EVERY_MS, TYPING_MS, TYPING_OVERLAY, typingCounts } from '../public/js/features/realtime-feature.js?v=930ae08e';
 import { BUTLER_IM_TEXT, BUTLER_IM_VERBS, HELP_AGAIN_MS, commandHelp, imDelayMs, imLine, imText, normalizeImPrefs, parseButlerIm } from '../public/js/butler-im.js?v=10b453f2';
 import { butlerImFeature, BUTLER_TAB } from '../public/js/features/butler-im-feature.js?v=03034220';
-import { slashCommandsFeature } from '../public/js/features/slash-commands-feature.js?v=97e5eef0';
-import { FEATURES } from '../public/js/features/index.js?v=98f91258';
+import { slashCommandsFeature } from '../public/js/features/slash-commands-feature.js?v=5d769fa8';
+import { FEATURES } from '../public/js/features/index.js?v=f0081be5';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');

@@ -14,7 +14,7 @@ import { createRoll, rollAt, rollNumber, rollStep, statRollsLive } from '../publ
 import { createFaceCache, MOOD_FACE_FRAMES } from '../public/js/mood-face.js?v=7ac07ffc';
 import { ratioOf, moodState } from '../public/js/classic/classic-topbar.js?v=09835873';
 import { moodPercent } from '../public/js/vitals.js?v=5f95ff2b';
-import { drawHudCount } from '../public/js/ui/topbar.js?v=fed63dab';
+import { drawHudCount } from '../public/js/ui/topbar.js?v=f7075b24';
 import { GAIN_FLOAT_SEC } from '../public/js/gain-float.js?v=de17139d';
 import { SHEET_FRAMES } from '../public/js/avatar-anims.js?v=6f84ecbc';
 import { mergeBursts, parseStatDemo, statBurstFeature } from '../public/js/features/stat-burst-feature.js?v=20e44691';

@@ -37,6 +37,7 @@ import { SNAP_CARDS_MAX, SNAP_OPEN_EVENT, SNAP_TEXT, readSnapLink, snapCardEleme
 export { plainEmojis } from './chat-emojis.js?v=f26b0728'; // the same previews
 export { callsMe, noteName, setMyName } from './chat-mentions.js?v=3adc784d'; // the website's names, in the one copy this file reads
 export { SPOILER_WORD, coverSpoilers, quoteOf, spoilerCommand, withoutBoldMarks, withoutQuotes } from './chat-style.js?v=c40a8c13'; // the website's one-line previews (community/chat-app.js)
+import { VIDEO_OPEN_EVENT, takeVideos, videoCardElement } from './chat-video.js?v=b3914998';
 export { appendPostSnaps } from './snap-links.js?v=c4348ddc'; // the site's board posts
 
 /** The event a click on a link to an item or a place sends (features/chat-game-links-feature.js follows it). */
@@ -165,7 +166,8 @@ export function leaveText(host) {
 /**
  * Appends a chat line's words to `parent`, its addresses as links (text nodes and textContent only).
  * A link to one of this site's Snaps (js/snap-links.js) also draws the Snap's card after the words, in
- * one [data-snap-cards] holder (at most SNAP_CARDS_MAX); `snaps: false` leaves them plain links.
+ * one [data-snap-cards] holder (at most SNAP_CARDS_MAX); `snaps: false` leaves them plain links. So does a video
+ * alone on its line (js/chat-video.js); one with words beside it is a link.
  * `styles: false` leaves the marks round bold and italic words as typed (words that are no chat line: a report, a notice).
  * Returns the number of links made.
  */
@@ -182,7 +184,12 @@ function appendSnapCards(parent, found, doc) {
   box.setAttribute('class', 'chat-snap-cards');
   box.setAttribute('data-snap-cards', '');
   const seen = new Set();
-  for (const { snap, href } of found) {
+  for (const one of found) {
+    if (one.video) {
+      box.append(videoCardElement(doc, one, { rel: LINK_REL }));
+      continue;
+    }
+    const { snap, href } = one;
     if (seen.has(snap.key) || seen.size >= SNAP_CARDS_MAX) continue;
     seen.add(snap.key);
     const loader = snapCardLoader();
@@ -265,11 +272,19 @@ const STYLE_TAGS = Object.freeze([['bold', 'strong'], ['italic', 'em'], ['struck
 
 function drawLinked(line, text, opts) {
   if (!opts.styles) return drawPieces(line, linePieces(text, opts.homeHosts), opts);
-  const all = namedLinks(linePieces(text, opts.homeHosts));
+  let all = namedLinks(linePieces(text, opts.homeHosts));
+  let taken = 0;
+  if (opts.found) {
+    const videos = [];
+    all = takeVideos(all, videos);
+    taken = videos.length;
+    opts.found.push(...videos);
+    if (!all.length) return taken;
+  }
   const blocks = chatBlocks(flatten(all));
-  if (!blocks) return drawPieces(line, styledPieces(all), opts);
+  if (!blocks) return taken + drawPieces(line, styledPieces(all), opts);
   const { doc } = opts;
-  let n = 0;
+  let n = taken;
   const block = (tag, kind, into = line) => {
     const el = doc.createElement(tag);
     if (kind) el.setAttribute('class', `chat-block chat-${kind}`);
@@ -643,6 +658,21 @@ export function bindChatLinks(root, { doc = globalThis.document, win = globalThi
         if (sn.getAttribute('data-snap-card') != null || sn.getAttribute('data-chat-link') === 'home') return;
       }
     }
+    // A video's card (js/chat-video.js): a plain press plays it over the game, or in the boards' pop-up on the website
+    // (which hears the same press further up). A modified press, or nobody to answer, opens it on YouTube as the card says.
+    const vid = e.target?.closest?.('a[data-video]');
+    if (vid && root.contains(vid)) {
+      const plain = e.type === 'click' && (e.button ?? 0) === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
+      if (!plain) return;
+      const video = { id: vid.getAttribute('data-video'), start: Number(vid.getAttribute('data-video-start')) || 0 };
+      const Ev = win.CustomEvent || globalThis.CustomEvent;
+      const asked = new Ev(VIDEO_OPEN_EVENT, { cancelable: true, detail: { video, title: vid.getAttribute('data-video-title') || '', link: vid } });
+      if (win.dispatchEvent?.(asked) === false || asked.defaultPrevented) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+      return;
+    }
     // A link to an item or a place (js/chat-game-links.js): the game opens it (features/chat-game-links-feature.js).
     const g = e.target?.closest?.('a[data-game-link]');
     if (g && root.contains(g)) {
@@ -688,7 +718,7 @@ export function bindChatLinks(root, { doc = globalThis.document, win = globalThi
   });
   // A press on a link never takes the keyboard from the world (as the drawer's other buttons).
   root.addEventListener('pointerdown', (e) => {
-    if (e.button === 0 && e.target?.closest?.('a[data-chat-link], a[data-game-link], a[data-snap-card]')) e.preventDefault?.();
+    if (e.button === 0 && e.target?.closest?.('a[data-chat-link], a[data-game-link], a[data-snap-card], a[data-video]')) e.preventDefault?.();
   });
   return true;
 }

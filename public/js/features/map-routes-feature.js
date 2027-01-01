@@ -96,7 +96,7 @@ import { postReachY } from '../street-model.js?v=f049b36b';
 import { communityMap, travelAllowed } from '../community-map.js?v=d452f4a4';
 import { offMapStreet } from '../map-graph.js?v=e2f629f0';
 import { routeChatLink } from '../chat-game-links.js?v=458cf8ed';
-import { setRouteStreetNames } from '../chat-links.js?v=56097d97';
+import { setRouteStreetNames } from '../chat-links.js?v=b4b1e070';
 import { namedPlace } from '../named-place.js?v=e0f0dc8d';
 import { ROUTE_CARD_TEXT, openRouteCard } from '../ui/route-card.js?v=17630c46';
 import {

@@ -36,7 +36,7 @@ import { focusBack } from './focus-return.js?v=da190597';
 import { applyStatColors, paintStatIcons } from '../stat-icons.js?v=bda12122';
 import { VENDOR_FINDER_TEXT } from '../vendor-finder.js?v=24b618e8';
 import { QUOIN_PANEL_TEXT, drawQuoinPanel, quoinPanelView } from './quoin-panel.js?v=94f6b087';
-import { createSettingsWindow } from './settings-window.js?v=0495988a';
+import { createSettingsWindow } from './settings-window.js?v=4e64f0d6';
 
 /** The Menu's groups, in the mock's order; Social shows only when something is in it. */
 export const MENU_GROUPS = Object.freeze([

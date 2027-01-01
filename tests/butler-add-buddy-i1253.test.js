@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 import { neighboursMpFeature } from '../public/js/features/neighbours-mp-feature.js?v=7a415f34';
 import { buddiesFeature } from '../public/js/features/buddies-feature.js?v=e9a95c7e';
-import { locationLinkLabel } from '../public/js/ui/topbar.js?v=fed63dab';
+import { locationLinkLabel } from '../public/js/ui/topbar.js?v=f7075b24';
 import { LOCATION_NAME_EVENT } from '../public/js/location-name.js?v=6c24fd9d';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 import { page } from './social-fake-dom.js';

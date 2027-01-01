@@ -67,6 +67,7 @@ export default {
         'Type `@` and a name to call a player. Their name stands out in the line, and they get a notice when they were not looking at that chat. It works in Local, Global, groups and channels, and a list of names opens as you type.',
         'Type `:` and the start of a word for little pictures, such as `:heart:`, `:shrug:` or `:piggy:`. Pick one from the list with the arrow keys and `Enter`, or click it.',
         'The camera beside **Send** shows your Snaps. Pick one and its link goes into your line, where everyone sees the picture. A private Snap asks you first.',
+        'A YouTube link alone on a line becomes a small card: press it and the video plays over the game. With any word beside it, it stays a plain link.',
         '`Up` and `Down` in the box bring back things you said before.',
         'Three small dots over a player mean they are typing.',
         '**Away** dozes your character off, so people know you have stepped out. Walk to wake up.',

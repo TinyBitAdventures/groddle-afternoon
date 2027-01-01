@@ -10,7 +10,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { styleRanges, withoutBoldMarks } from '../public/js/chat-style.js?v=c40a8c13';
-import { appendLinkedText, linkifyTextNodes } from '../public/js/chat-links.js?v=56097d97';
+import { appendLinkedText, linkifyTextNodes } from '../public/js/chat-links.js?v=b4b1e070';
 import { chatBubbleText } from '../public/js/ui/chat-input.js?v=7f450e87';
 import { GAME_LINK_WRAP } from '../public/js/chat-game-links.js?v=458cf8ed';
 import { filterText, hasBadWord } from '../public/js/word-filter.js?v=bbb92ee0';

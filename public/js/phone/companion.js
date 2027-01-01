@@ -585,7 +585,7 @@ function editFirst(t, m, li, body, edit) {
  * with its addresses as links (text nodes only; a link to another site asks first).
  */
 let chatLinksModule = null;
-const loadChatLinks = () => (chatLinksModule ||= import('../chat-links.js?v=56097d97').catch((err) => { chatLinksModule = null; throw err; }));
+const loadChatLinks = () => (chatLinksModule ||= import('../chat-links.js?v=b4b1e070').catch((err) => { chatLinksModule = null; throw err; }));
 function linkMessages(list, bodies) {
   if (!bodies.length) return;
   loadChatLinks().then(({ appendLinkedText, bindChatLinks }) => {

@@ -22,7 +22,7 @@ import { hallSignAboutFeature } from '../public/js/features/hall-sign-about-feat
 import { hallRadioFeature } from '../public/js/features/hall-radio-feature.js?v=9f62b622';
 import { hallTourFeature } from '../public/js/features/hall-tour-feature.js?v=90f6cb6e';
 import { hallGoalsFeature } from '../public/js/features/hall-goals-feature.js?v=78ddbd21';
-import { hallExtrasFeature } from '../public/js/features/hall-extras-feature.js?v=db52a1d5';
+import { hallExtrasFeature } from '../public/js/features/hall-extras-feature.js?v=df89c296';
 import { groupHallShrineFeature } from '../public/js/features/group-hall-shrine-feature.js?v=f0da0cc7';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
 import { sceneLocationRecord, sceneWayBack } from '../public/js/scene-reload.js?v=0ee7081b';

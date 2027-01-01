@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 
 import { ZOOM_FIXED_NOTE, ZOOM_KEYS_HINT, createWorldZoom, zoomKeyToast } from '../public/js/world-zoom.js?v=b7baaa5e';
 import { zoomMovesStage, sceneViewWidthCap, sceneViewCap, MIN_PACK_HEIGHT } from '../public/js/location-view.js?v=8c35a89b';
-import { zoomSlider } from '../public/js/ui/topbar.js?v=fed63dab';
+import { zoomSlider } from '../public/js/ui/topbar.js?v=f7075b24';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');

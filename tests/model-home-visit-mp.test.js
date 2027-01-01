@@ -30,7 +30,7 @@ globalThis.document = { baseURI: 'https://groddle.localhost/', createElement: (t
 
 const { neighboursMpFeature, gardenPlotsAt } = await import('../public/js/features/neighbours-mp-feature.js?v=7a415f34');
 const { visitPlace } = await import('../public/js/features/yard-verbs-mp-feature.js?v=013ce125');
-const { refusedBackTarget } = await import('../public/js/features/realtime-feature.js?v=ff90c760');
+const { refusedBackTarget } = await import('../public/js/features/realtime-feature.js?v=930ae08e');
 const { visitGardenPlots } = await import('../public/js/home-live.js?v=40923b85');
 const { readVisitScene } = await import('../public/js/neighbours-mp.js?v=07b1f029');
 const { platformsScreen } = await import('../public/js/street-model.js?v=f049b36b');
