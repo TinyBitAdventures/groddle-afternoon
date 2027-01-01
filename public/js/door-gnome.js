@@ -16,9 +16,9 @@
  * (groddle-afternoon-site src/DoorGnomes.php), and every game sets it on a clear spot here (doorGnomeSpot).
  */
 
-import { LOT_HOUSE_DOORS } from './lot-houses.js?v=0';
-import { placeName } from './home-rooms.js?v=0';
-import { isEstatePlace } from './garden-gnome.js?v=0';
+import { LOT_HOUSE_DOORS } from './lot-houses.js?v=7cf712c4';
+import { placeName } from './home-rooms.js?v=6bb87bd6';
+import { isEstatePlace } from './garden-gnome.js?v=5215a55e';
 
 /** place conditions 129: distanceFromPlayerXY <= 300. */
 export const DOOR_REACH = 300;

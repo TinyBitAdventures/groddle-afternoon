@@ -26,8 +26,8 @@ import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { neighboursMpFeature } from '../public/js/features/neighbours-mp-feature.js?v=78d854df';
-import { VISITOR_BUTLER_TEXT as BT, normalizeHomeView } from '../public/js/neighbours-mp.js?v=f218e2cb';
+import { neighboursMpFeature } from '../public/js/features/neighbours-mp-feature.js?v=f17cb92d';
+import { VISITOR_BUTLER_TEXT as BT, normalizeHomeView } from '../public/js/neighbours-mp.js?v=8ee4e8f7';
 import { createInventory } from '../public/js/inventory.js?v=f2b875a0';
 import { FakeEl, Display, fakePixi } from './fake-scene.js';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';

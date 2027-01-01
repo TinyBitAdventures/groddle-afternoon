@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { VENDOR_PROFILES } from '../public/js/vendor.js?v=0e29202e';
+import { VENDOR_PROFILES } from '../public/js/vendor.js?v=70c38908';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');
@@ -108,7 +108,7 @@ describe('G978: the dead-end exit is a wall sign', () => {
   it('no post: the arrow hangs as the practice streets\' EXIT, the source\'s wall sign', async () => {
     dropped('dead-end-standing-sign');
     assert.equal(entry('dead-end-exit-sign').status, 'kept');
-    const { DEAD_END_EXIT } = await import('../public/js/dead-ends.js?v=30009e8c');
+    const { DEAD_END_EXIT } = await import('../public/js/dead-ends.js?v=f0348b73');
     assert.equal('post' in DEAD_END_EXIT, false);
     assert.equal(DEAD_END_EXIT.hang, 62);
     const view = fn(read('public/js/features/dead-ends-feature.js'), 'buildView');

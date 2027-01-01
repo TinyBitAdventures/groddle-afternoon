@@ -9,7 +9,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { deadEndExitSpot, floorAt } from '../public/js/dead-ends.js?v=30009e8c';
+import { deadEndExitSpot, floorAt } from '../public/js/dead-ends.js?v=f0348b73';
 
 const root = join(import.meta.dirname, '..');
 const street = (tsid) => JSON.parse(readFileSync(join(root, 'public/assets/streets', `${tsid}.json`), 'utf8'));

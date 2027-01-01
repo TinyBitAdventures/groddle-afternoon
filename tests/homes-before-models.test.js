@@ -12,12 +12,12 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
-import * as D from '../public/js/home-decor.js?v=2843760e';
-import * as C from '../public/js/home-cultivation.js?v=91c473f1';
+import * as D from '../public/js/home-decor.js?v=99a42428';
+import * as C from '../public/js/home-cultivation.js?v=31fe7489';
 import { FURNITURE_CATALOG } from '../public/js/homes-catalog.js?v=b0793a8f';
-import { classUpgrades } from '../public/js/furniture-upgrades.js?v=bf3ea7df';
-import { apartmentDecorSeed } from '../public/js/apartment.js?v=7c202b70';
-import { treehouseDecorSeed } from '../public/js/treehouse.js?v=51237b2f';
+import { classUpgrades } from '../public/js/furniture-upgrades.js?v=042fa8c5';
+import { apartmentDecorSeed } from '../public/js/apartment.js?v=bbf46615';
+import { treehouseDecorSeed } from '../public/js/treehouse.js?v=ea0d263e';
 
 const FILE = join(import.meta.dirname, 'fixtures', 'homes-before-models.json');
 const got = {};

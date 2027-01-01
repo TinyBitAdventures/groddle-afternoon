@@ -8,8 +8,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 import { ROOK_WAVES, ROOK_WAVE_TEXT, downFromServer, nextWave, rookCard, waveChance } from '../public/js/rook-waves.js?v=6e0424ee';
-import { ROOK_SOLO, createRookAttack, normalizeRookSave, rollWingBeat, rookTrantState, stepRookAttack } from '../public/js/rook-attack.js?v=c522e5ba';
-import { attackFromServer } from '../public/js/rook-mp.js?v=e6d6155f';
+import { ROOK_SOLO, createRookAttack, normalizeRookSave, rollWingBeat, rookTrantState, stepRookAttack } from '../public/js/rook-attack.js?v=ece35313';
+import { attackFromServer } from '../public/js/rook-mp.js?v=309976ae';
 import { rig } from './fixtures/rook-waves-rig.mjs';
 
 const T0 = 1_700_000_000_000;

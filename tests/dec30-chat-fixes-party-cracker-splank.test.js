@@ -21,7 +21,7 @@ import {
   eventHallStreet,
   eventStaffStreet,
 } from '../public/js/host-event.js?v=7ed84861';
-import { hostEventFeature } from '../public/js/features/host-event-feature.js?v=5b8a17f6';
+import { hostEventFeature } from '../public/js/features/host-event-feature.js?v=311cb494';
 import {
   avatarHeadReach,
   barriersScreen,
@@ -32,11 +32,11 @@ import {
   platformsScreen,
 } from '../public/js/street-model.js?v=df7f514c';
 import { CRACKER_MINE_TEXT, crackerMineLine } from '../public/js/cracker-mp.js?v=b0382468';
-import { crackerMpFeature } from '../public/js/features/cracker-mp-feature.js?v=d3c2ac7b';
-import { seasonsFeature } from '../public/js/features/seasons-feature.js?v=3a9de690';
+import { crackerMpFeature } from '../public/js/features/cracker-mp-feature.js?v=f86d2d2c';
+import { seasonsFeature } from '../public/js/features/seasons-feature.js?v=573618ab';
 import { createInventory, addItem, removeItem } from '../public/js/inventory.js?v=f2b875a0';
 import { PLAYER_VERBS, VERB_TEXT } from '../public/js/player-verbs-mp.js?v=679277c4';
-import { playerVerbsMpFeature } from '../public/js/features/player-verbs-mp-feature.js?v=84f8898c';
+import { playerVerbsMpFeature } from '../public/js/features/player-verbs-mp-feature.js?v=36e0b2e8';
 import { FakeEl, page } from './social-fake-dom.js';
 
 const ROOT = join(import.meta.dirname, '..');

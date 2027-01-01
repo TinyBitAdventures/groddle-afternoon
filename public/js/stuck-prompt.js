@@ -27,7 +27,7 @@ import {
   scheduleStuckPrompt,
   stuckAgainMs,
   stuckPromptDue,
-} from './quest-instance.js?v=f80656d6';
+} from './quest-instance.js?v=93e005e8';
 
 /** A source wait in ms; QA &stuckpromptms=<ms> replaces it. */
 export function stuckWaitMs(host, ms) {

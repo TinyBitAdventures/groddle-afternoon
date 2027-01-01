@@ -10,7 +10,7 @@
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { installPinchZoom } from '../public/js/touch-pinch.js?v=fb63922f';
+import { installPinchZoom } from '../public/js/touch-pinch.js?v=123407e6';
 import { createMapZoom } from '../public/js/map-zoom.js?v=6c8f6b2f';
 import { guardPageZoom, pageScaleZoomed, pageZoomed, ZOOMED_TOUCH_ACTION } from '../public/js/page-zoom-guard.js?v=6456fdc2';
 

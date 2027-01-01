@@ -8,8 +8,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { HOUSE_STYLE_IDS, houseFitViewH } from '../public/js/home-house.js?v=3beb44b2';
-import { MIN_PACK_HEIGHT, houseZoomGroundLine, houseZoomStart, stageFor, zoomMovesStage } from '../public/js/location-view.js?v=68229b53';
-import { HOUSE_ZOOM_STORAGE_KEY, ZOOM_STORAGE_KEY, createWorldZoom } from '../public/js/world-zoom.js?v=eb181164';
+import { MIN_PACK_HEIGHT, houseZoomGroundLine, houseZoomStart, stageFor, zoomMovesStage } from '../public/js/location-view.js?v=281ecb4d';
+import { HOUSE_ZOOM_STORAGE_KEY, ZOOM_STORAGE_KEY, createWorldZoom } from '../public/js/world-zoom.js?v=b7baaa5e';
 
 const WORLD_H = 972;
 const WINDOWS = [[1366, 567], [1280, 752], [1440, 852], [1920, 1032], [2560, 1392]];

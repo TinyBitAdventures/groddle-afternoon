@@ -31,7 +31,7 @@ import {
   solveQuestInstance,
   stepQuestInstance,
   stuckPromptDue,
-} from '../public/js/quest-instance.js?v=f80656d6';
+} from '../public/js/quest-instance.js?v=93e005e8';
 import { BUILT_ROOMS, QUEST_ROOMS, roomModulePath } from '../public/js/quest-rooms/catalog.js?v=c1d5dc9c';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

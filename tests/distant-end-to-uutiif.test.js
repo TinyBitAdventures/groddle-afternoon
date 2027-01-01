@@ -14,7 +14,7 @@ import * as st from '../public/js/avatar-step.js?v=256ba8e8';
 import { barriersScreen, platformsScreen } from '../public/js/street-model.js?v=df7f514c';
 import { QURAZY_DAILY_MAX, createQurazyState, eventQurazy, qurazyDayIndex, qurazyFoundToday } from '../public/js/qurazy.js?v=f5bb6554';
 import { quoinTouches } from '../public/js/quoins.js?v=73c94511';
-import { qurazyFeature, qurazyFeatureState, resetQurazyFeatureForTests } from '../public/js/features/qurazy-feature.js?v=4e0a33d2';
+import { qurazyFeature, qurazyFeatureState, resetQurazyFeatureForTests } from '../public/js/features/qurazy-feature.js?v=9abce957';
 import { GAME_DAY_MS } from '../public/js/game-day.js?v=fbd5cf0d';
 import { locationEventsFeature } from '../public/js/features/location-events-feature.js?v=bc0c8dbd';
 

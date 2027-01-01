@@ -6,8 +6,8 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { createHomeLink, HOME_LINK_VIA, HOME_LINK_KEPT_MS, homeLinkFrom } from '../public/js/home-link.js';
-import { createMinnAccount } from '../public/js/minn-account.js';
+import { createHomeLink, HOME_LINK_VIA, HOME_LINK_KEPT_MS, homeLinkFrom } from '../public/js/home-link.js?v=daeadf23';
+import { createMinnAccount } from '../public/js/minn-account.js?v=d29d2312';
 
 const win = (hash) => {
   const w = { location: { hash, pathname: '/play/online/', search: '?a=1' }, history: { state: { s: 1 }, replaceState(_s, _t, url) { w.location.hash = ''; w.url = url; } } };

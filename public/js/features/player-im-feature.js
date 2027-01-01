@@ -54,7 +54,7 @@ import { chatLines } from '../chat-lines.js?v=1b7abda1';
 import { withoutBoldMarks } from '../chat-style.js?v=ca497465';
 import { chatSwears } from '../chat-swears.js?v=fd38a349';
 import { EDIT_TEXT, applyLineEdit, editableIm, imLineIdOf, mayEdit } from '../chat-edit.js?v=39f55233';
-import { createMinnAccount } from '../minn-account.js?v=ff61d470';
+import { createMinnAccount } from '../minn-account.js?v=d29d2312';
 import { openReportView } from '../note-view.js?v=8406cba4';
 import { PLAYER_REPORT_TEXT, playerReportView } from '../player-report.js?v=d52afad8';
 

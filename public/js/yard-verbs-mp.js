@@ -49,11 +49,11 @@ import { ensureWoodTreeState, noteWoodCare } from './woodcutting.js?v=d085f0a1';
 import { GROWN_TREE_LABELS, SEASONED_BEANS, SOIL_TIMERS, growTree, seedlingTimings } from './patches.js?v=5f74b821';
 import { GAME_DAY_MS, GAME_EPOCH_MS, getGameDayKey } from './game-day.js?v=fbd5cf0d';
 import { SING_TO, singUsesToday } from './animal-flattery.js?v=00eec4db';
-import { isNodeId, isRockId } from './yard-stock-mp.js?v=1c593b19';
+import { isNodeId, isRockId } from './yard-stock-mp.js?v=a30d4ccb';
 import { STICK_ANIMAL } from './yard-wander.js?v=9ffb0b1e';
 import { normalizeYardMachines } from './yard-fixtures-mp.js?v=779efe3d';
 import { capYardAnimals, yardClassCap } from './animal-crowding.js?v=e19b67ed';
-import { HOUSE_LOT_W, YARD_SEGMENT_W } from './home-cultivation.js?v=91c473f1';
+import { HOUSE_LOT_W, YARD_SEGMENT_W } from './home-cultivation.js?v=31fe7489';
 import { HOME_LIMITS } from './homes-catalog.js?v=b0793a8f';
 
 export const YARD_VERBS_MP_ID = 'yard-verbs-mp';

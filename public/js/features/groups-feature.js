@@ -76,7 +76,7 @@
 import { openSitePage, sitePageWhere } from '../site-pages.js?v=639cc988';
 import { purgeOf, withoutPurged } from '../chat-purge.js?v=6c41f62d';
 import { GROUP_MODES, PRIVACY_TEXT, foundAfter, privacyLine, publicAsk } from '../group-privacy.js?v=fc87e4ae';
-import { createMinnAccount } from '../minn-account.js?v=ff61d470';
+import { createMinnAccount } from '../minn-account.js?v=d29d2312';
 import { askWithTick } from '../ui/ask-tick.js?v=787e4448';
 import { BUDDY_CHAT_TEXT, buddyChatLabel, isBuddyChat, openBuddyChat } from '../buddy-chats.js?v=74ceb18c';
 import { saveStore } from '../save-store.js?v=26cb01ad';

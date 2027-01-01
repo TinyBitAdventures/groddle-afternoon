@@ -70,7 +70,7 @@ import {
   signedByMe,
 } from '../glitchmas-cards.js?v=d9ebfcae';
 import { setCopyWait } from '../kept-with-you.js?v=62cbfd95';
-import { createMinnAccount } from '../minn-account.js?v=ff61d470';
+import { createMinnAccount } from '../minn-account.js?v=d29d2312';
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=71ae6b18';
 
 /*
@@ -108,16 +108,16 @@ function takePumpkin(engine, cls, copy) {
 }
 import { landingY, nearestSurfaceY } from '../walk-surface.js?v=f6454e7e';
 import { isStandable } from '../street-model.js?v=df7f514c';
-import { indoorReason } from '../indoors.js?v=b7e094e3';
+import { indoorReason } from '../indoors.js?v=9e39b355';
 import { SNOW_BANDS, SNOW_REDUCED_SPEED, cameraStep, shiftAgainstCamera, snowBandCounts, wrapParticle } from '../world-particles.js?v=fe800e0e';
-import { GENTLE, snowsAllYear } from '../snow-places.js?v=3116d88c';
+import { GENTLE, snowsAllYear } from '../snow-places.js?v=4a196bbd';
 import { snowDensity, snowFlag, snowLevelWith, snowSpellAt } from '../snow-spells.js?v=ba234d24';
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
-import { emblemCostFor } from '../shrines.js?v=9729d86c';
+import { emblemCostFor } from '../shrines.js?v=55a44d68';
 import { createDropResult, rollDropTable } from '../drop-tables.js?v=e2bd83de';
 import { openNoteView, noteViewOpen } from '../note-view.js?v=8406cba4';
-import { payDrop } from './drops-feature.js?v=643eb933';
-import { fireflyJarCounts, setFireflyJar } from './resource-nodes-feature.js?v=c4a3954e';
+import { payDrop } from './drops-feature.js?v=fb0c1056';
+import { fireflyJarCounts, setFireflyJar } from './resource-nodes-feature.js?v=28cd4b86';
 import { SEASON_DATA } from '../seasons-data.js?v=b5174bc9';
 import { partySpaceForStreet } from '../party-spaces.js?v=d3bbc51d';
 import { forceMetabolic, shiftMetabolic, topUpMetabolic } from '../metabolics.js?v=48f784bf';
@@ -181,7 +181,7 @@ import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { MAIL_POST_SENDER } from '../mailbox.js?v=5629e4f6';
 import { filterText } from '../word-filter.js?v=bbb92ee0';
 import { giveTrophy, trophyGotText, trophyOwned } from '../home-trophies.js?v=32b2753f';
-import { modelHomeSnow } from '../model-home.js?v=d7faf7f3';
+import { modelHomeSnow } from '../model-home.js?v=5c7f59dc';
 import { dollPackVerbs, dollQuote, dollShareLine, dollSpeakLine, isPhilosopherDoll } from '../dolls.js?v=cc9c07bf';
 
 export const SEASONS_FEATURE_ID = 'seasons';

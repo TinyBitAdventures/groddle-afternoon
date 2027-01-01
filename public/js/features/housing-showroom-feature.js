@@ -31,7 +31,7 @@ import {
   showroomFurnitureClasses,
   showroomParams,
   showroomTreeStyleFor,
-} from '../housing-showroom.js?v=37694970';
+} from '../housing-showroom.js?v=c93a903c';
 
 const STYLE = `
 .showroom-hud {

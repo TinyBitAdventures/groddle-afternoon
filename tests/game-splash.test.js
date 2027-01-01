@@ -20,7 +20,7 @@ import {
   splashRays,
   splashTextX,
   splashTextY,
-} from '../public/js/game-splash.js?v=8ff442bf';
+} from '../public/js/game-splash.js?v=bb0fe50c';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const pub = join(here, '../public');
@@ -254,7 +254,7 @@ describe('show and leave', () => {
 
 describe('G448: SVG frames on a dense screen', () => {
   it('a 2x screen draws the splash from its SVG frames into a canvas, held until it hides', async () => {
-    const { vectorArtStats } = await import('../public/js/overlay-art.js?v=2d1236e3');
+    const { vectorArtStats } = await import('../public/js/overlay-art.js?v=4f5a2658');
     const meta = manifest.race_winner;
     const vtext = read(`assets/sprites/overlays/${meta.vector.file}`);
     const savedFetch = globalThis.fetch;

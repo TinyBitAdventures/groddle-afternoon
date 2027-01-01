@@ -18,9 +18,9 @@ import {
   strikeDamage,
   syncKeys,
   syncObjs,
-} from '../public/js/rook-mp.js?v=e6d6155f';
-import { rookClockS, canStrike, canStun, rookPresent } from '../public/js/rook-attack.js?v=c522e5ba';
-import { orbGlowIds } from '../public/js/features/rook-attack-feature.js?v=00fdabaa';
+} from '../public/js/rook-mp.js?v=309976ae';
+import { rookClockS, canStrike, canStun, rookPresent } from '../public/js/rook-attack.js?v=ece35313';
+import { orbGlowIds } from '../public/js/features/rook-attack-feature.js?v=24531ed5';
 import { HAS_SERVER, serverPath, skipWithoutServer } from '../tools/repos.mjs';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');

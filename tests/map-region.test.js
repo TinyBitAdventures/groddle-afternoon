@@ -5,8 +5,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { playRegion, regionLines, regionRoads } from '../public/js/map-region.js?v=dd0f054e';
-import { buildHubMapView, listHubsFromIndex, PUBLIC_HUBS } from '../public/js/map-graph.js?v=e08dc3f1';
-import { renderWorldMapSvg, worldRegionList } from '../public/js/map-views.js?v=4c9f4109';
+import { buildHubMapView, listHubsFromIndex, PUBLIC_HUBS } from '../public/js/map-graph.js?v=da2358ef';
+import { renderWorldMapSvg, worldRegionList } from '../public/js/map-views.js?v=dfd5a2a5';
 import { _useStreetGraph, addVisitRoads, findRoute, loadStreetGraph, worldRoads } from '../public/js/street-graph.js?v=f8e1e050';
 import { communityMapFeature } from '../public/js/features/community-map-feature.js?v=67f95090';
 import { setCommunityMap } from '../public/js/community-map.js?v=d452f4a4';

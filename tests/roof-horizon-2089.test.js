@@ -37,8 +37,8 @@ before(async () => {
   globalThis.document ??= { baseURI: 'https://groddle.localhost/', createElement: (t) => new FakeEl(t), head: new FakeEl('head'), body: new FakeEl('body'), getElementById: () => null, querySelector: () => null };
   globalThis.Image ??= class { set src(_) {} };
   globalThis.PIXI ??= fakePixi;
-  mod = await import('../public/js/features/homes-feature.js?v=63b1087e');
-  styles = await import('../public/js/home-styles.js?v=7a8a172f');
+  mod = await import('../public/js/features/homes-feature.js?v=10c0861b');
+  styles = await import('../public/js/home-styles.js?v=b142872e');
 });
 
 describe('#2089 how the layers follow the view up', () => {

@@ -19,10 +19,10 @@ import {
   followArrival,
   snapFollowArrival,
 } from '../public/js/follow-mp.js?v=345284c4';
-import { followMpFeature } from '../public/js/features/follow-mp-feature.js?v=2f2ce8e1';
-import { alignGuide, pieceBox } from '../public/js/home-arrange.js?v=350ce817';
-import { createHomeDecorState, placeFurniture } from '../public/js/home-decor.js?v=2843760e';
-import { fitGroupDelta, moveGroup } from '../public/js/home-steward.js?v=ba9640dc';
+import { followMpFeature } from '../public/js/features/follow-mp-feature.js?v=8b51318c';
+import { alignGuide, pieceBox } from '../public/js/home-arrange.js?v=db7b552a';
+import { createHomeDecorState, placeFurniture } from '../public/js/home-decor.js?v=99a42428';
+import { fitGroupDelta, moveGroup } from '../public/js/home-steward.js?v=afcb4d35';
 import { bagGone, layoutPack } from '../public/js/pack-slots.js?v=faee49b7';
 
 const ROOT = join(import.meta.dirname, '..');

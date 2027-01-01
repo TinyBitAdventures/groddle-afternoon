@@ -9,10 +9,10 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { airyCeiling, homeNightScope, nightLightCeiling, softLight } from '../public/js/home-night.js?v=3b95c056';
-import { LAB_HOMES, MODEL_HOMES, modelHomeNight } from '../public/js/model-home.js?v=9696b0ba';
-import { modelHomeLamps } from '../public/js/features/model-home-feature.js?v=50fb4452';
+import { LAB_HOMES, MODEL_HOMES, modelHomeNight } from '../public/js/model-home.js?v=5c7f59dc';
+import { modelHomeLamps } from '../public/js/features/model-home-feature.js?v=1a595837';
 import { decoSeatIcon, seatClassIcon, streetDecoSeats } from '../public/js/deco-seats.js?v=afb69f42';
-import { pieceArt } from '../public/js/home-decor.js?v=2843760e';
+import { pieceArt } from '../public/js/home-decor.js?v=99a42428';
 import { HARD_RIM, hardRimMatrix, rimSolidParts } from '../public/js/rim-hard.js?v=71380c5f';
 import { pieceDeco } from '../tools/model-home/furniture.mjs';
 

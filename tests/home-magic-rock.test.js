@@ -21,7 +21,7 @@ import {
   normalizeRockFlags,
   readHowto,
   rockVerbs,
-} from '../public/js/magic-rock-home.js?v=11f070be';
+} from '../public/js/magic-rock-home.js?v=f1756e00';
 import {
   CULTIVATION_REWARDS_CAP,
   HOUSE_SIGN,
@@ -33,7 +33,7 @@ import {
   imgRewardLine,
   imgRewards,
   rewardsCap,
-} from '../public/js/magic-rock-home.js?v=11f070be';
+} from '../public/js/magic-rock-home.js?v=f1756e00';
 import { getGameDayKey } from '../public/js/game-day.js?v=fbd5cf0d';
 
 const spike = join(import.meta.dirname, '..');
@@ -156,11 +156,11 @@ describe('source wording', { skip: !existsSync(ROCK_JS) }, () => {
  * shiftCKeyHandler 816-828; HouseManager.as startCultivation 102-118).
  */
 describe('the home street rock (G231)', async () => {
-  const { homesFeature } = await import('../public/js/features/homes-feature.js?v=b07961dd');
-  const { towerApi } = await import('../public/js/features/home-tower-feature.js?v=e0f2672f');
-  const { shiftButlerRuntime } = await import('../public/js/features/butler-feature.js?v=914cee66');
+  const { homesFeature } = await import('../public/js/features/homes-feature.js?v=10c0861b');
+  const { towerApi } = await import('../public/js/features/home-tower-feature.js?v=3acddfa4');
+  const { shiftButlerRuntime } = await import('../public/js/features/butler-feature.js?v=71baa95f');
   const { homeEditing } = await import('../public/js/features/camera-mode-feature.js?v=35c722c7');
-  const { newxpFeature, __newxpTest } = await import('../public/js/features/newxp-feature.js?v=2e1964eb');
+  const { newxpFeature, __newxpTest } = await import('../public/js/features/newxp-feature.js?v=3eda01f0');
   const street = { classId: 'magic_rock', state: { room: 'street' } };
   const yard = { classId: 'magic_rock', state: { room: 'yard' } };
   const towerQuest = { active: { build_a_tower: { started: 1 } }, completed: [], offers: {} };
@@ -286,7 +286,7 @@ describe('the home street rock (G231)', async () => {
  * (NCMsgHandler.as 3093-3096). Solo: no visitors, so only the stipend.
  */
 describe('the rock’s daily iMG and the house sign (G232)', async () => {
-  const { homesFeature } = await import('../public/js/features/homes-feature.js?v=b07961dd');
+  const { homesFeature } = await import('../public/js/features/homes-feature.js?v=10c0861b');
   const street = { classId: 'magic_rock', state: { room: 'street' } };
   const yard = { classId: 'magic_rock', state: { room: 'yard' } };
   const quiet = { active: {}, completed: [], offers: {} };

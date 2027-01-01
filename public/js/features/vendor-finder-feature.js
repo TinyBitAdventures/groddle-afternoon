@@ -22,7 +22,7 @@ import { getStreetEcologyCatalog } from '../street-ecology.js?v=0e5e2c11';
 import { STREET_INDEX } from '../street-loader.js?v=40f3b4b8';
 import { ERRAND_TEXT } from '../map-errand.js?v=8262edbc';
 import { storeIconItem } from '../store-icons.js?v=94487095';
-import { VENDOR_FINDER_TEXT, kindsSelling, sameStreet, vendorFinderRows, vendorKinds, vendorRowWhere } from '../vendor-finder.js?v=058ab3e7';
+import { VENDOR_FINDER_TEXT, kindsSelling, sameStreet, vendorFinderRows, vendorKinds, vendorRowWhere } from '../vendor-finder.js?v=8c28cc0e';
 
 export const VENDOR_FINDER_FEATURE_ID = 'vendor-finder';
 

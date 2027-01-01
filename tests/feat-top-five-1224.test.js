@@ -123,7 +123,7 @@ globalThis.document = {
   },
 };
 
-const { soloFeatsFeature } = await import('../public/js/features/solo-feats-feature.js?v=7bd82124');
+const { soloFeatsFeature } = await import('../public/js/features/solo-feats-feature.js?v=c449b992');
 
 describe('#1224 top 5 featsters in previous day feat results', () => {
   it('topRowsFromServer and lastFromServer normalize up to 5 top featsters cleanly', () => {

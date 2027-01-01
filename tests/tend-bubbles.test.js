@@ -30,7 +30,7 @@ import {
   tendTouchBox,
   TEND_TOUCH,
 } from '../public/js/tend-status.js?v=7d5653b7';
-import { getVerbsFor } from '../public/content.js?v=f94b4f70';
+import { getVerbsFor } from '../public/content.js?v=ee8076da';
 import { applyPigState, applyTreeState } from '../public/js/street-objects.js?v=0bbcfd29';
 import { PIGGY_LINES } from '../public/js/animal-mood.js?v=c8cc8797';
 

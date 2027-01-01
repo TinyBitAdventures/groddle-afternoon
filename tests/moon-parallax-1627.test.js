@@ -21,7 +21,7 @@ import {
 } from '../public/js/sky-orb.js?v=002ff352';
 import { clockSkyView, farOrbLayer } from '../public/js/sky-clock-view.js?v=767ccbd0';
 import { EXTERIOR_STYLES, INTERIOR_STYLES } from '../public/js/home-styles-data.js?v=3059a358';
-import { streetLook, yardLook } from '../public/js/home-styles.js?v=7a8a172f';
+import { streetLook, yardLook } from '../public/js/home-styles.js?v=b142872e';
 import { SCENE_STYLES } from '../public/js/features/neighbour-scene.js?v=08b34bcb';
 import { resetSkyOrbRun, skyOrbFeature, skyOrbRun } from '../public/js/features/sky-orb-feature.js?v=5dcb75a1';
 

@@ -7,8 +7,8 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { rookAttackFeature } from '../public/js/features/rook-attack-feature.js?v=00fdabaa';
-import { MP_ROOK_TEXT } from '../public/js/rook-mp.js?v=e6d6155f';
+import { rookAttackFeature } from '../public/js/features/rook-attack-feature.js?v=24531ed5';
+import { MP_ROOK_TEXT } from '../public/js/rook-mp.js?v=309976ae';
 
 const TSID = 'LIF12PMQ5121D68';
 const BO = { id: 8, name: 'Bo', x: 500, y: 800 };

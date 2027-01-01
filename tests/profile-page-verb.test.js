@@ -19,7 +19,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { PROFILE_LISTED_LEVEL, PROFILE_PAGE_COPY, PROFILE_PAGE_VERB, profilePagePath, profilePageVerb, profileSlug } from '../public/js/profiles.js?v=de7bfb6f';
-import { lookUpPlayersHere, profilesFeature } from '../public/js/features/profiles-feature.js?v=d50a5618';
+import { lookUpPlayersHere, profilesFeature } from '../public/js/features/profiles-feature.js?v=e1f17212';
 import { GAME_DIR, HAS_SITE, SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
 

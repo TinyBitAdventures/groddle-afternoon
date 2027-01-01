@@ -30,10 +30,10 @@
  * come with the game's init), so under Classic it takes X first. It never takes X while typing, while
  * the loading or start card is up, or while the upgrade cards are open (X closes those, as before).
  */
-import { uiState, onUiModeChange, readUiCache, writeUiCache } from './ui-mode.js?v=8a5a38e9';
+import { uiState, onUiModeChange, readUiCache, writeUiCache } from './ui-mode.js?v=6e491804';
 import { classicArtUrl } from './classic-art.js?v=37201593';
 import { focusBack } from '../ui/focus-return.js?v=da190597';
-import { skillsCloud, skillIconUrl, CLOUD_ICONS_ROW } from './classic-skills.js?v=934a9101';
+import { skillsCloud, skillIconUrl, CLOUD_ICONS_ROW } from './classic-skills.js?v=16f44497';
 
 /** The clouds, in the client's two rows (ImgMenuView.as 343-415). */
 export const HUB_CLOUDS = Object.freeze([

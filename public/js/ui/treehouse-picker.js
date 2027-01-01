@@ -10,8 +10,8 @@
  * change (features/treehouse-feature.js saves it and redraws the lot); `onDock` hears where it docks on a phone.
  */
 
-import { TREEHOUSE_STYLES, TREEHOUSE_STYLE_NAMES, TREEHOUSE_TEXT, treehousePicksFor } from '../treehouse.js?v=51237b2f';
-import { ensureHousePickerCss, housePickerDockOf } from './house-picker.js?v=b0b01c28';
+import { TREEHOUSE_STYLES, TREEHOUSE_STYLE_NAMES, TREEHOUSE_TEXT, treehousePicksFor } from '../treehouse.js?v=ea0d263e';
+import { ensureHousePickerCss, housePickerDockOf } from './house-picker.js?v=4faec9f6';
 
 /** Where the cards' pictures are (the decos the street draws). */
 export const TREEHOUSE_PICKER_ART = 'assets/decos/groddle/';

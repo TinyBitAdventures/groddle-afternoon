@@ -19,7 +19,7 @@
  * Styles: style.css `.item-picker` (every skin + Modern), css/classic.css (Classic restyles in place).
  */
 import { packSearchMatch } from './pack-row.js?v=7ce7477c';
-import { bindCountField, countFromField, countKeyValue, countStepMarkup, isJustOneKey, justOneMarkup, keepCountCaret, openCountField, syncCountStep } from './count-chooser.js?v=2c09f704';
+import { bindCountField, countFromField, countKeyValue, countStepMarkup, isJustOneKey, justOneMarkup, keepCountCaret, openCountField, syncCountStep } from './count-chooser.js?v=aa3089ab';
 
 /**
  * PURE: the items the search leaves (all of them for an empty search), in order.

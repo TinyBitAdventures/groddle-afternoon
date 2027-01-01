@@ -31,7 +31,7 @@ import { PHANTOM_SPOTS } from '../public/js/phantom-spots-data.js?v=fa4fdb31';
 import { phantomSpotFor } from '../public/js/ghost-quest.js?v=d29a8e5a';
 import { applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=40f3b4b8';
 import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=0e5e2c11';
-import { stageFor } from '../public/js/location-view.js?v=68229b53';
+import { stageFor } from '../public/js/location-view.js?v=281ecb4d';
 import { setCreatureEcology } from '../tools/build-realtime-objects.mjs';
 import { plannedCovers } from '../tools/phantom-spots/planned.mjs';
 

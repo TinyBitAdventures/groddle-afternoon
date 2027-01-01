@@ -32,7 +32,7 @@
 
 import { noteCurrants } from '../currants-note.js?v=413baa0a';
 import { crowdScaleX } from '../avatar-anims.js?v=6f84ecbc';
-import { playCountdownArt } from '../overlays.js?v=924ecd7a';
+import { playCountdownArt } from '../overlays.js?v=40d97713';
 import {
   RACES,
   RACE_ACHIEVEMENTS,
@@ -90,17 +90,17 @@ import {
   measuredRaceView,
   tickComingPlatforms,
   renderRaceCourse,
-} from '../race-render.js?v=2a8fbb13';
+} from '../race-render.js?v=8b84512b';
 import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=f2b875a0';
 import { withArticle } from '../words.js?v=274023af';
 import { saveStore, savedThrough } from '../save-store.js?v=26cb01ad';
-import { runStreetTransition } from '../screen-fx.js?v=773b9876';
+import { runStreetTransition } from '../screen-fx.js?v=eb088714';
 import { CROWNS_STREET, CROWNS_TICKET, CROWNS_TITLE } from '../game-of-crowns.js?v=44ed32e6';
 import { HOG_HAUL_STREET_ID } from '../hog-haul.js?v=50d2e072';
-import { GROUND_RULE_TEXT } from '../ground-rules.js?v=c3d41b50';
-import { QUOIN_GRAB_SPLASH, RACE_SPLASH, splashFor } from '../game-splash.js?v=8ff442bf';
-import { crownsMpChallenge, startCrowns } from './crowns-feature.js?v=49b1f8bb';
-import { startHogHaulMp } from './hog-haul-mp-feature.js?v=ffb1a37d';
+import { GROUND_RULE_TEXT } from '../ground-rules.js?v=258ff9cf';
+import { QUOIN_GRAB_SPLASH, RACE_SPLASH, splashFor } from '../game-splash.js?v=bb0fe50c';
+import { crownsMpChallenge, startCrowns } from './crowns-feature.js?v=3500eff3';
+import { startHogHaulMp } from './hog-haul-mp-feature.js?v=e462f562';
 import { textureFromUrl } from '../textures.js?v=fd83a729';
 import { QUOIN_SHEET, QUOIN_TYPES } from '../quoins.js?v=73c94511';
 import { gainMetabolic } from '../metabolics.js?v=48f784bf';

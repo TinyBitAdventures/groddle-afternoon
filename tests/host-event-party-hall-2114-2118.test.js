@@ -13,10 +13,10 @@ import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, it } from 'node:test';
 
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
-import { hostEventFeature, enterEventRoom } from '../public/js/features/host-event-feature.js?v=5b8a17f6';
-import { racesFeature } from '../public/js/features/races-feature.js?v=c2eadb31';
-import { gameTeleporterFeature, GAME_TELEPORTER_TEXT } from '../public/js/features/game-teleporter-feature.js?v=fd122d4c';
-import { mayhemFeature } from '../public/js/features/mayhem-feature.js?v=018a0ffb';
+import { hostEventFeature, enterEventRoom } from '../public/js/features/host-event-feature.js?v=311cb494';
+import { racesFeature } from '../public/js/features/races-feature.js?v=ca192fea';
+import { gameTeleporterFeature, GAME_TELEPORTER_TEXT } from '../public/js/features/game-teleporter-feature.js?v=dafe143a';
+import { mayhemFeature } from '../public/js/features/mayhem-feature.js?v=230c3ee9';
 import { MAYHEM_TEXT } from '../public/js/math-mayhem.js?v=c2e47788';
 import { EVENT_HALL_BOUNDS, EVENT_HALL_FLOOR_Y, EVENT_HALL_TSID } from '../public/js/host-event.js?v=7ed84861';
 import { INTERROGATION_FALLBACK } from '../public/js/interrogation-room.js?v=f621c3b9';

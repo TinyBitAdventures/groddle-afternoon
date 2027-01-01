@@ -10,10 +10,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import * as tree from '../public/js/quest-rooms/top-of-tree.js?v=0af83931';
+import * as tree from '../public/js/quest-rooms/top-of-tree.js?v=52cef73e';
 import { LAYOUT } from '../public/js/quest-rooms/top-of-tree-art.js?v=72ebe229';
 import { LAYOUT as glareLayout } from '../public/js/quest-rooms/radiant-glare-layout.js?v=a87e978f';
-import * as glare from '../public/js/quest-rooms/radiant-glare.js?v=8c5c8a70';
+import * as glare from '../public/js/quest-rooms/radiant-glare.js?v=a10801f6';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (f) => fs.readFileSync(path.join(root, 'public/js/quest-rooms', f), 'utf8');

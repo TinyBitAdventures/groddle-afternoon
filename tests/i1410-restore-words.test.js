@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
-import { cultivationDef, restoreDescription } from '../public/js/home-cultivation.js';
+import { cultivationDef, restoreDescription } from '../public/js/home-cultivation.js?v=31fe7489';
 
 const root = new URL('../', import.meta.url);
 const items = new URL('../glitch-GameServerJS/items/', root);

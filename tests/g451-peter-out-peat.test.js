@@ -10,11 +10,11 @@ import { join } from 'node:path';
 import { describe, it } from 'node:test';
 
 import { PEAT_ANSWER_GRACE_MS, PEAT_EVENT, PEAT_FOR_MS, PEAT_FULL, PEAT_QUEST, PEAT_REACH, PEAT_TEXT, fullBogNear, peatHelperRow, peatHelperRun, retireSoloPeatQuest } from '../public/js/peat-quest.js?v=654cdb1b';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=3a47804e';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=6ec1e780';
 import { MULTIPLAYER_QUESTS, creditedMultiplayerQuests } from '../public/js/quests-mp.js?v=8b71bb8c';
-import { ensureQuestOfferState, tickQuestTimers } from '../public/js/quest-offers.js?v=5b885ded';
-import { peatQuestMpFeature } from '../public/js/features/peat-quest-mp-feature.js?v=a3db2355';
-import { FEATURES } from '../public/js/features/index.js?v=2190fa26';
+import { ensureQuestOfferState, tickQuestTimers } from '../public/js/quest-offers.js?v=9f3e9825';
+import { peatQuestMpFeature } from '../public/js/features/peat-quest-mp-feature.js?v=9636a9ea';
+import { FEATURES } from '../public/js/features/index.js?v=eb68ad6c';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');

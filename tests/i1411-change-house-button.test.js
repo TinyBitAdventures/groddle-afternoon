@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
-import { HOUSE_SIGN, ROCK_VERB_IDS, houseSignArt, houseSignButtons, normalizeRockFlags, rockVerbs } from '../public/js/magic-rock-home.js';
+import { HOUSE_SIGN, ROCK_VERB_IDS, houseSignArt, houseSignButtons, normalizeRockFlags, rockVerbs } from '../public/js/magic-rock-home.js?v=f1756e00';
 
 const root = new URL('../', import.meta.url);
 const read = (path) => readFileSync(new URL(path, root), 'utf8');

@@ -22,7 +22,7 @@ import { landingY, nearestSurfaceY } from '../walk-surface.js?v=f6454e7e';
 import { offlineLine } from '../online-request.js?v=5fa7a635';
 import { onLoaded, textureFromUrl } from '../textures.js?v=fd83a729';
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
-import { createCatView } from '../cat-fetch-view.js?v=2165de29';
+import { createCatView } from '../cat-fetch-view.js?v=4c42af73';
 import {
   CAT_FETCH,
   CAT_FETCH_DECOS,
@@ -42,7 +42,7 @@ import {
   soloPick,
   stateFromMsg,
   throwMood,
-} from '../cat-fetch.js?v=2a538264';
+} from '../cat-fetch.js?v=0bd67d82';
 
 const BALL_ART = 'assets/sprites/cat-fetch/ball.webp';
 const BALL_PX = 46;

@@ -5,7 +5,7 @@
  *
  * Multiplayer only. A site from before them answers 404: the chats look as they did.
  */
-import { createMinnAccount } from '../minn-account.js?v=ff61d470';
+import { createMinnAccount } from '../minn-account.js?v=d29d2312';
 import { appendLinkedText } from '../chat-links.js?v=f75aaa2a';
 import { createExtras } from '../chat-extras.js?v=7918266b';
 

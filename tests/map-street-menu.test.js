@@ -9,7 +9,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { renderHubMapSvg } from '../public/js/map-graph.js?v=e08dc3f1';
+import { renderHubMapSvg } from '../public/js/map-graph.js?v=da2358ef';
 
 const game = readFileSync(new URL('../public/game.js', import.meta.url), 'utf8');
 const css = readFileSync(new URL('../public/style.css', import.meta.url), 'utf8');

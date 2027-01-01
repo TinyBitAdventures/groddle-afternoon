@@ -7,9 +7,9 @@ import { appendLinkedText, bindChatLinks, setRouteStreetNames } from '../public/
 import { ROUTE_MAX_STOPS, ROUTE_NAME_MAX_LEN, decodeRouteShare, encodeRouteShare } from '../public/js/map-routes.js?v=980e90b2';
 import { chatGameLinksFeature, followChatLink, onPaste } from '../public/js/features/chat-game-links-feature.js?v=e292995a';
 import { pendingChatLinks } from '../public/js/chat-game-links.js?v=458cf8ed';
-import { namedPlace } from '../public/js/named-place.js?v=22a95d5b';
+import { namedPlace } from '../public/js/named-place.js?v=53c20284';
 import { ROUTE_CARD_TEXT, closeRouteCard, openRouteCard } from '../public/js/ui/route-card.js?v=17630c46';
-import { ARCADE_COTTAGES } from '../public/js/model-home.js?v=9696b0ba';
+import { ARCADE_COTTAGES } from '../public/js/model-home.js?v=5c7f59dc';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const STREETS = JSON.parse(read('public/assets/streets/index.json')).streets;

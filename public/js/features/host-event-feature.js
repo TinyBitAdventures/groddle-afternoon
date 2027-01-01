@@ -14,13 +14,13 @@ import { reducedMotion } from '../furniture-anim-core.js?v=940ad4a7';
 import { noteCurrants } from '../currants-note.js?v=413baa0a';
 import { onLoaded, textureFromUrl } from '../textures.js?v=fd83a729';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
-import { createMinnAccount } from '../minn-account.js?v=ff61d470';
+import { createMinnAccount } from '../minn-account.js?v=d29d2312';
 import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=71ae6b18';
 import { FURNITURE_PLATS } from '../furniture-plats-data.js?v=c15fdb7d';
 import { INTERROGATION_FALLBACK } from '../interrogation-room.js?v=f621c3b9';
 import { PARTY_SPACES } from '../party-spaces.js?v=d3bbc51d';
 import { normalizeRadio, radioSeekSec } from '../birthday-party.js?v=2505079e';
-import { testerLabAllowed, testerLabPreview } from '../tester-lab.js?v=6df5b1a1';
+import { testerLabAllowed, testerLabPreview } from '../tester-lab.js?v=14b7c975';
 import { EVENT_LINK_EVENT } from '../chat-links.js?v=f75aaa2a';
 import {
   EVENT_ATM_OPTIONS,

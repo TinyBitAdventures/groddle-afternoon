@@ -9,8 +9,8 @@
 // Now a key is the animal's own: its class and the index the street spawned it with (rookKeyFor).
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { rookKeyFor } from '../public/js/rook-attack.js?v=c522e5ba';
-import { syncKeys } from '../public/js/rook-mp.js?v=e6d6155f';
+import { rookKeyFor } from '../public/js/rook-attack.js?v=ece35313';
+import { syncKeys } from '../public/js/rook-mp.js?v=309976ae';
 
 /** A copy of the feature of its own (its realtime binding is module state, one per player). */
 const featureCopy = async (name) => (await import(`../public/js/features/rook-attack-feature.js?fresh=rook-own-keys-${name}`)).rookAttackFeature;

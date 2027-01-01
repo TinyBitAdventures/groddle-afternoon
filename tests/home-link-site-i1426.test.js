@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { GAME_DIR, SITE_DIR } from '../tools/repos.mjs';
-import { HOME_LINK_VIA, homeLinkFrom } from '../public/js/home-link.js';
+import { HOME_LINK_VIA, homeLinkFrom } from '../public/js/home-link.js?v=daeadf23';
 import { dbSkip, engineDir, runFixture } from './php-db.js';
 
 describe('Visit Home Street on a profile (throwaway MariaDB)', { skip: dbSkip }, () => {

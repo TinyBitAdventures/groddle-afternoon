@@ -41,14 +41,14 @@ globalThis.fetch = async (url) => {
   }
 };
 
-const treehouse = await import('../public/js/treehouse.js?v=51237b2f');
-const road = await import('../public/js/home-quarter-road.js?v=463ea900');
-const { QUARTERS, QUARTER_TEXT } = await import('../public/js/quarter.js?v=9277bcdc');
-const { quarterFeature, _resetQuarter } = await import('../public/js/features/quarter-feature.js?v=f6796761');
+const treehouse = await import('../public/js/treehouse.js?v=ea0d263e');
+const road = await import('../public/js/home-quarter-road.js?v=a27a8d3c');
+const { QUARTERS, QUARTER_TEXT } = await import('../public/js/quarter.js?v=a8fb8153');
+const { quarterFeature, _resetQuarter } = await import('../public/js/features/quarter-feature.js?v=11205029');
 const { TREEHOUSE_QUARTERS, TREEHOUSE_LOTS } = treehouse;
-const { treehouseListing, listingDay, LISTING_EPOCH_MS, LISTING_DAY_MS } = await import('../public/js/treehouse-listing.js?v=5b6aa1db');
-const { gazettePage } = await import('../public/js/gazette.js?v=b37caf07');
-const { treehouseFeature, resetTreehouseForTests, buyTreehouse } = await import('../public/js/features/treehouse-feature.js?v=f3ea0af6');
+const { treehouseListing, listingDay, LISTING_EPOCH_MS, LISTING_DAY_MS } = await import('../public/js/treehouse-listing.js?v=f2dc59a1');
+const { gazettePage } = await import('../public/js/gazette.js?v=f23e92e5');
+const { treehouseFeature, resetTreehouseForTests, buyTreehouse } = await import('../public/js/features/treehouse-feature.js?v=5047cc68');
 const { loadStreetData } = await import('../public/js/street-loader.js?v=40f3b4b8');
 const { HAS_SERVER, serverPath, SITE_DIR, skipWithoutSite } = await import('../tools/repos.mjs');
 const { PHP, phpSkip } = await import('./php.js');

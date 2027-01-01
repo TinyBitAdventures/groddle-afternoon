@@ -23,7 +23,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { DENY, denied, gameModules, pageText, pagesUnder, pub, rel, scanModule, stripTags } from './player-copy-dev-refs.js';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=f2b875a0';
-import { ensureVendorItems, VENDOR_PROFILES } from '../public/js/vendor.js?v=0e29202e';
+import { ensureVendorItems, VENDOR_PROFILES } from '../public/js/vendor.js?v=70c38908';
 import { ensureMakingItems } from '../public/js/making.js?v=909c6639';
 import { ensureMiningItems } from '../public/js/mining.js?v=a2e53372';
 import { ensureGardenItems } from '../public/js/garden.js?v=61c570c5';
@@ -36,7 +36,7 @@ import { STORE_CATALOG } from '../public/js/store-catalog.js?v=45414817';
 import { IMAGINATION_UPGRADES } from '../public/js/imagination-data.js?v=97e742bd';
 import { remakeStatus } from '../public/js/imagination-remake.js?v=6355d529';
 import { HOTKEYS_FOOTER, HOTKEYS_TITLE, hotkeySections } from '../public/js/client-hotkeys.js?v=5e913829';
-import { SKILL_REMAKE_NOTES } from '../public/js/skill-tree.js?v=13bfc837';
+import { SKILL_REMAKE_NOTES } from '../public/js/skill-tree.js?v=f4ab8452';
 
 /**
  * Strings the AST scan finds that no player reads, each with why. Keep this

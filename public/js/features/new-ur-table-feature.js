@@ -25,7 +25,7 @@ import { landingY, nearestSurfaceY } from '../walk-surface.js?v=f6454e7e';
 import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=fd83a729';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
-import { openListDialog } from '../ui/storage-windows.js?v=302d091e';
+import { openListDialog } from '../ui/storage-windows.js?v=1512e124';
 import { DISH_BOX, TABLE_AT as BOARD, TABLE_DECO, TABLE_RULES, dishSpots, shownRows } from '../pot-luck-feast.js?v=971888be';
 import {
   PARTY_TABLE_AT,

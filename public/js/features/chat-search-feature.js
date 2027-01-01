@@ -7,7 +7,7 @@
  *
  * Multiplayer only. Ours: Glitch's client had no search of its chat.
  */
-import { createMinnAccount } from '../minn-account.js?v=ff61d470';
+import { createMinnAccount } from '../minn-account.js?v=d29d2312';
 
 export const CHAT_SEARCH_FEATURE_ID = 'chat-search';
 

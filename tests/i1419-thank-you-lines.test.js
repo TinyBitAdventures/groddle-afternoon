@@ -5,7 +5,7 @@
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { ordinaryItems, runVerb } from '../public/content.js?v=f94b4f70';
+import { ordinaryItems, runVerb } from '../public/content.js?v=ee8076da';
 import { createTrantState } from '../public/js/trants.js?v=b9577da7';
 import { createToolConditionState } from '../public/js/tools.js?v=4c56dd02';
 import { createNotifier } from '../public/js/notify.js?v=ad1a1b27';

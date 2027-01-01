@@ -57,7 +57,7 @@
  * Tiny Speck SWF (glitch-items/quest_items/firefly_whistle) at 2x.
  */
 
-import { advanceVpOverlay, vpOverlay, vpSequence } from './vp-overlay.js?v=d647e174';
+import { advanceVpOverlay, vpOverlay, vpSequence } from './vp-overlay.js?v=18e5306f';
 import { CONTROL_FOOT, ENTRY, FLOOR, H, STAND_FOOT, W, buildLab, labPlatforms, sx, sy } from './firefly-whistle-scene.js?v=7b9722f7';
 import { onLoaded, textureFromUrl } from '../textures.js?v=fd83a729';
 import { goToFallingLevel, withFallingRoom } from './falling-room.js?v=592f25bc';

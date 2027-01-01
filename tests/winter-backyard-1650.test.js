@@ -15,13 +15,13 @@
 import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 
-import { EXTERIOR_STYLES, INTERIOR_STYLES, streetLook, yardLook } from '../public/js/home-styles.js?v=7a8a172f';
+import { EXTERIOR_STYLES, INTERIOR_STYLES, streetLook, yardLook } from '../public/js/home-styles.js?v=b142872e';
 import {
   BACK_YARD_GROUND_Y,
   STREET_GROUND_Y,
   drawLandscape,
   stylePreviewLayout,
-} from '../public/js/features/homes-feature.js?v=63b1087e';
+} from '../public/js/features/homes-feature.js?v=10c0861b';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 
 class FakeTexture {

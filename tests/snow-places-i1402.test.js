@@ -2,8 +2,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
-import { GENTLE, snowsAllYear } from '../public/js/snow-places.js?v=0';
-import { SNOW_MODEL_STREET, SNOW_SHOW_HOMES, withSnowHome } from '../public/js/snow-homes.js?v=0';
+import { GENTLE, snowsAllYear } from '../public/js/snow-places.js?v=4a196bbd';
+import { SNOW_MODEL_STREET, SNOW_SHOW_HOMES, withSnowHome } from '../public/js/snow-homes.js?v=4369ad32';
 import { buildSnowInteriors } from '../tools/model-home/build.mjs';
 
 const file = (tsid) => JSON.parse(readFileSync(new URL(`../public/assets/streets/${tsid}.json`, import.meta.url), 'utf8'));

@@ -1,7 +1,7 @@
 // I1413: HouseStylesDialog.as 172-181 put the style you have first; the ones you own come next (ours), then the rest.
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { EXTERIOR_STYLES, INTERIOR_STYLES, sortStyleChoices, styleChoices, yardStyleChoices } from '../public/js/home-styles.js';
+import { EXTERIOR_STYLES, INTERIOR_STYLES, sortStyleChoices, styleChoices, yardStyleChoices } from '../public/js/home-styles.js?v=b142872e';
 
 const check = (rows, table, current, owned) => {
   const order = table.filter((row) => row.built).map((row) => row.key);

@@ -5,11 +5,11 @@
  */
 import assert from 'node:assert/strict';
 import { beforeEach, describe, it } from 'node:test';
-import { OUTSIDE_DX, PLACE_DOORS, outsideDoor, placeList, placesSignEnabled, setPlacesSignChoice } from '../public/js/places-signpost.js?v=fcfab60d';
-import { placesSignpostFeature as feature } from '../public/js/features/places-signpost-feature.js?v=10da6191';
+import { OUTSIDE_DX, PLACE_DOORS, outsideDoor, placeList, placesSignEnabled, setPlacesSignChoice } from '../public/js/places-signpost.js?v=3d27f481';
+import { placesSignpostFeature as feature } from '../public/js/features/places-signpost-feature.js?v=5fd43bd6';
 import { existsSync, readFileSync } from 'node:fs';
-import { HUNG_BOARDS, OVER_DOOR, SIGN_MARK, boardFile, markFile, overDoorLayout, signLayout } from '../public/js/places-marks.js?v=7e389018';
-import { layoutPlaces } from '../public/js/ui/places-map.js?v=7505b0cb';
+import { HUNG_BOARDS, OVER_DOOR, SIGN_MARK, boardFile, markFile, overDoorLayout, signLayout } from '../public/js/places-marks.js?v=0626b16c';
+import { layoutPlaces } from '../public/js/ui/places-map.js?v=3277da9f';
 import { WORLD_MAP } from '../public/js/map-views-data.js?v=07734585';
 import { frontDoorsOf } from '../public/js/door-gnome.js?v=84749cec';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';

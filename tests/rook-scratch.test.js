@@ -33,8 +33,8 @@ import {
 } from '../public/js/rook-scratch.js?v=844007cc';
 import { ROOK_SCRATCH_ART } from '../public/js/rook-scratch-art.js?v=cba8ad5a';
 import { demoSettings, makeScratchLayer, reducedMotion, rookScratchFeature, scratchArtBytes, seededRng } from '../public/js/features/rook-scratch-feature.js?v=24d7a06e';
-import { rookAttackFeature } from '../public/js/features/rook-attack-feature.js?v=00fdabaa';
-import { createRookAttack } from '../public/js/rook-attack.js?v=c522e5ba';
+import { rookAttackFeature } from '../public/js/features/rook-attack-feature.js?v=24531ed5';
+import { createRookAttack } from '../public/js/rook-attack.js?v=ece35313';
 import { check as checkArt } from '../tools/rook-scratch/build.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

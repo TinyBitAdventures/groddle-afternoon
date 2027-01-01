@@ -75,7 +75,7 @@ import { DOOR_PLATES, doorPlateDigits } from './door-plate-art.js?v=65132bed';
 import { doorSaleArt } from './door-sign-art.js?v=e9759562';
 import { ALAKOL_HOUSES, MEADOW_HOUSES, QUARTER_HOUSES, lotHouseName, SNOW_HOUSE_PICKS, snowHouseSprite } from './lot-houses.js?v=7cf712c4';
 import { BOG_QUARTERS } from './bog-quarters.js?v=8857e634';
-import { WINTER_QUARTERS } from './winter-block.js?v=b63b6c01';
+import { WINTER_QUARTERS } from './winter-block.js?v=7a9b0ce0';
 import { QUARTER_LOT_HOUSES } from './quarter-lot-houses.js?v=225f037f';
 import {
   BOG_APARTMENT_BUILDINGS,

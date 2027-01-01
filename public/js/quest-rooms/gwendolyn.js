@@ -75,10 +75,10 @@
  */
 
 import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=1acc430c';
-import { ensureQuestOfferState } from '../quest-offers.js?v=dd67011d';
+import { ensureQuestOfferState } from '../quest-offers.js?v=9f3e9825';
 import { MEDITATION_MUSIC, ORB_TOOL_SHEET } from '../meditation.js?v=161f415a';
 import { gainMetabolic, loseMood } from '../metabolics.js?v=48f784bf';
-import { askWhetherStuck, stuckAgainMs } from '../quest-instance.js?v=0';
+import { askWhetherStuck, stuckAgainMs } from '../quest-instance.js?v=93e005e8';
 import { runOutcome } from '../autoplay-log.js?v=55bb4823';
 import { frameTexture, onLoaded, sourceFromUrl, textureFromUrl } from '../textures.js?v=fd83a729';
 import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=4f5a2658';

@@ -5,9 +5,9 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { dragTipSpot, packTipWords, TIP_ABOVE, TIP_BESIDE } from '../public/js/ui/drag-tip.js';
-import { BAG_DEFS, PACK_COPY, bagAccepts, isBagClass, layoutPack, moveStack } from '../public/js/pack-slots.js';
-import { ITEM_CATALOG } from '../public/js/inventory.js';
+import { dragTipSpot, packTipWords, TIP_ABOVE, TIP_BESIDE } from '../public/js/ui/drag-tip.js?v=37c768b0';
+import { BAG_DEFS, PACK_COPY, bagAccepts, isBagClass, layoutPack, moveStack } from '../public/js/pack-slots.js?v=faee49b7';
+import { ITEM_CATALOG } from '../public/js/inventory.js?v=f2b875a0';
 
 const read = (p) => readFileSync(new URL(`../public/${p}`, import.meta.url), 'utf8');
 const say = (w) => (w ? `${w.no ? 'no: ' : ''}${w.parts.map((p) => (p.b ? `<${p.b}>` : p)).join('')}` : '');

@@ -59,7 +59,7 @@
  *   check nor move the clock. Saves from before the rule count the day from
  *   their first load (applyDailyRule).
  */
-import { countStart } from './ui/count-chooser.js?v=2c09f704';
+import { countStart } from './ui/count-chooser.js?v=aa3089ab';
 import { ROOK_WAVES, dropLove, normalizeLove, planLove } from './rook-waves.js?v=6e0424ee';
 
 export const ROOK_SOURCE = Object.freeze({

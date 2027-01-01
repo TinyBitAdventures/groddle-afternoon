@@ -6,7 +6,7 @@
  */
 import { WORLD_FONT_FAMILY } from './world-text.js?v=965e337a';
 import { onLoaded, textureFromUrl } from './textures.js?v=fd83a729';
-import { CAT_FETCH } from './cat-fetch.js?v=2a538264';
+import { CAT_FETCH } from './cat-fetch.js?v=0bd67d82';
 
 export const CAT_SHEET = 'assets/sprites/cat-fetch/cat.webp';
 /** Part -> its cell in the sheet [x, y, w, h] and the corner it has in the drawing [dx, dy]. */

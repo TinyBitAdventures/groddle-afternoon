@@ -8,7 +8,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { MARK_BOX, PLACE_MARKS, HUNG_BOARDS, SIGN_BOARDS, SIGN_MARK, SIGN_TILT, boardFile, markFile } from '../../public/js/places-marks.js';
+import { MARK_BOX, PLACE_MARKS, HUNG_BOARDS, SIGN_BOARDS, SIGN_MARK, SIGN_TILT, boardFile, markFile } from '../../public/js/places-marks.js?v=0626b16c';
 
 const ROOT = join(import.meta.dirname, '../..');
 const OUT = join(ROOT, 'public');

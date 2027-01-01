@@ -24,7 +24,7 @@ import { NOTICE_MAX, communityNoticeHtml, communityNoticesFrom, normalCommunityN
 import { chatLine, historyKey, keepEarlier, mergeEarlier, oldestLid } from '../public/js/groups.js?v=e27abd07';
 import { WEB_MARK, webMark } from '../public/js/name-marks.js?v=67512463';
 import { mergeEarlierIms, oldestAt } from '../public/js/player-im.js?v=4735734c';
-import { communityMpFeature, createCommunitySession } from '../public/js/features/community-mp-feature.js?v=b35829e3';
+import { communityMpFeature, createCommunitySession } from '../public/js/features/community-mp-feature.js?v=607fcc95';
 import { HAS_PHP, PHP } from './php.js';
 
 const root = join(import.meta.dirname, '..');

@@ -82,7 +82,7 @@ import { addItem, countItem, removeItem } from '../inventory.js?v=f2b875a0';
 import { copyForVerb, copyTag, copyTags, migrateClassTag, setCopyTag, takeToolCopy } from '../tools.js?v=4c56dd02';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=fcc21d48';
 import { landingY, walkSurfaceY } from '../walk-surface.js?v=f6454e7e';
-import { playPoofIn, poofInAlpha } from '../overlay-art.js?v=2d1236e3';
+import { playPoofIn, poofInAlpha } from '../overlay-art.js?v=4f5a2658';
 import {
   CUBIMAL_FREE,
   CUBIMAL_FREE_RESPONSES,
@@ -107,7 +107,7 @@ import {
 import { cleanCopyTagOf } from '../copy-tags.js?v=4883dc8f';
 import { packSlotFor } from '../pack-slot-qa.js?v=1d74bf2d';
 import { cubimalBattleLabel, cubimalBattleStats, cubimalTagName, cubimalTagWith } from '../cubimal-battle.js?v=4679d820';
-import { readVisitScene } from '../neighbours-mp.js?v=f218e2cb';
+import { readVisitScene } from '../neighbours-mp.js?v=8ee4e8f7';
 import { standOnFeet } from '../sprite-feet.js?v=71ae6b18';
 import { OBJECT_NAME_NEEDS_MSG, strippedNameNotice } from '../object-names.js?v=7bf96d88';
 

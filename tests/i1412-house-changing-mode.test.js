@@ -2,7 +2,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { HOUSE_PICKER_TEXT } from '../public/js/ui/house-picker.js';
+import { HOUSE_PICKER_TEXT } from '../public/js/ui/house-picker.js?v=4faec9f6';
 
 const read = (p) => readFileSync(new URL(`../public/${p}`, import.meta.url), 'utf8');
 const homes = read('js/features/homes-feature.js');

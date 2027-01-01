@@ -6,8 +6,8 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { BONUS_DELAY_MS, BONUS_GAP_MS, bonusPoint, createBonusQueue, gatherPlan, gathers } from '../public/js/gather-flight.js';
-import { ordinaryItems, runVerb } from '../public/content.js?v=f94b4f70';
+import { BONUS_DELAY_MS, BONUS_GAP_MS, bonusPoint, createBonusQueue, gatherPlan, gathers } from '../public/js/gather-flight.js?v=5a90d3b8';
+import { ordinaryItems, runVerb } from '../public/content.js?v=ee8076da';
 import { createTrantState } from '../public/js/trants.js?v=b9577da7';
 
 const pc = () => ({ energy: 300, mood: 40, imagination: 0, xp: 0 });
