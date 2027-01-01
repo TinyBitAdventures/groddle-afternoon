@@ -10,6 +10,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { imageSize } from '../tools/image-size.mjs';
 import { PLACE_CROPS, THUMB_H, THUMB_W, cropFile, thumblessRegions } from '../tools/encyclopedia/place-crops.mjs';
+import { regionThumb } from '../tools/encyclopedia/region-thumbs.mjs'; // W535: the pages draw the sharp one
 
 const spike = join(import.meta.dirname, '..');
 const pub = join(spike, 'public');
@@ -40,14 +41,14 @@ describe('#882 place pictures cropped from their streets', () => {
     const index = read('encyclopedia/places/index.html');
     assert.doesNotMatch(index, /ency-tile-pic"><span class="ency-ic cat-ph"/);
     for (const row of Object.values(PLACE_CROPS.regions)) {
-      assert.match(index, new RegExp(`href="\\.\\./\\.\\./encyclopedia/places/${row.slug}/"><span class="ency-tile-pic"><img class="ency-ic" src="\\.\\./\\.\\./${cropFile(row)}`), row.region);
+      assert.match(index, new RegExp(`href="\\.\\./\\.\\./encyclopedia/places/${row.slug}/"><span class="ency-tile-pic"><img class="ency-ic" src="\\.\\./\\.\\./${regionThumb(row.slug)}`), row.region);
     }
   });
 
   it('says on each region page that the picture is ours, cropped from its street', () => {
     for (const row of Object.values(PLACE_CROPS.regions)) {
       const page = read(`encyclopedia/places/${row.slug}/index.html`);
-      assert.match(page, new RegExp(`<img class="cat-hero-icon" src="\\.\\./\\.\\./\\.\\./${cropFile(row)}`), row.region);
+      assert.match(page, new RegExp(`<img class="cat-hero-icon" src="\\.\\./\\.\\./\\.\\./${regionThumb(row.slug)}`), row.region);
       assert.ok(page.includes(`Glitch had no picture of this region; this one is cropped from ${row.streetName}`), row.region);
     }
   });

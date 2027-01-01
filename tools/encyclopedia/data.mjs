@@ -36,6 +36,7 @@ import { addStores, storesSection } from './stores.mjs';
 import { addWhereToFind, GSJS_GIVER_HOW } from './where-to-find.mjs';
 import { CREATURE_STILLS, STILLS_DIR } from './creature-stills.mjs';
 import { PLACE_CROPS, cropFile } from './place-crops.mjs';
+import { regionThumb } from './region-thumbs.mjs';
 import { REMAKE_QUESTS, UNSHIPPED_QUESTS, questStatusOf, withRemakeQuests } from './unshipped-quests.mjs';
 import { pageArt, pageThumbs } from '../page-art/index.mjs';
 import { BADGE_PART_GROUPS } from '../../public/js/badge-parts-data.js?v=7564461c';
@@ -122,7 +123,7 @@ export const itemIcon = (id) => picture(`assets/sprites/icons/${id}.webp`);
  */
 function placeCrop(hubId) {
   const row = PLACE_CROPS.regions[String(hubId)];
-  return row ? picture(cropFile(row)) : null;
+  return row ? picture(regionThumb(row.slug) || cropFile(row)) : null;
 }
 function placeCropNote(hubId) {
   const row = PLACE_CROPS.regions[String(hubId)];
@@ -425,8 +426,8 @@ export async function loadEncyclopedia({ inventory = readInventoryAll() } = {}) 
     const inCount = kept.filter((x) => x.inRemake).length;
     add('places', s, {
       name: hub.hubName, hubId: hub.hubId, status: inCount === kept.length ? 'source' : inCount ? 'partial' : 'missing', register: '',
-      streets: kept, color: hub.color || '', icon: hub.thumbLocal ? picture(hub.thumbLocal.replace(/^\//, '')) : placeCrop(hub.hubId), group: hubGroup(hub.hubName),
-      ...(hub.thumbLocal ? {} : { iconCaption: placeCropNote(hub.hubId) }),
+      streets: kept, color: hub.color || '', icon: hub.thumbLocal ? picture(regionThumb(hub.thumbLocal) || hub.thumbLocal.replace(/^\//, '')) : placeCrop(hub.hubId), group: hubGroup(hub.hubName),
+      ...(!hub.thumbLocal ? { iconCaption: placeCropNote(hub.hubId) } : regionThumb(hub.thumbLocal) ? { iconCaption: 'Repainted for the remake from Tiny Speck’s small picture of the region.' } : {}),
     });
   }
 

@@ -61,8 +61,14 @@ export function thumblessRegions() {
   return out;
 }
 
-async function make(row, strip) {
+/** What region-thumbs.mjs cuts a region's sharp picture from: source(row) the strip under public/, args(row) the full-size window for magick. */
+export async function placeCropMaker() {
   const { stripDaySkyStops } = await import(pathToFileURL(join(PUB, 'js/loading-sky.js')).href);
+  const s = strips();
+  return { source: (row) => s[row.street].local, args: (row) => windowArgs(row, s[row.street], stripDaySkyStops) };
+}
+
+function windowArgs(row, strip, stripDaySkyStops) {
   const stops = stripDaySkyStops(strip.day);
   // [[0, a], [1, b]] or [[0, top], [p, top], [1, bottom]]: a flat band, then the gradient.
   const flat = stops.length === 3 ? Math.round(stops[1][0] * STRIP_H) : 0;
@@ -71,11 +77,18 @@ async function make(row, strip) {
     '-size', `${CROP_W}x${STRIP_H - flat}`, `gradient:${stops.at(-2)[1]}-${stops.at(-1)[1]}`,
     ...(flat ? ['-append'] : []),
   ];
+  return [
+    ...sky, '(', join(PUB, strip.local), '-crop', `${CROP_W}x${STRIP_H}+${row.x}+0`, '+repage', ')',
+    '-compose', 'over', '-composite',
+  ];
+}
+
+async function make(row, strip) {
+  const { stripDaySkyStops } = await import(pathToFileURL(join(PUB, 'js/loading-sky.js')).href);
   const out = join(PUB, cropFile(row));
   mkdirSync(dirname(out), { recursive: true });
   execFileSync('magick', [
-    ...sky, '(', join(PUB, strip.local), '-crop', `${CROP_W}x${STRIP_H}+${row.x}+0`, '+repage', ')',
-    '-compose', 'over', '-composite', '-filter', 'Lanczos', '-resize', `${THUMB_W}x${THUMB_H}!`,
+    ...windowArgs(row, strip, stripDaySkyStops), '-filter', 'Lanczos', '-resize', `${THUMB_W}x${THUMB_H}!`,
     '-strip', '-interlace', 'none', '-quality', String(THUMB_QUALITY), out,
   ]);
   return out;
