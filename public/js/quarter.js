@@ -141,10 +141,10 @@ export const QUARTER_POL = Object.freeze({ uid: 'gf01', label: 'GF Quarter LHang
 export const BOTTLETREE_HOME_POL = Object.freeze({ uid: 'sm_medium_01', label: 'SM Medium 01', cost: 5000, price: QUARTER_POL.price });
 /**
  * A snow home's (js/winter-block.js): Glitch's snowy houses were its Aranna ones, 5,000 to 10,000; ours are
- * all one size, with twice the floor of a Medium Alakol (120,000) and about as much as a Large (200,000), and any of four looks.
- * PROPOSED 2026-12-31, Austin's to settle before the street opens ("open for ideas for pricing").
+ * all one size, with twice the floor of a Medium Alakol (120,000), and any of four looks. The price is a Medium's
+ * (Austin 2026-12-31: "these are a bit more remote and niche. Let's lower price to 120k").
  */
-export const SNOW_HOME_POL = Object.freeze({ uid: 'ara_l1', label: 'Aranna Large 01', cost: 10000, price: 150000 });
+export const SNOW_HOME_POL = Object.freeze({ uid: 'ara_l1', label: 'Aranna Large 01', cost: 10000, price: 120000 });
 export const APARTMENT_POL = Object.freeze({ uid: 'apt01', label: 'Apartment 1', price: 1500 });
 
 /** pols_sellHouse 126-158: selling back pays Math.floor(cost * 0.8); 4/5 in whole numbers, so no float rounding. */
