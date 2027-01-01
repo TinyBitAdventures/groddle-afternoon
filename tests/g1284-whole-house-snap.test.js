@@ -35,7 +35,7 @@ import { renderHomeShot } from '../public/js/home-shot-render.js?v=6cb445f3';
 import { roomPieces } from '../public/js/home-wallpaper.js?v=95782d61';
 import { createHomeDecorState, INTERIOR } from '../public/js/home-decor.js?v=a0946168';
 import { HOME_STALE_DELAY_MS, RETRY_MS, staleRefreshDue } from '../public/js/profiles.js?v=de7bfb6f';
-import { snapSteps, SNAP_MAX_H, SNAP_MAX_W, WHOLE_SNAP } from '../public/js/snaps.js?v=ef73cea3';
+import { snapSteps, SNAP_MAX_H, SNAP_MAX_W, WHOLE_SNAP } from '../public/js/snaps.js?v=5b533962';
 import { snapsFeature } from '../public/js/features/snaps-feature.js?fresh=g1284';
 import { profilesFeature } from '../public/js/features/profiles-feature.js?fresh=g1284';
 import { HAS_PHP, PHP } from './php.js';

@@ -15,7 +15,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { phoneRegions } from '../public/js/ui/phone-layout.js?v=85a19726';
+import { phoneRegions } from '../public/js/ui/phone-layout.js?v=ffb40a1d';
 import { MIN_PACK_HEIGHT, dockedStage, stageFor, stageRoomBeside } from '../public/js/location-view.js?v=7a9d78de';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

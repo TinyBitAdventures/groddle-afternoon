@@ -7,7 +7,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { collectQuoin, createQuoinState, normalizeQuoinState, resetQuoinDay } from '../public/js/quoins.js?v=73c94511';
-import { PANEL_KINDS, QUOIN_PANEL_TEXT, amountWords, quoinPanelView } from '../public/js/ui/quoin-panel.js?v=94f6b087';
+import { PANEL_KINDS, QUOIN_PANEL_TEXT, amountWords, quoinPanelView } from '../public/js/ui/quoin-panel.js?v=0726c63d';
 
 const pc = (over = {}) => ({ energy: 50, mood: 50, energyMax: 100, currants: 0, level: 5, ...over });
 

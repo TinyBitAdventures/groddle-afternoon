@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, it } from 'node:test';
 
 import { SNAP_SEND_TEXT as T, sendRows, sendSnapLink } from '../public/js/snap-send.js?v=41e51375';
-import { SNAP_COPY, viewerActions } from '../public/js/snaps.js?v=ef73cea3';
+import { SNAP_COPY, viewerActions } from '../public/js/snaps.js?v=5b533962';
 import { snapEmbedSegments } from '../public/js/snap-links.js?v=c4348ddc';
 import { snapsFeature } from '../public/js/features/snaps-feature.js?fresh=i197';
 

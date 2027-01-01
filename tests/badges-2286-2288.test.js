@@ -24,7 +24,7 @@ import {
   normalizeSoloFeatState,
 } from '../public/js/solo-feats.js?v=c0bd6509';
 import { soloFeatsFeature } from '../public/js/features/solo-feats-feature.js?v=b41fed51';
-import { hiSignsFeature } from '../public/js/features/hi-signs-feature.js?v=f572af3f';
+import { hiSignsFeature } from '../public/js/features/hi-signs-feature.js?v=fe057cb2';
 import { GAME_DAY_MS, GAME_EPOCH_MS } from '../public/js/game-day.js?v=fbd5cf0d';
 
 const PUBLIC = join(import.meta.dirname, '..', 'public');

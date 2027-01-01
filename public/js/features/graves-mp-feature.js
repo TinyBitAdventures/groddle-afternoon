@@ -51,8 +51,8 @@ import { namedPlace } from '../named-place.js?v=2e3da796';
 import { sharedStreet } from '../shared-street.js?v=db8ffbbe';
 import { frameTexture, sourceFromUrl } from '../textures.js?v=11bd5173';
 import { standOnFeet } from '../sprite-feet.js?v=c11b1587';
-import { hellFeature } from './hell-feature.js?v=1d6c903b';
-import { hellTicketsFeature } from './hell-tickets-feature.js?v=108e07cb';
+import { hellFeature } from './hell-feature.js?v=34ace793';
+import { hellTicketsFeature } from './hell-tickets-feature.js?v=7bcf0c48';
 
 export const GRAVES_MP_FEATURE_ID = 'graves-mp';
 const CLASS_ID = 'graveside_marker';

@@ -41,7 +41,7 @@ import {
   setRouteStops,
   upsertSavedRoute,
 } from '../public/js/map-routes.js?v=e17118ab';
-import { mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=c7797ae7';
+import { mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=754a73e5';
 import { finderFeature } from '../public/js/features/finder-feature.js?v=0a71cc6d';
 import { FINDER_TEXT } from '../public/js/finder.js?v=bc799bdf';
 import { createFeatureHost } from '../public/js/feature-host.js?v=658580e9';

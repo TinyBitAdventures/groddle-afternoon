@@ -7,7 +7,7 @@
  */
 
 import { FURNITURE_CATALOG } from './homes-catalog.js?v=b0793a8f';
-import { SNAPSHOTTERY } from './snaps.js?v=ef73cea3';
+import { SNAPSHOTTERY } from './snaps.js?v=5b533962';
 import { homeShape } from './home-move.js?v=06f463f7';
 import { isSoonFloor, lotName } from './quarter.js?v=4de23e97';
 import { treehouseLot, treehouseLotName } from './treehouse.js?v=1df61030';

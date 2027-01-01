@@ -33,7 +33,7 @@ import {
 } from '../public/js/street-model.js?v=f049b36b';
 import { CRACKER_MINE_TEXT, crackerMineLine } from '../public/js/cracker-mp.js?v=b0382468';
 import { crackerMpFeature } from '../public/js/features/cracker-mp-feature.js?v=9c05ec40';
-import { seasonsFeature } from '../public/js/features/seasons-feature.js?v=f5aad542';
+import { seasonsFeature } from '../public/js/features/seasons-feature.js?v=2392e21c';
 import { createInventory, addItem, removeItem } from '../public/js/inventory.js?v=f2b875a0';
 import { PLAYER_VERBS, VERB_TEXT } from '../public/js/player-verbs-mp.js?v=679277c4';
 import { playerVerbsMpFeature } from '../public/js/features/player-verbs-mp-feature.js?v=f6b90c50';

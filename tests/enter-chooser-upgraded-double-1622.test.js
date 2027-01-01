@@ -46,11 +46,11 @@ const { normalizePlayerSave } = await import('../public/js/player-save.js?v=bae1
 const { HOME_INTERIOR_TSID } = await import('../public/js/homes.js?v=c1c5a3b9');
 const { createFeatureHost } = await import('../public/js/feature-host.js?v=658580e9');
 const { buildEnterChoices } = await import('../public/js/enter-chooser.js?v=693d90ae');
-const { homesFeature } = await import('../public/js/features/homes-feature.js?v=6109ed4d');
-const { homeStreetMpFeature } = await import('../public/js/features/home-street-mp-feature.js?v=ab8eb746');
-const { homeStorageFeature } = await import('../public/js/features/home-storage-feature.js?v=28dbf9c8');
-const { seatsFeature } = await import('../public/js/features/seats-feature.js?v=4fe81f85');
-const { fireplaceFeature } = await import('../public/js/features/fireplace-feature.js?v=1b2a9459');
+const { homesFeature } = await import('../public/js/features/homes-feature.js?v=e8053734');
+const { homeStreetMpFeature } = await import('../public/js/features/home-street-mp-feature.js?v=90624109');
+const { homeStorageFeature } = await import('../public/js/features/home-storage-feature.js?v=7d077ab2');
+const { seatsFeature } = await import('../public/js/features/seats-feature.js?v=46951dc4');
+const { fireplaceFeature } = await import('../public/js/features/fireplace-feature.js?v=fbfb55b8');
 
 after(() => {
   if (docBefore === undefined) delete globalThis.document;

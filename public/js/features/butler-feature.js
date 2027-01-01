@@ -82,7 +82,7 @@ import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, listPackItemSlo
 import { keptCopies, keptLeaves, keptWhy } from '../kept-items.js?v=99d9e3d2';
 import { TOOL_CONDITION_CATALOG } from '../tools.js?v=b7d8e78e';
 import { homeStreetLayout, towerItem } from '../home-cultivation.js?v=4db3a3ac';
-import { homesFeature } from './homes-feature.js?v=6109ed4d';
+import { homesFeature } from './homes-feature.js?v=e8053734';
 import { towerApi } from './home-tower-feature.js?v=832c081d';
 import { levelInfoForXp } from '../progression.js?v=03407362';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=11bd5173';

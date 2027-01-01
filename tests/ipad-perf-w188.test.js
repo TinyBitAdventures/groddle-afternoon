@@ -25,7 +25,7 @@ import {
   iosOtherBrowser,
   iosSafari,
   mountHomeScreenTip,
-} from '../public/js/home-screen-tip.js?v=b77f6241';
+} from '../public/js/home-screen-tip.js?v=a9931371';
 import { FakeEl } from './fake-scene.js';
 
 const root = join(import.meta.dirname, '..');

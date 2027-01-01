@@ -83,7 +83,7 @@ import { slugsFromEffects } from '../speech-slugs.js?v=2fb98575';
 import { plotSignature, replayRng } from '../shared-patches.js?v=9fde2f0f';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { depthZ } from '../item-bands.js?v=ef8603a4';
-import { flyOrFloat, plotFlies } from '../gather-flight.js?v=f5e753a5';
+import { flyOrFloat, plotFlies } from '../gather-flight.js?v=60cb22c8';
 
 export const PATCHES_FEATURE_ID = 'patches';
 export const SOIL_GROUP_PREFIX = 'soil:';
