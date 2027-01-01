@@ -48,7 +48,7 @@ export default {
       id: 'move-things',
       h: 'Move things about',
       p: [
-        'Drag a stack to another slot, into an open bag, or straight onto a closed bag to drop it inside. If the same kind of thing is already there, the two stacks join up.',
+        'Drag a stack to another slot, into an open bag, or straight onto a closed bag to drop it inside. If the same kind of thing is already there, the two stacks join up. Over a closed bag, a tag says which bag it is, or that nothing more fits.',
         'No dragging needed, though: click the stack and choose **Put in** or **Take out of** from its menu. On a phone, hold a finger still on a stack until it lifts, then slide it.',
       ],
       demo: {

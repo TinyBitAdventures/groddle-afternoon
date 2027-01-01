@@ -101,7 +101,7 @@ describe('the open bag follows a repair (Austin 2026-11-01: its wear bar changed
     const bar = fnSrc('renderPackBar');
     assert.match(bar, /if \(packDrag \|\| vendorDragTsid\) \{\s+packBarHeld = true;\s+return;/);
     // R9 (G967): the pack bar's drop target ends every drag (js/drop-targets.js), and draws what it held.
-    assert.match(game, /    end\(\) \{\n      unlight\(\);\n      packDrag = null;\n      if \(packBarHeld\) renderPackBar\(\);/);
+    assert.match(game, /    end\(\) \{\n      unlight\(\);\n      hideDragTip\(\);\n      packDrag = null;\n      if \(packBarHeld\) renderPackBar\(\);/);
   });
 });
 
