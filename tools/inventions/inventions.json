@@ -15029,20 +15029,29 @@
     },
     {
       "id": "places-signpost",
-      "title": "A small signpost beside the door of every place a player owns, to the others (a Testers' Lab try-out)",
+      "title": "A small wooden sign by the front door of every place a player owns, with an outline of each home, and the world map it opens (a Testers' Lab try-out)",
       "kind": "placement",
       "status": "kept",
       "where": [
         {
           "file": "public/js/places-signpost.js",
-          "symbol": "placePlanks"
+          "symbol": "placeList"
+        },
+        {
+          "file": "public/js/places-marks.js",
+          "symbol": "PLACE_MARKS, SIGN_BOARDS"
+        },
+        {
+          "file": "public/js/ui/places-map.js",
+          "symbol": "openPlacesMap"
         }
       ],
       "why": "Glitch's homes had no signs between a player's own places.",
-      "ruling": "Austin 2026-12-30 (I947)",
-      "noCompare": "A way of doing things of ours; no original to show beside it.",
+      "ruling": "Austin 2026-12-30 (I947), 2026-12-31 (#2261: two planks on a stake, outside only, a click opens the map)",
+      "noCompare": "Drawn by us (tools/places-sign/build.mjs); Glitch had no such sign to show beside it. The map is Glitch's own chart.",
       "rows": [
-        "I947"
+        "I947",
+        "#2261"
       ]
     },
     {
@@ -18371,7 +18380,7 @@
     },
     {
       "id": "door-gnome",
-      "title": "A Garden Gnome by an apartment or treehouse door",
+      "title": "A Garden Gnome by an apartment, treehouse or estate door, and in an estate's rooms",
       "kind": "feature",
       "status": "kept",
       "where": [
@@ -18381,7 +18390,7 @@
         }
       ],
       "why": "Glitch let one stand near an entrance to its owner's house; an apartment door, and since 2026-12-28 a treehouse's porch, is that here. One a door, only the nearest talks, and its greeting can be reported.",
-      "ruling": "Austin 2026-12-24 (idea sheet, marked to build).",
+      "ruling": "Austin 2026-12-24 (idea sheet, marked to build). Austin 2026-12-31 (I1397, estates).",
       "noCompare": "An addition of ours, not a change to something Glitch drew.",
       "rows": []
     },
@@ -21244,6 +21253,41 @@
       "why": "Glitch lit a contact's row three times as they came online (ContactElement.as 320-357). Here everybody's connection drops together when the server restarts, and the whole list would flash as they return.",
       "ruling": "Austin 2026-12-31 (I1423)",
       "rows": []
+    },
+    {
+      "id": "stuck-question-words",
+      "title": "The \"Are you stuck?\" question of a timed place has buttons in words, asks once more before you leave, and waits while you get on",
+      "kind": "UI",
+      "status": "kept",
+      "where": [
+        {
+          "file": "public/js/quest-instance.js",
+          "symbol": "the stuck question"
+        }
+      ],
+      "why": "Glitch asked with two small icon buttons, and a thumb on a phone pressed the small check and lost the quest.",
+      "ruling": "Austin 2026-12-31 (#2265)",
+      "rows": [
+        "#2265"
+      ]
+    },
+    {
+      "id": "winter-street-snow",
+      "title": "A gentle snow now and then, all year, on the winter model houses' street and in the yards of winter homes",
+      "kind": "visual",
+      "status": "kept",
+      "where": [
+        {
+          "file": "public/js/snow-places.js",
+          "symbol": "GENTLE"
+        }
+      ],
+      "why": "Glitch's snow regions were drawn without falling snow; ours falls in the same spells as the Glitchmas snow, lighter.",
+      "ruling": "Austin 2026-12-31 (I1402)",
+      "noCompare": "Falling flakes of ours; no original to show beside them.",
+      "rows": [
+        "I1402"
+      ]
     }
   ]
 }

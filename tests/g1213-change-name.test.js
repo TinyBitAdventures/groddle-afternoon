@@ -204,7 +204,7 @@ describe('G1213: everyone sees the new name at once (realtime-client)', () => {
 
   it('the street redraws a renamed Glitch with its new nameplate and notes it in Local chat', () => {
     const feature = pub('js/features/realtime-feature.js');
-    assert.match(feature, /if \(r && r\.name !== p\.name\) \{\s*dropRemote\(r\);\s*\}\s*if \(!remotes\.has\(p\.id\)\) remotes\.set\(p\.id, makeRemote\(p\)\);/);
+    assert.match(feature, /if \(r && r\.name !== p\.name\) \{\s*dropRemote\(r\);\s*\}\s*if \(!remotes\.has\(p\.id\)\) remotes\.set\(p\.id, makeRemote\(p(?:, \{ allowBake \})?\)\);/);
     assert.match(feature, /client\.on\('renamed', \(r\) => \{ if \(r\.here && !r\.mine && r\.was && !engine\.query\?\.\('realtimeHidden', r\.id\)\) addLog\(\{ note: true, text: `\$\{r\.was\} is now called \$\{r\.name\}\.` \}\); \}\);/);
   });
 });

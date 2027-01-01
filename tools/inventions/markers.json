@@ -1809,6 +1809,7 @@
     "stand-in: += ' is-standin'; // the art failed: the CSS stand-in": "not-an-invention"
   },
   "public/js/garden-gnome.js": {
+    "ours: * Ours: an estate's rooms too (I1397), each estate a": "door-gnome",
     "ours: it hops and talks for the visitor who bumps it. Ours: each player's game runs its own": "ours-garden-gnome",
     "ours: theirs: (name) => `That belongs to ${name}.`, // ours: a visitor's click on a gnome with no verbs for": "remake-copy"
   },
@@ -2912,6 +2913,9 @@
   "public/js/pick.js": {
     "ours: * - #1848 (ours): when that is a thing the caller says gives way": "pick-work-before-animals"
   },
+  "public/js/places-marks.js": {
+    "ours: pins of the map it opens (js/ui/places-map.js). Ours, drawn by hand in a box 60 x 58. No": "places-signpost"
+  },
   "public/js/places-signpost.js": {
     "ours: to your places (I947, Austin 2026-12-30, ours; a Testers' Lab opt-in, off unless a tester": "places-signpost"
   },
@@ -3087,6 +3091,8 @@
     "ours: What a row says once its first half is done (ours, plain player words).": "order-gated-quest-rows"
   },
   "public/js/quest-instance.js": {
+    "ours: * Ours (#2265, Austin 2026-12-31: a phone's thumb": "stuck-question-words",
+    "ours: the wait starts over, from the room's own (ours, #2265).": "stuck-question-words",
     "remake-own: you stuck?\" wait stop while you are away (the remake's choice: Glitch's ran on,": "ours-quest-instance"
   },
   "public/js/quest-offers.js": {
@@ -3564,6 +3570,9 @@
     "invented: The hatch in a Snow Castle's loft (I1390; ours, inventions snow-castle-hatch), in the layout's px: `x`": "snow-castle-hatch",
     "ours: * The hatch in a Snow Castle's loft (I1390; ours, inventions snow-castle-hatch), in the layout's": "snow-castle-hatch"
   },
+  "public/js/snow-places.js": {
+    "ours: * Where it snows all year round (I1402, ours; Austin 2026-12-31: now and then, gently): the": "winter-street-snow"
+  },
   "public/js/snow-spells.js": {
     "glitch-had-none: * Glitch had no snow to copy: GSJS and glitch-client have no": "glitchmas-snow-spells",
     "ours: * Glitchmas snow was already ours, and always on; its spells are ours": "glitchmas-snow-spells",
@@ -3998,6 +4007,9 @@
     "glitch-had-none: * mark the problem on a report's picture. Glitch had nothing like it: its bug form": "report-picture-rings",
     "invented: * registered in tools/inventions/inventions.json": "report-picture-rings",
     "remake-own: details, with no picture at all. So this is the remake's own,": "report-picture-rings"
+  },
+  "public/js/ui/places-map.js": {
+    "ours: * the house's pin is ours: in the sea beside the whirlpool. On a narrow": "places-signpost"
   },
   "public/js/ui/project-bell.js": {
     "ours: Next stage needs list on a Projects card (I469, ours). js/ui/projects-sheet.js projectCard": "project-bells"
