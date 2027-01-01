@@ -91,7 +91,7 @@ import { stackUnits } from '../whole-stack.js?v=504c2e5e';
 import { pileMaxOf } from '../world-items.js?v=9387ac8e';
 import { PLAY_HERE_STATES, createOnlineRequests, offlineLine, sharedOffline, shiftAnswerWaitMs } from '../online-request.js?v=5fa7a635';
 import { DROP_OP, DROP_QUEUE_MAX, DROP_TEXT, atticPickupRule, bucketTake, dropEffect, dropLockedNow, dropRefusalText, eatenStack, groundFrom, homeFloorOf, homePlaceOf, isFloorPlace, isHallClubStreet, isOwnerOnlyStack, isPublicStreet, likeSharedStack, normalizeGroundStack, normalizeItem, normalizeMine, pickupAsk, pigAnimalKey, shareReason, stackAt, stackLeft, towerHintDue, ledgerFloorOf, strandedRooms } from '../drops-mp.js?v=00aec2c5';
-import { greyPickup, rarePickupRule } from '../ground-rules.js?v=c3d41b50';
+import { greyPickup, rarePickupRule } from '../ground-rules.js?v=58743cb8';
 import { TREEHOUSE_STORE_TEXT, inTreehouseStore } from '../treehouse-store.js?v=f6203f08';
 
 export const DROPS_MP_FEATURE_ID = 'drops-mp';
@@ -774,7 +774,11 @@ function createSession(engine, client) {
     const id = String(msg.id || '');
     eating.delete(id);
     if (moving?.settled && moving.id === id) moving = null;
-    if (stacks.delete(id)) redraw();
+    const was = stacks.get(id);
+    if (!stacks.delete(id)) return;
+    redraw();
+    // I1403: another player's feed grew it (drops_babies.go): the puff where it lay. The feeder's own plays on the animal.
+    if (msg.why === 'grew' && String(msg.by?.id ?? '') !== String(me().id)) engine.query?.('groundBabyGrewUp', { classTsid: was.classTsid, ...shown(was) }, engine);
   });
 
   // Some of a stack was picked up (or its count corrected): the rest stays, with its new count.

@@ -82,7 +82,7 @@ import { slugsFromEffects } from '../speech-slugs.js?v=2fb98575';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=fcc21d48';
 import { animalFloorY, nearestSurfaceY, stackRestY, underFloorRestY } from '../walk-surface.js?v=f6454e7e';
 import { isItemSolid } from '../street-model.js?v=df7f514c';
-import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=2d1236e3';
+import { displayTopOf, itemstackOverlayPoint, playPoofIn, playSheetOverlay, poofInSprite } from '../overlay-art.js?v=4f5a2658';
 import { SET_FREE, applySetFree, canSetFree, setFreeGoneLine, setFreePrompt } from '../animal-set-free.js?v=80b4607c';
 import { GAME_EPOCH_MS, getGameDayKey } from '../game-day.js?v=fbd5cf0d';
 import { createAnimalState, resetAnimalDay, animalStatusLabel, listAnimalFeedOptions } from '../animals.js?v=c70a5075';
@@ -160,7 +160,7 @@ import { flightGroundFor } from '../street-ecology.js?v=0e5e2c11';
 import { loseEnergy, shiftMetabolic, topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { textureFromUrl } from '../textures.js?v=fd83a729';
 import { PIGGY_DEATH_DROPS, PIGGY_DEATH_PUFF, SAD_BABY, forcedRoll, isSadIn } from '../animal-mood.js?v=c8cc8797';
-import { animalAscends, animalCrowdChanged, animalCrowdSad, animalPlaceIsDepressing, crowdLimit, ownsPlace, smokePuff as sharedSmokePuff } from './animal-mood-feature.js?v=d77a2df6';
+import { animalAscends, animalCrowdChanged, animalCrowdSad, animalPlaceIsDepressing, crowdLimit, ownsPlace, smokePuff as sharedSmokePuff } from './animal-mood-feature.js?v=8393a6e5';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { animalStretch, itemWalls } from '../item-walls.js?v=fbb5ba27';
@@ -1902,6 +1902,25 @@ function babyTarget(engine, babyClass) {
   };
 }
 
+/** About each grown animal's height, for a puff raised before its sheet has loaded. */
+const GROWN_H = Object.freeze({ npc_piggy: 75, npc_chicken: 62, npc_butterfly: 60 });
+
+/**
+ * I1403: a fed baby's grown animal on the street, in Tiny Speck's puff of smoke and its sound
+ * (locations/location.js 2054-2070 createItemStackWithPoof).
+ */
+function growAnimal(engine, classId, x) {
+  const row = addExtraAnimal(engine, classId, x);
+  const grown = extras.find((e) => e.row === row);
+  if (grown) {
+    poofInSprite(engine.PIXI, { layer: engine.fxLayer || engine.entityLayer, sprite: grown.sprite, itemH: GROWN_H[classId], hangs: classId === 'npc_butterfly' });
+    engine.playSound?.('PROTO_PUFF', { volume: 0.5 });
+  }
+  // onContainerItemAdded: the others of its class here check the crowd (G64).
+  animalCrowdChanged(engine, classId, { exclude: grown?.target });
+  return row;
+}
+
 function feedPackBaby(engine, babyClass, foodClass) {
   const res = feedBaby(babyClass, engine.inv, foodClass);
   if (!res.ok) {
@@ -1912,9 +1931,7 @@ function feedPackBaby(engine, babyClass, foodClass) {
   emit(engine, `${babyClass}:feed`);
   if (res.grew) {
     const x = (engine.player?.x || 200) + 50;
-    const grown = addExtraAnimal(engine, res.grew, x);
-    // onContainerItemAdded: the others of its class here check the crowd (G64).
-    animalCrowdChanged(engine, res.grew, { exclude: extras.find((e) => e.row === grown)?.target });
+    growAnimal(engine, res.grew, x);
     emit(engine, res.counter);
     engine.pushActivity({ base: `You fed the ${itemLabel(babyClass)}`, effects: { xp } });
     engine.pushActivity(res.msg);
@@ -1954,8 +1971,7 @@ function applyGroundBabyFeed(engine, babyClass, foodClass, fed, need, grew, x) {
   emit(engine, `${babyClass}:feed`);
   if (grew) {
     const atX = Number.isFinite(Number(x)) ? Number(x) : (engine.player?.x || 200) + 50;
-    const grown = addExtraAnimal(engine, baby.growsInto, atX);
-    animalCrowdChanged(engine, baby.growsInto, { exclude: extras.find((e) => e.row === grown)?.target });
+    growAnimal(engine, baby.growsInto, atX);
     emit(engine, `animals_grown:${babyClass}`);
     const growMsg = baby.growMsg || `The ${itemLabel(babyClass)} grew up!`;
     engine.pushActivity({ base: `You fed the ${itemLabel(babyClass)}`, effects: { xp } });
@@ -3183,6 +3199,20 @@ export const animalHusbandryFeature = {
   groundBabyFed(info, engine) {
     if (!info || !BABY_ANIMALS[info.classTsid]) return null;
     applyGroundBabyFeed(engine, info.classTsid, info.food, info.fed, info.need, info.grew, info.x);
+    return true;
+  },
+
+  /**
+   * I1403 (drops-mp-feature): another player's last feed grew a baby lying here: the puff where it was, as
+   * poof_in went to everyone. The grown animal is that player's own, so here the baby goes up in it.
+   */
+  groundBabyGrewUp(at, engine) {
+    if (!at || !BABY_ANIMALS[at.classTsid] || !Number.isFinite(at.x) || !Number.isFinite(at.y)) return null;
+    if (!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      playPoofIn(engine.PIXI, { layer: engine.fxLayer || engine.entityLayer, x: at.x, bottom: at.y, itemH: GROWN_H[BABY_ANIMALS[at.classTsid].growsInto] });
+    }
+    engine.playSound?.('PROTO_PUFF', { volume: 0.5 });
+    lastAction = `grew:seen:${at.classTsid}`;
     return true;
   },
 

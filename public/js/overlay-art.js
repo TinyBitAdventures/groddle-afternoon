@@ -1043,3 +1043,25 @@ export function playPoofIn(PIXI, { layer, x, bottom, itemH = 0, key = POOF_IN.ke
 export function poofInAlpha(ms) {
   return Math.max(0, Math.min(1, (ms - POOF_IN.fadeInDelayMs) / POOF_IN.fadeInMs));
 }
+
+/**
+ * I1403: an animal that grew up (items/chick.js 227, piglet.js 241, caterpillar.js 177 call
+ * createItemStackWithPoof): the puff over `sprite`, which fades in as it clears. `itemH` is its height
+ * before its sheet has loaded; `hangs` a flier placed by its middle. The fade steps itself and ends with
+ * the sprite. With reduced motion the animal is simply there. Returns the puff's handle, or null.
+ */
+export function poofInSprite(PIXI, { layer, sprite, itemH = 60, hangs = false, clock = () => Date.now(), raf = globalThis.requestAnimationFrame,
+  reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches } = {}) {
+  if (!sprite || sprite.destroyed || reduced || typeof raf !== 'function') return null;
+  const h = sprite.height > 8 ? sprite.height : itemH;
+  const handle = playPoofIn(PIXI, { layer, x: sprite.x, bottom: hangs ? sprite.y + h / 2 : sprite.y, itemH: h });
+  const start = clock();
+  sprite.alpha = 0;
+  const step = () => {
+    if (sprite.destroyed) return;
+    sprite.alpha = poofInAlpha(clock() - start);
+    if (sprite.alpha < 1) raf(step);
+  };
+  raf(step);
+  return handle;
+}
