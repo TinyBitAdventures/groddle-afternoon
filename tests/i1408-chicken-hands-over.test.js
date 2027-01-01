@@ -24,7 +24,7 @@ globalThis.PIXI ??= fakePixi;
 globalThis.Image ??= class { set src(_) {} };
 
 const { INCUBATION } = await import('../public/js/animal-husbandry.js?v=a8a0e91e');
-const { animalHusbandryFeature: feature } = await import('../public/js/features/animal-husbandry-feature.js?v=239e4940');
+const { animalHusbandryFeature: feature } = await import('../public/js/features/animal-husbandry-feature.js?v=5c6210bd');
 
 after(() => {
   for (const [k, g] of [['document', 'document'], ['raf', 'requestAnimationFrame'], ['fetch', 'fetch'], ['mm', 'matchMedia']]) {

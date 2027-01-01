@@ -32,7 +32,7 @@ import { committedMap, keyAssetUrls, mapTags } from '../data-versions/build.mjs'
 import { keyOf as moduleKeyOf, sharedLink } from '../module-keys/build.mjs';
 import { EMAIL } from '../contribute/to-minn.mjs';
 import { GIANTS, PUB, SECTIONS, giantIcon, loadEncyclopedia, picture, questTakesYouAway, slug as slugOf } from './data.mjs';
-import { SOUND_GROUPS } from './sounds.mjs';
+import { QUIET, SOUND_GROUPS } from './sounds.mjs';
 import { MORE_INDEXES, MORE_PAGES } from './sections.mjs';
 import { neverReleased, neverReleasedNote, neverReleasedTag } from './never-released.mjs';
 import { CAMERA_LINE, REMAKE_QUESTS, unshippedChip, withRemakeQuests } from './unshipped-quests.mjs';
@@ -1031,7 +1031,7 @@ function soundPage(e, P, { info, d }) {
   const found = s.known?.kind === 'found';
   const lost = found ? 'The original recording survives, but' : 'The original recording is still missing, so';
   const NOW = {
-    snd_original: s.remakeOnly ? 'New in Groddle, it plays one of Tiny Speck’s own recordings.' : 'The remake plays Tiny Speck’s own recording.',
+    snd_original: QUIET[s.key] || (s.remakeOnly ? 'New in Groddle, it plays one of Tiny Speck’s own recordings.' : 'The remake plays Tiny Speck’s own recording.'),
     snd_standin: s.remakeOnly ? `New in Groddle, it borrows ${standins}.` : `${lost} the remake plays ${standins} in its place.`,
     snd_synth: s.remakeOnly ? 'New in Groddle: a short tone the remake makes itself.' : `${lost} the remake plays a short tone it makes itself.`,
     snd_silent: s.known?.kind === 'none' ? 'Silent, as in the original: nothing in Tiny Speck’s game ever played this sound.' : s.dead ? 'Silent, as in the original: Tiny Speck’s final game no longer played this sound.' : 'Silent, as in the original: the street is meant to be quiet.',

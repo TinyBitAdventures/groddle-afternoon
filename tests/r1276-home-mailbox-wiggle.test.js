@@ -5,9 +5,8 @@
  * spawnHomeSceneTargets and its refresh in updateHomeChrome). Glitch set has_mail at home too
  * (GameServerJS items/npc_mailbox.js doIdle 239-243). One helper draws both now (js/mailbox-art.js).
  *
- * Its sound (Austin 2026-12-13, as Glitch: setPCState 331-343, announce_sound('HAS_MAIL', 999)): HAS_MAIL
- * repeats while mail waits at your own home street's Mailbox and stops when it is read, the Mailbox is
- * open, sound is off, or you leave. The Chrome half: tests/r1276-home-mailbox-browser.test.js.
+ * It makes no sound while mail waits (Austin 2027-01-01: the wobble is enough; Glitch looped HAS_MAIL there).
+ * The Chrome half: tests/r1276-home-mailbox-browser.test.js.
  * Run: node --test tests/r1276-home-mailbox-wiggle.test.js
  */
 import assert from 'node:assert/strict';
@@ -15,7 +14,7 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { HOME_MAIL_SOUND, MAILBOX_FPS, homeMailboxClip, homeMailSoundWanted } from '../public/js/mailbox-art.js?v=e56d0417';
+import { homeMailboxClip } from '../public/js/mailbox-art.js?v=20d87296';
 import { MAILBOX_SHEETS, createMailboxView, mailboxClip } from '../public/js/street-furniture.js?v=5276c1a4';
 
 const root = join(import.meta.dirname, '..');
@@ -48,32 +47,11 @@ describe('#1276 the home Mailbox is the street\'s Mailbox', () => {
   });
 });
 
-describe('#1276 HAS_MAIL repeats while mail waits at your home Mailbox', () => {
-  it('once a wobble, as the sound everyone hears for new mail', () => {
-    assert.equal(HOME_MAIL_SOUND.key, 'HAS_MAIL');
-    assert.equal(HOME_MAIL_SOUND.intervalMs, Math.round((73 / MAILBOX_FPS) * 1000));
-    assert.equal(HOME_MAIL_SOUND.volume, 0.5);
-    // The composer's recording: whole repeats, looped inside the file, and no chime while it loads.
-    assert.ok(HOME_MAIL_SOUND.waitForFile && Math.abs(HOME_MAIL_SOUND.loopFrom - 95069 / 44100) < 1e-4);
-    assert.equal(HOME_MAIL_SOUND.loopTo, 3 * HOME_MAIL_SOUND.loopFrom);
-  });
-
-  it('only on your own home street, with mail waiting, the Mailbox shut and sound on', () => {
-    const on = { mailbox: true, ownHomeStreet: true, unread: 1, open: false, muted: false };
-    assert.equal(homeMailSoundWanted(on), true);
-    assert.equal(homeMailSoundWanted({ ...on, unread: 0 }), false, 'read');
-    assert.equal(homeMailSoundWanted({ ...on, open: true }), false, 'open');
-    assert.equal(homeMailSoundWanted({ ...on, muted: true }), false, 'muted');
-    assert.equal(homeMailSoundWanted({ ...on, ownHomeStreet: false }), false, 'left the street, or a visit');
-    assert.equal(homeMailSoundWanted({ ...on, mailbox: false }), false, 'no Mailbox drawn');
-    assert.equal(homeMailSoundWanted(), false);
-  });
-
-  it('game.js starts and stops it through the sound board, from mail changes and the frame', () => {
-    const game = read('public/game.js');
-    assert.match(game, /ownHomeStreet: homeState\.owned === true && currentStreetTsid === HOME_STREET_TSID,/);
-    assert.match(game, /if \(want && !homeMailSound\) homeMailSound = playSoundLoop\(HOME_MAIL_SOUND\.key, HOME_MAIL_SOUND\);/);
-    assert.match(game, /\n {2}tickHomeMailSound\(\);\n {2}\/\/ GrowlQueue\.as/);
-    assert.match(game.match(/function updateHomeChrome\(\) \{[\s\S]*?\n\}/)[0], /syncHomeMailSound\(unread\);/);
+describe('#1276 the home Mailbox is quiet while mail waits', () => {
+  it('nothing loops HAS_MAIL; new mail still chimes once', () => {
+    for (const rel of ['public/game.js', 'public/js/mailbox-art.js', 'public/js/features/homes-feature.js', 'public/js/features/street-furniture-feature.js']) {
+      assert.doesNotMatch(read(rel), /playSoundLoop\([^)]*MAIL|'HAS_MAIL'/, rel);
+    }
+    assert.match(read('public/js/features/player-mail-feature.js'), /playSound\?\.\('HAS_MAIL', \{ volume: 0\.5, synth: true \}\)/);
   });
 });

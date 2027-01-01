@@ -15,7 +15,7 @@ import { join } from 'node:path';
 import { QUEST_ROOMS } from '../../public/js/quest-rooms/catalog.js?v=c1d5dc9c';
 import { CRAB_STREETS } from '../../public/js/crabs.js?v=6bd45320';
 import { SMUGGLER, SMUGGLER_STREETS, DEIMAGINATOR } from '../../public/js/smuggling.js?v=0c9a3870';
-import { HALL_DOORS } from '../../public/js/features/bureaucratic-halls-feature.js?v=56d79b73';
+import { HALL_DOORS } from '../../public/js/features/bureaucratic-halls-feature.js?v=2f75398a';
 import { SAVANNA_HUBS } from '../../public/js/juju-bandits.js?v=c350ebba';
 import { RUBE_BANNED_HUBS } from '../../public/js/rube.js?v=a09bd964';
 import { SPINNING_WHEEL_LIFETIME_MS } from '../../public/js/spinning-wheel.js?v=33635691';

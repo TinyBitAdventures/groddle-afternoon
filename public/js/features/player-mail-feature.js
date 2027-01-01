@@ -234,7 +234,7 @@ function createSession(engine) {
       engine.pushActivity?.(text);
       say(text, 4200);
     }
-    // The chime tells you wherever you are; the recording is the Mailbox's own creak, looped beside it (mailbox-art.js).
+    // The chime tells you wherever you are; the recording is the Mailbox's own creak (mailbox-art.js).
     engine.playSound?.('HAS_MAIL', { volume: 0.5, synth: true });
     // butler_data.js 384-386: "You have mail."
     engine.query?.('butlerImNotice', 'You have mail.', engine);

@@ -109,7 +109,7 @@ for (const [key, row] of Object.entries(MIRRORED)) row.file = `assets/audio/sfx/
  */
 const COMPOSER_CLIPS = {
   MOVE_FROG: { clip: 'yoga_frog-1.mp4', seconds: [0.34, 1.13], why: 'npc_yoga_frog.js:417 loops it while the frog flies; the clip has it alone as the frog flies in.' },
-  HAS_MAIL: { clip: 'Mailbox.mp4', seconds: [0.27, 2.48], why: 'npc_mailbox.js:337 loops it while mail waits; the clip has it alone under the has_mail wobble, and its other two sounds are INTERACT_MAILBOX (0.96) and MAILBOX_ALL_DONE (0.99).' },
+  HAS_MAIL: { clip: 'Mailbox.mp4', seconds: [0.27, 2.48], why: 'npc_mailbox.js:337 looped it while mail waits (the home Mailbox stays quiet, Austin 2027-01-01); the clip has it alone under the has_mail wobble, and its other two sounds are INTERACT_MAILBOX (0.96) and MAILBOX_ALL_DONE (0.99).' },
   IDLE_FROG: { clip: 'yoga_frog-1.mp4', seconds: [7.66, 8.52], why: 'npc_yoga_frog.js:450 loops it while the frog hovers; the clip has it alone at its end.' },
 };
 

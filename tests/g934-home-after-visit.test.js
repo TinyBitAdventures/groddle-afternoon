@@ -15,7 +15,7 @@ import { after, before, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { neighboursMpFeature } from '../public/js/features/neighbours-mp-feature.js?v=13271442';
+import { neighboursMpFeature } from '../public/js/features/neighbours-mp-feature.js?v=1b6e9967';
 import { createErrorOnce, createFeatureHost, reportPageError } from '../public/js/feature-host.js?v=658580e9';
 import { pageErrorLine, rememberError } from '../public/js/features/bug-report-feature.js?v=e17ee263';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';

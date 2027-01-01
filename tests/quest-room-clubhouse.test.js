@@ -9,7 +9,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as kit from '../public/js/quest-rooms/kit.js?v=0d14570e';
-import * as club from '../public/js/quest-rooms/clubhouse.js?v=a6721906';
+import * as club from '../public/js/quest-rooms/clubhouse.js?v=cc9a7c9d';
 import { LAYOUT as CLUB_ART } from '../public/js/quest-rooms/clubhouse-art.js?v=77a500fb';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

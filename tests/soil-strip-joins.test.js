@@ -19,7 +19,7 @@ import { HOME_LIMITS } from '../public/js/homes-catalog.js?v=b0793a8f';
 import { YARD_SEGMENT_W, HOUSE_LOT_W } from '../public/js/home-cultivation.js?v=3d46dfbf';
 import { EXTERIOR_STYLES, INTERIOR_STYLES, streetLook, yardLook } from '../public/js/home-styles.js?v=b142872e';
 import { SOIL_JOIN, soilTiles } from '../public/js/landscape-reach.js?v=76e0c873';
-import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, drawLandscape } from '../public/js/features/homes-feature.js?v=9007bde9';
+import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, drawLandscape } from '../public/js/features/homes-feature.js?v=58052c61';
 import { buildNeighbourBackground } from '../public/js/features/neighbour-scene.js?v=4b13d298';
 import { FakeEl, fakePixi } from './fake-scene.js';
 

@@ -50,8 +50,8 @@ const {
   restoreWireId,
   restoreYardMatchesPlace,
 } = await import('../public/js/home-street-mp.js?v=d39a4dd4');
-const { visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=9007bde9');
-const { homeStreetMpFeature } = await import('../public/js/features/home-street-mp-feature.js?v=f7ad22db');
+const { visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=58052c61');
+const { homeStreetMpFeature } = await import('../public/js/features/home-street-mp-feature.js?v=bb3c5ecc');
 const { projectApi } = await import('../public/js/features/street-jobs-feature.js?v=4e34b42c');
 const { visitSceneTsid } = await import('../public/js/neighbours-mp.js?v=666848e3');
 const { BOG_CELLAR_BED } = await import('../public/js/home-cultivation.js?v=3d46dfbf');

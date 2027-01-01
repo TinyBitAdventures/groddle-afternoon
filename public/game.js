@@ -13,7 +13,7 @@ import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=e89c41ec';
 import { itemCount, itemGain, itemName, setItemNameMissHook } from './js/item-names.js?v=02574403';
 import { createErrorOnce, createFeatureHost, createFrameStages, reportPageError } from './js/feature-host.js?v=658580e9';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=917a1e23';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=f15e6756';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=4f233f1d';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt, onlyInspectOpen, nextRecentInspectAttempts, shouldYieldRecentToChooser } from './js/enter-chooser.js?v=693d90ae';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -1398,7 +1398,7 @@ import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './j
 import { THINGS, thingInfoClass } from './js/thing-info.js?v=5b546eee';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=e17e3c1c';
 import { createDiscoveryDeck } from './js/item-discovery-deck.js?v=f204cb12';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=2f84adc7';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=e350008f';
 import { ticketPlayersLine } from './js/races.js?v=9f77d5be'; // I1255: a race ticket's players on its Get Info card
 import { doorKeyOpensShort, doorKeyOpensText } from './js/door-key-opens.js?v=96829f78';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=639cc988';
@@ -1426,7 +1426,7 @@ import { revealStartCard, waitForSceneTextures, whenSceneDrawn } from './js/star
 import { cancelAllOverlays, displayTopOf, itemstackOverlayPoint, playPoofIn, setOverlayResolution, setVectorOverlaysOff } from './js/overlay-art.js?v=41a46319';
 import { setDenseSpritesOff } from './js/sprite-dense.js?v=c985ae8e';
 import { setLazySheets } from './js/sprite-sheets.js?v=c1e7c6b1';
-import { HOME_MAIL_SOUND, createMailboxSprite, homeMailboxClip, homeMailSoundWanted, showMailboxClip } from './js/mailbox-art.js?v=e56d0417';
+import { createMailboxSprite, homeMailboxClip, showMailboxClip } from './js/mailbox-art.js?v=20d87296';
 import { keptFromGeneration, lazySheet, liteGraphicsChoice, liteMemory, onLiteGraphicsChange, STREETS_KEPT, targetFpsFor } from './js/lite-memory.js?v=f8e688e4';
 import { configureReadback, createFrameMeter, probeRenderTexture, probeWebglCreationError, readbackCanvas, readbackExtract, readScreenColumns, readScreenRow, renderProbeLine } from './js/render-probe.js?v=a3ce655a';
 import { gpuClock, unloadUndrawnSince } from './js/upload-pump.js?v=93c3c2ff';
@@ -1440,7 +1440,7 @@ import { freezeSoloSaves, keepUnreadableSave, savedAtOf, saveStore } from './js/
 import { leftHomeSince } from './js/save-claim.js?v=079df520';
 import { createSavePace } from './js/save-pace.js?v=7d154f78';
 import { pickReadOnly, qaHandlesAllowed } from './js/qa-gate.js?v=49b01be4';
-import { questRoomConverse } from './js/features/quest-instances-feature.js?v=5931f8f3';
+import { questRoomConverse } from './js/features/quest-instances-feature.js?v=a9195227';
 import { buildRefuses, pageBuild, saveStampOf } from './js/save-build.js?v=588eae75';
 import { createSaveHealth, mountSaveTrouble } from './js/save-trouble.js?v=bbec104f';
 import { grantSoloStarterItems, isNewMultiplayerPlayer, newPlayerInventory, newPlayerStats } from './js/new-player.js?v=f76dcbaf';
@@ -24578,8 +24578,6 @@ function physics(dt) {
     if (clearance !== _camDataLast.clearance) { _camDataLast.clearance = clearance; setCanvasData('groundClearance', clearance.toFixed(2)); }
   }
 
-  // #1276: HAS_MAIL at your home Mailbox starts and stops (js/mailbox-art.js).
-  tickHomeMailSound();
   // GrowlQueue.as moveMoveStarted 243-247 / moveMoveEnded 249-253: a notice's clock stops while
   // a street loading card is up (G198); a panel opened after a notice was raised (the shrine again,
   // right after a donation) sends it early, its line still in the Activity log (tickNotices).
@@ -33074,37 +33072,6 @@ function homeLeaveHint() {
   return { apartment: HOME_PLACE_TEXT.leaveApartment, treehouse: HOME_PLACE_TEXT.leaveTreehouse, model: HOME_PLACE_TEXT.leaveModel }[place] || HOME_PLACE_TEXT.leaveHome;
 }
 
-/** #1276: the HAS_MAIL repeat at your own home street's Mailbox (js/mailbox-art.js homeMailSoundWanted), or null. */
-let homeMailSound = null;
-let homeMailSoundAt = 0;
-
-/** Starts or stops it: on each mail change, the Mailbox opening, and every 250 ms from the frame (leaving, muting). */
-function syncHomeMailSound(unread = null) {
-  const box = homeMailboxTarget?.sprite && !homeMailboxTarget.sprite.destroyed ? homeMailboxTarget : null;
-  const want = homeMailSoundWanted({
-    mailbox: Boolean(box),
-    ownHomeStreet: homeState.owned === true && currentStreetTsid === HOME_STREET_TSID,
-    unread: box ? (unread ?? unreadMailCount(mailboxState, Date.now())) : 0,
-    open: isMailboxOpen(),
-    // Before the sound board (boot) as muted, so the repeat starts once it is there.
-    muted: state.muted || !audio.board,
-  });
-  if (want && !homeMailSound) homeMailSound = playSoundLoop(HOME_MAIL_SOUND.key, HOME_MAIL_SOUND);
-  else if (!want && homeMailSound) {
-    homeMailSound.stop();
-    homeMailSound = null;
-  }
-  if (app?.canvas) app.canvas.dataset.homeMailSound = homeMailSound ? '1' : '0';
-}
-
-/** The frame's check, every 250 ms (a stopped sound stops at once when the Mailbox is gone). */
-function tickHomeMailSound(now = performance.now()) {
-  const gone = homeMailSound && !(homeMailboxTarget?.sprite && !homeMailboxTarget.sprite.destroyed);
-  if (!gone && now - homeMailSoundAt < 250) return;
-  homeMailSoundAt = now;
-  syncHomeMailSound();
-}
-
 function updateHomeChrome() {
   const button = document.getElementById('home-btn');
   const badge = document.getElementById('mail-unread-badge');
@@ -33134,7 +33101,6 @@ function updateHomeChrome() {
       : 'Your very own mail';
     showMailboxClip(homeMailboxTarget.sprite, homeMailboxClip(unread));
   }
-  syncHomeMailSound(unread);
   if (app?.canvas) {
     app.canvas.dataset.homeOwned = homeState.owned ? '1' : '0';
     app.canvas.dataset.homeStyle = homeState.style || '';
@@ -34144,7 +34110,6 @@ function openMailboxPanel({ anywhere = false, atMailbox = false, compose = false
       }
     }, 180);
   }
-  syncHomeMailSound();
 }
 
 function drawHomeBackground(styleId, room) {

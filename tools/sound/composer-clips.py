@@ -8,7 +8,7 @@ Mailbox.mp4 has three sounds with silence between: the last two are INTERACT_MAI
 against our recordings), and the first, under the has_mail wobble, is HAS_MAIL (npc_mailbox.js:337, looped 999 times).
 
 Each file is its period several times over. The game loops from the second copy to the last but one
-(mail-courier-feature.js FROG_LOOPS, mailbox-art.js HOME_MAIL_SOUND), so the silence an MP3 carries at its ends is never heard. Level as in the clip.
+(mail-courier-feature.js FROG_LOOPS), so the silence an MP3 carries at its ends is never heard. Level as in the clip.
 
 Run from the game repo: python3 tools/sound/composer-clips.py (needs numpy, ffmpeg and ../research).
 """

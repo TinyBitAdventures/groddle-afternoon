@@ -24,6 +24,12 @@ const root = join(import.meta.dirname, '..', '..');
 export const SOUND_STATUS = ['snd_original', 'snd_standin', 'snd_synth', 'snd_silent', 'snd_missing'];
 const FROM_MODEL = { original: 'snd_original', 'stand-in': 'snd_standin', synth: 'snd_synth', silent: 'snd_silent', missing: 'snd_missing', absent: 'snd_missing' };
 
+/** Recordings the game could play and leaves out on purpose: what their page says plays now. */
+export const QUIET = Object.freeze({
+  // Austin 2027-01-01: the home Mailbox wobbles without a sound.
+  HAS_MAIL: 'This is Tiny Speck’s own recording, but the remake leaves it out of the game: the Mailbox wobbles quietly while mail waits. New mail gets a short chime instead.',
+});
+
 /**
  * Recordings that are in Tiny Speck's release but were never theirs to give, so the remake leaves them out
  * (research/coverage/register.md G28, g312-provenance.md "What stays out"). Their pages say so instead of

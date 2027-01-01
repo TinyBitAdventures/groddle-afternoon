@@ -402,7 +402,7 @@ import { HOUSE_RADIO_CLASS, HOUSE_RADIO_ICON, HOUSE_RADIO_PRICE, HOUSE_RADIO_TEX
 import { WHERE_PICK } from '../play-where.js?v=c711f8d4';
 import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playPoofIn, trackOverlay } from '../overlay-art.js?v=41a46319';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=c1e7c6b1';
-import { createMailboxSprite, homeMailboxClip } from '../mailbox-art.js?v=e56d0417';
+import { createMailboxSprite, homeMailboxClip } from '../mailbox-art.js?v=20d87296';
 import { fadeInNewNear } from '../poof-fade.js?v=e90a8ce9';
 import { projectApi } from './street-jobs-feature.js?v=4e34b42c';
 import { createRepairBubbles } from '../repair-bubbles.js?v=0bf2e5cb';

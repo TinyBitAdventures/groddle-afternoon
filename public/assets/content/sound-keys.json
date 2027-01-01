@@ -5092,7 +5092,7 @@
    ],
    "file": "assets/audio/sfx/HAS_MAIL.mp3",
    "origin": "composer-clip",
-   "why": "npc_mailbox.js:337 loops it while mail waits; the clip has it alone under the has_mail wobble, and its other two sounds are INTERACT_MAILBOX (0.96) and MAILBOX_ALL_DONE (0.99).",
+   "why": "npc_mailbox.js:337 looped it while mail waits (the home Mailbox stays quiet, Austin 2027-01-01); the clip has it alone under the has_mail wobble, and its other two sounds are INTERACT_MAILBOX (0.96) and MAILBOX_ALL_DONE (0.99).",
    "clip": "Mailbox.mp4",
    "clipSeconds": [
     0.27,

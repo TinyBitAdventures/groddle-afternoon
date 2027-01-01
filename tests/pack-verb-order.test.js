@@ -14,7 +14,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=437f0451';
-import { FEATURES } from '../public/js/features/index.js?v=917a1e23';
+import { FEATURES } from '../public/js/features/index.js?v=f15e6756';
 import { createFeatureHost } from '../public/js/feature-host.js?v=658580e9';
 import { SORT_GROUPS, packRowSortOn, sortPackRows, verbSortName, verbSortOn } from '../public/js/pack-verb-order.js?v=b11e6731';
 import { TOOL_CONDITION_CATALOG } from '../public/js/tools.js?v=b7d8e78e';
