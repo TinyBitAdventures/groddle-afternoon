@@ -170,7 +170,7 @@ import { chickenStillPose } from '../chicken-idles.js?v=cdf5ab9c';
 import { PACKED_SHEETS } from '../packed-sheets-data.js?v=192c6f15';
 import { createPackedLoader } from '../packed-sheets.js?v=04c1565a';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
-import { artOfClass } from '../ui/dialog-card.js?v=d50491a3';
+import { artOfClass } from '../ui/dialog-card.js?v=fa4bc511';
 import { ownGroundPlaces, ownGroundRows, pruneOwnGround, sharedGroundStacks } from '../ground-stacks.js?v=22792362';
 import { pickStickRadius, stickRadiusAskText, stickRadiusChoices, stickRadiusSubtitle } from '../stick-radius.js?v=6b49c509';
 

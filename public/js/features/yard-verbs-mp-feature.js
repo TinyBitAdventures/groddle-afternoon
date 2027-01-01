@@ -123,7 +123,7 @@ import { BOG_CELLAR_BED, balconySpotDepth, balconySpotY, createBackYardState, cr
 import { INSIDE_HOUSE, NEIGHBOUR_COUNTERS, insideQuery, readVisitScene } from '../neighbours-mp.js?v=778f2e8f';
 import { savedThrough, saveStore } from '../save-store.js?v=26cb01ad';
 import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, homesFeature, wearHomeCultivation, yardRowShifts } from './homes-feature.js?v=b1c9e0a4';
-import { holdYardAnimal } from './animal-husbandry-feature.js?v=5f7ac431';
+import { holdYardAnimal } from './animal-husbandry-feature.js?v=38c809f8';
 import { patchesFeature, treeFrameUrl } from './patches-feature.js?v=7bae5410';
 import { greyWaitingVerbs } from '../street-objects.js?v=0bbcfd29';
 import {

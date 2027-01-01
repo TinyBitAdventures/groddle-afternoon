@@ -26,7 +26,7 @@ import { getBuffCatalog, loadContentCatalogsFromDir } from '../public/js/content
 import { IMAGINATION_UPGRADES, buildDeck, upgradeStatus } from '../public/js/imagination.js?v=e6e123db';
 import { isOfferedInRemake, remakeStatus } from '../public/js/imagination-remake.js?v=6355d529';
 import { POTION_TEXT, ancestralCheck } from '../public/js/potions.js?v=ddd367ee';
-import { FEATURES } from '../public/js/features/index.js?v=d77fac4f';
+import { FEATURES } from '../public/js/features/index.js?v=bade1287';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GSJS = join(root, '../glitch-GameServerJS');

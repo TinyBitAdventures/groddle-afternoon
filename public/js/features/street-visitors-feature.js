@@ -30,7 +30,7 @@ import { sharedStreet } from '../shared-street.js?v=db8ffbbe';
 import { isLoaded } from '../textures.js?v=fd83a729';
 import { rubeVisitorArt } from './rube-feature.js?v=4184544e';
 import { jujuVisitorArt } from './juju-bandits-feature.js?v=966562e5';
-import { frogVisitorArt } from './mail-courier-feature.js?v=19fee691';
+import { frogVisitorArt } from './mail-courier-feature.js?v=896af1e4';
 
 export const STREET_VISITORS_FEATURE_ID = 'street-visitors';
 const ART = { rube: rubeVisitorArt, juju: jujuVisitorArt, frog: frogVisitorArt };

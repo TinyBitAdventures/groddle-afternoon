@@ -12,6 +12,7 @@
  */
 import { ITEM_NAMES } from '../item-names-data.js?v=0553cee9';
 import { THINGS } from '../thing-info.js?v=5b546eee';
+import { pageArtUrl } from '../sharp-art.js?v=22a26a75';
 
 const SVG = 'http://www.w3.org/2000/svg';
 const enc = (id) => `assets/sprites/encyclopedia/${id}@3x.webp`;
@@ -40,7 +41,7 @@ const SPEAKERS = Object.freeze({
   'mr. hairball': enc('npc_dustbunny'),
   'crown game teleporter': icon('game_teleporter'),
   'groddle gazette': 'assets/sprites/icons/note_hint@3x.webp',
-  'play cube': 'assets/page-art/sprites/icons/play_cube@9x.webp',
+  'play cube': icon('play_cube'),
 });
 
 /** What a name starts with, for the ones with a number or a place after it. */
@@ -254,7 +255,9 @@ export function dressDialogCard(modal, { look = 'plain', title = '', kicker = ''
     if (yes && shown.coin) yes.prepend(coin(doc));
     if (shown.foot) box.appendChild(make(doc, 'p', 'qd-foot', shown.foot));
   }
-  const src = card?.art || artFor(title) || artFor(kicker);
+  const found = card?.art || artFor(title) || artFor(kicker);
+  // One <img> at a time: an item's sharp render, where there is one (js/sharp-art.js).
+  const src = pageArtUrl(found) || found;
   if (!src) {
     art?.remove();
     return;
