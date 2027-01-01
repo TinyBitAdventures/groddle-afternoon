@@ -28,7 +28,7 @@ import {
   stackHiddenBy,
   stackSurfaceAt,
   surfaceHeight,
-} from '../public/js/home-decor.js?v=b57e5f7a';
+} from '../public/js/home-decor.js?v=08d31b27';
 
 const FRIDGE = 'bag_furniture_refrigerator';
 const SHELF = 'furniture_shelf';

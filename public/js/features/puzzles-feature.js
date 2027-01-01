@@ -72,7 +72,7 @@
  */
 
 import { noteCurrants } from '../currants-note.js?v=413baa0a';
-import { isHomePlaceTsid } from '../homes.js?v=7c50070d';
+import { isHomePlaceTsid } from '../homes.js?v=d576373e';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { locationEventsApi } from './location-events-feature.js?v=83799802';
 import { TOUCH_JUMP_EVENT, hasTouchControls } from '../touch-controls.js?v=c7f6f301';

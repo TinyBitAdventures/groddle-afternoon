@@ -4192,7 +4192,7 @@
   },
   "public/js/winter-block.js": {
     "glitch-had-none: had: 'Ours: Glitch had no quarter in Nottis or Drifa, its regions of deep": "winter-block",
-    "ours: * on a winter street close to a subway\"). OURS, and for a development site only. No imports:": "winter-block",
+    "ours: * on a winter street close to a subway\"). OURS. Open from v0.133.0 (Austin 2027-01-01: \"Let's": "winter-block",
     "ours: be curious to develop locally, a single block of our own creation using Tiny Speck's own": "winter-block"
   },
   "public/js/winter-haven-pillars.js": {

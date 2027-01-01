@@ -29,10 +29,10 @@ import {
   scionFact,
   scionWords,
 } from '../public/js/purple-journey.js?v=5e078ed8';
-import { VOYAGE_FLOOR, VOYAGE_OFFSET } from '../public/js/purple-journey-scene.js?v=635c57eb';
-import { purpleJourneyFeature } from '../public/js/features/purple-journey-feature.js?v=d8405938';
-import { createAchievementState, applyAchievementProgress } from '../public/js/achievements.js?v=668b7261';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=f5e9184c';
+import { VOYAGE_FLOOR, VOYAGE_OFFSET } from '../public/js/purple-journey-scene.js?v=56e595b1';
+import { purpleJourneyFeature } from '../public/js/features/purple-journey-feature.js?v=f7622c87';
+import { createAchievementState, applyAchievementProgress } from '../public/js/achievements.js?v=5a4b9e58';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=77ef8470';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const GSJS = join(here, '../../glitch-GameServerJS');

@@ -24,11 +24,11 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { TOWER_CONFIG, TOWER_EXPANDER, TOWER_IMG_COST, TOWER_JOB, TOWER_JOBS, TOWER_MIN_LEVEL, floorJobFor, projectRequirements } from '../../public/js/home-tower.js?v=435573f9';
 import { HOME_LIMITS, FURNITURE_STORE } from '../../public/js/homes-catalog.js?v=b0793a8f';
-import { floorBuildCost, wallExpandItems } from '../../public/js/home-floors.js?v=cb438b56';
-import { BACK_YARD, quoteYardExpansion } from '../../public/js/home-cultivation.js?v=422d45e7';
-import { QUARTERS, SELL_BACK, sellBack } from '../../public/js/quarter.js?v=8c1ffb3d';
+import { floorBuildCost, wallExpandItems } from '../../public/js/home-floors.js?v=680ca500';
+import { BACK_YARD, quoteYardExpansion } from '../../public/js/home-cultivation.js?v=731b0d05';
+import { QUARTERS, SNOW_HOME_POL, SELL_BACK, sellBack } from '../../public/js/quarter.js?v=9da78b9f';
 import { HOME_SALE_KINDS } from '../../public/js/home-sale.js?v=6590b348';
-import { TREEHOUSE_PRICE } from '../../public/js/treehouse.js?v=5680daab';
+import { TREEHOUSE_PRICE } from '../../public/js/treehouse.js?v=8ade2f1d';
 import { HALL_STREETS } from '../../public/js/group-hall-lot.js?v=69600f67';
 import { HALL_LIBRARY, HALL_UPGRADES } from '../../public/js/group-hall-upgrades.js?v=39c307d6';
 import { soloNeed } from '../../public/js/street-jobs.js?v=a45bfb57';
@@ -358,6 +358,7 @@ function homesTable(ctx) {
     `<tr><th scope="row">A Quarter lot</th><td>${fmt(LOT_PRICE)} currants</td><td>${sell(LOT_PRICE)}</td><td>${how('get-a-home', 'Getting a home')}</td></tr>`,
     `<tr><th scope="row">A medium estate</th><td>${fmt(medPrice)} currants</td><td>${sell(medPrice, 'model')}</td><td>${how('get-a-home', 'Getting a home')}</td></tr>`,
     `<tr><th scope="row">A large estate</th><td>${fmt(largePrice)} currants</td><td>${sell(largePrice, 'model')}</td><td>${how('get-a-home', 'Getting a home')}</td></tr>`,
+    `<tr><th scope="row">A winter house</th><td>${fmt(SNOW_HOME_POL.price)} currants</td><td>${sell(SNOW_HOME_POL.price, 'model')}</td><td>${how('get-a-home', 'Getting a home')}</td></tr>`,
     `<tr><th scope="row">An apartment</th><td>${fmt(APT_PRICE)} currants</td><td>${sell(APT_PRICE)}</td><td>${how('get-a-home', 'Getting a home')}</td></tr>`,
     `<tr><th scope="row">A treehouse</th><td>${fmt(TREEHOUSE_PRICE)} currants and a ${K.itemLink('groddle_gazette', 1)}</td><td>${sell(TREEHOUSE_PRICE)}</td><td>${how('get-a-treehouse', 'Getting a treehouse')}</td></tr>`,
     `<tr><th scope="row">A Tower</th><td>Level ${fmt(TOWER_MIN_LEVEL)} and ${fmt(TOWER_IMG_COST)} iMG for its plan, then the things its projects ask for</td><td>Cannot be sold</td><td>${how('tower-costs', 'Tower costs')}</td></tr>`,

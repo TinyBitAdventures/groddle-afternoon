@@ -11,7 +11,7 @@ import { after, before, beforeEach, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { neighboursMpFeature } from '../public/js/features/neighbours-mp-feature.js?v=7a415f34';
+import { neighboursMpFeature } from '../public/js/features/neighbours-mp-feature.js?v=1d0657ec';
 import { ITEM_CATALOG, addItem, createInventory } from '../public/js/inventory.js?v=f2b875a0';
 import { bindToolInventory, createToolConditionState, setCopyTag } from '../public/js/tools.js?v=4c56dd02';
 import { FakeEl, Display, fakePixi } from './fake-scene.js';

@@ -13,7 +13,7 @@ import { join } from 'node:path';
 import { oneClickVerbId } from '../public/js/world-context-menu.js?v=d1719b0d';
 import { ABODE_TEXT, abodeDeedHint, abodeDeedModel } from '../public/js/ui/abode-slots.js?v=6583e136';
 import { ABODE_DEED_TIERS, REAL_ESTATE_DEED_1_DEF, REAL_ESTATE_DEED_2_DEF } from '../public/js/abode-deed-quests.js?v=0d391900';
-import { abodeSlotSummary } from '../public/js/quarter.js?v=8c1ffb3d';
+import { abodeSlotSummary } from '../public/js/quarter.js?v=9da78b9f';
 
 const read = (p) => readFileSync(join(import.meta.dirname, '..', 'public', p), 'utf8');
 const game = read('game.js');

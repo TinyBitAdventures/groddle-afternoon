@@ -14144,7 +14144,7 @@
       "hubId": "137",
       "hubName": "Nottis",
       "platforms": 28,
-      "decos": 299,
+      "decos": 298,
       "reconstructed": true
     },
     "GM5NOWMODEL0004": {
@@ -14165,6 +14165,24 @@
       "decos": 89,
       "reconstructed": true,
       "internalLabel": "Abandoned Gregarious Towers, floor 4"
+    },
+    "GQRSF1100BLOCK1": {
+      "label": "Snowfall Quarter, 1100 block",
+      "file": "assets/streets/GQRSF1100BLOCK1.json",
+      "hubId": "137",
+      "hubName": "Nottis",
+      "platforms": 1,
+      "decos": 568,
+      "reconstructed": true
+    },
+    "GQRSF1200BLOCK1": {
+      "label": "Snowfall Quarter, 1200 block",
+      "file": "assets/streets/GQRSF1200BLOCK1.json",
+      "hubId": "137",
+      "hubName": "Nottis",
+      "platforms": 1,
+      "decos": 592,
+      "reconstructed": true
     }
   }
 }

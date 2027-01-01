@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 import { assertStreetGeometry } from '../public/js/street-model.js?v=f049b36b';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=68e6d462';
 import { populationForStreet } from '../public/js/street-ecology.js?v=9729efcc';
-import { MACHINE_ROOMS, availableHubStreets, countsTowardHub, isMachineRoom, streetVisitCounters } from '../public/js/exploration.js?v=4722ea92';
+import { MACHINE_ROOMS, availableHubStreets, countsTowardHub, isMachineRoom, streetVisitCounters } from '../public/js/exploration.js?v=bbcf343c';
 import {
   CLEARING_DOOR,
   CLEARING_SOURCE_TSID,
@@ -28,8 +28,8 @@ import {
   forestMachineRoomStreet,
   isForestMachineRoomTsid,
 } from '../public/js/forest-machine-room.js?v=61f0117b';
-import { machineRoomsFeature } from '../public/js/features/machine-rooms-feature.js?v=810e18fb';
-import { FEATURES } from '../public/js/features/index.js?v=f0081be5';
+import { machineRoomsFeature } from '../public/js/features/machine-rooms-feature.js?v=7745562d';
+import { FEATURES } from '../public/js/features/index.js?v=713977d0';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
 const streets = join(spike, 'public/assets/streets');

@@ -16,7 +16,7 @@ import { noteCurrants } from '../currants-note.js?v=413baa0a';
 import { towerThumb } from '../apartment-tower-look.js?v=3f16e591';
 import {
   cleanSwaps, demoSwapSite, HOME_SWAP_ID, HOME_SWAP_TEXT as T, homeSwapChoice, homeSwapDemo, homeSwapEnabled, newSwapOp, sameHome, setHomeSwapChoice, swapKind, swapLeft, swapPick, swapThings,
-} from '../home-swap.js?v=1c7dca49';
+} from '../home-swap.js?v=af160b37';
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
 import { saveStore, savedThrough } from '../save-store.js?v=26cb01ad';
 import { createSocialWindow, swBtn, swEl, swEmpty } from '../ui/social-window.js?v=71429057';

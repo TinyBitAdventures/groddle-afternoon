@@ -9,10 +9,10 @@ import { before, beforeEach, describe, it, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { buffTriggersFeature } from '../public/js/features/buff-triggers-feature.js?v=175c6a97';
-import { applyBuff, createBuffState, hasBuff, removeBuff } from '../public/js/buffs.js?v=2530b91e';
+import { buffTriggersFeature } from '../public/js/features/buff-triggers-feature.js?v=61db78b1';
+import { applyBuff, createBuffState, hasBuff, removeBuff } from '../public/js/buffs.js?v=ad4cb010';
 import { RECIPE_CATALOG, ensureMakingItems, makingSkillAdjustments, recipeEnergyCost, setRecipeCatalog } from '../public/js/making.js?v=909c6639';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=f5e9184c';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=77ef8470';
 
 const pub = join(import.meta.dirname, '..', 'public');
 const game = readFileSync(join(pub, 'game.js'), 'utf8');

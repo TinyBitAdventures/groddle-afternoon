@@ -19,8 +19,8 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { QUARTERS, WAITING_QUARTERS, quarterIndexEntry } from '../public/js/quarter.js?v=8c1ffb3d';
-import { buildModelHomes, buildSnowInteriors } from './model-home/build.mjs';
+import { QUARTERS, WAITING_QUARTERS, quarterIndexEntry } from '../public/js/quarter.js?v=9da78b9f';
+import { buildModelHomes, buildWaitingInteriors } from './model-home/build.mjs';
 import { buildQuarter } from './quarter-streets.mjs';
 import { quartersData } from './build-realtime-quarters.mjs';
 import { shortHash } from './data-versions/build.mjs';
@@ -54,7 +54,7 @@ export function buildWaiting() {
   };
   const files = Object.fromEntries([...next].filter(([file, text]) => !same(file, text)));
   const streets = Object.fromEntries(Object.entries(files).filter(([file]) => file !== 'index.json').map(([file, text]) => [file.slice(0, -5), JSON.parse(text)]));
-  return { files, streets, quarters: quartersData({ read }), graph: graphWith(streets), interiors: buildSnowInteriors() };
+  return { files, streets, quarters: quartersData({ read }), graph: graphWith(streets), interiors: buildWaitingInteriors() };
 }
 
 /** The game's road graph with these streets' own roads in it (tools/build-signpost-graph.mjs makes it for good): without them the page takes each for a dead end. */
@@ -134,7 +134,7 @@ export function openLocally(site = join(homedir(), 'Cove/Sites/groddle.localhost
 
 /** A Playwright page (or context) that gets these street files where the game asks for its own. */
 export async function routeWaiting(page, { files, graph, interiors } = buildWaiting()) {
-  await page.route(/\/assets\/home-interiors\/snow-home\.json/, (route) => route.fulfill({ contentType: 'application/json', body: interiors['assets/home-interiors/snow-home.json'] }));
+  for (const [file, body] of Object.entries(interiors)) await page.route(`**/${file}*`, (route) => route.fulfill({ contentType: 'application/json', body }));
   await page.route(/\/assets\/content\/signpost-graph\.json/, (route) => route.fulfill({ contentType: 'application/json', body: JSON.stringify(graph) }));
   // The streets' own rows, by which the page knows they are laid (js/quarter.js streetLaidHere).
   await page.route(/\/js\/data-versions\.js/, (route) => route.fulfill({ contentType: 'text/javascript', body: versionsWith(readFileSync(join(gameDir, 'js/data-versions.js'), 'utf8'), Object.fromEntries(Object.entries(files).map(([file, body]) => [`assets/streets/${file}`, shortHash(Buffer.from(body))]))) }));

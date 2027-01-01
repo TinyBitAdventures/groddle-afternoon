@@ -24,7 +24,7 @@ import { checkLists, pickOf, pictureSum, draftChanges, pageWithNews, withChanges
 } from '../tools/release/whats-new.mjs';
 import { WHATS_NEW_MENU, installWhatsNewWindow } from '../public/js/ui/whats-new-window.js?v=205cbcd2';
 import { CHANGES_FORMAT, CHANGES_PATH, HIGHLIGHTS_FORMAT, HIGHLIGHTS_PATH, validateChanges } from '../public/js/whats-new-days.js?v=85439e51';
-import { menuRowFor } from '../public/js/ui/topbar.js?v=f7075b24';
+import { menuRowFor } from '../public/js/ui/topbar.js?v=37541fa5';
 import { FakeEl, page } from './social-fake-dom.js';
 
 const root = join(import.meta.dirname, '..');

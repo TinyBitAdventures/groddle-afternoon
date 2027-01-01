@@ -52,7 +52,7 @@ import { JUJU_CAMP_FILES } from '../juju-camp-art.js?v=4aa81c05';
 import { roomMemoryKey } from '../quest-instance.js?v=93e005e8';
 import { copyTags, setCopyTag } from '../tools.js?v=4c56dd02';
 import { measuredView } from '../measured-room.js?v=7f9b2b6e';
-import { colourFilter } from '../street-render.js?v=a6853cf3';
+import { colourFilter } from '../street-render.js?v=990c128d';
 import { LAYOUT as CAMP_ART } from './juju-hideout-art.js?v=a7b1c5ae';
 
 const Q1 = 'help_juju_bandits';

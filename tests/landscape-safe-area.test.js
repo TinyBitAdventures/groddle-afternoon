@@ -12,8 +12,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { phoneStage, stageFor } from '../public/js/location-view.js?v=8c35a89b';
-import { STREET_GROUND_LINES } from '../public/js/street-ground-lines.js?v=361dcff5';
+import { phoneStage, stageFor } from '../public/js/location-view.js?v=7a9d78de';
+import { STREET_GROUND_LINES } from '../public/js/street-ground-lines.js?v=ec8c6eb9';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');

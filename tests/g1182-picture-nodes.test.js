@@ -28,8 +28,8 @@ import {
   setStreetEcologyCatalog,
 } from '../public/js/street-ecology.js?v=9729efcc';
 import { DIRT_PILE_PICTURE_SPOTS, PEAT_PICTURE_SPOTS, TREE_PICTURE_SPOTS } from '../public/js/node-picture-spots-data.js?v=36608622';
-import { resourcePlacementGroups, resourceSpawnPlan } from '../public/js/features/resource-nodes-feature.js?v=f81cf1ac';
-import { homeToFromPopulation } from '../public/js/exploration.js?v=4722ea92';
+import { resourcePlacementGroups, resourceSpawnPlan } from '../public/js/features/resource-nodes-feature.js?v=68329b58';
+import { homeToFromPopulation } from '../public/js/exploration.js?v=bbcf343c';
 import { STREET_INDEX, applyStreetIndex, loadStreetDataFromFs } from '../public/js/street-loader.js?v=59ab0eb2';
 import { streetObjectLayout } from '../tools/build-realtime-objects.mjs';
 import { floorUnder, streetFloors } from '../tools/snap-placements/node-pictures.mjs';

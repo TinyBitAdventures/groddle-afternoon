@@ -21,7 +21,7 @@ import { mkdirSync, mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CANDY_LADDERS, CANDY_LADDER_W } from '../../public/js/snow-homes.js?v=6335b8ee';
+import { CANDY_LADDERS, CANDY_LADDER_W } from '../../public/js/snow-homes.js?v=4a804197';
 import { openBrowser } from '../qa/browser.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));

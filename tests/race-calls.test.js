@@ -7,7 +7,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { racesFeature } from '../public/js/features/races-feature.js?v=50ad8c0f';
+import { racesFeature } from '../public/js/features/races-feature.js?v=4b783f4c';
 import { RACE_CALL_TEXT, createRaceCalls, farJoinBlock, raceCallLine, raceCalls } from '../public/js/race-calls.js?v=280f679d';
 import { gameLinkSegments } from '../public/js/chat-game-links.js?v=458cf8ed';
 import { SYNCED_PREF_KEYS } from '../public/js/synced-prefs.js?v=6c3ac79c';

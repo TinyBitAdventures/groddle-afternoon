@@ -31,29 +31,29 @@ import { DROP_TABLES } from '../../public/js/drop-tables-data.js?v=c696dc0a';
 import { STONE_LEVEL } from '../../public/js/street-furniture.js?v=5276c1a4';
 import { GRAVE_VISIT } from '../../public/js/hell-tickets.js?v=453e7c14';
 import { GRAPES_REQUIRED, GRAVE_MARKER_FADE_MS, GRAVE_MARKER_RECOGNITION_FAVOR, HELL_QUESTS } from '../../public/js/hell.js?v=500c9a3c';
-import { DOOR_CLASS, DOOR_JOB, MAX_FLOORS, addFloor, createFloorsState, doorDestination, doorLiftCheck, floorJobClass, quoteHouseUnexpand, slideDoor, wallExpandItems } from '../../public/js/home-floors.js?v=cb438b56';
+import { DOOR_CLASS, DOOR_JOB, MAX_FLOORS, addFloor, createFloorsState, doorDestination, doorLiftCheck, floorJobClass, quoteHouseUnexpand, slideDoor, wallExpandItems } from '../../public/js/home-floors.js?v=680ca500';
 import { CULTIVATION_CLASSES, FURNITURE_STARTER_KIT, FURNITURE_STORE } from '../../public/js/homes-catalog.js?v=b0793a8f';
-import { createHomeDecorState, interiorWidth, placeFurniture, restY, standSetAt } from '../../public/js/home-decor.js?v=b57e5f7a';
+import { createHomeDecorState, interiorWidth, placeFurniture, restY, standSetAt } from '../../public/js/home-decor.js?v=08d31b27';
 import { learningTimeModifier } from '../../public/js/imagination-effects.js?v=97efb054';
 import { BRAIN_CAPACITY_AMOUNTS, BRAIN_CAPACITY_DEFAULT, BRAIN_CAPACITY_LIMIT } from '../../public/js/imagination.js?v=e6e123db';
 import { BETTER_LEARNING_DISCOUNTS } from '../../public/js/better-learning.js?v=044ff9ff';
-import { EMBLEM_SPEND_FAVOR, FAVOR_STUDY_SECONDS } from '../../public/js/shrines.js?v=699dd2fd';
+import { EMBLEM_SPEND_FAVOR, FAVOR_STUDY_SECONDS } from '../../public/js/shrines.js?v=69475054';
 import { esc } from './parts.mjs';
-import { APARTMENT_SLOTS, APARTMENT_TEXT, HOME_KINDS, blockLabel, QUARTERS, QUARTER_TEXT, SELL_BACK, sellBack } from '../../public/js/quarter.js?v=8c1ffb3d';
-import { HOME_STYLES } from '../../public/js/homes.js?v=7c50070d';
-import { HOME_MACHINE, HOME_TICKET_CLASS } from '../../public/js/home-ticket.js?v=7daeefcb';
+import { APARTMENT_SLOTS, APARTMENT_TEXT, HOME_KINDS, blockLabel, QUARTERS, QUARTER_TEXT, SELL_BACK, SNOW_HOME_POL, sellBack } from '../../public/js/quarter.js?v=9da78b9f';
+import { HOME_STYLES } from '../../public/js/homes.js?v=d576373e';
+import { HOME_MACHINE, HOME_TICKET_CLASS } from '../../public/js/home-ticket.js?v=96bed9c7';
 import { STYLE_TEXT, styleSwitchCost } from '../../public/js/home-styles.js?v=b142872e';
 import { HOUSE_STYLE_IDS } from '../../public/js/home-house.js?v=836c4cca';
 import { TOWER_CONFIG, TOWER_EXPANDER, TOWER_IMG_COST, TOWER_JOBS, TOWER_MIN_LEVEL, TOWER_STYLES, BUILD_A_TOWER } from '../../public/js/home-tower.js?v=435573f9';
-import { HOME_BUYBACK_MS } from '../../public/js/home-buyback.js?v=6acb8d53';
+import { HOME_BUYBACK_MS } from '../../public/js/home-buyback.js?v=96013a9e';
 import { HOUSE_FURNISHINGS } from '../../public/js/old-house-storage.js?v=6b1142ab';
 import { HOME_SALE_KINDS } from '../../public/js/home-sale.js?v=6590b348';
 import { ABODE_DEED_TIERS } from '../../public/js/abode-deed-quests.js?v=0d391900';
-import { MOVING_FEE, moveCost } from '../../public/js/home-move.js?v=717f2be1';
-import { TREEHOUSE_BLOCKS, TREEHOUSE_LOTS, TREEHOUSE_PRICE, TREEHOUSE_QUARTERS } from '../../public/js/treehouse.js?v=5680daab';
-import { LISTING_DAY_MS, treehouseListing } from '../../public/js/treehouse-listing.js?v=59a696bb';
-import { GAZETTE_CLASS, GAZETTE_HUBS, GAZETTE_SPOTS, gazetteSpot } from '../../public/js/gazette.js?v=6345c4ad';
-import { MACHINE_ROOM_LAYOUTS, MACHINE_SKILLS, altarBonusTable } from '../../public/js/machine-rooms.js?v=14d02342';
+import { MOVING_FEE, moveCost } from '../../public/js/home-move.js?v=7c1eb8db';
+import { TREEHOUSE_BLOCKS, TREEHOUSE_LOTS, TREEHOUSE_PRICE, TREEHOUSE_QUARTERS } from '../../public/js/treehouse.js?v=8ade2f1d';
+import { LISTING_DAY_MS, treehouseListing } from '../../public/js/treehouse-listing.js?v=9175f80e';
+import { GAZETTE_CLASS, GAZETTE_HUBS, GAZETTE_SPOTS, gazetteSpot } from '../../public/js/gazette.js?v=e9dd5780';
+import { MACHINE_ROOM_LAYOUTS, MACHINE_SKILLS, altarBonusTable } from '../../public/js/machine-rooms.js?v=b59d78ca';
 import { HALL_STREETS } from '../../public/js/group-hall-lot.js?v=69600f67';
 import { CONTRIBUTION_BADGES, SOLO_DIVISOR, STREET_JOB_COOLDOWN_MS, TROPHY_FAMILIES, soloNeed } from '../../public/js/street-jobs.js?v=a45bfb57';
 import { SOLO_CURVE, SOLO_PANEL_LINE } from '../../public/js/street-jobs-solo.js?v=60465b24';
@@ -64,7 +64,7 @@ import { TELEPORT_ENERGY_FRACTION, TELEPORT_TEXT, maxTargets } from '../../publi
 import { ROUTE_COLOR_CSS, ROUTE_TEXT } from '../../public/js/map-routes.js?v=980e90b2';
 import { ROOKABLE_CLASSES, ROOK_HIDDEN_HUBS, ROOK_SOLO, ROOK_SOURCE, ROOK_TEXT, offerDefaultCount, strikeDamageFor } from '../../public/js/rook-attack.js?v=ece35313';
 import { MP_ROOK } from '../../public/js/rook-mp.js?v=309976ae';
-import { LEVEL_OFFER_FRACTION, OFFER_INTERVAL_MS, QUEST_MOVES_NOTE } from '../../public/js/quest-offers.js?v=7e2f968d';
+import { LEVEL_OFFER_FRACTION, OFFER_INTERVAL_MS, QUEST_MOVES_NOTE } from '../../public/js/quest-offers.js?v=b2961916';
 import { QUEST_SEARCH_MIN, QUEST_SORTS, QUEST_TABS } from '../../public/js/ui/quest-sheet.js?v=58711285';
 import { VENDOR_MAX_BUY, VENDOR_PROFILES } from '../../public/js/vendor.js?v=70c38908';
 import { vendorBuyBonus, vendorSellDiscount } from '../../public/js/imagination-effects.js?v=97efb054';
@@ -76,7 +76,7 @@ import { BOX_SLOTS, GIFT_BOX_OFFER } from '../../public/js/gifts.js?v=b0463387';
 import { RARE_VENDOR_LABEL, RARE_VENDOR_STREET } from '../../public/js/rare-vendor.js?v=e330dd67';
 import { LIGHT_STEPS, LIGHT_TEXT, UNDER_LIGHT_CLASSES } from '../../public/js/home-lights.js?v=894acd18';
 import { CABINETS } from '../../public/js/home-storage.js?v=d3661ed9';
-import { CURRANTS_PER_CREDIT, UPGRADE_TEXT } from '../../public/js/furniture-upgrades.js?v=870f4ca0';
+import { CURRANTS_PER_CREDIT, UPGRADE_TEXT } from '../../public/js/furniture-upgrades.js?v=42aaecab';
 import { MAX_CASES_PER_HOME } from '../../public/js/trophy-case-styles.js?v=e411193a';
 import { commandsGuide } from './commands.mjs';
 import { homeCostsGuide, towerCostsGuide } from './cost-guides.mjs';
@@ -701,11 +701,16 @@ export const GUIDES = [
         'A medium estate costs 120,000 currants (2100 and 2200 blocks) and a large estate costs 200,000 currants (1100 and 1200 blocks). Each counts as a house and uses an extra abode slot.',
         'Its house style cannot be changed, and selling an estate back brings back half of what you paid (50%).',
       ] },
+      { h: 'A winter house', steps: [
+        'Winter houses stand on the Snowfall Quarter, in the snow of Nottis. Follow its sign on [[streets:snullin-ballin]]: Model Houses has one of each to walk through, and the 1100 and 1200 blocks just past it have ten each for sale.',
+        `Each costs ${n0(SNOW_HOME_POL.price)} currants. It counts as a house and uses an extra abode slot, and you furnish its rooms and yard yourself.`,
+        'Pick which house yours is from its front door, as often as you like: an Igloo, a Snow Castle, a Log Cabin or a Gingerbread House. Selling it brings back half of what you paid (50%).',
+      ] },
       { h: 'Good to know', list: [
         'A treehouse is a second home of its own, bought with a Groddle Gazette: see [[how:get-a-treehouse]].',
         'You can hold one Quarter lot and one apartment at the same time, and one treehouse. Two later quests, A Second Key (level 25) and Master of Many Doors (level 35), make room for up to three more homes.',
         'Your first Quarter lot or apartment comes with a cabinet and a trophy case for your house.',
-        `To sell a lot, an apartment or a treehouse, click its door and choose Sell. You get back ${Math.round(SELL_BACK * 100)}% of what you paid (50% for an estate), and one you got free brings nothing back.`,
+        `To sell a lot, an apartment or a treehouse, click its door and choose Sell. You get back ${Math.round(SELL_BACK * 100)}% of what you paid (50% for an estate or a winter house), and one you got free brings nothing back.`,
         'What its cabinets, display boxes and floor held is packed into a [[item:bag_moving_box]] in your house.',
         'Moving house? On a free lot, apartment or treehouse of the same kind and shape as yours, choose Move here. Everything in it stays where it is. It costs the new price and 1,000 currants for the move, less what the old one would sell for.',
         'Changed your mind? Buy it back within a Groddle day (four real hours) and it is put back as it was.',
@@ -761,7 +766,9 @@ export const GUIDES = [
         const am = QUARTERS.find((q) => q.id === 'AM');
         return am?.blocks.map((b) => `${b.x}${b.y}00:${b.pol.price}`).join() === '1100:200000,1200:200000,2100:120000,2200:120000';
       } },
-      { say: '(50% for an estate)', ok: () => sellBack(200000, 'model') === 100000 },
+      { say: 'Each costs 120,000 currants', ok: () => SNOW_HOME_POL.price === 120000 },
+      { say: '(50% for an estate or a winter house)', ok: () => sellBack(200000, 'model') === 100000 && sellBack(SNOW_HOME_POL.price, 'model') === SNOW_HOME_POL.price / 2 },
+      { say: 'the 1100 and 1200 blocks just past it have ten each for sale', ok: () => { const q = QUARTERS.find((x) => x.id === 'SF'); return q?.blocks.map((b) => `${b.x}${b.y}00`).join() === '1100,1200' && q.blocks.every((b) => b.nums.length === 10); } },
       { say: 'half of what you paid (50%)', ok: () => sellBack(200000, 'model') === 100000 && sellBack(120000, 'model') === 60000 },
       { say: 'choose Sell', ok: () => [QUARTER_TEXT.sellVerb, APARTMENT_TEXT.sellVerb].every((v) => v.startsWith('Sell ')) },
       { say: 'one you got free brings nothing back', ok: () => QUARTER_TEXT.sellTip(0).includes('brings nothing back') },

@@ -53,10 +53,10 @@ import { announceCharacterChanged, characterHeaders, characterOf, isCharacterCha
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=f2b875a0';
 import { keptWhy } from '../kept-items.js?v=83bb7337';
-import { displayKeepsCopies, displayKeepsWords, displayQuestReward, displayRefusal, furnitureDef, furnitureSize, isFurniture, pieceArt } from '../home-decor.js?v=b57e5f7a';
+import { displayKeepsCopies, displayKeepsWords, displayQuestReward, displayRefusal, furnitureDef, furnitureSize, isFurniture, pieceArt } from '../home-decor.js?v=08d31b27';
 import { copyNote } from '../copy-picks.js?v=651bb9e3';
-import { arrivedCopies, boxLoses, leavingStack, ownCopiesBack, soldCopiesLeaveLast } from '../box-copies.js?v=d14ca28d';
-import { pieceLabel } from '../furniture-upgrades.js?v=870f4ca0';
+import { arrivedCopies, boxLoses, leavingStack, ownCopiesBack, soldCopiesLeaveLast } from '../box-copies.js?v=89351c81';
+import { pieceLabel } from '../furniture-upgrades.js?v=42aaecab';
 import { animateStyleImg } from '../furniture-anim-img.js?v=119062cd';
 import { isLoaded, onArrives, textureFromUrl } from '../textures.js?v=fd83a729';
 import { BAG_SORTS, ownBagLabel, sortTakes, stackMaxOf, isBagClass } from '../pack-slots.js?v=faee49b7';
@@ -65,9 +65,9 @@ import { TOOL_CONDITION_CATALOG, copyMeterNote, copyTag, copyTagKind, copyTags, 
 import { draggedStack, takeDragged } from '../drag-stack.js?v=b7054469';
 import { scriptFromTag, scriptLabel } from '../teleportation.js?v=f2b7d6a2';
 import { placeName } from '../home-rooms.js?v=6bb87bd6';
-import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=07b1f029';
-import { homesFeature } from './homes-feature.js?v=552e7b71';
-import { pieceSentOn } from '../home-piece-floor.js?v=31e0d52e';
+import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=7fc8b78b';
+import { homesFeature } from './homes-feature.js?v=c6a5b6d7';
+import { pieceSentOn } from '../home-piece-floor.js?v=0b81165f';
 import { saveStore, savedThrough } from '../save-store.js?v=26cb01ad';
 import {
   SDB_PRICE_MAX,
@@ -143,7 +143,7 @@ import { askHome } from '../home-route.js?v=c847a705';
 import { BAG_NOT_FOUND, noteBagAction } from '../bag-trail.js?v=fe9c0e14';
 import { GIFT_WRAPPED } from '../gifts.js?v=b0463387';
 import { copyIcon } from '../books.js?v=fba540f4';
-import { RARE_ICONS, ensureRareItems } from '../quest-rooms/penalty.js?v=8a621004';
+import { RARE_ICONS, ensureRareItems } from '../quest-rooms/penalty.js?v=f7014373';
 import { BOX_SLIP_MAX, boxSlip, reportBoxSlip } from '../box-slip.js?v=45943c2d';
 import { openReportView } from '../note-view.js?v=2c43f4c5';
 import { redrawnTarget } from '../redrawn-target.js?v=73ac5b9f';

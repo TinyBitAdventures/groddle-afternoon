@@ -10,9 +10,9 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { MAKE_IT_YOURS_DEF, MAKE_IT_YOURS_QUEST } from '../public/js/make-it-yours-quest.js?v=88ef7cd2';
 import { questOpensAt } from '../public/js/quest-schedule.js?v=91b002a5';
-import { getQuestCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=f5e9184c';
-import { createQuestState } from '../public/js/quests.js?v=a410113b';
-import { makeItYoursFeature } from '../public/js/features/make-it-yours-feature.js?v=0c0880a2';
+import { getQuestCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=77ef8470';
+import { createQuestState } from '../public/js/quests.js?v=cae63d9c';
+import { makeItYoursFeature } from '../public/js/features/make-it-yours-feature.js?v=0f4ee099';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PUBLIC = join(ROOT, 'public');

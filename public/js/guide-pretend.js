@@ -488,7 +488,7 @@
       if (g && cast.get(id)?.online && !g.people.some((p) => p.id === id)) {
         after(3, () => {
           g.people.push({ id, role: 'member', decorate: false, joinedAt: iso(Date.now()) });
-          push({ t: 'channel_note', channel: `group:${g.id}`, text: `${nameOf(id)} has joined`, at: Date.now() });
+          push({ t: 'channel_note', channel: `group:${g.id}`, text: `${nameOf(id)} joined the group.`, at: Date.now() });
         });
       }
       return groupsAnswer();

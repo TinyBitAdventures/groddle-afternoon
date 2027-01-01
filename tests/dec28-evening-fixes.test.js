@@ -9,7 +9,7 @@ import { TOOL_CONDITION_CATALOG } from '../public/js/tools.js?v=4c56dd02';
 import { energyLossSkip } from '../public/js/energy-decay.js?v=99298048';
 import { moodDecaySkip } from '../public/js/mood-decay.js?v=008bc3c6';
 import { sortPackRows } from '../public/js/pack-verb-order.js?v=19809155';
-import { parallaxLayerOffset } from '../public/js/street-render.js?v=a6853cf3';
+import { parallaxLayerOffset } from '../public/js/street-render.js?v=990c128d';
 import { createTakeoffLog, noteLeaderSample, pruneTakeoffs, FOLLOW_TAKEOFF_REACH } from '../public/js/follow-mp.js?v=e25ed4bd';
 import { narakaDrinksFeature } from '../public/js/features/naraka-drinks-feature.js?v=72763c7e';
 

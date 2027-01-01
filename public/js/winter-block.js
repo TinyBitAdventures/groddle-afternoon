@@ -1,7 +1,8 @@
 /**
  * A block of homes on a snowy street, one signpost from the snow of Nottis (I1315; Austin 2026-12-30: "Did Glitch ever sell houses
  * on a winter street? If not I'd be curious to develop locally, a single block of our own creation using Tiny Speck's own art
- * on a winter street close to a subway"). OURS, and for a development site only. No imports: every module may read it.
+ * on a winter street close to a subway"). OURS. Open from v0.133.0 (Austin 2027-01-01: "Let's plan to release the first block
+ * on the next release", then "2 full blocks (20 winter homes total)"). No imports: every module may read it.
  *
  * What Glitch had (GameServerJS, CC0, and Tiny Speck's own pictures):
  * - Aranna, the snowy highlands, sold homes: rows 58 to 60 of inc_data_pols_prod.js ("Aranna Large 01" 10,000, "Aranna Medium
@@ -22,16 +23,15 @@
  * until its owner picks another of the four, and never as any other house (Austin 2026-12-30: "limit these styles to just
  * the 4 or so winter house styles and not let owners pick anything else"; js/lot-houses.js SNOW_HOUSE_PICKS).
  *
- * `open` is the one switch, for the street and its houses alike (Austin 2026-12-30: "put under a development feature flag,
- * only playable locally"). False keeps them out of the game: nothing that lists streets has it (js/quarter.js WAITING_QUARTERS), no street file,
+ * `open` is the one switch, for the street and its houses alike. False keeps them out of the game, as it did until the first block opened: nothing that lists streets has it (js/quarter.js WAITING_QUARTERS), no street file,
  * server data or site page names it, and the site and the realtime server refuse its
  * lots, the houses on them and a hand-made request for either. Only tools/waiting-streets.mjs --local lays it on a
  * development copy, which js/quarter.js streetLaidHere looks for.
  *
- * What everyone sees of it (Austin 2026-12-31: "Folks should be able to see the model homes but not see anything else"): the
- * quarter's sign on Snullin Ballin, Coming Soon taped to its post (js/quarter.js soonSignpost, soonSignAt), with one way on
- * it: Model Houses, a street of their own with one of each house, furnished, to walk through (`models`; js/snow-homes.js
- * SNOW_MODEL_STREET). The blocks with homes for sale come after that street on the day they open.
+ * The quarter's sign on Snullin Ballin has an arm to Model Houses, a street of their own with one of each house, furnished, to
+ * walk through (`models`; js/snow-homes.js SNOW_MODEL_STREET), and one to each block. The blocks come after that street, and
+ * the signposts lead from each of the three to the others (Austin 2027-01-01). While `open` is false the sign has Coming
+ * Soon taped to its post and the one arm (js/quarter.js soonSignpost, soonSignAt).
  *
  * The Testers' Lab's card takes a tester to that same street, free (Austin 2026-12-31: "I also don't want lab testers to
  * accidentally purchase them before opening for everyone"): there is no other copy, and no lot on it.
@@ -51,7 +51,7 @@ const freeze = (v) => {
 export const WINTER_QUARTERS = freeze([
   {
     id: 'SF',
-    open: false,
+    open: true,
     name: 'Snowfall Quarter',
     parent: 'GHV7EKEL4MA3L56',
     parentLabel: 'Snullin Ballin',
@@ -61,7 +61,7 @@ export const WINTER_QUARTERS = freeze([
     // Against the ice right of Stafli Joli's signpost, well clear of it (Austin 2026-12-31).
     parentSignX: -340,
     // The street of model houses (js/snow-homes.js SNOW_MODEL_STREET), open to everyone and laid as a block is, with no lot: one
-    // of each house. `onX`: where the way on to the first block will stand, a plot sign until then.
+    // of each house. `onX`: where the way on to the first block stands (while the blocks wait, a plot sign).
     models: {
       width: 3500,
       floor: -110,
@@ -140,6 +140,56 @@ export const WINTER_QUARTERS = freeze([
           ['near', 'k03_snowbank_01', -3860, -170, 480, 216],
           ['near', 'k03_snowbank_01', 640, -170, 480, 216],
           ['near', 'k03_snowbank_01', 3885, -170, 480, 216, { flip: true }],
+        ],
+      },
+      // Ten more, on past it (Austin 2027-01-01: "let's open with 2 full blocks (20 winter homes total)"): five of each house on the two.
+      {
+        tsid: 'GQRSF1200BLOCK1',
+        x: 1,
+        y: 2,
+        width: 7800,
+        floor: -110,
+        sky: { base: 'GDOOS17UPNJ2HT7', from: 900 },
+        signX: 0,
+        endX: 3680,
+        layout: 'snow-home',
+        lots: [
+          [10, -3120, 'k03_gingerbreadhouse_01'],
+          [18, -2480, 'k03_logcabin_01'],
+          [26, -1840, 'k03_igloo_01'],
+          [35, -1200, 'k03_logcabin_01'],
+          [43, -560, 'k03_snowcastle_01'],
+          [57, 560, 'k03_gingerbreadhouse_01'],
+          [65, 1200, 'k03_igloo_01'],
+          [74, 1840, 'k03_logcabin_01'],
+          [82, 2480, 'k03_snowcastle_01'],
+          [90, 3120, 'k03_gingerbreadhouse_01'],
+        ],
+        props: [
+          ['back', 'k03_tree02_snow_02', -3810, 8, 340, 450],
+          ['back', 'k03_tree01_snow_01', -2800, 8, 300, 456, { flip: true }],
+          ['back', 'k03_tree01_snow_02', -2160, 6, 300, 455],
+          ['back', 'k03_tree02_snow_02', -1520, 6, 350, 463, { flip: true }],
+          ['back', 'k03_tree02_snow_01', -880, 6, 360, 444],
+          ['back', 'k03_tree01_snow_01', 880, 8, 300, 456],
+          ['back', 'k03_tree02_snow_02', 1520, 8, 340, 450],
+          ['back', 'k03_tree01_snow_02', 2160, 6, 300, 455, { flip: true }],
+          ['back', 'k03_tree02_snow_01', 2800, 6, 360, 444, { flip: true }],
+          ['back', 'k03_tree01_snow_02', 3800, 6, 300, 455, { flip: true }],
+          ['ground', 'k03_footprint_03', -3560, -38, 460, 76],
+          ['ground', 'k03_pond_01', -2170, -44, 520, 92],
+          ['ground', 'k03_footprint_03', -1010, -34, 460, 76],
+          ['ground', 'k03_footprint_03', 300, -38, 460, 76],
+          ['ground', 'k03_pond_01', 890, -44, 520, 92, { flip: true }],
+          ['ground', 'k03_footprint_03', 2810, -34, 460, 76],
+          ['front', 'k03_treetrunk_01', -2800, -12, 150, 121, { flip: true }],
+          ['front', 'k03_snowman_01', -1525, -14, 104, 118, { flip: true }],
+          ['front', 'k03_snowball_01', -215, -8, 58, 61],
+          ['front', 'k03_candycane_01', 190, -6, 58, 135, { flip: true }],
+          ['front', 'k03_snowman_01', 1525, -14, 104, 118],
+          ['near', 'k03_snowbank_01', -3885, -170, 480, 216],
+          ['near', 'k03_snowbank_01', -640, -170, 480, 216, { flip: true }],
+          ['near', 'k03_snowbank_01', 3860, -170, 480, 216, { flip: true }],
         ],
       },
     ],

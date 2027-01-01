@@ -16,18 +16,18 @@
  */
 
 import { LEDGER_TEXT, currantsLedgerChoice } from '../currants-ledger.js?v=e2f78e52';
-import { ENCUMBERED_TEXT, encumberedChoice } from '../encumbered.js?v=091a2f85';
-import { HOME_SWAP_TEXT, homeSwapChoice } from '../home-swap.js?v=1c7dca49';
-import { PLACES_SIGN_TEXT, placesSignChoice } from '../places-signpost.js?v=b11b89b1';
+import { ENCUMBERED_TEXT, encumberedChoice } from '../encumbered.js?v=378e043d';
+import { HOME_SWAP_TEXT, homeSwapChoice } from '../home-swap.js?v=af160b37';
+import { PLACES_SIGN_TEXT, placesSignChoice } from '../places-signpost.js?v=aa3aac53';
 import { madeChoice } from '../made-for-you.js?v=e58aa93b';
 import { LAB_COATS, LAB_COAT_RAIL } from '../lab-coats.js?v=96930e6d';
-import { MADE_TEXT } from './made-for-you-feature.js?v=985a78cc';
+import { MADE_TEXT } from './made-for-you-feature.js?v=e2d2ce5f';
 import { addItem, ensureItem, itemIcon } from '../inventory.js?v=f2b875a0';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
-import { offMapStreet } from '../map-graph.js?v=e2f629f0';
-import { MODEL_STREET, isLabHome, modelHome } from '../model-home.js?v=7aeb1ae1';
-import { isRetiredSnowPlace } from '../snow-homes.js?v=6335b8ee';
+import { offMapStreet } from '../map-graph.js?v=66f37f27';
+import { MODEL_STREET, isLabHome, modelHome } from '../model-home.js?v=ad04b08f';
+import { isRetiredSnowPlace } from '../snow-homes.js?v=4a804197';
 import { STREET_INDEX } from '../street-loader.js?v=59ab0eb2';
 import { createMinnAccount } from '../minn-account.js?v=d29d2312';
 import { textureFromUrl } from '../textures.js?v=fd83a729';
@@ -35,18 +35,18 @@ import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=71ae6b18';
 import { sceneAnim } from '../deco-anim.js?v=7d0be7de';
 import { getAmbientMusicConfig } from '../ambient-music.js?v=e3e11f77';
 import { radioPlaylist } from '../vine-radio.js?v=73986513';
-import { FURNITURE_UPGRADES, TESTER_LAB_EXTRA_UPGRADES } from '../furniture-upgrades.js?v=870f4ca0';
+import { FURNITURE_UPGRADES, TESTER_LAB_EXTRA_UPGRADES } from '../furniture-upgrades.js?v=42aaecab';
 import { INTERROGATION_FALLBACK } from '../interrogation-room.js?v=f621c3b9';
 import { mayTune, normalizeRadio, partyPick, radioSeekSec } from '../birthday-party.js?v=2505079e';
 import { APT_TEXTURES, aptSwatchUrl } from '../apartment-style.js?v=01485fb3';
 import { HALL_TEXTURES, LIBRARY_TEXTURES, hallSwatchUrl } from '../group-hall-style.js?v=d0fdbcb9';
 import { labQuarterHouseChoices } from '../home-house.js?v=836c4cca';
 import { lotHouseArt } from '../lot-houses.js?v=27435189';
-import { ownStaffPlaque } from '../staff-plaque.js?v=51cd9afd';
-import { enterEventRoom, openGuestInviteCard, openHostEventPlan } from './host-event-feature.js?v=3b9ec486';
+import { ownStaffPlaque } from '../staff-plaque.js?v=f7708242';
+import { enterEventRoom, openGuestInviteCard, openHostEventPlan } from './host-event-feature.js?v=6098f026';
 import { hallStreetJob } from '../group-hall-street.js?v=22ed396c';
-import { hallRoomJob as hallClubJob } from '../group-hall-social.js?v=6f3ccb8e';
-import { libraryJob } from '../group-hall-library.js?v=a05d59b2';
+import { hallRoomJob as hallClubJob } from '../group-hall-social.js?v=45a0611b';
+import { libraryJob } from '../group-hall-library.js?v=014adbf0';
 import { hallRoomJob as machineRoomJob } from '../group-hall-room.js?v=bd836a40';
 import { mapsYouMadeCard } from '../tester-lab-maps.js?v=be0e7b3f';
 import {
@@ -92,7 +92,7 @@ import {
   testerLabTierInfo,
   testerLabUnlockedTier,
   weirdRoomByTsid,
-} from '../tester-lab.js?v=063aa90c';
+} from '../tester-lab.js?v=c52fcb43';
 
 export const TESTER_LAB_FEATURE_ID = 'tester-lab';
 const HOLD = 'tester_lab';

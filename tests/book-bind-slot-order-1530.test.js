@@ -13,8 +13,8 @@ import { addItem, countItem } from '../public/js/inventory.js?v=f2b875a0';
 import { unitPlaces } from '../public/js/pack-slots.js?v=faee49b7';
 import { bindToolInventory, createToolConditionState } from '../public/js/tools.js?v=4c56dd02';
 import { bagsFeature } from '../public/js/features/bags-feature.js?v=26a6d935';
-import { giveBook, hallBooksFeature, packBooks, unbindHeldBook } from '../public/js/features/hall-books-feature.js?v=a5de79f2';
-import { carriedNoteList, giveCarriedNote, streetFurnitureFeature, takeCarriedNote } from '../public/js/features/street-furniture-feature.js?v=83966956';
+import { giveBook, hallBooksFeature, packBooks, unbindHeldBook } from '../public/js/features/hall-books-feature.js?v=b87b1b06';
+import { carriedNoteList, giveCarriedNote, streetFurnitureFeature, takeCarriedNote } from '../public/js/features/street-furniture-feature.js?v=cf1d0229';
 import { fakePixi } from './fake-scene.js';
 
 globalThis.PIXI = fakePixi;

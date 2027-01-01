@@ -28,14 +28,14 @@ globalThis.PIXI = testPixi;
 globalThis.Image ??= class { set src(_) {} };
 globalThis.document = { baseURI: 'https://groddle.localhost/', createElement: (t) => new FakeEl(t), createTextNode: (t) => ({ text: t }), head: new FakeEl('head'), body: new FakeEl('body'), getElementById: () => null, querySelector: () => null };
 
-const { neighboursMpFeature, gardenPlotsAt } = await import('../public/js/features/neighbours-mp-feature.js?v=7a415f34');
-const { visitPlace } = await import('../public/js/features/yard-verbs-mp-feature.js?v=013ce125');
-const { refusedBackTarget } = await import('../public/js/features/realtime-feature.js?v=930ae08e');
+const { neighboursMpFeature, gardenPlotsAt } = await import('../public/js/features/neighbours-mp-feature.js?v=1d0657ec');
+const { visitPlace } = await import('../public/js/features/yard-verbs-mp-feature.js?v=98c81c6c');
+const { refusedBackTarget } = await import('../public/js/features/realtime-feature.js?v=14e5dc42');
 const { visitGardenPlots } = await import('../public/js/home-live.js?v=40923b85');
-const { readVisitScene } = await import('../public/js/neighbours-mp.js?v=07b1f029');
+const { readVisitScene } = await import('../public/js/neighbours-mp.js?v=7fc8b78b');
 const { platformsScreen } = await import('../public/js/street-model.js?v=f049b36b');
 const { createGarden } = await import('../public/js/garden.js?v=61c570c5');
-const { createBalconyState, createModelYardState } = await import('../public/js/home-cultivation.js?v=422d45e7');
+const { createBalconyState, createModelYardState } = await import('../public/js/home-cultivation.js?v=731b0d05');
 
 after(() => {
   for (const [k, v] of Object.entries(kept)) if (v === undefined) delete globalThis[k]; else globalThis[k] = v;
@@ -414,8 +414,8 @@ describe('inside, and out again', () => {
 
 describe('a further apartment or treehouse of theirs (the same family as #1899)', () => {
   it("a visitor's watering is kept in the home as this page has it, and one in the first is not put there", async () => {
-    const { normalizeHomeView } = await import('../public/js/neighbours-mp.js?v=07b1f029');
-    const { createTreeYardState } = await import('../public/js/home-cultivation.js?v=422d45e7');
+    const { normalizeHomeView } = await import('../public/js/neighbours-mp.js?v=7fc8b78b');
+    const { createTreeYardState } = await import('../public/js/home-cultivation.js?v=731b0d05');
     const garden = (n) => ({ 1: { plots: { '1-1': { state: 'crop', seed: `s${n}` } } } });
     const raw = {
       owner: { id: 12, name: 'Di' }, home: { owned: true },

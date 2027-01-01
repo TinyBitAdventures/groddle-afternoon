@@ -72,7 +72,7 @@ import { standOnFeet } from '../sprite-feet.js?v=71ae6b18';
 import { vpSequence } from '../quest-rooms/vp-overlay.js?v=506cc7df';
 import { GENTLE_ISLAND_TSIDS } from '../newxp.js?v=b19ee811';
 import { croakPrompt } from '../mourn-ask.js?v=f03f9dd1';
-import { namedPlace } from '../named-place.js?v=e0f0dc8d';
+import { namedPlace } from '../named-place.js?v=bafcd65e';
 import { publicStreet, sharedStreet } from '../shared-street.js?v=db8ffbbe';
 
 const GRAPE_SCALE = 0.8;

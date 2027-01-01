@@ -9,8 +9,8 @@ import { createMinnAccount, minnUrls } from '../public/js/minn-account.js?v=d29d
 import { bootDataFrom } from '../public/js/online-boot.js?v=52a2cee6';
 import { createMultiplayerSaveStore } from '../public/js/save-store.js?v=26cb01ad';
 import { joinableStreet, publicStreet, sharedStreet } from '../public/js/shared-street.js?v=db8ffbbe';
-import { hellFeature } from '../public/js/features/hell-feature.js?v=dccab764';
-import { imaginationFeature } from '../public/js/features/imagination-feature.js?v=b525e7f0';
+import { hellFeature } from '../public/js/features/hell-feature.js?v=f3dc6b66';
+import { imaginationFeature } from '../public/js/features/imagination-feature.js?v=eb1a0f27';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { PHP } from './php.js';
 

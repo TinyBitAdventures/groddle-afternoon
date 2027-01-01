@@ -108,16 +108,16 @@ function takePumpkin(engine, cls, copy) {
 }
 import { landingY, nearestSurfaceY } from '../walk-surface.js?v=b3938bb1';
 import { isStandable } from '../street-model.js?v=f049b36b';
-import { indoorReason } from '../indoors.js?v=e4f53931';
+import { indoorReason } from '../indoors.js?v=0568ad04';
 import { SNOW_BANDS, SNOW_REDUCED_SPEED, cameraStep, shiftAgainstCamera, snowBandCounts, wrapParticle } from '../world-particles.js?v=fe800e0e';
-import { GENTLE, snowsAllYear } from '../snow-places.js?v=14ecdd54';
+import { GENTLE, snowsAllYear } from '../snow-places.js?v=3ec52c27';
 import { snowDensity, snowFlag, snowLevelWith, snowSpellAt } from '../snow-spells.js?v=ba234d24';
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
-import { emblemCostFor } from '../shrines.js?v=699dd2fd';
+import { emblemCostFor } from '../shrines.js?v=69475054';
 import { createDropResult, rollDropTable } from '../drop-tables.js?v=e2bd83de';
 import { openNoteView, noteViewOpen } from '../note-view.js?v=2c43f4c5';
-import { payDrop } from './drops-feature.js?v=3a8718fa';
-import { fireflyJarCounts, setFireflyJar } from './resource-nodes-feature.js?v=f81cf1ac';
+import { payDrop } from './drops-feature.js?v=b21d6df1';
+import { fireflyJarCounts, setFireflyJar } from './resource-nodes-feature.js?v=68329b58';
 import { SEASON_DATA } from '../seasons-data.js?v=b5174bc9';
 import { partySpaceForStreet } from '../party-spaces.js?v=d3bbc51d';
 import { forceMetabolic, shiftMetabolic, topUpMetabolic } from '../metabolics.js?v=48f784bf';
@@ -181,7 +181,7 @@ import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { MAIL_POST_SENDER } from '../mailbox.js?v=5629e4f6';
 import { filterText } from '../word-filter.js?v=bbb92ee0';
 import { giveTrophy, trophyGotText, trophyOwned } from '../home-trophies.js?v=32b2753f';
-import { modelHomeSnow } from '../model-home.js?v=7aeb1ae1';
+import { modelHomeSnow } from '../model-home.js?v=ad04b08f';
 import { dollPackVerbs, dollQuote, dollShareLine, dollSpeakLine, isPhilosopherDoll } from '../dolls.js?v=cc9c07bf';
 
 export const SEASONS_FEATURE_ID = 'seasons';

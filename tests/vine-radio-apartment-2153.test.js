@@ -17,9 +17,9 @@ import { join } from 'node:path';
 import { HOUSE_RADIO_CLASS, HOUSE_RADIO_TEXT, SAME_AS_STREET, normalizeHouseRadio } from '../public/js/house-radio.js?v=38b3635f';
 import { RADIO_PANEL_ID, RADIO_TEXT } from '../public/js/vine-radio.js?v=73986513';
 import { setAmbientMusicConfig } from '../public/js/ambient-music.js?v=e3e11f77';
-import { createHomeDecorState } from '../public/js/home-decor.js?v=b57e5f7a';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=552e7b71';
-import { radioFeature, visitHomeKey } from '../public/js/features/vine-radio-feature.js?v=1bcd8cb2';
+import { createHomeDecorState } from '../public/js/home-decor.js?v=08d31b27';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=c6a5b6d7';
+import { radioFeature, visitHomeKey } from '../public/js/features/vine-radio-feature.js?v=552415f2';
 import { page } from './social-fake-dom.js';
 
 const root = join(import.meta.dirname, '..');

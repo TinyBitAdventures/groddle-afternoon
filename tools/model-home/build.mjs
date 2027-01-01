@@ -11,13 +11,13 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { arrivalInTarget } from '../../public/js/location-navigation.js?v=68e6d462';
-import { LAB_HOMES, MODEL_HOMES, MODEL_STREET, homeRow, leadsRow, modelHomeRows, nextHome } from '../../public/js/model-home.js?v=7aeb1ae1';
-import { QUARTER_END_SIGN_IDS, QUARTER_ENDS_OPEN, QUARTER_PARENT_SIGN_ID, WAITING_QUARTERS, blockChoice, quarterById, soonSignpost } from '../../public/js/quarter.js?v=8c1ffb3d';
-import { TESTER_LAB_ARRIVE, TESTER_LAB_ARRIVE_SCREEN } from '../../public/js/tester-lab.js?v=063aa90c';
-import { WINTER_QUARTERS } from '../../public/js/winter-block.js?v=7a9b0ce0';
+import { LAB_HOMES, MODEL_HOMES, MODEL_STREET, homeRow, leadsRow, modelHomeRows, nextHome } from '../../public/js/model-home.js?v=ad04b08f';
+import { QUARTER_END_SIGN_IDS, QUARTER_ENDS_OPEN, QUARTER_PARENT_SIGN_ID, QUARTERS, WAITING_QUARTERS, blockChoice, quarterById, soonSignpost } from '../../public/js/quarter.js?v=9da78b9f';
+import { TESTER_LAB_ARRIVE, TESTER_LAB_ARRIVE_SCREEN } from '../../public/js/tester-lab.js?v=c52fcb43';
+import { WINTER_QUARTERS } from '../../public/js/winter-block.js?v=822a58b9';
 import { beside, modelWinterStreet } from '../winter-block.mjs';
 import { cottageLayout } from './cottages.mjs';
-import { withSnowHome } from '../../public/js/snow-homes.js?v=6335b8ee';
+import { withSnowHome } from '../../public/js/snow-homes.js?v=4a804197';
 import { INTERIORS, WAITING_INTERIORS, homeInterior } from './interior.mjs';
 import { arriveSpot, boundsOf, modelHomeIndexEntry, modelHomeStreet, wayArm } from './street.mjs';
 
@@ -67,7 +67,7 @@ function onToStreet({ tsid, label }, raw) {
  * layout). `raw` reads a street file's text and `open` takes the rows as they will be; `laid`: the snowy blocks are among the
  * streets it reads, so the street of model houses leads on to them (tools/waiting-streets.mjs).
  */
-export function buildModelHomes({ dir = streetsDir, raw = (file) => readFileSync(join(dir, file), 'utf8'), open = QUARTER_ENDS_OPEN, laid = false } = {}) {
+export function buildModelHomes({ dir = streetsDir, raw = (file) => readFileSync(join(dir, file), 'utf8'), open = QUARTER_ENDS_OPEN, laid = QUARTERS.includes(quarterById('SF')) } = {}) {
   const rows = modelHomeRows(open);
   const all = rows.filter((h) => !h.street);
   const index = JSON.parse(raw('index.json'));
@@ -137,8 +137,8 @@ function soonPost({ tsid, post }, street) {
 
 /**
  * The street of model houses (js/snow-homes.js SNOW_MODEL_STREET), with its arm on the quarter's sign on its `way`, and the homes
- * of `show` behind its doors, each leading back out in front of its house. `laid`: with a road on to the quarter's first
- * block, whose signpost then has an arm back to here.
+ * of `show` behind its doors, each leading back out in front of its house. `laid`: with roads on to the quarter's
+ * blocks, whose signposts lead back here (tools/winter-block.mjs buildWinterQuarter).
  */
 function snowStreet(ways, raw, show, laid) {
   const { tsid, label } = MODEL_STREET.way;
@@ -146,18 +146,14 @@ function snowStreet(ways, raw, show, laid) {
   const plan = WINTER_QUARTERS.find((w) => w.id === 'SF').models;
   if (!ways.has(tsid)) ways.set(tsid, JSON.parse(raw(`${tsid}.json`)));
   const way = ways.get(tsid);
-  const post = soonPost(MODEL_STREET.way, way);
+  const post = laid ? way.signposts.find((s) => s.id === MODEL_STREET.way.post) : soonPost(MODEL_STREET.way, way);
   const files = {};
-  let on = null;
-  const block = laid ? JSON.parse(raw(`${q.blocks[0].tsid}.json`)) : null;
-  if (block) on = { tsid: block.tsid, label: block.label, arrive: beside(block, block.signposts.find((s) => s.id === QUARTER_END_SIGN_IDS.left), 100, `${block.label}'s near signpost`) };
+  const on = (laid ? q.blocks : []).map((b) => {
+    const block = JSON.parse(raw(`${b.tsid}.json`));
+    return { tsid: block.tsid, label: blockChoice(b).label, arrive: beside(block, block.signposts.find((p) => p.id === QUARTER_END_SIGN_IDS.left), 100, `${block.label}'s near signpost`) };
+  });
   const street = modelWinterStreet(q, plan, JSON.parse(raw(`${plan.sky.base}.json`)), { at: MODEL_STREET, homes: show, out: { tsid, label, arrive: beside(way, post, 90, `${label}'s sign`) }, on });
   files[`${street.tsid}.json`] = `${JSON.stringify(street)}\n`;
-  if (block) {
-    const back = { tsid: MODEL_STREET.source, label: MODEL_STREET.arm, hub_id: MODEL_STREET.hubId, arrive: beside(street, street.signposts[1], -100, `${street.label}'s far signpost`) };
-    block.signposts[0].connects = [...block.signposts[0].connects.filter((c) => c.tsid !== back.tsid), back];
-    files[`${block.tsid}.json`] = `${JSON.stringify(block)}\n`;
-  }
   // One arm on the quarter's sign, before its blocks (which only a development site's sign has yet).
   const mine = new Set([MODEL_STREET, ...show].map((h) => h.source));
   post.connects = post.connects.filter((c) => !mine.has(c.tsid));
@@ -183,8 +179,8 @@ const labHome = (home) => {
   return { home, layout, street: withSnowHome(street, home.house) };
 };
 
-/** The empty home behind the snow street's doors, which waits with its lots (tools/waiting-streets.mjs), by its path under public/. */
-export function buildSnowInteriors() {
+/** The empty homes that wait with their lots (tools/waiting-streets.mjs; none now), by their path under public/. */
+export function buildWaitingInteriors() {
   return Object.fromEntries(Object.entries(WAITING_INTERIORS).map(([name, file]) => {
     const home = MODEL_HOMES.find((h) => h.layout === file);
     return [`assets/home-interiors/${name}.json`, `${JSON.stringify(homeInterior(name, home, readLayout(home)))}\n`];

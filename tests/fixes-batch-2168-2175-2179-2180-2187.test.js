@@ -12,8 +12,8 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { SIGN_WORDS_ELSEWHERE, signWords, signWordsElsewhere } from '../public/js/deco-sign.js?v=457c4e93';
-import * as tilePuzzle from '../public/js/quest-rooms/tile-puzzle.js?v=b57f9065';
-import { roomPcScale } from '../public/js/features/quest-instances-feature.js?v=d5f2cf7a';
+import * as tilePuzzle from '../public/js/quest-rooms/tile-puzzle.js?v=962eb862';
+import { roomPcScale } from '../public/js/features/quest-instances-feature.js?v=06bd4871';
 import { buildReachGraph, runArc } from '../public/js/builder/reach-graph.js?v=3bb07b06';
 import { NORMAL_BUFF } from '../public/js/avatar-step.js?v=69c3b8bb';
 import { avatarHeadReach } from '../public/js/street-model.js?v=f049b36b';

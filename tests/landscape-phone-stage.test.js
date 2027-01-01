@@ -19,7 +19,7 @@ import {
   phoneZoomSpan,
   stageFor,
   zoomMovesStage,
-} from '../public/js/location-view.js?v=8c35a89b';
+} from '../public/js/location-view.js?v=7a9d78de';
 import { phoneZoomResolution } from '../public/js/render-density.js?v=4f1e6e0a';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

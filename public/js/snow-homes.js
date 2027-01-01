@@ -1,5 +1,5 @@
 /**
- * The inside of a home on the snow (js/winter-block.js), which waits with its street (pure data and rules: no Pixi, no DOM).
+ * The inside of a home on the snow (js/winter-block.js) (pure data and rules: no Pixi, no DOM).
  *
  * All of them are one layout, `snow-home` (tools/model-home/layouts/snow-home.json): the same floors, ladders, rooms and
  * garden spots, so an owner may change their house for another of the four and nothing in it moves. What differs is the art:
@@ -149,7 +149,7 @@ export const hasSnowHatch = (house) => house === SNOW_HATCH.house;
  * Model Houses. That should take them to a street with 4 different models they can view and explore. Then later when launching
  * the new homes we'll just add blocks after that model street with purchasable houses"). It is behind the quarter's sign on
  * Snullin Ballin (js/quarter.js QUARTER_PARENT_SIGN_ID) as `arm`. js/winter-block.js `models` says what stands on it, and
- * tools/winter-block.mjs modelWinterStreet lays it: no lot, so nothing on it can be bought.
+ * tools/winter-block.mjs modelWinterStreet lays it: no lot, so nothing on it can be bought. The blocks with homes for sale go on from it.
  */
 export const SNOW_MODEL_STREET = Object.freeze({
   tsid: 'GM5NOWMODELST01',
@@ -162,7 +162,7 @@ export const SNOW_MODEL_STREET = Object.freeze({
   /** Where you are set down beside its signpost, for whoever comes by no sign (the Testers' Lab's card): tools/model-home/build.mjs checks it. */
   arrive: Object.freeze({ x: 400, y: 1090 }),
   way: Object.freeze({ tsid: 'GHV7EKEL4MA3L56', label: 'Snullin Ballin', post: 'signpost_quarter' }),
-  words: Object.freeze({ way: 'A snowy street with four model houses to walk through. Follow the Snowfall Quarter sign on Snullin Ballin.', here: 'You are here. Go in at any of the four doors.' }),
+  words: Object.freeze({ way: 'A snowy street with four model houses to walk through, and homes like them for sale just past it. Follow the Snowfall Quarter sign on Snullin Ballin.', here: 'You are here. Go in at any of the four doors.' }),
 });
 const show = (n, house, label, here) => {
   const { tsid, label: street, hubId, hubName, words } = SNOW_MODEL_STREET;

@@ -15,7 +15,7 @@ import {
   createClothingSets, clothingListLines, normalizeClothingSets, outfitMade, outfitWorn, overwriteClothingSet, saveClothingSet,
 } from '../public/js/clothing-sets.js?v=1c13a073';
 import { askMade, bindMade } from '../public/js/made-for-you.js?v=e58aa93b';
-import { MADE_TEXT, madeForYouFeature, madeTypes, mayWear } from '../public/js/features/made-for-you-feature.js?v=985a78cc';
+import { MADE_TEXT, madeForYouFeature, madeTypes, mayWear } from '../public/js/features/made-for-you-feature.js?v=e2d2ce5f';
 import { clothingSetsFeature } from '../public/js/features/clothing-sets-feature.js?v=e494b2e2';
 import { LAB_COATS } from '../public/js/lab-coats.js?v=96930e6d';
 

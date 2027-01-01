@@ -8,12 +8,12 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import { JUMP_SPEED, NORMAL_BUFF, avatarGround, stepAvatar, steerBody } from '../public/js/avatar-step.js?v=69c3b8bb';
-import { seatsFeature } from '../public/js/features/seats-feature.js?v=8b911ce0';
+import { seatsFeature } from '../public/js/features/seats-feature.js?v=61bb6f71';
 import { floorBetween } from '../public/js/reach.js?v=1cb48301';
 import { laidRoofMarks } from '../public/js/lot-houses.js?v=27435189';
 import { TRIPLE_JUMP_UPGRADES, rawTripleJumpMultiplier, scaledTripleJumpMultiplier } from '../public/js/movement.js?v=701da055';
 import { roofLean, slideUnder } from '../public/js/roof-slide.js?v=120b6918';
-import { CANDY_LADDERS, SNOW_MODEL_STREET, SNOW_ROOFS, SNOW_SHOW_HOMES } from '../public/js/snow-homes.js?v=6335b8ee';
+import { CANDY_LADDERS, SNOW_MODEL_STREET, SNOW_ROOFS, SNOW_SHOW_HOMES } from '../public/js/snow-homes.js?v=4a804197';
 import { barriersScreen, platformYAt, platformsScreen } from '../public/js/street-model.js?v=f049b36b';
 
 const pub = join(import.meta.dirname, '../public');

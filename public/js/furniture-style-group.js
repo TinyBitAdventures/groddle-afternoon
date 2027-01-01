@@ -8,7 +8,7 @@
  * price is the style's for every piece that has not worn it, and a piece that has pays nothing again.
  */
 
-import { applyUpgrade, cleanUpgradeId, currantsText, listUpgrades, pieceOwns, saveButtonText, UPGRADE_TEXT } from './furniture-upgrades.js?v=870f4ca0';
+import { applyUpgrade, cleanUpgradeId, currantsText, listUpgrades, pieceOwns, saveButtonText, UPGRADE_TEXT } from './furniture-upgrades.js?v=42aaecab';
 import { isSdbClass } from './home-storage.js?v=d3661ed9';
 
 const things = (cls) => (isSdbClass(cls) ? 'boxes' : 'pieces');

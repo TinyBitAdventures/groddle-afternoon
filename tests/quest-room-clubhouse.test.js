@@ -8,8 +8,8 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import * as kit from '../public/js/quest-rooms/kit.js?v=81079b39';
-import * as club from '../public/js/quest-rooms/clubhouse.js?v=8a6f55bb';
+import * as kit from '../public/js/quest-rooms/kit.js?v=3a6ed493';
+import * as club from '../public/js/quest-rooms/clubhouse.js?v=6ee04df9';
 import { LAYOUT as CLUB_ART } from '../public/js/quest-rooms/clubhouse-art.js?v=77a500fb';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

@@ -80,22 +80,22 @@
  */
 
 import { BUTLER_STRINGS } from '../butler.js?v=ec3aad02';
-import { butlerApi } from './butler-feature.js?v=032c9400';
-import { hellFeature } from './hell-feature.js?v=dccab764';
+import { butlerApi } from './butler-feature.js?v=3528d068';
+import { hellFeature } from './hell-feature.js?v=f3dc6b66';
 import { locationEventsApi } from './location-events-feature.js?v=83799802';
-import { towerApi } from './home-tower-feature.js?v=d9bbf7f2';
+import { towerApi } from './home-tower-feature.js?v=37546356';
 import { platformYAt, platformsScreen } from '../street-model.js?v=f049b36b';
 import { COMMAND_HELP_GUIDE, COMMAND_HELP_INTRO, STUCK_COOLDOWN_MS, STUCK_MENU, STUCK_TEXT, commandGuideLine, commandHelpLines, commandHint, isCommandHelp, misplacedCommand, SLASH_TEXT, slashPlan, slipCommand, strayLetterCommand, unknownLine } from '../slash-commands.js?v=311e3a14';
 import { parseTp, runTeleportCommand, TP_TEXT } from '../admin-teleport.js?v=c4d28509';
 import { FIREWORKS_TEXT, parseFireworks, runFireworksCommand } from '../admin-fireworks.js?v=a77df997';
-import { codeAllowed } from '../code-mode.js?v=81af8ba1';
+import { codeAllowed } from '../code-mode.js?v=755eb746';
 import { minnUrls } from '../minn-account.js?v=d29d2312';
-import { readVisitScene } from '../neighbours-mp.js?v=07b1f029';
+import { readVisitScene } from '../neighbours-mp.js?v=7fc8b78b';
 import { saveStore } from '../save-store.js?v=26cb01ad';
 import { STREET_INDEX } from '../street-loader.js?v=59ab0eb2';
 import { hasTouchControls } from '../touch-controls.js?v=c7f6f301';
 import { STUCK_PICTURE, STUCK_REPORT, prepareStuckNote, trailPush } from '../stuck-report.js?v=87455c8a';
-import { capturePicture, reportContext } from './bug-report-feature.js?v=f198cb9d';
+import { capturePicture, reportContext } from './bug-report-feature.js?v=6c640082';
 import { createReportsApi } from '../reports.js?v=97de2026';
 import { retryFailedImages } from '../textures.js?v=fd83a729';
 import { HALL_HUT_ART } from '../group-hall-upgrades.js?v=39c307d6';

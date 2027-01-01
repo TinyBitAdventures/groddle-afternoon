@@ -4285,6 +4285,8 @@
 {"s":"streets","id":"snowfall-quarter-model-houses","n":"Snowfall Quarter, Model Houses","g":"Nottis","st":"rebuilt","ic":"assets/maps/art/thumbs/sm_nottis.jpg","h":"encyclopedia/streets/snowfall-quarter-model-houses/","t":"GM5NOWMODELST01"},
 {"s":"streets","id":"gingerbread-model-home","n":"Gingerbread Model Home","g":"Nottis","st":"rebuilt","ic":"assets/maps/art/thumbs/sm_nottis.jpg","h":"encyclopedia/streets/gingerbread-model-home/","t":"GM5NOWMODEL0004"},
 {"s":"streets","id":"gregarious-towers-floor-4","n":"Gregarious Towers, floor 4","g":"Groddle Meadow","st":"rebuilt","ic":"assets/maps/art/thumbs/sm_groddlemeadow.jpg","h":"encyclopedia/streets/gregarious-towers-floor-4/","t":"GGTOWERSFLOOR04"},
+{"s":"streets","id":"snowfall-quarter-1100-block","n":"Snowfall Quarter, 1100 block","g":"Nottis","st":"rebuilt","ic":"assets/maps/art/thumbs/sm_nottis.jpg","h":"encyclopedia/streets/snowfall-quarter-1100-block/","t":"GQRSF1100BLOCK1"},
+{"s":"streets","id":"snowfall-quarter-1200-block","n":"Snowfall Quarter, 1200 block","g":"Nottis","st":"rebuilt","ic":"assets/maps/art/thumbs/sm_nottis.jpg","h":"encyclopedia/streets/snowfall-quarter-1200-block/","t":"GQRSF1200BLOCK1"},
 {"s":"stores","id":"produce","n":"Produce Vendor","g":"Kept by Street Spirits","st":"source","ic":"assets/sprites/icons/street_spirit.webp","h":"encyclopedia/stores/produce/"},
 {"s":"stores","id":"hardware","n":"Hardware Vendor","g":"Kept by Street Spirits","st":"source","ic":"assets/sprites/icons/street_spirit.webp","h":"encyclopedia/stores/hardware/"},
 {"s":"stores","id":"sno_cone","n":"Sno Cone Vendor","g":"Kept by a vendor of their own","st":"source","ic":"assets/sprites/encyclopedia/npc_sno_cone_vending_machine.webp","h":"encyclopedia/stores/sno_cone/"},

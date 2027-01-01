@@ -40,8 +40,8 @@ globalThis.document = {
 };
 
 const { KEEPSAKE_ART, KEEPSAKE_CLASS, KEEPSAKE_ITEM, STRING_CLASS, STRING_ITEM, keepsakeStrung } = await import('../public/js/glitchmas-keepsake.js?v=d540a171');
-const { INTERIOR, createHomeDecorState, pickUpFurniture, placeFurniture } = await import('../public/js/home-decor.js?v=b57e5f7a');
-const { buybackRoom, restoreBuybackRoom } = await import('../public/js/home-buyback.js?v=6acb8d53');
+const { INTERIOR, createHomeDecorState, pickUpFurniture, placeFurniture } = await import('../public/js/home-decor.js?v=08d31b27');
+const { buybackRoom, restoreBuybackRoom } = await import('../public/js/home-buyback.js?v=96013a9e');
 const { countItem, ensureItem } = await import('../public/js/inventory.js?v=f2b875a0');
 const { behindFloor } = await import('../public/js/reach.js?v=1cb48301');
 const { FROUGHTFUL_VILLA_TSID } = await import('../public/js/bog-apartments.js?v=1f5b2a60');
@@ -51,13 +51,13 @@ const {
   bogApartmentHoleForeground,
   bogStyleSpec,
   setActiveBogStyle,
-} = await import('../public/js/bog-apartment.js?v=6a0768a1');
-const { setBogApartment } = await import('../public/js/apartment.js?v=028b570f');
-const { homesFeature, apartmentGiveBack, treehouseGiveBack } = await import('../public/js/features/homes-feature.js?v=552e7b71');
-const { glitchmasKeepsakeFeature, packStringPlan } = await import('../public/js/features/glitchmas-keepsake-feature.js?v=ddd5ac58');
-const { trophyInfoFeature } = await import('../public/js/features/trophy-info-feature.js?v=8e6050cc');
-const { potionsFeature } = await import('../public/js/features/potions-feature.js?v=c8cd3c66');
-const mb = await import('../public/js/features/moving-box-feature.js?v=3d474cb0');
+} = await import('../public/js/bog-apartment.js?v=fcbbc9a2');
+const { setBogApartment } = await import('../public/js/apartment.js?v=fc07f816');
+const { homesFeature, apartmentGiveBack, treehouseGiveBack } = await import('../public/js/features/homes-feature.js?v=c6a5b6d7');
+const { glitchmasKeepsakeFeature, packStringPlan } = await import('../public/js/features/glitchmas-keepsake-feature.js?v=6bdf7814');
+const { trophyInfoFeature } = await import('../public/js/features/trophy-info-feature.js?v=de0da093');
+const { potionsFeature } = await import('../public/js/features/potions-feature.js?v=f257ca3a');
+const mb = await import('../public/js/features/moving-box-feature.js?v=ed98cc5f');
 const { createDroppedItemState } = await import('../public/js/world-items.js?v=9387ac8e');
 
 const ROOT = join(import.meta.dirname, '..');

@@ -11,8 +11,8 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { testerLabUnlockedTier } from '../public/js/tester-lab.js?v=063aa90c';
-import { listUpgrades } from '../public/js/furniture-upgrades.js?v=870f4ca0';
+import { testerLabUnlockedTier } from '../public/js/tester-lab.js?v=c52fcb43';
+import { listUpgrades } from '../public/js/furniture-upgrades.js?v=42aaecab';
 import { SHROOM_TOUCH_H, inWallShroomContact } from '../public/js/location-events.js?v=51d98b1c';
 import * as autumn from '../public/js/quest-rooms/an-autumn-day.js?v=3d2d0b74';
 

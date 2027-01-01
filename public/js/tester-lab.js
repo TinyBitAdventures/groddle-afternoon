@@ -13,7 +13,7 @@
  */
 
 import { INTERROGATION_FLOOR_Y } from './interrogation-room.js?v=f621c3b9';
-import { ARCADE_COTTAGES, MODEL_STREET } from './model-home.js?v=7aeb1ae1';
+import { ARCADE_COTTAGES, MODEL_STREET } from './model-home.js?v=ad04b08f';
 import { physicsMultipliers } from './location-events.js?v=51d98b1c';
 
 export const TESTER_LAB_TSID = 'GIFTESTERSLAB01';
@@ -309,7 +309,7 @@ export const TESTER_LAB_PROTOTYPES = Object.freeze([
   Object.freeze({
     id: 'snowfall-quarter',
     name: 'Snowfall Quarter',
-    desc: 'A free ride to the four winter model houses in Nottis: an igloo, a snow castle, a log cabin and a gingerbread house. Go in at any door and look around. Homes there are not for sale yet. The ride leaves the Lab, and the signpost on the street leads on into Ur.',
+    desc: 'A free ride to the four winter model houses in Nottis: an igloo, a snow castle, a log cabin and a gingerbread house. Go in at any door and look around. Homes like them are for sale on the next block. The ride leaves the Lab, and the signpost on the street leads on into Ur.',
     href: '/play/online/',
     action: 'ride',
     to: Object.freeze({ tsid: MODEL_STREET.tsid, label: 'Take me there', ...MODEL_STREET.arrive }),

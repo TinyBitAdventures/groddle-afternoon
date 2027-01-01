@@ -25,10 +25,10 @@ import { HOME_KINDS } from '../../public/js/home-kinds.js?v=c82a73fb';
 import { doorId, doorSpot, floorAt, frontDoor, modelHomeStreet } from './street.mjs';
 
 /** Each layout for sale and the model home it is (js/model-home.js, by its layout file). */
-export const INTERIORS = Object.freeze({ 'alakol-large': 'large-alakol', 'alakol-medium': 'medium-alakol' });
+export const INTERIORS = Object.freeze({ 'alakol-large': 'large-alakol', 'alakol-medium': 'medium-alakol', 'snow-home': 'snow-home' });
 
-/** One that waits with its street (js/winter-block.js): written by tools/waiting-streets.mjs, never under public/. */
-export const WAITING_INTERIORS = Object.freeze({ 'snow-home': 'snow-home' });
+/** One that waits with its street (none now): written by tools/waiting-streets.mjs, never under public/. */
+export const WAITING_INTERIORS = Object.freeze({});
 
 /** The layout with nothing in it that a player would bring: no `furniture`, and none of the house pieces `loose` names. */
 export function emptied(layout) {

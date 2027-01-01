@@ -12,8 +12,8 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { MODEL_HOMES } from '../public/js/model-home.js?v=7aeb1ae1';
-import { QUARTERS, WAITING_QUARTERS } from '../public/js/quarter.js?v=8c1ffb3d';
+import { MODEL_HOMES } from '../public/js/model-home.js?v=ad04b08f';
+import { QUARTERS, WAITING_QUARTERS } from '../public/js/quarter.js?v=9da78b9f';
 import { avatarGround } from '../public/js/avatar-step.js?v=69c3b8bb';
 import { assertStreetGeometry, platformsScreen } from '../public/js/street-model.js?v=f049b36b';
 import { streetDecoSeats } from '../public/js/deco-seats.js?v=d0717f8a';
@@ -30,12 +30,11 @@ const built = buildInteriors();
 it('there is one for each layout a model street sells, and no other', () => {
   const sold = [...QUARTERS, ...WAITING_QUARTERS].filter((q) => q.kind === 'model').flatMap((q) => q.blocks.map((b) => b.layout));
   assert.deepEqual([...new Set(sold)].sort(), Object.keys({ ...INTERIORS, ...WAITING_INTERIORS }).sort());
-  // The snow one an owner would live in is a development site's alone (tests/winter-block.test.js): public/ has only the
-  // pictures of its walls, which the Testers' Lab's model homes stand in.
   assert.deepEqual(readdirSync(join(root, 'public/assets/home-interiors')).filter((f) => f.endsWith('.json')).sort(), Object.keys(INTERIORS).map((n) => `${n}.json`).sort());
 });
 
-for (const [name, file] of Object.entries(INTERIORS)) {
+// The Alakol ones. The winter home has ladders for stairs and a roof for each of its houses: tests/winter-block.test.js has its own.
+for (const [name, file] of Object.entries(INTERIORS).filter(([n]) => n !== 'snow-home')) {
   const rel = `assets/home-interiors/${name}.json`;
   const inside = JSON.parse(text(rel));
   const home = MODEL_HOMES.find((h) => h.layout === file);
