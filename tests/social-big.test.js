@@ -184,4 +184,10 @@ describe('in the game', () => {
     assert.match(block, /html\[data-social-big="stack"\] \.big-game, html\[data-social-big="side"\] \.big-game \{ display: flex !important;/);
     assert.match(block, /html\[data-social-big="wide"\] \.big-list \{ left: 0;/);
   });
+  it('never squashes a line of a full log onto the next one (Austin 2027-01-01: chips and replies over the next name)', () => {
+    const rule = css.match(/html\[data-social-big="wide"\] \.social-body \.social-msg\.has-face \{([^}]*)\}/)[1];
+    assert.match(css, /\.social-log \{[^}]*flex-direction: column;/);
+    assert.match(rule, /min-height:/);
+    assert.match(rule, /flex-shrink: 0;/);
+  });
 });

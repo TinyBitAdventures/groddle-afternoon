@@ -18703,8 +18703,9 @@ html[data-social-big="wide"] .social-body .social-log > .social-time { align-sel
 html[data-social-big="wide"] .social-body .social-compose { padding: var(--sp-4) var(--sp-8) var(--sp-6); }
 html[data-social-big="wide"] .social-body #local-chat-form { max-width: 820px; }
 html[data-social-big="wide"] .social-body #local-chat-input { font-size: var(--fs-lg); }
-/* Each line with its speaker's picture. */
-html[data-social-big="wide"] .social-body .social-msg.has-face { position: relative; padding-left: 46px; min-height: 34px; }
+/* Each line with its speaker's picture. Never shrunk: a min-height of its own lets a full log squash a line to the
+   picture's height, its chips and replies over the next one (Austin 2027-01-01). */
+html[data-social-big="wide"] .social-body .social-msg.has-face { position: relative; flex-shrink: 0; padding-left: 46px; min-height: 34px; }
 html[data-social-big="wide"] .social-body .social-msg > .big-face { position: absolute; left: 0; top: 0; display: grid; width: 34px; height: 34px; box-shadow: none; }
 
 .social-drawer .big-back { display: flex; flex: none; align-items: center; gap: var(--sp-3); width: 100%; min-height: 40px; padding: 0 var(--sp-4); border: 0; border-radius: var(--radius-lg); background: var(--accent); color: var(--text-inverse); font: 800 var(--fs-md)/1 var(--font-ui); cursor: pointer; }
