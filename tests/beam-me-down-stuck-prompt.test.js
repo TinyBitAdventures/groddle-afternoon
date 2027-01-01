@@ -144,16 +144,17 @@ describe('Beam Me Down asks "Are you stuck?" as Glitch did', () => {
     const p = engine.prompts[0];
     assert.equal(p.text, STUCK_PROMPT_TEXT);
     assert.equal(p.text, 'Are you stuck? Do you want to leave this place?');
-    assert.equal(p.iconButtons, true);
-    assert.deepEqual(p.choices.map((c) => [c.value, c.label]), [['yes', 'Yes, please'], ['no', 'No thanks']]);
+    assert.ok(!p.iconButtons);
+    assert.deepEqual(p.choices.map((c) => [c.value, c.label]), [['yes', 'Yes, please'], ['no', 'No thanks'], ['never', 'Don\'t ask again']]);
     assert.ok(!p.timeout && !p.timeoutMs, 'no timeout');
     assert.equal(engine.data.stuckPrompt, 'beam_me_down');
     wait(5 * MIN, engine);
     assert.equal(engine.prompts.length, 1, 'one at a time');
 
-    // No thanks: asked again two minutes later.
+    // No thanks: asked again three minutes later.
     p.onChoice('no');
-    wait(2 * MIN - 1000, engine);
+    await new Promise((r) => setImmediate(r));
+    wait(3 * MIN - 1000, engine);
     assert.equal(engine.prompts.length, 1);
     wait(1000, engine);
     assert.equal(engine.prompts.length, 2);
@@ -161,10 +162,12 @@ describe('Beam Me Down asks "Are you stuck?" as Glitch did', () => {
     // Yes, please: back where the ticket was used, as the EXIT does.
     engine.prompts[1].onChoice('yes');
     await new Promise((r) => setImmediate(r));
+    engine.prompts[2].onChoice('leave');
+    await new Promise((r) => setImmediate(r));
     assert.deepEqual(engine.entered, [{ tsid: HOME.tsid, x: HOME.x, y: HOME.y }]);
     assert.equal(engine.data.sceneStatus, 'left');
     wait(10 * MIN, engine);
-    assert.equal(engine.prompts.length, 2, 'gone with the scene');
+    assert.equal(engine.prompts.length, 3, 'gone with the scene');
   });
 
   it('a dead player is asked a minute later; a dialog on screen holds it back', () => {

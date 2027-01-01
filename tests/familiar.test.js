@@ -390,7 +390,7 @@ describe('G225 familiar follow-ups', () => {
     // prompts_add lines go to the prompt stack (G304, ctx.prompt); familiar_send_alert lines take the panel.
     // The cell's "Are you stuck?" is the runtime's shared prompt (room.exitPromptMs, maybeAskStuck).
     assert.match(read('js/quest-rooms/penalty.js'), /exitPromptMs: EXIT_PROMPT_MS,/);
-    assert.match(qi, /ctx\.prompt\(\{ text: STUCK_PROMPT_TEXT, iconButtons: true,/);
+    assert.match(qi, /askWhetherStuck\(\(opts\) => ctx\?\.prompt\(/);
     assert.match(read('js/quest-rooms/top-of-tree.js'), /ctx\.prompt\(\{ text: nag\.text, choices: \[\{ label: 'Ok', value: '' \}\], timeout: 10, timeoutValue: '' \}\)/);
     assert.match(read('js/quest-rooms/back-alley.js'), /kicker: 'Magic Rock', text: FUEL_HINT/);
   });

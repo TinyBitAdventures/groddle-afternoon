@@ -22,6 +22,7 @@ import {
   STUCK_PROMPT_CHOICES,
   STUCK_PROMPT_DEAD_MS,
   STUCK_PROMPT_TEXT,
+  stuckRunMoved,
   answerStuckPrompt,
   createQuestInstance,
   finishQuestInstance,
@@ -102,8 +103,8 @@ async function loadRoom(id) {
 describe('the "Are you stuck?" run state (quest-instance.js)', () => {
   it('has the source text, buttons and delays', () => {
     assert.equal(STUCK_PROMPT_TEXT, 'Are you stuck? Do you want to leave this place?');
-    assert.deepEqual(STUCK_PROMPT_CHOICES.map((c) => [c.label, c.value]), [['Yes, please', 'yes'], ['No thanks', 'no']]);
-    assert.equal(STUCK_PROMPT_AGAIN_MS, 2 * 60 * 1000);
+    assert.deepEqual(STUCK_PROMPT_CHOICES.map((c) => [c.label, c.value]), [['Yes, please', 'yes'], ['No thanks', 'no'], ['Don\'t ask again', 'never']]);
+    assert.deepEqual(STUCK_PROMPT_AGAIN_MS.map((ms) => ms / 60_000), [3, 6, 12], 'ours (#2265); Glitch waited two every time');
     assert.equal(STUCK_PROMPT_DEAD_MS, 60 * 1000);
   });
 
@@ -131,8 +132,10 @@ describe('the "Are you stuck?" run state (quest-instance.js)', () => {
     run.stuckAsking = true;
     assert.equal(stuckPromptDue(run, 400_000), false, 'one prompt at a time');
     assert.equal(answerStuckPrompt(run, 'no', { now: 400_000 }), 'stay');
-    assert.equal(run.stuckAt, 400_000 + STUCK_PROMPT_AGAIN_MS);
-    assert.equal(stuckPromptDue(run, 400_000 + STUCK_PROMPT_AGAIN_MS), true);
+    assert.equal(run.stuckAt, 400_000 + STUCK_PROMPT_AGAIN_MS[0]);
+    assert.equal(stuckPromptDue(run, run.stuckAt), true);
+    assert.equal(stuckRunMoved(run, 500_000), true, 'progress: the wait starts over');
+    assert.deepEqual([run.stuckAt, run.stuckNoes], [800_000, 0]);
     run.stuckAsking = true;
     assert.equal(answerStuckPrompt(run, 'yes'), 'leave');
     assert.equal(run.stuckAt, 0);
@@ -284,7 +287,7 @@ describe('the runtime asks it (quest-instances-feature.js)', () => {
   it('schedules from the room, asks on the tick, leaves on Yes, please without "Leave anyway?"', () => {
     assert.match(src, /exitPromptMs: stuckPromptMs\(engine, exitPromptMs\)/);
     assert.match(src, /room\.tick\?\.\(ctx, dtMs, now\);\s*if \(run && ctx\) maybeAskStuck\(engine, now\);/);
-    assert.match(src, /text: STUCK_PROMPT_TEXT, iconButtons: true/);
+    assert.match(src, /askWhetherStuck\(\(opts\) => ctx\?\.prompt\(\{ \.\.\.opts, tag: 'stuck' \}\)/);
     assert.match(src, /if \(next === 'leave'\) leaveInstance\(engine,/);
     assert.match(src, /engine\.param\?\.\('stuckpromptms'\)/);
   });

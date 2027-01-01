@@ -52,11 +52,12 @@
  */
 
 import { noteCurrants } from '../currants-note.js?v=413baa0a';
-import { pushOutOfSolids, spawnQuoins, takeQuoins, BODY_H } from './puzzle-kit.js?v=6b051629';
+import { pushOutOfSolids, spawnQuoins, takeQuoins, BODY_H } from './puzzle-kit.js?v=72e81b99';
 import { anchorBottomCentre } from '../sprite-feet.js?v=71ae6b18';
 import { textureFromUrl } from '../textures.js?v=fd83a729';
-import { deco } from './kit.js?v=f59f3d22';
+import { deco } from './kit.js?v=93df84a2';
 import { isPhoneDevice } from '../touch-controls.js?v=c7f6f301';
+import { askWhetherStuck, stuckAgainMs } from '../quest-instance.js?v=0';
 import { measuredView } from '../measured-room.js?v=7f9b2b6e';
 import { LAYOUT as MB1_LAYOUT } from './mental-block-art.js?v=fe54a92d';
 import { LAYOUT as MB2_LAYOUT } from './mental-block-2-art.js?v=3db30074';
@@ -1610,17 +1611,15 @@ function maybePromptStuck(ctx, now) {
   ctx.data.prompting = true;
   // G304: instances_show_exit_prompt (inc_instances.js 322-344) is a prompts_add with
   // icon_buttons and no timeout: the bottom-right prompt stack, not the card.
-  ctx.prompt({
-    text: STUCK_TEXT,
-    iconButtons: true,
-    choices: [
-      { label: 'Yes, please', value: 'yes' },
-      { label: 'No thanks', value: 'no' },
-    ],
-  }).then((choice) => {
+  askWhetherStuck((opts) => ctx.prompt(opts)).then((choice) => {
     ctx.data.prompting = false;
     if (choice === 'yes') ctx.leave({ transition: ctx.fx() });
-    else ctx.data.promptAt = Date.now() + (ctx.stuckPromptMs?.(PROMPT_AGAIN_MS) ?? PROMPT_AGAIN_MS);
+    else if (choice === 'never') ctx.data.promptAt = Infinity;
+    else {
+      const ms = stuckAgainMs(ctx.data);
+      ctx.data.stuckNoes = (ctx.data.stuckNoes || 0) + 1;
+      ctx.data.promptAt = Date.now() + (ctx.stuckPromptMs?.(ms) ?? ms);
+    }
   });
 }
 

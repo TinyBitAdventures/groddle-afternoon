@@ -97,10 +97,10 @@
 
 import {
   LOW_TIME_MS,
-  STUCK_PROMPT_CHOICES,
   STUCK_PROMPT_DEAD_MS,
-  STUCK_PROMPT_AGAIN_MS,
-  STUCK_PROMPT_TEXT,
+  askWhetherStuck,
+  stuckAgainMs,
+  stuckRunMoved,
   answerStuckPrompt,
   changeInstanceStage,
   createQuestInstance,
@@ -131,7 +131,7 @@ import {
 } from '../quest-instance.js?v=f80656d6';
 import { loadStreetGraph, worldRoads } from '../street-graph.js?v=f8e1e050';
 import { FAMILIAR_GATES, HELD_ITEM_ROOMS, QUEST_ROOMS, REMINISCE_ITEMS, ROOM_ITEMS, isBuiltRoom, questGiver, roomForStreet, roomHub, roomModulePath } from '../quest-rooms/catalog.js?v=c1d5dc9c';
-import * as kit from '../quest-rooms/kit.js?v=f59f3d22';
+import * as kit from '../quest-rooms/kit.js?v=93df84a2';
 import { locationEventsApi } from './location-events-feature.js?v=bc0c8dbd';
 import {
   acceptOffer,
@@ -143,16 +143,16 @@ import {
   questMoveNote,
   releaseFailedQuest,
   turnInQuest,
-} from '../quest-offers.js?v=5b885ded';
-import { holdChainOffer } from '../chain-offers.js?v=96fd3497';
-import { parseQuestConversation } from '../quests.js?v=df9f9583';
-import { getQuestCatalog } from '../content-catalogs.js?v=3a47804e';
+} from '../quest-offers.js?v=dd67011d';
+import { holdChainOffer } from '../chain-offers.js?v=7d717d88';
+import { parseQuestConversation } from '../quests.js?v=66012263';
+import { getQuestCatalog } from '../content-catalogs.js?v=90492a91';
 import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=f2b875a0';
-import { runStreetTransition } from '../screen-fx.js?v=773b9876';
+import { runStreetTransition } from '../screen-fx.js?v=3d938178';
 import { pokeScreenQueue } from '../screen-queue.js?v=14576d36';
 import { tripSound } from '../street-trip.js?v=4ec34cee';
 import { HOME_INTERIOR_TSID, HOME_STREET_TSID } from '../homes.js?v=739f72ec';
-import { armPromptTimeout, promptTimeoutMs } from '../prompt-timeout.js?v=c95c338d';
+import { armPromptTimeout, promptTimeoutMs } from '../prompt-timeout.js?v=cc9f2188';
 import { applyFamiliarLook, familiarLook } from '../familiar.js?v=3e8b85a8';
 import { placeDialogueBySpeaker } from '../speaker-card.js?v=1b69fa6e';
 import { dressChoices, dressDialogCard } from '../ui/dialog-card.js?v=fa4bc511';
@@ -224,30 +224,30 @@ let urLoading = null;
  * BUILT_ROOMS: a new room gets a line here.
  */
 const ROOM_MODULES = {
-  rainbow_run: () => import('../quest-rooms/rainbow-run.js?v=53ebed48'),
-  top_of_tree: () => import('../quest-rooms/top-of-tree.js?v=0af83931'),
-  color_unblocking: () => import('../quest-rooms/color-unblocking.js?v=ab45a816'),
+  rainbow_run: () => import('../quest-rooms/rainbow-run.js?v=01e214d5'),
+  top_of_tree: () => import('../quest-rooms/top-of-tree.js?v=52cef73e'),
+  color_unblocking: () => import('../quest-rooms/color-unblocking.js?v=f9f129c4'),
   vision_quest: () => import('../quest-rooms/vision-quest.js?v=7c108e65'),
-  kids_room: () => import('../quest-rooms/kids-room.js?v=c5cf8b3c'),
+  kids_room: () => import('../quest-rooms/kids-room.js?v=0ecd06f3'),
   rube_yard: () => import('../quest-rooms/rube-yard.js?v=0fa36f1a'),
   le_miserable: () => import('../quest-rooms/le-miserable.js?v=41fd2c18'),
-  juju_camp: () => import('../quest-rooms/juju-camp.js?v=b47dbef7'),
-  picto_pattern: () => import('../quest-rooms/picto-pattern.js?v=0eae1e74'),
-  radiant_glare: () => import('../quest-rooms/radiant-glare.js?v=8c5c8a70'),
+  juju_camp: () => import('../quest-rooms/juju-camp.js?v=f2db5940'),
+  picto_pattern: () => import('../quest-rooms/picto-pattern.js?v=4a42593d'),
+  radiant_glare: () => import('../quest-rooms/radiant-glare.js?v=a10801f6'),
   an_autumn_day: () => import('../quest-rooms/an-autumn-day.js?v=f499ed98'),
-  being_watched: () => import('../quest-rooms/being-watched.js?v=4b303c6b'),
-  back_alley: () => import('../quest-rooms/back-alley.js?v=8011e072'),
-  clubhouse: () => import('../quest-rooms/clubhouse.js?v=266f42d3'),
-  light_perspective: () => import('../quest-rooms/light-perspective.js?v=811af0f6'),
-  tile_puzzle: () => import('../quest-rooms/tile-puzzle.js?v=c4f2d142'),
+  being_watched: () => import('../quest-rooms/being-watched.js?v=dc778ae4'),
+  back_alley: () => import('../quest-rooms/back-alley.js?v=8efbd2f0'),
+  clubhouse: () => import('../quest-rooms/clubhouse.js?v=10e113f4'),
+  light_perspective: () => import('../quest-rooms/light-perspective.js?v=54c29939'),
+  tile_puzzle: () => import('../quest-rooms/tile-puzzle.js?v=5577d11e'),
   operation_grow: () => import('../quest-rooms/operation-grow.js?v=f0910797'),
-  gwendolyn: () => import('../quest-rooms/gwendolyn.js?v=dd90a479'),
-  mental_block: () => import('../quest-rooms/mental-block.js?v=711992af'),
-  penalty: () => import('../quest-rooms/penalty.js?v=11a62336'),
-  esquibeth: () => import('../quest-rooms/esquibeth.js?v=d82e6124'),
+  gwendolyn: () => import('../quest-rooms/gwendolyn.js?v=3655c4d4'),
+  mental_block: () => import('../quest-rooms/mental-block.js?v=3a4f7b6b'),
+  penalty: () => import('../quest-rooms/penalty.js?v=41c9ccad'),
+  esquibeth: () => import('../quest-rooms/esquibeth.js?v=c84e3a88'),
   ez_cookin: () => import('../quest-rooms/ez-cookin.js?v=1a23e726'),
   soil_appreciation: () => import('../quest-rooms/soil-appreciation.js?v=1fef4bb0'),
-  firefly_whistle: () => import('../quest-rooms/firefly-whistle.js?v=a3e43f10'),
+  firefly_whistle: () => import('../quest-rooms/firefly-whistle.js?v=5564004f'),
 };
 
 function loadRoom(roomId) {
@@ -324,7 +324,10 @@ function progress(engine, questId, name, amount = 1) {
   const before = Number(quest.progress[name]) || 0;
   const next = req.type === 'flag' ? 1 : Math.min(Number(req.num) || 1, before + Math.max(1, Number(amount) || 1));
   quest.progress[name] = next;
-  if (next !== before) engine.updateHud();
+  if (next !== before) {
+    engine.updateHud();
+    if (run?.questId === questId) stuckRunMoved(run);
+  }
   return next !== before;
 }
 
@@ -1332,9 +1335,8 @@ function stuckPromptMs(engine, ms) {
 /**
  * players/inc_instances.js instances_show_exit_prompt 322-344 for a room with `exitPromptMs`
  * (the exit_delay its quest passes to questInstanceLocation): the non-modal prompt-stack prompt
- * (G304), once at a time. Yes, please leaves at once (instances_left with force: no "Leave
- * anyway?"), which fails an unfinished quest as the Leave button does (onExitLocation); No thanks
- * asks again two minutes later. It waits out a conversation or card the room has open, and a room
+ * (G304), once at a time. Yes, please asks once more (#2265), then leaves, which fails an unfinished quest as the Leave button does (onExitLocation); No thanks
+ * asks again later. It waits out a conversation or card the room has open, and a room
  * may hold it back for a moment (stuckPromptReady). Leaving or a reload takes it away
  * (instances_cancel_exit_prompt; clearContextEntities removes the room's prompts).
  */
@@ -1348,9 +1350,9 @@ function maybeAskStuck(engine, now = Date.now()) {
   const asked = run;
   asked.stuckAsking = true;
   engine.setData('qiStuck', '1');
-  ctx.prompt({ text: STUCK_PROMPT_TEXT, iconButtons: true, choices: STUCK_PROMPT_CHOICES.map((c) => ({ ...c })), tag: 'stuck' }).then((choice) => {
+  askWhetherStuck((opts) => ctx?.prompt({ ...opts, tag: 'stuck' }) ?? null).then((choice) => {
     if (run !== asked) return;
-    const next = answerStuckPrompt(asked, choice, { againMs: stuckPromptMs(engine, STUCK_PROMPT_AGAIN_MS) });
+    const next = answerStuckPrompt(asked, choice, { againMs: stuckPromptMs(engine, stuckAgainMs(asked)) });
     engine.setData('qiStuck', '');
     if (next === 'leave') leaveInstance(engine, { transition: engine.param('questfx') !== '0' });
   });

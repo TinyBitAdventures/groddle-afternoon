@@ -37,16 +37,37 @@ export const LOW_TIME_MS = 30 * 1000;
  * with icon_buttons and no timeout (the bottom-right stack). "Yes, please" runs
  * instances_left(id, false, false, true): you go back to where you entered (force, even with
  * no_auto_return), and the quest's onExitLocation fails it unless it is complete. "No thanks"
- * asks again 2 * 60 seconds later. A dead player is asked 60 seconds later instead (323).
+ * asks again later. A dead player is asked 60 seconds later instead (323).
  * instances_cancel_exit_prompt 359-370 drops it (help_juju_bandits.js offerCampExit 324-337).
  */
 export const STUCK_PROMPT_TEXT = 'Are you stuck? Do you want to leave this place?';
 export const STUCK_PROMPT_CHOICES = Object.freeze([
   Object.freeze({ label: 'Yes, please', value: 'yes' }),
   Object.freeze({ label: 'No thanks', value: 'no' }),
+  Object.freeze({ label: 'Don\'t ask again', value: 'never' }),
 ]);
-/** instances_exit_via_prompt "no": instances_schedule_exit_prompt(id, 2*60). */
-export const STUCK_PROMPT_AGAIN_MS = 2 * 60 * 1000;
+/**
+ * Ours (#2265, Austin 2026-12-31: a phone's thumb pressed the small check and lost the quest): buttons in words, not Glitch's
+ * 24 px icons; "Don't ask again" for this visit; and Yes, please asks once more before you go.
+ */
+export const STUCK_LEAVE_TEXT = 'Leave now? You may have to start over.';
+export const STUCK_LEAVE_CHOICES = Object.freeze([
+  Object.freeze({ label: 'Leave', value: 'leave' }),
+  Object.freeze({ label: 'Stay', value: 'stay' }),
+]);
+/** After each No thanks the wait is longer (Glitch: 2 * 60 every time, instances_exit_via_prompt). */
+export const STUCK_PROMPT_AGAIN_MS = Object.freeze([3, 6, 12].map((m) => m * 60 * 1000));
+/** PURE: the wait after the next No thanks; `run` counts them (stuckNoes). */
+export const stuckAgainMs = (run) => STUCK_PROMPT_AGAIN_MS[Math.min(Number(run?.stuckNoes) || 0, STUCK_PROMPT_AGAIN_MS.length - 1)];
+
+/** Both questions in turn with `ask(opts)` -> the value pressed (null: taken down): 'yes' (leave), 'no', 'never' or null. */
+export async function askWhetherStuck(ask) {
+  const first = await ask({ text: STUCK_PROMPT_TEXT, choices: STUCK_PROMPT_CHOICES.map((c) => ({ ...c })) });
+  if (first !== 'yes') return first ?? null;
+  const sure = await ask({ text: STUCK_LEAVE_TEXT, choices: STUCK_LEAVE_CHOICES.map((c) => ({ ...c })) });
+  if (sure === 'leave') return 'yes';
+  return sure === 'stay' ? 'no' : null;
+}
 /** instances_show_exit_prompt: is_dead -> instances_schedule_exit_prompt(id, 60). */
 export const STUCK_PROMPT_DEAD_MS = 60 * 1000;
 
@@ -177,17 +198,30 @@ export function stuckPromptDue(run, now = Date.now()) {
 
 /**
  * The answer (instances_exit_via_prompt 346-357): 'leave' for Yes, please; No thanks (or a
- * prompt taken down unanswered by a scene change) asks again later.
+ * prompt taken down unanswered by a scene change) asks again later, each time later (stuckAgainMs);
+ * Don't ask again: not in this run.
  */
-export function answerStuckPrompt(run, choice, { now = Date.now(), againMs = STUCK_PROMPT_AGAIN_MS } = {}) {
+export function answerStuckPrompt(run, choice, { now = Date.now(), againMs = stuckAgainMs(run) } = {}) {
   if (!run) return 'none';
   run.stuckAsking = false;
   if (choice === 'yes') {
     run.stuckAt = 0;
     return 'leave';
   }
-  if (choice === 'no') scheduleStuckPrompt(run, againMs, now);
+  if (choice === 'never') run.stuckAt = 0;
+  if (choice === 'no') {
+    run.stuckNoes = (Number(run.stuckNoes) || 0) + 1;
+    scheduleStuckPrompt(run, againMs, now);
+  }
   return 'stay';
+}
+
+/** Somebody getting on with the quest is not stuck: the wait starts over, from the room's own (ours, #2265). */
+export function stuckRunMoved(run, now = Date.now()) {
+  if (!run?.stuckAt || run.stuckAsking) return false;
+  run.stuckNoes = 0;
+  scheduleStuckPrompt(run, Math.max(run.exitPromptMs, run.stuckAt - now), now);
+  return true;
 }
 
 export function instanceRemainingMs(run, now = Date.now()) {

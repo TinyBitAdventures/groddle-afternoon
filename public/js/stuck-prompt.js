@@ -9,7 +9,8 @@
  *    prompt goes in the prompt stack with icon buttons and no timeout. It waits out a dialog or a
  *    card on screen (host.busy).
  *  - instances_exit_via_prompt 346-357: Yes, please leaves (onYes: instances_left, back to where
- *    you came in); No thanks asks again 2 * 60 seconds later.
+ *    you came in) once you say so again; No thanks asks again later, each time later; Don't ask again
+ *    means it (#2265, js/quest-instance.js).
  *  - instances_cancel_exit_prompt 359-370: leaving the place by any way (location.js onPlayerExit
  *    770), or finishing its quest there (inc_quests.js 747), takes it away (cancel; a tick that
  *    finds you out of the place cancels too).
@@ -20,12 +21,11 @@
  */
 
 import {
-  STUCK_PROMPT_AGAIN_MS,
-  STUCK_PROMPT_CHOICES,
   STUCK_PROMPT_DEAD_MS,
-  STUCK_PROMPT_TEXT,
   answerStuckPrompt,
+  askWhetherStuck,
   scheduleStuckPrompt,
+  stuckAgainMs,
   stuckPromptDue,
 } from './quest-instance.js?v=f80656d6';
 
@@ -37,7 +37,7 @@ export function stuckWaitMs(host, ms) {
 }
 
 export function createStuckAsker() {
-  const clock = { key: '', status: 'active', stuckAt: 0, stuckAsking: false, uid: '' };
+  const clock = { key: '', status: 'active', stuckAt: 0, stuckAsking: false, stuckNoes: 0, ask: null, uid: '' };
 
   function show(host, value) {
     host?.setData?.('stuckPrompt', value);
@@ -50,6 +50,8 @@ export function createStuckAsker() {
     clock.key = '';
     clock.stuckAt = 0;
     clock.stuckAsking = false;
+    clock.stuckNoes = 0;
+    clock.ask = null;
     clock.uid = '';
     if (uid) host?.removePrompt?.(uid);
     show(host, '');
@@ -81,27 +83,37 @@ export function createStuckAsker() {
     }
     if (host.busy?.()) return false;
     clock.stuckAsking = true;
-    let uid = '';
-    uid = host.prompt?.({
-      text: STUCK_PROMPT_TEXT,
-      iconButtons: true,
-      choices: STUCK_PROMPT_CHOICES.map((c) => ({ ...c })),
-      onChoice: (value) => {
-        if (!uid || clock.uid !== uid || clock.key !== key) return;
-        clock.uid = '';
-        show(host, '');
-        const next = answerStuckPrompt(clock, value ?? null, { now: Date.now(), againMs: stuckWaitMs(host, STUCK_PROMPT_AGAIN_MS) });
-        if (next === 'leave') {
-          clock.key = '';
-          onYes?.();
-        }
-      },
-    }) || '';
-    if (!uid) {
+    const mine = {};
+    clock.ask = mine;
+    let shown = false;
+    // One question of it: the value pressed. One taken away (cancel) is never answered.
+    const ask = (opts) => new Promise((done) => {
+      const uid = host.prompt?.({
+        ...opts,
+        onChoice: (value) => {
+          if (!uid || clock.uid !== uid || clock.ask !== mine) return;
+          clock.uid = '';
+          done(value ?? null);
+        },
+      }) || '';
+      shown = Boolean(uid);
+      clock.uid = uid;
+      if (!uid) done(null);
+    });
+    askWhetherStuck(ask).then((choice) => {
+      if (clock.ask !== mine) return;
+      clock.ask = null;
+      show(host, '');
+      if (answerStuckPrompt(clock, choice, { now: Date.now(), againMs: stuckWaitMs(host, stuckAgainMs(clock)) }) === 'leave') {
+        clock.key = '';
+        onYes?.();
+      }
+    });
+    if (!shown) {
+      clock.ask = null;
       clock.stuckAsking = false;
       return false;
     }
-    clock.uid = uid;
     show(host, key);
     return true;
   }

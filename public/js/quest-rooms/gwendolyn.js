@@ -75,12 +75,13 @@
  */
 
 import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=1acc430c';
-import { ensureQuestOfferState } from '../quest-offers.js?v=5b885ded';
+import { ensureQuestOfferState } from '../quest-offers.js?v=dd67011d';
 import { MEDITATION_MUSIC, ORB_TOOL_SHEET } from '../meditation.js?v=161f415a';
 import { gainMetabolic, loseMood } from '../metabolics.js?v=48f784bf';
+import { askWhetherStuck, stuckAgainMs } from '../quest-instance.js?v=0';
 import { runOutcome } from '../autoplay-log.js?v=55bb4823';
 import { frameTexture, onLoaded, sourceFromUrl, textureFromUrl } from '../textures.js?v=fd83a729';
-import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=2d1236e3';
+import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=4f5a2658';
 import { GWENDOLYN_INNER_FILES } from './gwendolyn-inner-art.js?v=c2506968';
 import { GWENDOLYN_OUTER_FILES } from './gwendolyn-outer-art.js?v=9acd1e7f';
 import { standOnFeet } from '../sprite-feet.js?v=71ae6b18';
@@ -749,9 +750,9 @@ function free(ctx) {
   return !ctx.dialogOpen() && !ctx.engine.acting() && !awardOpen() && !ctx.data.vogOpen && !ctx.data.moment;
 }
 
-function resetStuck(ctx) {
-  const sec = INSTANCES[ctx.stage]?.exitDelaySec || 0;
-  ctx.data.stuckAt = sec ? Date.now() + (ctx.stuckPromptMs?.(sec * 1000) ?? sec * 1000) : 0;
+function resetStuck(ctx, wait = 0) {
+  const ms = ctx.data.stuckNever ? 0 : INSTANCES[ctx.stage]?.exitDelaySec ? wait || INSTANCES[ctx.stage].exitDelaySec * 1000 : 0;
+  ctx.data.stuckAt = ms ? Date.now() + (ctx.stuckPromptMs?.(ms) ?? ms) : 0;
 }
 
 /** One npc line in the quest dialogue card. */
@@ -1741,13 +1742,12 @@ export const room = {
     if (d.stuckAt && now >= d.stuckAt && free(ctx) && !d.offering && !d.scriptRunning) {
       d.stuckAt = 0;
       // G304: a prompts_add with icon_buttons (inc_instances.js 322-344): the prompt stack.
-      ctx.prompt({
-        text: STUCK_TEXT,
-        iconButtons: true,
-        choices: [{ label: 'Yes, please', value: 'yes' }, { label: 'No thanks', value: 'no' }],
-      }).then((choice) => {
+      askWhetherStuck((opts) => ctx.prompt(opts)).then((choice) => {
         if (choice === 'yes') ctx.leave();
-        else if (choice === 'no') resetStuck(ctx); // instances_exit_via_prompt 'no': ask again in 2 * 60
+        else if (choice === 'no') {
+          resetStuck(ctx, stuckAgainMs(d)); // ask again, each time later (#2265)
+          d.stuckNoes = (d.stuckNoes || 0) + 1;
+        } else if (choice === 'never') d.stuckNever = true;
       });
     }
   },

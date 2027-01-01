@@ -34,6 +34,9 @@ import * as winter from '../public/js/winter-walk.js?v=42d94f39';
 import * as eesti from '../public/js/de-embiggenify.js?v=e4e87b16';
 import * as rook from '../public/js/rook-woods.js?v=3ec8f1fc';
 
+/** The answers go through promises (js/quest-instance.js askWhetherStuck). */
+const settle = async () => { for (let i = 0; i < 12; i += 1) await null; };
+
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GAME = readFileSync(join(ROOT, 'public/game.js'), 'utf8');
 const MIN = 60 * 1000;
@@ -199,7 +202,7 @@ describe('the timed places ask "Are you stuck?" and never send you away on a clo
   after(() => mock.timers.reset());
 
   for (const place of PLACES) {
-    it(`${place.name}: asked at ${place.ms / MIN} minutes, nobody sent away; No asks again 2 minutes later; Yes leaves as Leave does`, () => {
+    it(`${place.name}: asked at ${place.ms / MIN} minutes, nobody sent away; No asks again 2 minutes later; Yes leaves as Leave does`, async () => {
       mock.timers.setTime(T0);
       const r = rig(place);
       r.arm();
@@ -210,22 +213,26 @@ describe('the timed places ask "Are you stuck?" and never send you away on a clo
       assert.equal(r.host.prompts.length, 1, 'the prompt shows');
       const p = r.host.prompts[0];
       assert.equal(p.text, 'Are you stuck? Do you want to leave this place?');
-      assert.equal(p.iconButtons, true);
-      assert.deepEqual(p.choices.map((c) => [c.value, c.label]), [['yes', 'Yes, please'], ['no', 'No thanks']]);
+      assert.ok(!p.iconButtons);
+      assert.deepEqual(p.choices.map((c) => [c.value, c.label]), [['yes', 'Yes, please'], ['no', 'No thanks'], ['never', 'Don\'t ask again']]);
       // Left open for half an hour: still asked once, still here.
       r.tick(30 * MIN);
       assert.equal(r.host.prompts.length, 1);
       assert.deepEqual(r.left, []);
       p.onChoice('no');
-      r.tick(2 * MIN - 1);
+      await settle();
+      r.tick(3 * MIN - 1);
       assert.equal(r.host.prompts.length, 1, 'No thanks: not again yet');
       r.tick(1);
-      assert.equal(r.host.prompts.length, 2, 'No thanks: asked again two minutes later');
+      assert.equal(r.host.prompts.length, 2, 'No thanks: asked again three minutes later');
       assert.deepEqual(r.left, []);
       r.host.prompts[1].onChoice('yes');
+      await settle();
+      r.host.prompts[2].onChoice('leave');
+      await settle();
       assert.deepEqual(r.left, [place.yes], 'Yes, please: out the way Leave goes');
       r.tick(60 * MIN);
-      assert.equal(r.host.prompts.length, 2, 'never asked again');
+      assert.equal(r.host.prompts.length, 3, 'never asked again');
       assert.equal(r.left.length, 1);
     });
   }

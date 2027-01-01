@@ -14,7 +14,10 @@ import { fileURLToPath } from 'node:url';
 
 import { createStuckAsker } from '../public/js/stuck-prompt.js?v=5b3b8fec';
 import { FOUR_LETTER_EXIT_PROMPT_MS } from '../public/js/four-letter-quest.js?v=1f99ccdd';
-import { LEGALIZE_ALLEY_EXIT_PROMPT_MS } from '../public/js/legalize-it.js?v=f2b57673';
+import { LEGALIZE_ALLEY_EXIT_PROMPT_MS } from '../public/js/legalize-it.js?v=176c3b8f';
+
+/** The answers go through promises (js/quest-instance.js askWhetherStuck). */
+const settle = async () => { for (let i = 0; i < 12; i += 1) await null; };
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const MIN = 60 * 1000;
@@ -47,7 +50,7 @@ describe('js/stuck-prompt.js asks as instances_show_exit_prompt did', () => {
   before(() => mock.timers.enable({ apis: ['Date'], now: 5_000_000 }));
   after(() => mock.timers.reset());
 
-  it('after the delay, once; No thanks asks again two minutes later; Yes, please leaves', () => {
+  it('after the delay, once; No thanks asks again later and later; Yes, please leaves once sure (#2265)', async () => {
     const h = host();
     const asker = createStuckAsker();
     let left = 0;
@@ -60,17 +63,46 @@ describe('js/stuck-prompt.js asks as instances_show_exit_prompt did', () => {
     assert.equal(tick(1), true);
     const p = h.prompts[0];
     assert.equal(p.text, 'Are you stuck? Do you want to leave this place?');
-    assert.equal(p.iconButtons, true);
-    assert.deepEqual(p.choices.map((c) => c.label), ['Yes, please', 'No thanks']);
+    assert.ok(!p.iconButtons, 'words, a thumb wide');
+    assert.deepEqual(p.choices.map((c) => c.label), ['Yes, please', 'No thanks', 'Don\'t ask again']);
     assert.equal(h.data.stuckPrompt, 'room');
     assert.equal(tick(10 * MIN), false, 'one at a time');
     p.onChoice('no');
-    assert.equal(tick(2 * MIN - 1), false);
-    assert.equal(tick(1), true);
-    h.prompts[1].onChoice('yes');
+    await settle();
+    for (const [i, wait] of [3, 6, 12, 12].entries()) {
+      assert.equal(tick(wait * MIN - 1), false);
+      assert.equal(tick(1), true, `asked again after ${wait} minutes`);
+      if (i < 3) h.prompts.at(-1).onChoice('no');
+      await settle();
+    }
+    h.prompts.at(-1).onChoice('yes');
+    await settle();
+    assert.equal(left, 0, 'not yet');
+    assert.match(h.prompts.at(-1).text, /Leave now/);
+    h.prompts.at(-1).onChoice('leave');
+    await settle();
     assert.equal(left, 1);
     assert.equal(asker.armed('room'), false);
     assert.equal(tick(10 * MIN), false);
+  });
+
+  it('Stay is a No thanks; Don\'t ask again means it, until the place is entered again (#2265)', async () => {
+    const h = host();
+    const asker = createStuckAsker();
+    const tick = (ms) => { mock.timers.tick(ms); return asker.tick('room', h, { onYes: () => assert.fail('left') }); };
+    asker.arm('room', MIN, h);
+    assert.equal(tick(MIN), true);
+    h.prompts.at(-1).onChoice('yes');
+    await settle();
+    h.prompts.at(-1).onChoice('stay');
+    await settle();
+    assert.equal(tick(3 * MIN), true);
+    h.prompts.at(-1).onChoice('never');
+    await settle();
+    assert.equal(tick(600 * MIN), false);
+    asker.cancel('room', h);
+    asker.arm('room', MIN, h);
+    assert.equal(tick(MIN), true);
   });
 
   it('dead: asked a minute later; busy (a dialog): waits; out of the place or a transition', () => {
