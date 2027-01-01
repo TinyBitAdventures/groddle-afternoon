@@ -64,8 +64,20 @@ const STYLE = `
 .new-ur-hud button { pointer-events: auto; border: 1px solid var(--c-gold-93b); border-radius: var(--radius-pill); background: var(--c-gold-93b); color: var(--c-navy-28); font: inherit; font-size: var(--fs-sm); padding: 0 var(--sp-5); white-space: nowrap; cursor: pointer; }
 .new-ur-big { position: absolute; z-index: var(--z-overlay); left: 50%; top: 38%; transform: translate(-50%, -50%); color: var(--c-gold-96); font: 900 var(--fs-countdown)/var(--lh-none) var(--font-system); text-shadow: 0 0 0.3em color-mix(in srgb, var(--c-gold-86d) 90%, transparent), 0 0.06em 0 var(--c-navy-28); pointer-events: none; }
 .new-ur-count { position: absolute; left: 0; top: 0; width: 0; height: 0; overflow: hidden; }
-.new-day-screen.is-new-ur .new-day-title { color: var(--c-orange-55); text-shadow: 0 0 0.4em color-mix(in srgb, var(--c-gold-89) 90%, transparent); }
-.new-day-screen.is-new-ur .new-day-card { box-shadow: 0 0 0 3px var(--c-gold-90), var(--shadow-3); }
+/* The day screen on a New Ur: no frame (the card has no ground of its own, so one stood empty over the sun), a big
+   title with a light round it, and confetti falling behind the words. */
+.new-day-screen.is-new-ur .new-day-title { margin-top: var(--sp-3); font-size: clamp(var(--fs-4xl), 7vw, var(--fs-hero)); line-height: var(--lh-none); color: var(--c-orange-55);
+  text-shadow: 0 2px 0 color-mix(in srgb, var(--c-white) 75%, transparent), 0 0 0.3em color-mix(in srgb, var(--c-gold-93b) 95%, transparent), 0 0 0.8em color-mix(in srgb, var(--c-gold-93b) 80%, transparent); }
+.new-day-screen.is-new-ur::before, .new-day-screen.is-new-ur::after { content: ''; position: absolute; left: 0; right: 0; top: -440px; bottom: 0; pointer-events: none; animation: newUrFall 16s linear infinite;
+  background-size: 440px 440px; background-image:
+  radial-gradient(3px 7px at 12% 9%, var(--c-red-49) 96%, transparent), radial-gradient(7px 3px at 71% 16%, var(--c-sky-55b) 96%, transparent),
+  radial-gradient(4px 6px at 39% 33%, var(--c-white) 96%, transparent), radial-gradient(6px 4px at 90% 47%, var(--c-lime-67) 96%, transparent),
+  radial-gradient(3px 7px at 57% 64%, var(--c-orange-55) 96%, transparent), radial-gradient(7px 4px at 22% 72%, var(--c-gold-93b) 96%, transparent),
+  radial-gradient(4px 7px at 80% 88%, var(--c-red-49) 96%, transparent); }
+.new-day-screen.is-new-ur::after { top: -620px; background-size: 620px 620px; animation: newUrFallFar 30s linear infinite; opacity: 0.6; }
+@keyframes newUrFall { to { transform: translateY(440px); } }
+@keyframes newUrFallFar { to { transform: translateY(620px); } }
+@media (prefers-reduced-motion: reduce) { .new-day-screen.is-new-ur::before, .new-day-screen.is-new-ur::after { animation: none; } }
 @media (max-width: 640px) { .new-ur-hud { font-size: var(--fs-sm); } .new-ur-big { font-size: var(--fs-hero); } }
 `;
 
