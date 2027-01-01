@@ -17,7 +17,7 @@ import {
   createAchievementState,
   getAchievementProgress,
   seedAchievementNearCompletion,
-} from '../public/js/achievements.js?v=35936d64';
+} from '../public/js/achievements.js?v=11d2eba5';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=ba5d10d9';
 import { BADGE_PART_BADGES, BADGE_PART_GROUPS } from '../public/js/badge-parts-data.js?v=7564461c';
 

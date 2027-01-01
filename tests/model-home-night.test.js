@@ -10,7 +10,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { airyCeiling, homeNightScope, nightLightCeiling, softLight } from '../public/js/home-night.js?v=3b95c056';
 import { LAB_HOMES, MODEL_HOMES, modelHomeNight } from '../public/js/model-home.js?v=0d774d68';
-import { modelHomeLamps } from '../public/js/features/model-home-feature.js?v=bff6cea4';
+import { modelHomeLamps } from '../public/js/features/model-home-feature.js?v=a71d91e9';
 import { decoSeatIcon, seatClassIcon, streetDecoSeats } from '../public/js/deco-seats.js?v=afb69f42';
 import { pieceArt } from '../public/js/home-decor.js?v=e3a293f4';
 import { HARD_RIM, hardRimMatrix, rimSolidParts } from '../public/js/rim-hard.js?v=71380c5f';

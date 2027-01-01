@@ -19,8 +19,8 @@ import { TREEHOUSE, treehouseFloorLines } from '../public/js/treehouse.js?v=5123
 import { TREEHOUSE_STORE } from '../public/js/treehouse-store.js?v=f6203f08';
 import { createBackYardState } from '../public/js/home-cultivation.js?v=91c473f1';
 import { homeSaleLines } from '../public/js/home-sale.js?v=6590b348';
-import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=9e8e715a';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=4321a9af';
+import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=6a98c25d';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=b1c9e0a4';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';

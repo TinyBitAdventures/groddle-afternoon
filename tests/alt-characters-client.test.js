@@ -18,7 +18,7 @@ import { CHARACTER_CHANGED, CHARACTER_CHANGED_EVENT, CHARACTER_HEADER, character
 import { createMinnAccountCore } from '../public/js/minn-account-core.js?v=c79f653a';
 import { createSaveSync } from '../public/js/save-store.js?v=26cb01ad';
 import { CLOSE_OTHER_CHARACTER, createRealtimeClient } from '../public/js/realtime-client.js?v=53adae5d';
-import { OTHER_CHARACTER_TEXT, statusText } from '../public/js/features/realtime-feature.js?v=6e0ba9ec';
+import { OTHER_CHARACTER_TEXT, statusText } from '../public/js/features/realtime-feature.js?v=1c6cc7cd';
 import { CHARACTER_COPY, FRESH_HASH, SAVE_ALERT_COPY, characterChoices, continuesAs, createRefusalText, saveAlertFor } from '../public/js/online-boot.js?v=4b3eb208';
 import { SWITCHER_COPY, STYLE as SWITCHER_STYLE, cardUrl, popoverPlace, switcherChoices } from '../public/js/character-switcher.js?v=ae2b25eb';
 import { LOCAL_STATES } from '../public/js/shared-quoins.js?v=8c82ddbf';

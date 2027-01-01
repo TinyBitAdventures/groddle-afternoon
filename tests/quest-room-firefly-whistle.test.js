@@ -34,13 +34,13 @@ import {
   codeMatches,
   hintFor,
   room,
-} from '../public/js/quest-rooms/firefly-whistle.js?v=e249c1fb';
+} from '../public/js/quest-rooms/firefly-whistle.js?v=a3e43f10';
 import { ENTRY, FLOOR, FLOOR_Y, H, LAB, W, entryPath, labPlatforms, sx, sy } from '../public/js/quest-rooms/firefly-whistle-scene.js?v=7b9722f7';
 import { LAYOUT as LAB_ART } from '../public/js/quest-rooms/firefly-lab-art.js?v=2b2e6b45';
 import * as kit from '../public/js/quest-rooms/kit.js?v=f59f3d22';
 import { BUILT_ROOMS, OFFER_OVERRIDES, QUEST_ROOMS, questGiver } from '../public/js/quest-rooms/catalog.js?v=c1d5dc9c';
 import { REMAKE_QUEST_NPCS } from '../public/js/quest-offers.js?v=3498f4fa';
-import { FIREFLY_OFFER_LINES, FIREFLY_WHISTLE_QUEST, fireflyTouches } from '../public/js/features/resource-nodes-feature.js?v=d532ddc1';
+import { FIREFLY_OFFER_LINES, FIREFLY_WHISTLE_QUEST, fireflyTouches } from '../public/js/features/resource-nodes-feature.js?v=223cea71';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GS = join(homedir(), 'Documents/glitch-audit/glitch-GameServerJS');

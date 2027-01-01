@@ -24,10 +24,10 @@ import { join } from 'node:path';
 import { createHomeDecorState, furnitureSize, listPlaceable, snapPlacement } from '../public/js/home-decor.js?v=e3a293f4';
 import { casePut, caseTake, grantFurnishings, privateTrophies } from '../public/js/old-house-storage.js?v=6b1142ab';
 import { apartmentDecorSeed } from '../public/js/apartment.js?v=7c202b70';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=4321a9af';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=b1c9e0a4';
 import { collectionTrophiesFeature as collection } from '../public/js/features/collection-trophies-feature.js?v=035b0721';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=ba5d10d9';
-import { applyAchievementProgress, createAchievementState } from '../public/js/achievements.js?v=35936d64';
+import { applyAchievementProgress, createAchievementState } from '../public/js/achievements.js?v=11d2eba5';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 

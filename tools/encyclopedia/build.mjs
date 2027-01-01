@@ -898,6 +898,7 @@ const ACHIEVEMENT_TIPS = Object.freeze({
 
 function achievementPage(e, P, { linkFor, backOf, uniqBy, info, d }) {
   const a = e.ach;
+  const ours = e.status === 'new_remake';
   const counts = uniqBy(e.refs.filter((r) => r.rel === 'counts'), (r) => r.to).map((r) => P.tile(r.to, { sub: r.n > 1 ? `${fmt(r.n)} times` : '' }));
   const rw = a.rewards || {};
   const rewards = [];
@@ -912,10 +913,10 @@ function achievementPage(e, P, { linkFor, backOf, uniqBy, info, d }) {
   <main>
     <section class="band cat-original" aria-labelledby="orig-h">
       <div class="wrap">
-        <h2 id="orig-h">In Tiny Speck’s game</h2>
+        <h2 id="orig-h">${ours ? 'About this badge' : 'In Tiny Speck’s game'}</h2>
         <div class="cat-desc">${paras(tsHtml(tinySpeckText(a.classTsid, 'desc', a.desc), linkFor))}</div>
         ${a.statusText ? `<div class="ency-talk">${paras(tsHtml(tinySpeckText(a.classTsid, 'statusText', a.statusText), linkFor))}</div>` : ''}
-        <p class="cat-source">From Tiny Speck’s game code.</p>
+        <p class="cat-source">${ours ? 'Groddle’s own badge: Tiny Speck’s game never had it.' : 'From Tiny Speck’s game code.'}</p>
       </div>
     </section>
 ${band('counts-h', 'What it counts', P.tiles(counts), { alt: true })}

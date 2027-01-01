@@ -26,7 +26,7 @@ import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { neighboursMpFeature } from '../public/js/features/neighbours-mp-feature.js?v=6a728f0e';
+import { neighboursMpFeature } from '../public/js/features/neighbours-mp-feature.js?v=96cee725';
 import { VISITOR_BUTLER_TEXT as BT, normalizeHomeView } from '../public/js/neighbours-mp.js?v=778f2e8f';
 import { createInventory } from '../public/js/inventory.js?v=f2b875a0';
 import { FakeEl, Display, fakePixi } from './fake-scene.js';

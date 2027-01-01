@@ -11,7 +11,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { assertStreetGeometry, platformsScreen, platformYAt, worldToScreen } from '../public/js/street-model.js?v=df7f514c';
-import { reachStreet } from '../public/js/builder/reach-graph.js?v=fcabb8d6';
+import { reachStreet } from '../public/js/builder/reach-graph.js?v=9a6c3272';
 import {
   ENCHANTED_FORESTS,
   ENCHANTED_MUSIC,
@@ -41,9 +41,9 @@ import {
   quoteWoodTreeHarvest,
   woodTreeStatusLabel,
 } from '../public/js/woodcutting.js?v=d085f0a1';
-import { isTreeTarget } from '../public/js/features/tree-death-feature.js?v=b463b0b3';
-import { enchantedForestFeature, hollowTrees, treeScreenSpots } from '../public/js/features/enchanted-forest-feature.js?v=ab74a720';
-import { FEATURES } from '../public/js/features/index.js?v=e71a502b';
+import { isTreeTarget } from '../public/js/features/tree-death-feature.js?v=de716947';
+import { enchantedForestFeature, hollowTrees, treeScreenSpots } from '../public/js/features/enchanted-forest-feature.js?v=f5aa7f22';
+import { FEATURES } from '../public/js/features/index.js?v=d77fac4f';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
 const streets = join(spike, 'public/assets/streets');

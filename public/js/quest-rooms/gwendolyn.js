@@ -83,7 +83,7 @@ import { frameTexture, onLoaded, sourceFromUrl, textureFromUrl } from '../textur
 import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=2d1236e3';
 import { GWENDOLYN_INNER_FILES } from './gwendolyn-inner-art.js?v=c2506968';
 import { GWENDOLYN_OUTER_FILES } from './gwendolyn-outer-art.js?v=9acd1e7f';
-import { standOnFeet } from '../sprite-feet.js?v=236c05d2';
+import { standOnFeet } from '../sprite-feet.js?v=71ae6b18';
 
 export const ROOM_ID = 'gwendolyn';
 const ART = `assets/sprites/quest-rooms/${ROOM_ID}/`;

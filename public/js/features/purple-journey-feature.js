@@ -74,7 +74,7 @@ import {
   scionWords,
 } from '../purple-journey.js?v=5e078ed8';
 import { VOYAGE_FLOOR, VOYAGE_H, VOYAGE_OFFSET, VOYAGE_W, buildVoyageScene } from '../purple-journey-scene.js?v=fab50b3a';
-import { homesFeature } from './homes-feature.js?v=4321a9af';
+import { homesFeature } from './homes-feature.js?v=b1c9e0a4';
 
 export const PURPLE_FEATURE_ID = 'purple-journey';
 /** The scene's own TSID (the template is LNVV4OTMAUG2PQV). */

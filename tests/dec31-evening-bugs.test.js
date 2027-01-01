@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { flashColorMatrixFilter, reachBackingRegion } from '../public/js/street-render.js?v=e61b590c';
+import { flashColorMatrixFilter, reachBackingRegion } from '../public/js/street-render.js?v=b39d2546';
 import { applyStreetFixes } from '../public/js/street-fixes.js?v=398278a4';
 import { barriersScreen, isStandable, lineEndWalled, platformsScreen } from '../public/js/street-model.js?v=df7f514c';
 

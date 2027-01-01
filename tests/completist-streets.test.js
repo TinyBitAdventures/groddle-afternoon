@@ -19,7 +19,7 @@ import {
   createAchievementState,
   getAchievementProgress,
   seedAchievementNearCompletion,
-} from '../public/js/achievements.js?v=35936d64';
+} from '../public/js/achievements.js?v=11d2eba5';
 import { getAchievementCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=ba5d10d9';
 import { applyStreetVisit, availableHubStreets } from '../public/js/exploration.js?v=5a610e8b';
 import { HUB_MAP_STREETS } from '../public/js/hub-maps-data.js?v=ffe222f1';

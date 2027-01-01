@@ -8,7 +8,7 @@ import { describe, it } from 'node:test';
 import { SLIDE_ROOFS, lotHouseRoofLines } from '../public/js/lot-houses.js?v=7cf712c4';
 import { ROOF_SLIDE, slideHeading, slideUnder, startSlide, stepSlide } from '../public/js/roof-slide.js?v=f454d860';
 import { buildEnterChoices } from '../public/js/enter-chooser.js?v=c2da94a1';
-import { castleRoofSpot } from '../public/js/features/model-home-feature.js?v=bff6cea4';
+import { castleRoofSpot } from '../public/js/features/model-home-feature.js?v=a71d91e9';
 import { roofSlideFeature } from '../public/js/features/roof-slide-feature.js?v=e13bfc11';
 import { SNOW_HATCH, SNOW_ROOF_PREFIX } from '../public/js/snow-homes.js?v=0ee076bf';
 import { platformYAt, platformsScreen } from '../public/js/street-model.js?v=df7f514c';

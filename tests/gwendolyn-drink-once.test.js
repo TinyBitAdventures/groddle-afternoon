@@ -36,7 +36,7 @@ globalThis.Image ??= class { set src(_) {} };
 globalThis.document ??= { baseURI: 'https://groddle.localhost/', createElement: () => ({ getContext: () => ({}) }), querySelector: () => null };
 
 const kit = await import('../public/js/quest-rooms/kit.js?v=f59f3d22');
-const { DRINK_KEY, PART3, PART3_REPEAT, room } = await import('../public/js/quest-rooms/gwendolyn.js?v=e95ba96a');
+const { DRINK_KEY, PART3, PART3_REPEAT, room } = await import('../public/js/quest-rooms/gwendolyn.js?v=241c81c1');
 
 /** The room's ctx on the Inner Mind; `memory` is the room's save rows, kept between runs. */
 function makeCtx(memory, { room: space = Infinity, active = [PART3] } = {}) {

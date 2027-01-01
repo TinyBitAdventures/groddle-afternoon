@@ -13,7 +13,7 @@ import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
 import { BOX_SLIP_MAX, BOX_SLIP_TEXT, boxSlip, reportBoxSlip } from '../public/js/box-slip.js?v=08cee6d4';
 import { sdbCheckEmpty, setSdbPrice } from '../public/js/home-storage.js?v=2365e9e0';
-import { normalizeBox } from '../public/js/group-hall-social.js?v=a7260857';
+import { normalizeBox } from '../public/js/group-hall-social.js?v=d5df23ca';
 
 const root = join(import.meta.dirname, '..');
 const engine = process.env.MINN_ENGINE_DIR || join(homedir(), 'Cove/Sites/minn-engine.localhost/public/minn');

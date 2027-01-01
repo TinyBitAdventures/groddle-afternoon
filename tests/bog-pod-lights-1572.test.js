@@ -59,7 +59,7 @@ const {
 } = await import('../public/js/home-decor.js?v=e3a293f4');
 const { lightPickerRows, onlyThisWouldChange, roomLightState } = await import('../public/js/home-lights.js?v=894acd18');
 const { LIGHT_SWITCH_CLASS, LIGHT_SWITCH_TEXT, flipSwitch, switchIsOn, switchWorks } = await import('../public/js/home-light-switch.js?v=de80f563');
-const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=4321a9af');
+const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=b1c9e0a4');
 
 after(() => {
   setBogApartment(false);

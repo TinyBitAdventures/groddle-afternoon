@@ -26,8 +26,8 @@ import { DROP_HIDDEN } from '../keepsakes.js?v=71c1b6d2';
 import { ROCK_PLACE, stackMaxOf } from '../pack-slots.js?v=faee49b7';
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
 import { createContextMenu } from '../ui/context-menu.js?v=b9bc25fb';
-import { hellFeature } from './hell-feature.js?v=e366e492';
-import { inGameLocation } from './item-verbs-feature.js?v=51c01c87';
+import { hellFeature } from './hell-feature.js?v=f321acb8';
+import { inGameLocation } from './item-verbs-feature.js?v=198ce65e';
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';
 
 const LOOK_MS = 250;

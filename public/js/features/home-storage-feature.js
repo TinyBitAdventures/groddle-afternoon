@@ -64,7 +64,7 @@ import { draggedStack, takeDragged } from '../drag-stack.js?v=82d91cf6';
 import { scriptFromTag, scriptLabel } from '../teleportation.js?v=f2b7d6a2';
 import { placeName } from '../home-rooms.js?v=6bb87bd6';
 import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=778f2e8f';
-import { homesFeature } from './homes-feature.js?v=4321a9af';
+import { homesFeature } from './homes-feature.js?v=b1c9e0a4';
 import { pieceSentOn } from '../home-piece-floor.js?v=e0723c70';
 import { saveStore, savedThrough } from '../save-store.js?v=26cb01ad';
 import {
@@ -133,7 +133,7 @@ import {
 } from '../ui/storage-windows.js?v=302d091e';
 import { sdbHoverLabel } from '../enter-chooser.js?v=c2da94a1';
 import { BAG_LOOK_TEXT, bagLookView, canLookInCabinetSlot } from '../bag-look.js?v=933fec04';
-import { anchorBottomCentre } from '../sprite-feet.js?v=236c05d2';
+import { anchorBottomCentre } from '../sprite-feet.js?v=71ae6b18';
 import { TROPHY_CASE_OPEN } from '../trophy-case-open.js?v=5fdec0e3';
 import { caseLookOf } from '../trophy-case-styles.js?v=e411193a';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
@@ -141,7 +141,7 @@ import { askHome } from '../home-route.js?v=c847a705';
 import { BAG_NOT_FOUND, noteBagAction } from '../bag-trail.js?v=fe9c0e14';
 import { GIFT_WRAPPED } from '../gifts.js?v=b0463387';
 import { copyIcon } from '../books.js?v=19bce10a';
-import { RARE_ICONS, ensureRareItems } from '../quest-rooms/penalty.js?v=e7026f23';
+import { RARE_ICONS, ensureRareItems } from '../quest-rooms/penalty.js?v=114085d3';
 import { BOX_SLIP_MAX, boxSlip, reportBoxSlip } from '../box-slip.js?v=08cee6d4';
 import { openReportView } from '../note-view.js?v=8406cba4';
 import { redrawnTarget } from '../redrawn-target.js?v=73ac5b9f';

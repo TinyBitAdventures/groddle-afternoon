@@ -40,7 +40,7 @@ import {
   normalizeDragonMemory,
   petFireDragon,
 } from '../fire-dragon.js?v=b7f3d751';
-import { standOnFeet } from '../sprite-feet.js?v=236c05d2';
+import { standOnFeet } from '../sprite-feet.js?v=71ae6b18';
 
 let loader = null;
 let generation = 0;

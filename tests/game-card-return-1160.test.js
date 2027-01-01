@@ -21,14 +21,14 @@ import { join } from 'node:path';
 import * as sharedStreetModule from '../public/js/shared-street.js?v=db8ffbbe';
 import * as instanceHolds from '../public/js/instance-holds.js?v=42271e32';
 import { createRealtimeClient } from '../public/js/realtime-client.js?v=53adae5d';
-import { streetRefused } from '../public/js/features/realtime-feature.js?v=6e0ba9ec';
+import { streetRefused } from '../public/js/features/realtime-feature.js?v=1c6cc7cd';
 import { loadStreetIndexObject, resolveIndexTsid, STREET_INDEX } from '../public/js/street-loader.js?v=40f3b4b8';
 import { streetIdsData } from '../tools/build-realtime-street-ids.mjs';
 import { GREEDY_STREET_ID } from '../public/js/greedy-street-spirit.js?v=b0ce2437';
 import { SUMMERS_DAY_BONUS_ID } from '../public/js/summers-day.js?v=25cfadf3';
 import { ROOK_MUSEUM_STREET_ID } from '../public/js/rook-museum.js?v=cc091e1c';
 import { FOUR_LETTER_ROOM_ID } from '../public/js/four-letter-quest.js?v=1f99ccdd';
-import { LEGALIZE_BACK_ALLEY_TSID } from '../public/js/legalize-it.js?v=fbde6077';
+import { LEGALIZE_BACK_ALLEY_TSID } from '../public/js/legalize-it.js?v=e1f4ba30';
 import { ROOK_WOODS_STREET_ID } from '../public/js/rook-woods.js?v=3ec8f1fc';
 
 const root = join(import.meta.dirname, '..');

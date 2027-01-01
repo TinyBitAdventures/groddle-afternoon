@@ -39,6 +39,8 @@ export const SPRITE_FEET = Object.freeze({
   "assets/sprites/butler/butler_v10_idle0.webp": [124,141,52,122],
   "assets/sprites/butler/butler_v10_walk4.webp": [124,141,52,122],
   "assets/sprites/butterfly_rest_single.webp": [39,28,19.5,27],
+  "assets/sprites/cat-fetch/ball.webp": [144,144,72,140],
+  "assets/sprites/cat-fetch/cat.webp": [1024,889,512,887],
   "assets/sprites/cherry_icon.webp": [28,36,14,35],
   "assets/sprites/code-mode/bug.png": [48,48,24,40],
   "assets/sprites/code-mode/glyph_braces.png": [48,48,24,40],

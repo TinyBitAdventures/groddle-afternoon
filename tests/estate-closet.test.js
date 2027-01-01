@@ -12,10 +12,10 @@ import { CABINETS, movesLoose } from '../public/js/home-storage.js?v=2365e9e0';
 import { OLD_CABINETS } from '../public/js/old-house-storage-data.js?v=fa3e6097';
 import { keepModelHome } from '../public/js/model-home-rooms.js?v=417b734e';
 import { buybackRoom } from '../public/js/home-buyback.js?v=308e3ded';
-import { boxSelect, pickable } from '../public/js/home-steward.js?v=207f47c3';
+import { boxSelect, pickable } from '../public/js/home-steward.js?v=cb5f15bf';
 import { isOneClick } from '../public/js/world-context-menu.js?v=d1719b0d';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=4321a9af';
-import { modelHomeCloset } from '../public/js/features/model-home-feature.js?v=bff6cea4';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=b1c9e0a4';
+import { modelHomeCloset } from '../public/js/features/model-home-feature.js?v=a71d91e9';
 
 const root = join(import.meta.dirname, '..');
 const json = (rel) => JSON.parse(readFileSync(join(root, 'public', rel), 'utf8'));

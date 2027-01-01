@@ -9,7 +9,7 @@
  * Mailbox, once a wobble, and stops when it is read, the Mailbox is open, or you leave the street.
  */
 import { createSheetLoader, pixiSpeed } from './sprite-sheets.js?v=fcc21d48';
-import { standOnFeet } from './sprite-feet.js?v=236c05d2';
+import { standOnFeet } from './sprite-feet.js?v=71ae6b18';
 import { MAILBOX_SHEETS, mailboxClip } from './street-furniture.js?v=c2c8a09f';
 
 /** The wobble plays at 30 fps (the street's), so a has_mail loop is 73 / 30 s long. */

@@ -15,7 +15,7 @@ import { QUOIN_TYPES } from '../public/js/quoins.js?v=73c94511';
 import * as QF from '../public/js/quoin-focus.js?v=bbaa46fd';
 import { MODERN_MENU_ROWS, menuRowFor } from '../public/js/ui/topbar.js?v=eb2c387d';
 import { WINDOW_BUTTONS } from '../public/js/window-gate.js?v=15666123';
-import { QUOIN_FOCUS_MENU_ID, quoinFocusFeature as feature } from '../public/js/features/quoin-focus-feature.js?v=32b8f0fe';
+import { QUOIN_FOCUS_MENU_ID, quoinFocusFeature as feature } from '../public/js/features/quoin-focus-feature.js?v=86165937';
 
 const root = join(import.meta.dirname, '..');
 const none = QF.normalizeQuoinFocus();

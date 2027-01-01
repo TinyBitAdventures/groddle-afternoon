@@ -42,7 +42,7 @@ import { HALL_END_DOOR_SPEC, hallEndDoorAt, hallEndWalls } from './group-hall-st
 import { INTERIOR, PLAT_DEPTH, createHomeDecorState, furnitureDef, furnitureDrawsInFront, furnitureSize, interiorWidth, moveFurniture, placeFurniture, placedItem, placementSpan, renderOrder, restY, snapPlacement, pieceArt } from './home-decor.js?v=e3a293f4';
 import { applyUpgrade, cleanHistory, cleanUpgradeId } from './furniture-upgrades.js?v=9c2c28ab';
 import { HOUSE_RADIO_ART } from './house-radio.js?v=38b3635f';
-import { footOf } from './sprite-feet.js?v=236c05d2';
+import { footOf } from './sprite-feet.js?v=71ae6b18';
 import { NO_VENDOR_ITEMS } from './store-catalog.js?v=45414817';
 import { TOOL_CONDITION_CATALOG, keepsOnlyLook, plainCopies, toolCopies } from './tools.js?v=4c56dd02';
 import { freeOf, freeVerb } from './hall-free-box.js?v=9a795c32';

@@ -329,6 +329,7 @@ export const ACHIEVEMENT_CONDITION_WORDS = Object.freeze({
   "npc_piggy:nibble": "Piggies Nibbled",
   "npc_piggy:pet": "Piggies Petted",
   "npc_piggy:starving_fed": "Starving Piggies Fed",
+  "cat_fetch:napped": "Giant Cat Naps on Your Ball",
   "apple_a_day:started": "Apple a Day",
   "nutmeg:rub": "Rub Nutmeg",
   "older_spice:gaze_at": "Gaze At Old(er) Spice",

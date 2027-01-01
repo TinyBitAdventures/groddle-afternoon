@@ -27,7 +27,7 @@ import { balconySpotAt, cultivationDef, footprint, isBalcony, isModelYard, model
 import { isYardPiece } from './home-campfire.js?v=70227af3';
 import { isSdbClass } from './home-storage.js?v=2365e9e0';
 import { NUDGERY_1, NUDGERY_2, hasFineTouch } from './nudgery.js?v=a3bb1e8a';
-import { hallClearPiece } from './group-hall-social.js?v=a7260857';
+import { hallClearPiece } from './group-hall-social.js?v=d5df23ca';
 
 /** How many moves undo remembers. */
 export const ARRANGE_HISTORY_LIMIT = 20;

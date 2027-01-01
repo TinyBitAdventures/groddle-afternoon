@@ -32,7 +32,7 @@ import {
 } from '../public/js/street-ecology.js?v=0e5e2c11';
 import { placementRequests } from '../tools/build-realtime-objects.mjs';
 import { SHRINE_SHEETS } from '../public/js/shrine-variants.js?v=30f17fb9';
-import { adoptedPlan } from '../public/js/features/patches-feature.js?v=8c4f8394';
+import { adoptedPlan } from '../public/js/features/patches-feature.js?v=7bae5410';
 import { createPlot } from '../public/js/patches.js?v=5f74b821';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
 

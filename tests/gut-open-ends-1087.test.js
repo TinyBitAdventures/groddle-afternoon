@@ -20,7 +20,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { streetWorld } from '../public/js/builder/reach-graph.js?v=fcabb8d6';
+import { streetWorld } from '../public/js/builder/reach-graph.js?v=9a6c3272';
 import { EDGE_MARGIN, steerBody, stepAvatar } from '../public/js/avatar-step.js?v=256ba8e8';
 import { ceilingYAt } from '../public/js/gut-gravity.js?v=a4f3939b';
 

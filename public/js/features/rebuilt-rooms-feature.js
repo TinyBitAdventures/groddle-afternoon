@@ -81,7 +81,7 @@ import {
   pillarNow,
   stepHaven,
 } from '../winter-haven-pillars.js?v=4f040f3c';
-import { anchorBottomCentre } from '../sprite-feet.js?v=236c05d2';
+import { anchorBottomCentre } from '../sprite-feet.js?v=71ae6b18';
 import { isLoaded, textureFromUrl } from '../textures.js?v=fd83a729';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 

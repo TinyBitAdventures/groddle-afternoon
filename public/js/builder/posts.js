@@ -15,8 +15,8 @@
  *   now stands (was cli.mjs's; the editor uses it after carrying or settling posts).
  */
 import { isStandable, platformsScreen, isBuriedSignpost } from '../street-model.js?v=df7f514c';
-import { applyOps } from './ops.js?v=26aa4599';
-import { arriveFor } from './geometry-handles.js?v=60125fbf';
+import { applyOps } from './ops.js?v=86da78f3';
+import { arriveFor } from './geometry-handles.js?v=0e2b9c32';
 
 /** How far (px) a post's foot may be from its floor before it is off it: over it, and sunk into it. */
 export const POST_FLOOR = Object.freeze({ reach: 80, built: Object.freeze({ over: 4, under: 4 }), forked: Object.freeze({ over: 48, under: 8 }) });

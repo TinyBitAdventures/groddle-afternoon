@@ -32,12 +32,12 @@
  */
 
 import { GAME_MODE, MULTIPLAYER } from './game-mode.js?v=3c344dd8';
-import { HALL_MOMENT_LIVE, hallRoomWithout } from './group-hall-social.js?v=a7260857';
+import { HALL_MOMENT_LIVE, hallRoomWithout } from './group-hall-social.js?v=d5df23ca';
 import { HALL_LAMP, LIBRARY_KIT } from './group-hall-furniture.js?v=c772d853';
 import { freeOf } from './hall-free-box.js?v=9a795c32';
 import { demoGuestCall, demoGuestCard } from './hall-guestbook-demo.js?v=6975c26c';
 import { mayTune, normalizeRadio, partyPick } from './birthday-party.js?v=2505079e';
-import { arrangeOnlyChange } from './home-steward.js?v=207f47c3';
+import { arrangeOnlyChange } from './home-steward.js?v=cb5f15bf';
 import { HALL_STREET_JOBS } from './group-hall-street.js?v=22ed396c';
 import { HALL_SHRINE_SPOTS } from './group-hall-shrine.js?v=67b64d35';
 

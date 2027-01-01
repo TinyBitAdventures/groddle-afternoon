@@ -52,8 +52,8 @@
  */
 
 import { noteCurrants } from '../currants-note.js?v=413baa0a';
-import { pushOutOfSolids, spawnQuoins, takeQuoins, BODY_H } from './puzzle-kit.js?v=7749d50b';
-import { anchorBottomCentre } from '../sprite-feet.js?v=236c05d2';
+import { pushOutOfSolids, spawnQuoins, takeQuoins, BODY_H } from './puzzle-kit.js?v=6b051629';
+import { anchorBottomCentre } from '../sprite-feet.js?v=71ae6b18';
 import { textureFromUrl } from '../textures.js?v=fd83a729';
 import { deco } from './kit.js?v=f59f3d22';
 import { isPhoneDevice } from '../touch-controls.js?v=c7f6f301';

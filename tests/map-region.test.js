@@ -8,9 +8,9 @@ import { playRegion, regionLines, regionRoads } from '../public/js/map-region.js
 import { buildHubMapView, listHubsFromIndex, PUBLIC_HUBS } from '../public/js/map-graph.js?v=f9851c9f';
 import { renderWorldMapSvg, worldRegionList } from '../public/js/map-views.js?v=4eb7e3e2';
 import { _useStreetGraph, addVisitRoads, findRoute, loadStreetGraph, worldRoads } from '../public/js/street-graph.js?v=f8e1e050';
-import { communityMapFeature } from '../public/js/features/community-map-feature.js?v=f8e85980';
+import { communityMapFeature } from '../public/js/features/community-map-feature.js?v=67f95090';
 import { setCommunityMap } from '../public/js/community-map.js?v=d452f4a4';
-import { playerRefusal } from '../public/js/builder/player-mode.js?v=83fc389c';
+import { playerRefusal } from '../public/js/builder/player-mode.js?v=bf52f58b';
 
 const A = 'GZAAAAAAAAAAAA1';
 const B = 'GZBBBBBBBBBBBB2';

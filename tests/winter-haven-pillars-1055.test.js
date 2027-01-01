@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 
 import * as m from '../public/js/winter-haven-pillars.js?v=4f040f3c';
 import { WINTER_HAVEN_BOARDWALK_Y, WINTER_HAVEN_BOUNDS, winterHavenStreet } from '../public/js/winter-walk-streets.js?v=b00dd0c7';
-import { reachStreet } from '../public/js/builder/reach-graph.js?v=fcabb8d6';
+import { reachStreet } from '../public/js/builder/reach-graph.js?v=9a6c3272';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const away = { x: 700, y: 600 };

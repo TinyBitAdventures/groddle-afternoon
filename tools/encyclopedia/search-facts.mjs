@@ -33,7 +33,7 @@ export const SKIP_TERMS = new Set(['Region', 'Base price', 'Sells for', 'Vendors
   // A wardrobe article's slot (its search row's group says it, wardrobe.mjs).
   'Slot']);
 /** Bands whose sentences need no label: Tiny Speck's own description of the thing. */
-export const QUIET_LABELS = new Set(['In Tiny Speck’s game', 'About this store', 'About this street', 'The quest']);
+export const QUIET_LABELS = new Set(['In Tiny Speck’s game', 'About this badge', 'About this store', 'About this street', 'The quest']);
 /** Longest paragraph and longest list kept, in characters (cut at a word). */
 export const PROSE_MAX = 200;
 export const LIST_MAX = 320;

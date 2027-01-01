@@ -91,7 +91,7 @@ describe('room parallax layers stand on the floor in every view (G999, #495)', (
   });
 
   it("Esquibeth's three measured grottos are drawn whole by the street renderer, whose layers keep to a street's rule (tests/parallax-past-bottom.test.js)", async () => {
-    const { room } = await import('../public/js/quest-rooms/esquibeth.js?v=52e5d49a');
+    const { room } = await import('../public/js/quest-rooms/esquibeth.js?v=d82e6124');
     for (const stage of ['waterfall_01', 'waterfall_02', 'waterfall_03']) {
       const streets = [];
       const view = new fakePixi.Container();

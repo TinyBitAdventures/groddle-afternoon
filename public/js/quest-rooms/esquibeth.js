@@ -124,7 +124,7 @@ import { frameTexture, holdSource, isLoaded, onFailed, onLoaded, releaseTexture,
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
 import { gainMetabolic, loseEnergy } from '../metabolics.js?v=48f784bf';
 import { ESQUIBETH_ART, ESQUIBETH_GLYPHS, ESQUIBETH_STAFFS } from './esquibeth-art.js?v=69de54da';
-import { standOnFeet } from '../sprite-feet.js?v=236c05d2';
+import { standOnFeet } from '../sprite-feet.js?v=71ae6b18';
 import { CONCH, conchPlayReward, conchVerbsOpen } from '../conch.js?v=846ffad2';
 import { measuredView } from '../measured-room.js?v=7f9b2b6e';
 import { LAYOUT as EAST_ART } from './esquibeth-east-art.js?v=9e046b91';

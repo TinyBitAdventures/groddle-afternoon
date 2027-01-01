@@ -142,12 +142,12 @@ import { EMOTIONAL_BEAR_ITEM_ID, emotionalBearAnimationUrl } from '../emotional-
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { copyChargesLeft, copyFromLedger, keepsCopies, spendCopyCharge, verbCopy } from '../copy-charges.js?v=5a589a64';
 import { migrateClassValue } from '../tools.js?v=4c56dd02';
-import { playPotionBottle } from '../potion-bottle-fx.js?v=f9229759';
+import { playPotionBottle } from '../potion-bottle-fx.js?v=dc117cbd';
 import { feedZone, placeRookBadge, unionBox } from '../rook-badge-place.js?v=e2bcbbaa';
 import { ROOK_STARS, stepStunStars, stunStarsState } from '../rook-stun-stars.js?v=62d5c3cb';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=fd83a729';
 import { publicStreet } from '../shared-street.js?v=db8ffbbe';
-import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=236c05d2';
+import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=71ae6b18';
 import { makeWorldLabel, markWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { offlineLine, sharedOffline } from '../online-request.js?v=5fa7a635';
 

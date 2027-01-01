@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 import * as tree from '../public/js/quest-rooms/top-of-tree.js?v=0af83931';
 import { LAYOUT } from '../public/js/quest-rooms/top-of-tree-art.js?v=72ebe229';
 import { LAYOUT as glareLayout } from '../public/js/quest-rooms/radiant-glare-layout.js?v=a87e978f';
-import * as glare from '../public/js/quest-rooms/radiant-glare.js?v=0433a901';
+import * as glare from '../public/js/quest-rooms/radiant-glare.js?v=8c5c8a70';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (f) => fs.readFileSync(path.join(root, 'public/js/quest-rooms', f), 'utf8');

@@ -98,7 +98,7 @@ import {
   radiatorEnd,
   radiatorLine,
 } from '../radiance-mp.js?v=0650533a';
-import { anchorBottomCentre } from '../sprite-feet.js?v=236c05d2';
+import { anchorBottomCentre } from '../sprite-feet.js?v=71ae6b18';
 import { MEDITATE_TOGETHER_QUEST, MP_QUEST_COUNTERS, meditateTogetherSign } from '../quests-mp.js?v=8b71bb8c';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { readVisitScene } from '../neighbours-mp.js?v=778f2e8f';

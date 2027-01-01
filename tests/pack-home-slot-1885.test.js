@@ -15,8 +15,8 @@ import { bindToolInventory, copyTags, createToolConditionState, setCopyTag } fro
 import { ensureCubimalItems } from '../public/js/cubimals.js?v=82649e36';
 import { putBack, unitPlaces } from '../public/js/pack-slots.js?v=faee49b7';
 import { bagsFeature } from '../public/js/features/bags-feature.js?v=64056475';
-import { cubimalRaceFeature } from '../public/js/features/cubimal-race-feature.js?v=85755f95';
-import { cubimalBattleFeature } from '../public/js/features/cubimal-battle-feature.js?v=3913ad07';
+import { cubimalRaceFeature } from '../public/js/features/cubimal-race-feature.js?v=b05d5e0f';
+import { cubimalBattleFeature } from '../public/js/features/cubimal-battle-feature.js?v=d76b0bdd';
 import { funpickleFeature } from '../public/js/features/funpickle-feature.js?v=a3c9f12a';
 
 ensureCubimalItems();

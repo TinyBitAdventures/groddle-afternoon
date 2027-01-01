@@ -14,7 +14,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { MAP_TRAIL_MAX, findCurrentStreet, noteMapTrail, pickMapSpot } from '../public/js/map-graph.js?v=f9851c9f';
 import { CAR_TSID, STATIONS, stationById } from '../public/js/subway.js?v=0e5cd8a5';
-import { subwayFeature } from '../public/js/features/subway-feature.js?v=bdc5f236';
+import { subwayFeature } from '../public/js/features/subway-feature.js?v=3b9a4d24';
 
 const pub = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const readJson = (rel) => JSON.parse(readFileSync(join(pub, rel), 'utf8'));

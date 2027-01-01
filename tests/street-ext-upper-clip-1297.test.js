@@ -30,7 +30,7 @@ import {
 } from '../tools/street-ext/build.mjs';
 import { TALL_STREET_H, UPPER_TIER_MIN_ABOVE, upperTierYs } from '../tools/edge-sweep/score.mjs';
 import { platformsScreen } from '../public/js/street-model.js?v=df7f514c';
-import { edgeMirrorGroundY } from '../public/js/street-render.js?v=e61b590c';
+import { edgeMirrorGroundY } from '../public/js/street-render.js?v=b39d2546';
 
 const root = join(import.meta.dirname, '..');
 const json = (p) => JSON.parse(readFileSync(join(root, p), 'utf8'));

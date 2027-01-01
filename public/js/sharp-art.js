@@ -13,7 +13,7 @@
  * Then it is drawn no bigger than ART_SLACK device px for each of its own pixels (artFit), so art with
  * no sharp file stays crisp at a smaller size inside the same box instead of blurring at the full size.
  */
-import { PAGE_ART } from './page-art-list.js?v=7cfe5242';
+import { PAGE_ART } from './page-art-list.js?v=a9a35bcd';
 import { hiresIconUrl } from './icon-hires.js?v=06107dec';
 
 /** Device px a picture may spend on one of its own pixels (tools/qa/ui-sharp.mjs SHARP_SLACK). */

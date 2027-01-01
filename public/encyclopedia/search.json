@@ -2098,6 +2098,7 @@
 {"s":"achievements","id":"stewards_qualification","n":"Steward's Qualification","g":"Player","st":"new_remake","ic":"assets/badges/stewards_qualification.webp","h":"encyclopedia/achievements/stewards_qualification/"},
 {"s":"achievements","id":"vortex_completist","n":"Vortex of Random Completist","g":"Exploring","st":"new_remake","ic":"assets/badges/vortex_completist.webp","h":"encyclopedia/achievements/vortex_completist/"},
 {"s":"achievements","id":"bacon_saver","n":"Bacon Saver","g":"Animals","st":"new_remake","ic":"assets/badges/bacon_saver.webp","h":"encyclopedia/achievements/bacon_saver/"},
+{"s":"achievements","id":"good_fetch","n":"Good Fetch","g":"Animals","st":"new_remake","ic":"assets/badges/good_fetch.webp","h":"encyclopedia/achievements/good_fetch/"},
 {"s":"animals","id":"npc_batterfly","n":"Batterfly","g":"Animals","st":"source","ic":"assets/sprites/icons/npc_batterfly.webp","h":"encyclopedia/animals/npc_batterfly/"},
 {"s":"animals","id":"npc_blimp","n":"Blimp","g":"Creatures","st":"unbuilt_original","ic":"assets/sprites/encyclopedia/npc_blimp.webp","h":"encyclopedia/animals/npc_blimp/"},
 {"s":"people","id":"npc_bureaucrat","n":"Bureaucrat","g":"Vendors and stores","st":"source","ic":"assets/sprites/encyclopedia/npc_bureaucrat.webp","h":"encyclopedia/people/npc_bureaucrat/"},

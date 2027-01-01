@@ -121,8 +121,8 @@ import { createMinnAccount } from '../minn-account.js?v=ff61d470';
 import { saveStore, savedThrough } from '../save-store.js?v=26cb01ad';
 import { HOME_INTERIOR_TSID, HOME_STREET_TSID } from '../homes.js?v=739f72ec';
 import { gnomePlaceFor, visitGnomePlace } from '../garden-gnome.js?v=a3018673';
-import { homesFeature } from './homes-feature.js?v=4321a9af';
-import { standOnFeet } from '../sprite-feet.js?v=236c05d2';
+import { homesFeature } from './homes-feature.js?v=b1c9e0a4';
+import { standOnFeet } from '../sprite-feet.js?v=71ae6b18';
 
 export const ICONS_FEATURE_ID = 'giant-icons';
 const WORLD_ART = (iconClass) => `assets/sprites/giant-icons/${iconClass}.webp`;

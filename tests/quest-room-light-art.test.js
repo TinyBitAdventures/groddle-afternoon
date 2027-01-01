@@ -123,7 +123,7 @@ describe('Walk Toward the Light: the pictures\' pieces, not the made art', () =>
   };
 
   it('builds from its measured layout and asks for none of the lp pieces (they were stand-ins for what the pictures have)', async () => {
-    const { room } = await import('../public/js/quest-rooms/light-perspective.js?v=3daf1bf4');
+    const { room } = await import('../public/js/quest-rooms/light-perspective.js?v=811af0f6');
     asked.clear();
     const ctx = withStreet(fakeCtx());
     const built = room.build(ctx);
@@ -137,7 +137,7 @@ describe('Walk Toward the Light: the pictures\' pieces, not the made art', () =>
   });
 
   it('still solves: the intended run lights the way, and the exit door sets solved_puzzle', async () => {
-    const { room } = await import('../public/js/quest-rooms/light-perspective.js?v=3daf1bf4');
+    const { room } = await import('../public/js/quest-rooms/light-perspective.js?v=811af0f6');
     const ctx = withStreet(fakeCtx());
     room.build(ctx);
     room.enter(ctx);
@@ -166,7 +166,7 @@ describe('Radiant Glare: the pictures\' pieces, not the made art', () => {
   };
 
   it('builds from its measured layout and asks for none of the made pieces', async () => {
-    const { room } = await import('../public/js/quest-rooms/radiant-glare.js?v=0433a901');
+    const { room } = await import('../public/js/quest-rooms/radiant-glare.js?v=8c5c8a70');
     asked.clear();
     const ctx = withStreet(fakeCtx());
     const built = room.build(ctx);
@@ -179,7 +179,7 @@ describe('Radiant Glare: the pictures\' pieces, not the made art', () => {
   });
 
   it('still solves: the orbs, the green mix, the totem\'s purple then blue, then the EXIT sets solved_puzzle', async () => {
-    const { room } = await import('../public/js/quest-rooms/radiant-glare.js?v=0433a901');
+    const { room } = await import('../public/js/quest-rooms/radiant-glare.js?v=8c5c8a70');
     const ctx = withStreet(fakeCtx());
     room.build(ctx);
     room.enter(ctx);

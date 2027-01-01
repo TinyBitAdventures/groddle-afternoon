@@ -65,7 +65,7 @@ import {
   leadPath,
   toScreen,
 } from '../gwendolyn-room-23.js?v=c686e98d';
-import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=236c05d2';
+import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=71ae6b18';
 
 export const GWENDOLYN_ROOM_23_FEATURE_ID = 'gwendolyn-room-23';
 const CHECK_MS = 120;

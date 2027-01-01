@@ -12,8 +12,8 @@
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { FELT } from '../../public/js/quest-rooms/color-unblocking.js?v=87ff0ad5';
-import { WRIZZARDS_NEEDED } from '../../public/js/quest-rooms/rube-yard.js?v=0af0fe8f';
+import { FELT } from '../../public/js/quest-rooms/color-unblocking.js?v=ab45a816';
+import { WRIZZARDS_NEEDED } from '../../public/js/quest-rooms/rube-yard.js?v=0fa36f1a';
 import { SEEKER_SHINY_HINT } from '../../public/js/item-transforms.js?v=70f9f909';
 import { QUEST_ROOMS } from '../../public/js/quest-rooms/catalog.js?v=c1d5dc9c';
 

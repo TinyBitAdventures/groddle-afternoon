@@ -18,8 +18,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { NONE_TYPES } from '../public/js/avatar-tiles.js?v=ba0de6d9';
 import { madeForYouFeature } from '../public/js/features/made-for-you-feature.js?v=40e04081';
-import { puzzlesFeature } from '../public/js/features/puzzles-feature.js?v=a29bae34';
-import { questInstancesFeature } from '../public/js/features/quest-instances-feature.js?v=540f36ef';
+import { puzzlesFeature } from '../public/js/features/puzzles-feature.js?v=42f9c73b';
+import { questInstancesFeature } from '../public/js/features/quest-instances-feature.js?v=b43321c5';
 import { COLOUR_LEVEL_STREETS } from '../public/js/puzzle-triggers.js?v=7a6034de';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

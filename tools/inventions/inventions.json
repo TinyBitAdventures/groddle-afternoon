@@ -20159,6 +20159,39 @@
       "rows": []
     },
     {
+      "id": "cat-fetch",
+      "title": "Fetch with the giant cat in the Giant Living Room: carry the tennis ball up to it, it bats the ball away three times, then naps on it (5 mood a throw, six times a day; the Good Fetch badge, 50 iMG and 10 Humbaba favor)",
+      "kind": "content",
+      "where": [
+        {
+          "file": "public/js/cat-fetch.js",
+          "symbol": "CAT_FETCH"
+        },
+        {
+          "file": "public/js/features/cat-fetch-feature.js",
+          "symbol": "catFetchFeature"
+        },
+        {
+          "file": "public/js/cat-fetch-view.js",
+          "symbol": "createCatView"
+        },
+        {
+          "file": "tools/achievement-overrides.mjs",
+          "symbol": "DESIGNED_ACHIEVEMENTS"
+        },
+        {
+          "file": "tools/badge-art/good_fetch.svg"
+        }
+      ],
+      "why": "Idea I1393, a player's. In Glitch the sleeping cat and the tennis ball were scenery and nothing was found that made either do anything. Both are drawn from Tiny Speck's own shapes, cut into parts so that they move; the open eyes are ours. The ball goes over your head as the Great Hog Haul's Piggy does. One ball and one cat for everyone on the street; the realtime server keeps them (cat_fetch.go).",
+      "noCompare": "Glitch had no game with the cat to compare with.",
+      "status": "kept",
+      "ruling": "Austin 2026-12-31: build it with your recommendations (I1393).",
+      "rows": [
+        "W467"
+      ]
+    },
+    {
       "id": "crowd-quests",
       "title": "Crowd quests: how many others online have the same quest, and a button that asks in Global Chat",
       "kind": "UI",

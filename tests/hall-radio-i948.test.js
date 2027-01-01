@@ -11,11 +11,11 @@ import { readFileSync } from 'node:fs';
 import { before, beforeEach, describe, it } from 'node:test';
 
 import { setAmbientMusicConfig } from '../public/js/ambient-music.js?v=e3e11f77';
-import { hallRadioFeature as feature } from '../public/js/features/hall-radio-feature.js?v=01253767';
-import { radioFeature } from '../public/js/features/vine-radio-feature.js?v=fd312710';
+import { hallRadioFeature as feature } from '../public/js/features/hall-radio-feature.js?v=3d479222';
+import { radioFeature } from '../public/js/features/vine-radio-feature.js?v=d07bf2b8';
 import {
   HALL_RADIO, hallFixtureSpots, hallRadioAway, hallRadioSpot, hallRoomDecor, hallRoomDoors, moveHallFixture, setHallRadioAway, stepHallFixture,
-} from '../public/js/group-hall-social.js?v=a7260857';
+} from '../public/js/group-hall-social.js?v=d5df23ca';
 import { HALL_RADIO_TEXT, sharedPoint } from '../public/js/hall-radio.js?v=04fb95d2';
 import { interiorWidth } from '../public/js/home-decor.js?v=e3a293f4';
 import { MUSIC_LENGTHS } from '../public/js/music-lengths-data.js?v=1d14000e';

@@ -23,7 +23,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=ba5d10d9';
-import { worldVerbAchievementCounters } from '../public/js/achievements.js?v=35936d64';
+import { worldVerbAchievementCounters } from '../public/js/achievements.js?v=11d2eba5';
 import { createAnimalState, resetAnimalDay } from '../public/js/animals.js?v=c70a5075';
 import { createQuestState } from '../public/js/quests.js?v=88d338c2';
 import { acceptOffer, routeQuestEvent } from '../public/js/quest-offers.js?v=3498f4fa';

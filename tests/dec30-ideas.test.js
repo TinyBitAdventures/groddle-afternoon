@@ -16,7 +16,7 @@ import * as places from '../public/js/map-places.js?v=0c0a15a6';
 import { isNonCountingStreet } from '../public/js/exploration.js?v=5a610e8b';
 import { MENU_ROWS, MODERN_MENU_ROWS, backRowFor } from '../public/js/ui/topbar.js?v=eb2c387d';
 import { SHRINE_CHOICE_MIN_SEC, shrineAsks, shrineChoiceRows } from '../public/js/ui/shrine-choice.js?v=084c28b7';
-import { syncWorkCard, workCardWords } from '../public/js/ui/work-card.js?v=a79246fa';
+import { syncWorkCard, workCardWords } from '../public/js/ui/work-card.js?v=04873fbf';
 
 const root = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

@@ -2,7 +2,7 @@
 import { it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { polVisitLine, runStreetTransition } from '../public/js/screen-fx.js?v=7cfd4a6a';
+import { polVisitLine, runStreetTransition } from '../public/js/screen-fx.js?v=1c113c2b';
 import { signpostFaces } from '../public/js/home-street-mp.js?v=d9eb55e2';
 import { playerStillUrl } from '../public/js/buddy-list.js?v=cf1b1f9d';
 

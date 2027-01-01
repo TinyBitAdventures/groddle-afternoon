@@ -171,6 +171,10 @@
   "by": "tools/badge-art/generate-badges.mjs",
   "pin": true
  },
+ "assets/badges/good_fetch.webp": {
+  "by": "tools/badge-art/generate-badges.mjs",
+  "pin": true
+ },
  "assets/badges/balzare_completist.webp": {
   "swf": "~/Documents/glitch-audit/glitch-items/achievements/balzare_completist.swf",
   "k": 2

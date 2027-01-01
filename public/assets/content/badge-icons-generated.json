@@ -63,5 +63,10 @@
   "path": "assets/badges/keeps_the_doctor_away.webp",
   "generated": true,
   "subject": "icon: Apple (Tiny Speck's, CC0) on a green medal (ours, I1322)"
+ },
+ "good_fetch": {
+  "path": "assets/badges/good_fetch.webp",
+  "generated": true,
+  "subject": "svg: Good Fetch, from Tiny Speck's own vectors (CC0: the Giant Living Room's sleeping cat and tennis ball): the cat awake behind the ball on a red medal (ours, I1393)"
  }
 }

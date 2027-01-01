@@ -5,7 +5,7 @@
  */
 import { ROOF_HATCH, ROOF_HATCH_TEXT, roofHatchExit, roofHatchUrl } from './roof-hatch.js?v=a530557a';
 import { SNOW_HATCH } from './snow-homes.js?v=0ee076bf';
-import { anchorBottomCentre } from './sprite-feet.js?v=236c05d2';
+import { anchorBottomCentre } from './sprite-feet.js?v=71ae6b18';
 import { textureFromUrl } from './textures.js?v=fd83a729';
 
 export const SNOW_HATCH_TEXT = Object.freeze({ label: ROOF_HATCH_TEXT.label, out: 'Out onto the battlements', back: 'Back down into the loft' });

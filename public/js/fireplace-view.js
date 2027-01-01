@@ -16,7 +16,7 @@
 import { FIREPLACE_FIRE } from './fireplace-fire-data.js?v=5a1c203d';
 import { TABLE_FIRE, fireSpot } from './home-fireplace.js?v=d9ea6272';
 import { attachFurnitureAnim, furnitureAnim } from './furniture-anim.js?v=d83a1eac';
-import { anchorBottomCentre } from './sprite-feet.js?v=236c05d2';
+import { anchorBottomCentre } from './sprite-feet.js?v=71ae6b18';
 import { frameTexture, isLoaded, onLoaded, textureFromUrl } from './textures.js?v=fd83a729';
 
 /** Over the art and its own loop (furniture-anim adds that layer later). */

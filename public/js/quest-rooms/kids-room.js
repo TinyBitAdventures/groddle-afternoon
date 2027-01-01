@@ -44,7 +44,7 @@ import { playPoofIn } from '../overlay-art.js?v=2d1236e3';
 import { measuredView } from '../measured-room.js?v=7f9b2b6e';
 import { KIDS_ROOM } from './kids-room-art.js?v=d414f3b5';
 import { plat } from './kit.js?v=f59f3d22';
-import { standOnFeet } from '../sprite-feet.js?v=236c05d2';
+import { standOnFeet } from '../sprite-feet.js?v=71ae6b18';
 
 const [W, H] = KIDS_ROOM.size;
 /** GSJS x 0, y 0 in the picture: the middle of the floor's bottom edge. */

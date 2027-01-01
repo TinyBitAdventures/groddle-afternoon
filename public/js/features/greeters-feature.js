@@ -68,7 +68,7 @@ import { createMinnAccount } from '../minn-account.js?v=ff61d470';
 import { STREET_INDEX } from '../street-loader.js?v=40f3b4b8';
 import { readHomeStreet } from '../neighbours-mp.js?v=778f2e8f';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
-import { giveCarriedNote } from './street-furniture-feature.js?v=aec0e776';
+import { giveCarriedNote } from './street-furniture-feature.js?v=140e3cc7';
 import { avatarOf } from '../ui/buddy-face.js?v=21ab86ac';
 import { peopleWindow, swBtn, swEl, swIcon, swRow } from '../ui/social-window.js?v=71429057';
 

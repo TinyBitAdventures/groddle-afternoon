@@ -50,9 +50,9 @@ import { MOURN_TEXT, createMournAsk } from '../mourn-ask.js?v=f03f9dd1';
 import { namedPlace } from '../named-place.js?v=84cacee2';
 import { sharedStreet } from '../shared-street.js?v=db8ffbbe';
 import { frameTexture, sourceFromUrl } from '../textures.js?v=fd83a729';
-import { standOnFeet } from '../sprite-feet.js?v=236c05d2';
-import { hellFeature } from './hell-feature.js?v=e366e492';
-import { hellTicketsFeature } from './hell-tickets-feature.js?v=673c2add';
+import { standOnFeet } from '../sprite-feet.js?v=71ae6b18';
+import { hellFeature } from './hell-feature.js?v=f321acb8';
+import { hellTicketsFeature } from './hell-tickets-feature.js?v=e1ffdcb6';
 
 export const GRAVES_MP_FEATURE_ID = 'graves-mp';
 const CLASS_ID = 'graveside_marker';

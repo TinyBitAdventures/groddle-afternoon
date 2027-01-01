@@ -9,10 +9,10 @@ import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import { JUMP_SPEED, NORMAL_BUFF, avatarGround, stepAvatar, steerBody } from '../public/js/avatar-step.js?v=256ba8e8';
 import { barriersScreen, platformsScreen, wallsScreen } from '../public/js/street-model.js?v=df7f514c';
-import { modelChimneys } from '../public/js/features/model-home-feature.js?v=bff6cea4';
+import { modelChimneys } from '../public/js/features/model-home-feature.js?v=a71d91e9';
 import { SNOW_ROOFS, SNOW_SHOW_HOMES, SNOW_MODEL_STREET, snowChimney, withSnowHome } from '../public/js/snow-homes.js?v=0ee076bf';
 import { buildSnowInteriors } from '../tools/model-home/build.mjs';
-import { MODEL_GATE_CLASS, isModelHomeDoor, modelHomeBarriers, modelHomeVerbs } from '../public/js/model-home-scene.js?v=f37dc085';
+import { MODEL_GATE_CLASS, isModelHomeDoor, modelHomeBarriers, modelHomeVerbs } from '../public/js/model-home-scene.js?v=8fb0ee2e';
 import { slideUnder } from '../public/js/roof-slide.js?v=f454d860';
 import { CHIMNEYS } from '../public/js/chimney-smoke.js?v=6c2d53f1';
 

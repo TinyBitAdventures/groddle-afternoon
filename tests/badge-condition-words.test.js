@@ -16,8 +16,8 @@ import {
   achievementConditionText,
   achievementConditionWordKey,
   isPlayerWords,
-} from '../public/js/achievements.js?v=35936d64';
-import { ACHIEVEMENT_CONDITION_WORDS } from '../public/js/achievement-words.js?v=2b23bf01';
+} from '../public/js/achievements.js?v=11d2eba5';
+import { ACHIEVEMENT_CONDITION_WORDS } from '../public/js/achievement-words.js?v=6064c689';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=f2b875a0';
 import { getAchievementCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=ba5d10d9';
 

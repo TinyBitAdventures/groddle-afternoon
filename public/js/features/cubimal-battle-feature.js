@@ -48,7 +48,7 @@ import {
   cubimalTagName,
   cubimalTagWith,
 } from '../cubimal-battle.js?v=4679d820';
-import { standOnFeet } from '../sprite-feet.js?v=236c05d2';
+import { standOnFeet } from '../sprite-feet.js?v=71ae6b18';
 import { readVisitScene } from '../neighbours-mp.js?v=778f2e8f';
 
 export const CUBIMAL_BATTLE_FEATURE_ID = 'cubimal-battle';
