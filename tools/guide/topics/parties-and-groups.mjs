@@ -150,6 +150,7 @@ export default {
       list: [
         '**Make administrator** hands the group to that person. You become an officer.',
         '**Manage on the website** opens the same controls on a page, which is roomier for a big group.',
+        'On that page the administrator can also write a longer **About** text, with bold lines, lists and links, for rules and routes that do not fit in the description.',
         'The website has a **Groups** page too, **All groups** beside the boards: your groups, your invitations, a search, and the popular and the new ones. Open a group there to see what it is before you join.',
         '**Group board** opens your group\'s own board on the website: topics and replies like the other boards, but only your group reads it. Its administrator and officers can pin and lock topics there.',
         'Your player page lists your groups to other players, with a way to join, except private ones. **Leave off my page** there hides one.',
