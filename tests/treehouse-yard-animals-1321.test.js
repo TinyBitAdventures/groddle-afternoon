@@ -45,7 +45,7 @@ const {
   yardWanderAt,
   yardWindow,
 } = await import('../public/js/yard-wander.js?v=f1fffa28');
-const { homeAnimalBoundsFor, homeAnimalWallFor } = await import('../public/js/features/homes-feature.js?v=220318f0');
+const { homeAnimalBoundsFor, homeAnimalWallFor } = await import('../public/js/features/homes-feature.js?v=dfabeb84');
 const { animalHusbandryFeature } = await import('../public/js/features/animal-husbandry-feature.js?v=5e7a2feb');
 const { setLazySheets } = await import('../public/js/sprite-sheets.js?v=fcc21d48');
 const { crowdLimit } = await import('../public/js/features/animal-mood-feature.js?v=fec21d54');

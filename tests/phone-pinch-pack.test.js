@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 import { MIN_PACK_HEIGHT, PHONE_CLOSEST_SHARE, VIEW_FLOOR_H, VIEW_HOLD_H, phoneStage, phoneZoomSpan, stageFor } from '../public/js/location-view.js?v=68229b53';
 import { PHONE_ZOOM_DEFAULT, PHONE_ZOOM_STORAGE_KEY, ZOOM_DEFAULT, ZOOM_STORAGE_KEY, createWorldZoom, phoneZoomLabel } from '../public/js/world-zoom.js?v=eb181164';
 import { TAP_SLOP_PX, isWorldTap, pinchLevel } from '../public/js/touch-pinch.js?v=fb63922f';
-import { signpostBoardAt } from '../public/js/street-render.js?v=905a8abf';
+import { signpostBoardAt } from '../public/js/street-render.js?v=19cd6a9e';
 import { MENU_ROWS } from '../public/js/ui/topbar.js?v=2162b342';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

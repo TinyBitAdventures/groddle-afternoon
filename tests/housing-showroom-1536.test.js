@@ -40,8 +40,8 @@ import {
   _setShowroomTestState,
   housingShowroomFeature,
 } from '../public/js/features/housing-showroom-feature.js?v=09e07000';
-import { homesFeature, showroomEnterPlace, showroomResetRoom } from '../public/js/features/homes-feature.js?v=220318f0';
-import { FEATURES } from '../public/js/features/index.js?v=3ecc1af3';
+import { homesFeature, showroomEnterPlace, showroomResetRoom } from '../public/js/features/homes-feature.js?v=dfabeb84';
+import { FEATURES } from '../public/js/features/index.js?v=9783ca26';
 import { FURNITURE_CATALOG } from '../public/js/homes-catalog.js?v=b0793a8f';
 import { SNAPSHOTTERY } from '../public/js/snaps.js?v=5a95a853';
 import { bootMapVisit, clearMapVisit, mapVisitParams } from '../public/js/map-visit.js?v=258d6ccd';

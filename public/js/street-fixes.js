@@ -239,6 +239,16 @@ export const STREET_FIXES = Object.freeze({
       }),
     ]),
   }),
+
+  // Unnu Slight (live report #2269, flask / Jark / Aaor / Pandora Kouti): the dragon nose top
+  // platform plat_1305281073636 ends at screen x=1095, y=772 directly beneath one-way wall
+  // wall_1305281073629 (x=1095, y=4..772, pc_perm=1 solid from right). Without lineEndsAtWalls,
+  // the 4 px platform endpoint margin let players stand at x=1096..1099 on the right side of the
+  // wall, stuck unable to walk left onto the dragon's nose.
+  GIFUNGIBHQ1243A: Object.freeze({
+    why: 'dragon nose top platform extended 4 px past one-way wall_1305281073629, trapping players on the right edge (#2269)',
+    lineEndsAtWalls: true,
+  }),
 });
 
 /** The fix for a street (by its G tsid), or null. */
@@ -306,6 +316,11 @@ export function applyStreetFixes(street) {
       street.platforms.push({ ...plat });
       applied += 1;
     }
+  }
+  const fix = streetFixFor(street.tsid);
+  if (fix?.lineEndsAtWalls && !street.lineEndsAtWalls) {
+    street.lineEndsAtWalls = true;
+    applied += 1;
   }
   return applied;
 }

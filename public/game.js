@@ -13,7 +13,7 @@ import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=ca5e9b08';
 import { itemCount, itemGain, itemName, setItemNameMissHook } from './js/item-names.js?v=02574403';
 import { createErrorOnce, createFeatureHost, createFrameStages, reportPageError } from './js/feature-host.js?v=b970334f';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=3ecc1af3';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=9783ca26';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=9b6ee505';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt, onlyInspectOpen, nextRecentInspectAttempts, shouldYieldRecentToChooser } from './js/enter-chooser.js?v=c2da94a1';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -171,7 +171,7 @@ import {
 } from './js/legalize-it.js?v=0bff4ac6';
 import { HALL, HALL_BARRIERS, HALL_DECOS, HALL_EXTRA_CHAIRS, HALL_OFFICE, HALL_QUESTIONS } from './js/bureaucratic-hall.js?v=19565587';
 import { STATION_X, stationArrival, stationScreen, surfaceStation } from './js/subway.js?v=0e5cd8a5';
-import { ALLEY, SHADY, drawAlley, inEnteredBox } from './js/quest-rooms/back-alley-set.js?v=3935e5a6';
+import { ALLEY, SHADY, drawAlley, inEnteredBox } from './js/quest-rooms/back-alley-set.js?v=8c174aa4';
 import { WINTER_HOME_FADE_PX, WINTER_WALK_BOUNDS, WINTER_WALK_PASSAGE, WINTER_WAY_HOME_X, inWinterBlizzard, winterWayOut } from './js/winter-walk-streets.js?v=b00dd0c7';
 import {
   WINTER_HAVEN_STREET_ID,
@@ -665,7 +665,7 @@ import {
   homeHouseTry,
   setHomeLotHouse,
 } from './js/homes.js?v=77d87237';
-import { isModelHomeDoor, underOpenAir } from './js/model-home-scene.js?v=fd0dbe79';
+import { isModelHomeDoor, underOpenAir } from './js/model-home-scene.js?v=f86a3ddb';
 import { moveKind } from './js/home-move.js?v=a381ffe6';
 import { homeRoomNo, homeRoomOfKey, placeKey, placeName, readRoomVisit } from './js/home-rooms.js?v=6bb87bd6';
 import { HOME_MACHINE, offerHomeTicket, renderTicketMachine } from './js/home-ticket.js?v=cbb9dc53';
@@ -861,7 +861,7 @@ import {
   resolveIndexTsid,
 } from './js/street-loader.js?v=af8c5e02';
 import { loadStreetExt } from './js/street-ext.js?v=476c74c3';
-import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=a9f96cc0';
+import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=8b65c872';
 import { versionGone } from './js/map-versions.js?v=f079bbb6';
 import { startClimbLab } from './js/climb-lab-boot.js?v=8f08c0aa';
 import { communityMap, playRegionNow } from './js/community-map.js?v=d452f4a4';
@@ -910,7 +910,7 @@ import {
   signpostGlowFilters,
   signpostGlowParts,
   sceneEdgeObjects,
-} from './js/street-render.js?v=905a8abf';
+} from './js/street-render.js?v=19cd6a9e';
 import {
   GAME_DAY_MS,
   GAME_EPOCH_MS,
@@ -1390,7 +1390,7 @@ import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './j
 import { THINGS, thingInfoClass } from './js/thing-info.js?v=5b546eee';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=e17e3c1c';
 import { createDiscoveryDeck } from './js/item-discovery-deck.js?v=f204cb12';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=43beb86e';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=71b73a93';
 import { ticketPlayersLine } from './js/races.js?v=060fe935'; // I1255: a race ticket's players on its Get Info card
 import { doorKeyOpensShort, doorKeyOpensText } from './js/door-key-opens.js?v=96829f78';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=639cc988';
@@ -1432,7 +1432,7 @@ import { freezeSoloSaves, keepUnreadableSave, savedAtOf, saveStore } from './js/
 import { leftHomeSince } from './js/save-claim.js?v=079df520';
 import { createSavePace } from './js/save-pace.js?v=7d154f78';
 import { pickReadOnly, qaHandlesAllowed } from './js/qa-gate.js?v=49b01be4';
-import { questRoomConverse } from './js/features/quest-instances-feature.js?v=0e0ba383';
+import { questRoomConverse } from './js/features/quest-instances-feature.js?v=bd39920d';
 import { buildRefuses, pageBuild, saveStampOf } from './js/save-build.js?v=588eae75';
 import { createSaveHealth, mountSaveTrouble } from './js/save-trouble.js?v=bbec104f';
 import { grantSoloStarterItems, isNewMultiplayerPlayer, newPlayerInventory, newPlayerStats } from './js/new-player.js?v=f76dcbaf';
@@ -16534,7 +16534,7 @@ function finishOwnBake(bake) {
  * animation first needs them (engine.needGlitchAnim), so a visitor who only walks holds one
  * sheet. `full` (the player's own look) hands the pack out only with every sheet in.
  */
-function vectorAnimPack(key, app, { full = false, made = 0, crowd = false, priority = 1 } = {}) {
+function vectorAnimPack(key, app, { full = false, made = 0, crowd = false, priority = 1, allowBake = true } = {}) {
   if (!avatarCatalog) return vectorPlaceholderPack(`${key}#pending`);
   // On a community map your own Glitch may be wearing one of its outfits (js/map-wardrobe.js).
   // I838: a piece made for this player and nobody else (js/made-for-you.js).
@@ -16548,7 +16548,11 @@ function vectorAnimPack(key, app, { full = false, made = 0, crowd = false, prior
   // bake if one already exists; own looks always use fullScale under key `lk`.
   const cacheKey = wantScale < fullScale && !vectorBakes.has(lk) ? `${lk}@1x` : lk;
   let bake = vectorBakes.get(cacheKey);
-  if (bake?.pack && (!full || packComplete(bake.pack))) return { ...bake.pack, key };
+  if (bake?.pack && (!full || packComplete(bake.pack))) {
+    bake.askedAt = performance.now();
+    return { ...bake.pack, key };
+  }
+  if (!bake && !allowBake) return vectorPlaceholderPack(`${key}#pending`);
   if (!bake) {
     bake = { promise: null, pack: null, bases: [], prep: null, scale: wantScale, late: Promise.resolve(), ownKeys: new Set(), finishing: null, askedAt: 0 };
     vectorBakes.set(cacheKey, bake);
@@ -16683,6 +16687,9 @@ function trimVectorBakes(keep) {
     if (lk === keep || !bake.pack || bake.finishing || bake.ownKeys.size || player?.anims === bake.pack.anims || heldGlitchAnims.has(bake.pack.anims)) continue;
     if (performance.now() - bake.askedAt < VECTOR_BAKE_ASKED_MS) continue;
     for (const [k, p] of appearanceTexCache) if (p.anims === bake.pack.anims) appearanceTexCache.delete(k);
+    // #2252 / #2260: notify realtime-feature BEFORE retiring textures so no live remote sprite
+    // ever stays bound to a destroyed CanvasSource (prevents invisible players & dead-draw storms).
+    if (bake.pack?.anims) features.collect('glitchPacksEvicted', new Set([bake.pack.anims]), engine);
     // G655: destroyed once no batch can still bind them (retireTextures).
     const bases = bake.bases;
     bake.bases = [];
@@ -16695,12 +16702,12 @@ function trimVectorBakes(keep) {
  * The animation pack for a look. `full`: only a pack with every sheet in (the player's own
  * look); without it a painted look comes back as soon as its base sheet is in (other players).
  */
-function getAppearanceTextures(appearance, { full = false, made = 0, crowd = false, priority = 1 } = {}) {
+function getAppearanceTextures(appearance, { full = false, made = 0, crowd = false, priority = 1, allowBake = true } = {}) {
   const app = normalizeAppearance(appearance);
   const key = `${appearanceKeyOf(app, made)}${full && wornOutfit() ? `#outfit=${wornOutfit().id}` : ''}`;
   const cached = appearanceTexCache.get(key);
   if (cached && (!full || (packComplete(cached) && (!cached.bakeScale || cached.bakeScale >= vectorBakeScale())))) return cached;
-  const pack = vectorAnimPack(key, app, { full, made, crowd, priority });
+  const pack = vectorAnimPack(key, app, { full, made, crowd, priority, allowBake });
   if (pack) {
     if (!pack.pending) appearanceTexCache.set(key, pack);
     return pack;
@@ -18916,7 +18923,12 @@ const engine = {
       made: madeFor(look?.made, of),
       crowd: Boolean(opts.crowd),
       priority: opts.priority ?? 1,
+      allowBake: opts.allowBake !== false,
     });
+  },
+  /** Never-destroyed placeholder pack for unpinned/evicted remotes on crowded streets (#2252, #2260). */
+  glitchPlaceholderPack(key = 'remote') {
+    return vectorPlaceholderPack(`${key}#pending`);
   },
   /**
    * A Glitch drawn from this pack is about to play this animation (pack.anims name): a painted
@@ -28471,7 +28483,11 @@ function setupSummersDayAnnex() {
   climb = { active: false, wall: null };
   Object.assign(jumpState, createJumpState(movementNow()));
   // The avatar and the quoins in the memory's white light, as on the main street.
-  if (entityLayer) entityLayer.filters = [summersDayLightFilter(SUMMERS_DAY_ENTITY_LIGHT)];
+  if (entityLayer) {
+    const f = summersDayLightFilter(SUMMERS_DAY_ENTITY_LIGHT);
+    if (f) f.padding = 24;
+    entityLayer.filters = [f];
+  }
   spawnSummersDayBonusRoom();
   if (player) {
     player.x = SUMMERS_DAY_ANNEX_SPAWN.x;
@@ -34943,7 +34959,8 @@ async function enterStreet(tsid, opts = {}) {
   if (entityLayer) {
     if (bgLayer.middlegroundMatrix) {
       // G1171: the middleground's Flash colour matrix, as on its decos.
-      entityLayer.filters = [flashColorMatrixFilter(PIXI, bgLayer.middlegroundMatrix)];
+      // #2264: pad the filter RT so unmeasured vendor/entity glow rims at the bottom edge are never clipped.
+      entityLayer.filters = [flashColorMatrixFilter(PIXI, bgLayer.middlegroundMatrix, { padding: 24 })];
     } else {
       entityLayer.filters = null;
       if (entityLayer.renderGroup && typeof entityLayer.disableRenderGroup === 'function') entityLayer.disableRenderGroup();
@@ -47668,7 +47685,7 @@ async function main() {
   // EDGE REVIEW (js/edge-review-qa.js, lane edgeview): ?edgereview=1, a solo practice copy that walks
   // every street's ends with the Social drawer open (js/practice-mode.js fills in the rest of the link).
   if (isSolo() && new URLSearchParams(location.search).has('edgereview')) {
-    import('./js/edge-review-qa.js?v=1cd34510').then((m) => m.runEdgeReview({
+    import('./js/edge-review-qa.js?v=73887c6d').then((m) => m.runEdgeReview({
       engine,
       travel: (tsid, opts) => enterStreetWithTransition(tsid, opts),
       streetData: (tsid) => loadStreetData(tsid),

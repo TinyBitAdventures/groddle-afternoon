@@ -10,7 +10,7 @@ import { POSE_STATES, animForState, idleSheetFor, seatedPoseFor } from '../publi
 import { decodeAnim, encodeAnim } from '../public/js/realtime-client.js?v=53adae5d';
 import { groundSeat } from '../public/js/sit-lie.js?v=d3b9e1fa';
 import { slashPlan } from '../public/js/slash-commands.js?v=9bec2ec9';
-import { seatsFeature } from '../public/js/features/seats-feature.js?v=06bd6b83';
+import { seatsFeature } from '../public/js/features/seats-feature.js?v=7ddcde94';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 

@@ -32,7 +32,7 @@ import {
 } from '../public/js/home-decor.js?v=84ce1abb';
 import { applyUpgrade } from '../public/js/furniture-upgrades.js?v=64c3719e';
 import { readVisitScene } from '../public/js/neighbours-mp.js?v=dfb161f8';
-import { seatsFeature } from '../public/js/features/seats-feature.js?v=06bd6b83';
+import { seatsFeature } from '../public/js/features/seats-feature.js?v=7ddcde94';
 import {
   DOOR_KEEP_CLEAR,
   HALL_FIXTURE_PLATS,
@@ -54,9 +54,9 @@ import { hallGatedFeature, setHallFeatures } from '../public/js/group-hall-lot.j
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=22ed396c';
 import { setHallDemo } from '../public/js/hall-demo.js?v=b6c20447';
 import { setHallExtras } from '../public/js/hall-extras.js?v=96396a42';
-import { groupHallSocialFeature as F, hallSocialApi, hallSocialState, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=e0ed78b4';
+import { groupHallSocialFeature as F, hallSocialApi, hallSocialState, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=1ebb559a';
 import { enterHall, groupHallStreetFeature as S, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=33f4f3a7';
-import { hallExtrasFeature as X } from '../public/js/features/hall-extras-feature.js?v=1d2ef29f';
+import { hallExtrasFeature as X } from '../public/js/features/hall-extras-feature.js?v=20309083';
 
 /* ------------------------------------------------------------------ */
 /* 1. #2170 & #2171: Multi-room visitor sitting                       */

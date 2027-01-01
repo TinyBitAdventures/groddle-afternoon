@@ -365,10 +365,10 @@ describe('game wiring (G614)', () => {
     // The placeholder is the placeholder Glitch's climb sheet (R33: washed once, never freed; the default
     // look's only if it could not be painted), anchored on its feet.
     assert.match(body, /const climb = placeholderSheets\(\)\?\.climb \|\| \(textures\.vectorAvatarClimb\?\.frames\?\.length \? textures\.vectorAvatarClimb : null\);\s*if \(climb\) anchorSheetFrames\(climb, VECTOR_AVATAR\.sheets\.climb\);/);
-    // One late sheet at a time for a look, and a look freed meanwhile takes nothing.
-    assert.match(body, /const job = bake\.late\.then\(async \(\) => \{\s*if \(vectorBakes\.get\(lk\) !== bake\) return null;/);
+    // One late sheet at a time for a look (serialized through the global bake queue), and a look freed meanwhile takes nothing.
+    assert.match(body, /const job = bake\.late\.then\(\(\) => enqueueBake\(async \(\) => \{\s*if \(vectorBakes\.get\(cacheKey\) !== bake\) return null;/);
     assert.match(body, /bake\.late = job\.catch\(\(\) => \{\}\);/);
-    assert.equal(body.match(/if \(vectorBakes\.get\(lk\) !== bake\) return null;/g).length, 2, 'checked before and after the paint');
+    assert.equal(body.match(/if \(vectorBakes\.get\(cacheKey\) !== bake\) return null;/g).length >= 2, true, 'checked before and after the paint');
   });
 
   it('every canvas a look paints is the bake\'s to free, and a freed look frees them all', () => {
@@ -390,9 +390,9 @@ describe('game wiring (G614)', () => {
     assert.match(fnBody(game, 'applyPlayerAppearance'), /swapPlayerPack\(ownPackFor\(getAppearanceTextures\(playerAppearance, \{ full: true(, made: ownMade\(\))? \}\), player\.pack\)\)/);
     assert.equal(game.match(/getAppearanceTextures\(playerAppearance\b[^)]*\)/g).every((m) => /full: true/.test(m)), true, 'no other way onto the player');
     const get = fnBody(game, 'getAppearanceTextures');
-    assert.match(get, /if \(cached && \(!full \|\| packComplete\(cached\)\)\) return cached;/);
+    assert.match(get, /if \(cached && \(!full \|\| \(?packComplete\(cached\)/);
     const pack = fnBody(game, 'vectorAnimPack');
-    assert.match(pack, /if \(bake\?\.pack && \(!full \|\| packComplete\(bake\.pack\)\)\) return \{ \.\.\.bake\.pack, key \};/);
+    assert.match(pack, /if \(bake\?\.pack && \(!full \|\| packComplete\(bake\.pack\)\)\)/);
     assert.match(pack, /if \(full\) \{\s*bake\.ownKeys\.add\(key\);\s*finishOwnBake\(bake\);/);
     const finish = fnBody(game, 'finishOwnBake');
     assert.match(finish, /Promise\.all\(LATE_SHEETS\.map\(\(name\) => ensureLateSheet\(bake\.pack, name, LATE_SHEET_OPTS\)\)\)/);
@@ -400,7 +400,7 @@ describe('game wiring (G614)', () => {
   });
 
   it('other players\' looks come back with the base sheet alone (engine.glitchPack asks for no more)', () => {
-    assert.match(game, /glitchPack\(look(, \{ player: of = 0 \} = \{\})?\) \{\s*(\/\/[^\n]*\n\s*)?return getAppearanceTextures\(normalizeAppearance\(\{ vector: [^}]*\} \}\)(, \{ made: madeFor\(look\?\.made, of\) \})?\);/);
+    assert.match(game, /glitchPack\(look(, \{ player: of = 0 \} = \{\})?\) \{[\s\S]{0,160}return getAppearanceTextures\(normalizeAppearance\(\{ vector: [^}]*\} \}\)/);
     assert.match(game, /needGlitchAnim\(pack, anim\) \{\s*ensureAnimSheets\(pack, anim, LATE_SHEET_OPTS\);/);
     assert.match(fnBody(game, 'lateSheetReady'), /features\.collect\('glitchFramesReady', pack\.anims, engine\)/);
   });

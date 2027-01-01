@@ -78,18 +78,18 @@ import { signpostX as fixtureSignpostX } from '../home-street-fixtures.js?v=db14
 import { PROTO_DEPLETED_ART } from '../home-proto-art.js?v=aece4221';
 import { NOTE_POLE_CONTAINERS, NOTE_POLE_PARTS, NOTE_POLE_SIGN_Y } from '../note-pole-art.js?v=2689e40e';
 import { textureFromUrl } from '../textures.js?v=fd83a729';
-import { addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=905a8abf';
-import { addQuarterArm } from './quarter-feature.js?v=d6635609';
+import { addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=19cd6a9e';
+import { addQuarterArm } from './quarter-feature.js?v=7b7f20d4';
 import { APARTMENT_TEXT, QUARTER_TEXT, friendApartment, normalizeHeld } from '../quarter.js?v=47b0a150';
 import { houseLot } from '../home-house.js?v=e884a5db';
 import { towerMark } from '../apartment-tower-look.js?v=3f16e591';
 import { openNotePicker, openNoteView } from '../note-view.js?v=8406cba4';
 import { homeStreetName, insideQuery, possessive, readVisitScene, visitedTowerName } from '../neighbours-mp.js?v=dfb161f8';
-import { BACK_YARD_GROUND_Y, SIGN_PROMPT_LIFT, STREET_GROUND_Y, homesFeature, visitorHomeState } from './homes-feature.js?v=220318f0';
+import { BACK_YARD_GROUND_Y, SIGN_PROMPT_LIFT, STREET_GROUND_Y, homesFeature, visitorHomeState } from './homes-feature.js?v=dfabeb84';
 import { BENCH_ART, towerApi } from './home-tower-feature.js?v=95192720';
 import { readTowerFloorWire, towerFloorProject, towerFloorWire } from '../home-tower.js?v=435573f9';
-import { projectApi } from './street-jobs-feature.js?v=a8520f8e';
-import { giveCarriedNote, noteWriteWhy, readNoteWords, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=7c9aed1b';
+import { projectApi } from './street-jobs-feature.js?v=8789b3f2';
+import { giveCarriedNote, noteWriteWhy, readNoteWords, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=a50d13cd';
 import { saveStore, savedThrough } from '../save-store.js?v=26cb01ad';
 import {
   GOOD_NEIGHBOUR_AT,

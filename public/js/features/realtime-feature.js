@@ -534,21 +534,48 @@ function createSession(engine) {
   // —— Other players' Glitches ——
   const CROWD_1X_THRESHOLD = 12;
   const IDLE_STEP_EVERY_MS = 250;
+  const HOLD_CHECK_MS = 1500;
+  const HOLD_HYSTERESIS_PX = 120;
   let idleStepAt = 0;
+  let holdCheckAt = 0;
+  let pinnedIds = new Set();
 
-  function remotePackOpts(p) {
+  const REMOTE_PACK_CAP_LITE = 6;
+  const REMOTE_PACK_CAP_DESKTOP = 24;
+  const remotePackCap = () => (engine.liteMemory ? REMOTE_PACK_CAP_LITE : REMOTE_PACK_CAP_DESKTOP);
+  const isCustomBakedPack = (pack) => Boolean(pack && !pack.pending && (pack.bakeScale || pack.lateLoader));
+
+  function remotePackOpts(p, { allowBake = true } = {}) {
     const crowd = (client.players?.length || remotes.size) >= CROWD_1X_THRESHOLD;
     let priority = 1;
     if (crowd && engine.player) {
       const dist = Math.hypot((Number(p.x) || 0) - (Number(engine.player.x) || 0), (Number(p.y) || 0) - (Number(engine.player.y) || 0));
       priority = dist > 900 ? 2 : 1;
     }
-    return { player: p.id, crowd, priority };
+    return { player: p.id, crowd, priority, allowBake };
   }
 
-  function makeRemote(p) {
+  function placeholderPackFor(r) {
+    return engine.glitchPlaceholderPack?.(`remote-${r.id}`)
+      || engine.glitchPack?.(null, { player: r.id, allowBake: false })
+      || r.pack;
+  }
+
+  function demoteRemotePack(r) {
+    const fallback = placeholderPackFor(r);
+    if (!fallback || fallback === r.pack) return;
+    r.pack = fallback;
+    r.packCheckAt = 0;
+    if (r.body && !r.body.destroyed) {
+      const st = r.st || 'stand';
+      r.st = null;
+      applyAnim(r, st);
+    }
+  }
+
+  function makeRemote(p, { allowBake = true } = {}) {
     const PIXI = engine.PIXI;
-    const pack = engine.glitchPack(p.look, remotePackOpts(p));
+    const pack = engine.glitchPack(p.look, remotePackOpts(p, { allowBake }));
     const root = new PIXI.Container();
     const body = new PIXI.AnimatedSprite(pack.anims?.idle0?.length ? pack.anims.idle0 : [pack.idleFrame]);
     body.updateAnchor = true;
@@ -599,24 +626,60 @@ function createSession(engine) {
     remotes.delete(r.id);
   }
 
-  const REMOTE_PACK_CAP_LITE = 6;
-  const REMOTE_PACK_CAP_DESKTOP = 24;
   function holdPacks() {
-    let list = [...remotes.values()];
-    const cap = engine.liteMemory ? REMOTE_PACK_CAP_LITE : REMOTE_PACK_CAP_DESKTOP;
-    // #2020 + crowd perf: cap pinned remote custom-look vectorBakes to the nearest players
-    // (6 on Lite devices, 24 on desktop) so mega-party streets don't pin unbounded VRAM.
-    if (list.length > cap && engine.player) {
-      const px = Number(engine.player.x) || 0;
-      const py = Number(engine.player.y) || 0;
-      list.sort((a, b) => Math.hypot((a.root?.x || 0) - px, (a.root?.y || 0) - py) - Math.hypot((b.root?.x || 0) - px, (b.root?.y || 0) - py));
-      list = list.slice(0, cap);
+    const all = [...remotes.values()];
+    const cap = remotePackCap();
+    const ownAnims = engine.player?.anims || null;
+    const px = Number(engine.player?.x) || 0;
+    const py = Number(engine.player?.y) || 0;
+    const nextPinned = new Set();
+    const heldPacks = [];
+    const heldAnims = new Set();
+    const customCandidates = [];
+    for (const r of all) {
+      // Default-look remotes and looks matching your own cost 0 extra VRAM: never consume cap slots.
+      if (r.pack && !r.pack.pending && (!isCustomBakedPack(r.pack) || (ownAnims && r.pack.anims === ownAnims))) {
+        nextPinned.add(r.id);
+        heldPacks.push(r.pack);
+        if (r.pack.anims) heldAnims.add(r.pack.anims);
+        continue;
+      }
+      customCandidates.push(r);
     }
-    engine.holdGlitchPacks?.(list.map((r) => r.pack));
+    if (customCandidates.length > cap && engine.player) {
+      customCandidates.sort((a, b) => {
+        const da = Math.hypot((a.root?.x || 0) - px, (a.root?.y || 0) - py) - (pinnedIds.has(a.id) ? HOLD_HYSTERESIS_PX : 0);
+        const db = Math.hypot((b.root?.x || 0) - px, (b.root?.y || 0) - py) - (pinnedIds.has(b.id) ? HOLD_HYSTERESIS_PX : 0);
+        return da - db;
+      });
+    }
+    let customCount = 0;
+    for (const r of customCandidates) {
+      const sharedWithPinned = Boolean(r.pack?.anims && heldAnims.has(r.pack.anims));
+      if (sharedWithPinned || customCount < cap) {
+        nextPinned.add(r.id);
+        if (r.pack) {
+          heldPacks.push(r.pack);
+          if (r.pack.anims) heldAnims.add(r.pack.anims);
+        }
+        if (!sharedWithPinned) customCount += 1;
+      }
+    }
+    // #2252 / #2260: proactively demote any unpinned remote off its baked custom pack BEFORE
+    // releasing it from holdGlitchPacks, so trimVectorBakes can never destroy a live sprite's texture.
+    for (const r of all) {
+      if (nextPinned.has(r.id)) continue;
+      if (isCustomBakedPack(r.pack) && !heldAnims.has(r.pack.anims) && (!ownAnims || r.pack.anims !== ownAnims)) {
+        demoteRemotePack(r);
+      }
+    }
+    pinnedIds = nextPinned;
+    engine.holdGlitchPacks?.(heldPacks);
   }
 
   function syncRoster() {
     const live = new Map(client.players.map((p) => [p.id, p]));
+    const allowBake = live.size <= remotePackCap();
     for (const r of [...remotes.values()]) if (!live.has(r.id)) dropRemote(r);
     for (const p of live.values()) {
       // G1213: a new name (the server's renamed) redraws their Glitch with its new nameplate.
@@ -624,7 +687,7 @@ function createSession(engine) {
       if (r && r.name !== p.name) {
         dropRemote(r);
       }
-      if (!remotes.has(p.id)) remotes.set(p.id, makeRemote(p));
+      if (!remotes.has(p.id)) remotes.set(p.id, makeRemote(p, { allowBake }));
     }
     holdPacks();
     publish();
@@ -679,17 +742,38 @@ function createSession(engine) {
     for (const r of remotesOnFreedFrames(remotes.values(), new Set([anims]))) redrawFrame(r.body);
   }
 
+  /**
+   * game.js trimVectorBakes: these packs' baked sheets are about to be retired (#2252, #2260).
+   * Move every live remote (even st === null) off them onto the placeholder pack before destruction.
+   */
+  function packsEvicted(anims) {
+    if (!anims?.size) return;
+    for (const r of remotes.values()) {
+      if (r?.pack?.anims && anims.has(r.pack.anims)) demoteRemotePack(r);
+    }
+  }
+
   function drawRemotes(t) {
     const layer = engine.entityLayer;
     const wall = Date.now();
     let swapped = false;
+    if (remotes.size > remotePackCap() && t >= holdCheckAt) {
+      holdCheckAt = t + HOLD_CHECK_MS;
+      holdPacks();
+    }
     for (const r of remotes.values()) {
       if (r.root.destroyed) {
         const p = client.players.find((q) => q.id === r.id);
         remotes.delete(r.id);
-        if (p) remotes.set(p.id, makeRemote(p));
+        if (p) remotes.set(p.id, makeRemote(p, { allowBake: pinnedIds.has(p.id) }));
         swapped = true;
         continue;
+      }
+      // Belt-and-suspenders guard (#2252, #2260): if a sprite ever ends up on a destroyed source,
+      // immediately swap to the placeholder pack so it never renders invisible or loops dead draws.
+      if (r.body?.texture?.source?.destroyed) {
+        demoteRemotePack(r);
+        swapped = true;
       }
       // A street rebuild empties the entity layer; put them back.
       if (layer && r.root.parent !== layer) layer.addChild(r.root);
@@ -697,9 +781,10 @@ function createSession(engine) {
       const tone = engine.avatarTone || null;
       if ((r.body.filters?.[0] || null) !== tone) r.body.filters = tone ? [tone] : null;
       // I838: a piece made for them came since they were drawn (js/made-for-you.js).
+      const pinned = pinnedIds.has(r.id);
       if ((r.pack.pending || (madeId(r.look?.made) && r.madeAt !== madeVersion())) && t >= r.packCheckAt) {
-        r.packCheckAt = t + 400;
-        const next = engine.glitchPack(r.look, remotePackOpts({ id: r.id, x: r.root.x, y: r.root.y }));
+        r.packCheckAt = t + (pinned ? 400 : 1600);
+        const next = engine.glitchPack(r.look, remotePackOpts({ id: r.id, x: r.root.x, y: r.root.y }, { allowBake: pinned }));
         if (!next.pending) {
           r.madeAt = madeVersion();
           r.pack = next;
@@ -857,7 +942,7 @@ function createSession(engine) {
     const r = remotes.get(p.id);
     if (!r) return;
     r.look = p.look;
-    r.pack = engine.glitchPack(p.look, remotePackOpts(p));
+    r.pack = engine.glitchPack(p.look, remotePackOpts(p, { allowBake: pinnedIds.has(p.id) }));
     r.madeAt = -1;
     r.packCheckAt = 0;
     r.st = null;
@@ -1069,6 +1154,7 @@ function createSession(engine) {
     },
     framesFreed,
     framesReady,
+    packsEvicted,
   };
   return session;
 }
@@ -1194,6 +1280,12 @@ export const realtimeFeature = {
   /** game.js lateSheetReady: a sheet this pack's look had left for later is painted and its frame lists refilled in place. */
   glitchFramesReady(anims) {
     session?.framesReady(anims);
+    return null;
+  },
+
+  /** game.js trimVectorBakes: these packs' baked sheets are being retired (#2252, #2260). */
+  glitchPacksEvicted(anims) {
+    session?.packsEvicted(anims);
     return null;
   },
 

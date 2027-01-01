@@ -19,10 +19,10 @@ import { HOUSE_ART_DIR, housePicture } from '../home-house.js?v=e884a5db';
 import { placeName } from '../home-rooms.js?v=6bb87bd6';
 import {
   SIGNPOST, SIGN_ARM_H, SIGN_FIRST_ARM_Y, addSignBoard, signArmWidth, signLabel,
-} from '../street-render.js?v=905a8abf';
+} from '../street-render.js?v=19cd6a9e';
 import { anchorBottomCentre } from '../sprite-feet.js?v=236c05d2';
 import { textureFromUrl } from '../textures.js?v=fd83a729';
-import { HOME_DOOR_PICTURE } from './homes-feature.js?v=220318f0';
+import { HOME_DOOR_PICTURE } from './homes-feature.js?v=dfabeb84';
 
 const CLASS = 'places_signpost';
 const LOOK_MS = 300;

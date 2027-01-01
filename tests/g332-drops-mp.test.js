@@ -24,7 +24,7 @@ import { dropLockedNow,
   shareReason,
 } from '../public/js/drops-mp.js?v=54c87f81';
 import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?v=a72ae1e8';
-import { giftsFeature } from '../public/js/features/gifts-feature.js?v=5a6eb17d';
+import { giftsFeature } from '../public/js/features/gifts-feature.js?v=b7fad180';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath, sitePath } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 

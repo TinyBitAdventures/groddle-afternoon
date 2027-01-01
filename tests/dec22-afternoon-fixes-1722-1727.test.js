@@ -10,7 +10,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { applyStreetFixes, streetFixFor } from '../public/js/street-fixes.js?v=b0d20c64';
+import { applyStreetFixes, streetFixFor } from '../public/js/street-fixes.js?v=398278a4';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');

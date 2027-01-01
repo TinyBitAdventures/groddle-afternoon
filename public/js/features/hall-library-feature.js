@@ -64,7 +64,7 @@ import {
   mayNameBays,
   shelfBookUrl,
 } from '../group-hall-library.js?v=0bcd4c3b';
-import { giveBook, packBooks, readBook, takePackBook } from './hall-books-feature.js?v=7b91d6cf';
+import { giveBook, packBooks, readBook, takePackBook } from './hall-books-feature.js?v=d5306b8e';
 
 export const HALL_LIBRARY_FEATURE_ID = 'hall-library';
 const CLASS_ANNEX_DOOR = 'hall_library_annex_door';
@@ -339,6 +339,9 @@ function makePlaque(PIXI, bay) {
   return g;
 }
 
+/** #2263: last loaded library shelves by job so lamp/decor rebuilds redraw books without flashing 1/2/3. */
+const shelfCache = new Map();
+
 /** Draw the reading room's own parts once its scene is up (group-hall-social-feature showLibrary). */
 function showRoom(engine, info) {
   clearRoom(engine);
@@ -391,7 +394,8 @@ function showRoom(engine, info) {
     if (target) lib.targets.push(target);
   }
   last = `room:${lib.job}`;
-  publish(engine);
+  if (shelfCache.has(lib.job)) drawShelves(engine, shelfCache.get(lib.job));
+  else publish(engine);
   readShelves(engine);
 }
 
@@ -432,6 +436,7 @@ function redrawLifted(label) {
 
 function drawShelves(engine, data) {
   if (!lib) return;
+  if (lib.job && data) shelfCache.set(lib.job, data);
   lib.data = data;
   lib.rows = libraryRows(data);
   lib.bays = libraryBays(data);

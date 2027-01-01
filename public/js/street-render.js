@@ -1196,7 +1196,7 @@ let colourMatrixPrograms = null;
  * @param {any} PIXI
  * @param {number[]} matrix 4x5, offsets 0-1
  */
-export function flashColorMatrixFilter(PIXI, matrix) {
+export function flashColorMatrixFilter(PIXI, matrix, { padding = 0 } = {}) {
   if (!colourMatrixPrograms || colourMatrixPrograms.PIXI !== PIXI) {
     colourMatrixPrograms = {
       PIXI,
@@ -1209,7 +1209,9 @@ export function flashColorMatrixFilter(PIXI, matrix) {
     glProgram: colourMatrixPrograms.gl,
     gpuProgram: colourMatrixPrograms.gpu,
     resources: { colorMatrixUniforms: uniforms },
+    ...(padding > 0 ? { padding } : {}),
   });
+  if (padding > 0) filter.padding = padding;
   Object.defineProperty(filter, 'matrix', {
     configurable: true, // the tests' fake Pixi hands out one filter object, given it again for every layer
     get: () => uniforms.uniforms.uColorMatrix,
@@ -3703,12 +3705,16 @@ export function reachBackingRegion({ layerW, layerH, far = false, reachCap = 1, 
   const x1 = Math.ceil(lw);
   const ground = Number(groundY);
   const line = (Number.isFinite(ground) ? ground : Number(sourceH)) + (lh - (Number(sourceH) || lh));
+  // #2267: excluded cliffs/rocks/mountains in the same layer; elevated grass/snow perched on top of
+  // an excluded cliff must not be backed without its cliff (otherwise it ghosts into the sky).
+  const cliffs = (boxes || []).filter((b) => b && b.x1 > x0 && b.x0 < x1 && /cliff|rock|boulder|mountain/i.test(String(b.sprite || '')));
   let y0 = Infinity;
   let y1 = -Infinity;
   const items = [];
   for (const b of boxes || []) {
     if (!b || b.x1 <= x0 || b.x0 >= x1 || b.y1 <= b.y0 || b.y0 >= line + REACH_BACKING_DOWN) continue;
     if (!reachBackingGround(b, line)) continue;
+    if (b.y1 < line - 140 && cliffs.some((c) => c.x0 < b.x1 && c.x1 > b.x0 && c.y1 > b.y1)) continue;
     items.push(b);
     y0 = Math.min(y0, b.y0);
     y1 = Math.max(y1, b.y1);
@@ -4318,9 +4324,10 @@ export function attachEdgeMirrors(PIXI, renderer, root, layers, W, sourceH, inse
       if (g) regions.push({ ...g, lc });
     }
     const backingRes = reachBackingResolution(regions, base);
-    // Over the sky (its gradient at -1100, a street without one its painted sky and clouds), under the
-    // backstop (-1050) and every layer: the further layer's backing under the nearer one's.
-    const skyAt = root.children.some((c) => c.label === 'street-sky') ? -1075 : -850;
+    // #2267: place reach-backing below the furthest backed land layer (and above sky/cloud deco
+    // layers like blue sky / shadow sky) so clouds never veil ground backing into a ghost overlay.
+    const landMin = regions.reduce((m, g) => Math.min(m, Number(g.lc.zIndex) || 0), Infinity);
+    const skyAt = Number.isFinite(landMin) ? landMin - 2 : (root.children.some((c) => c.label === 'street-sky') ? -1075 : -850);
     for (const g of regions) {
       let rt;
       try {

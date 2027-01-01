@@ -93,10 +93,11 @@ window.renderStrip = async (file, look = '') => {
   const H = streetHeight(street);
   for (const lc of view.parallaxLayers) {
     const { w, h } = lc.parallaxLayer;
-    const k = W / w;
-    lc.scale.set(k);
+    // #2268: scale horizontally only to match live runtime vertical positions (uniform Y scaling
+    // lifted deeper parallax layers upward off the horizon, tearing sky gaps between decos).
+    lc.scale.set(W / w, 1);
     lc.x = 0;
-    lc.y = H - h * k;
+    lc.y = H - h;
   }
   // A wide street's strip reaches above its top: that band is the sky's top colour, not a stock blue.
   const top = /^[0-9a-f]{6}$/i.test(street.gradient?.top || '') ? parseInt(street.gradient.top, 16) : 0x8ec8e8;

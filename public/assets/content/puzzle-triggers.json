@@ -3489,6 +3489,18 @@
     }
    ],
    "ceilings": true,
+   "platformPerms": [
+    {
+     "id": "plat_1351638699105",
+     "pc_perm": null,
+     "why": "Report #2253: left-shaft lower-left pear-bulb slope (screen 171,1589 -> 267,1842) has flipped pc_perm 1 in GA9U27HN7LD3FVE.xml (solid from below only, even though item_perm is -1), letting players falling downward under normal gravity drop straight through into the one-way black spiral void left of wall_1351556231998. Solid both ways (null) seals the void leak while keeping inverted-gravity ceiling sliding intact."
+    },
+    {
+     "id": "plat_1351638699107",
+     "pc_perm": null,
+     "why": "Report #2253: left-shaft upper-left pear-bulb slope (screen 65,1196 -> 171,1399) has flipped pc_perm 1 in GA9U27HN7LD3FVE.xml, letting players drop straight through into the one-way black void left of wall_1351638699103. Solid both ways (null) seals the leak while keeping inverted-gravity ceiling sliding intact."
+    }
+   ],
    "gravityToggle": {
     "invert": "gut_invert",
     "normal": "gut_normal"

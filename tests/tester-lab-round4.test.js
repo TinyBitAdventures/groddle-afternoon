@@ -67,7 +67,7 @@ const {
   refreshFurnitureBarriers,
   refreshFurnitureLines,
   visitorHomeScene,
-} = await import('../public/js/features/homes-feature.js?v=220318f0');
+} = await import('../public/js/features/homes-feature.js?v=dfabeb84');
 const { barriersScreen, isSteepSide } = await import('../public/js/street-model.js?v=d92cdb5d');
 const { JUMP_SPEED, NORMAL_BUFF, WALK_MAX, avatarGround, stepAvatar, steerBody } = await import('../public/js/avatar-step.js?v=7d051e08');
 const { physicsMultipliers } = await import('../public/js/location-events.js?v=51d98b1c');

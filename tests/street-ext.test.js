@@ -22,7 +22,7 @@ import {
 import { OBJECT_NAME, TREE_NAME, backstopLine, buildExtension, chooseShift, decoBox, decoKind, extensionFile, fileHash, isLedge, joinLift, layerJoinLift, readGate, shipsExtension } from '../tools/street-ext/build.mjs';
 import { GATE_SCREENS, GATE_SCREENS_BEFORE_RAIL, gatedScreens, verdict } from '../tools/street-ext/gate.mjs';
 import { FOREIGN_MIN, STEP_OK_MAX, edgeDefects, knownFor } from '../tools/edge-sweep/score.mjs';
-import { edgeMirrorGroundY } from '../public/js/street-render.js?v=905a8abf';
+import { edgeMirrorGroundY } from '../public/js/street-render.js?v=19cd6a9e';
 import { platformsScreen } from '../public/js/street-model.js?v=d92cdb5d';
 
 const root = join(import.meta.dirname, '..');
@@ -315,7 +315,7 @@ describe('drawing it (street-render buildStreetView)', () => {
 /** buildStreetView over the fake Pixi tests/missing-decos-gap.test.js uses (no GPU: no filters, fade or mirrors). */
 async function buildFake(tsid, streetExt) {
   globalThis.PIXI = fakePixi();
-  const { buildStreetView } = await import('../public/js/street-render.js?v=905a8abf');
+  const { buildStreetView } = await import('../public/js/street-render.js?v=19cd6a9e');
   const raw = json(`public/assets/streets/${tsid}.json`);
   const s = { ...raw, gradient: null, signposts: [], layers: raw.layers.map(({ filters, ...layer }) => layer) };
   return { view: buildStreetView(s, globalThis.PIXI, { available: manifest, streetExt }) };
