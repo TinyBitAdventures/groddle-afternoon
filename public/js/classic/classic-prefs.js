@@ -26,10 +26,10 @@
  * focus goes back where it was. Its modern look is the <style> below; Classic
  * restyles it in public/css/classic.css.
  */
-import { CLASSIC, MODERN, onUiModeChange, setUiMode, setUiSize, uiState } from './ui-mode.js?v=8a5a38e9';
-import { CLASSIC_MIN_W, CLASSIC_MIN_H } from './classic-layout.js?v=d5706790';
-import { installClassicChrome } from './classic-chrome.js?v=37ffc0db';
-import { ZOOM_KEYS_LABEL, ZOOM_KEYS_SWITCH_HINT, clampZoom, onZoomChange, onZoomKeysChange, setWorldZoom, setZoomKeys, worldZoom, zoomKeysHint, zoomKeysOn, zoomLabel, zoomValueText } from '../world-zoom.js?v=eb181164';
+import { CLASSIC, MODERN, onUiModeChange, setUiMode, setUiSize, uiState } from './ui-mode.js?v=6e491804';
+import { CLASSIC_MIN_W, CLASSIC_MIN_H } from './classic-layout.js?v=d7a650b7';
+import { installClassicChrome } from './classic-chrome.js?v=9d474b0c';
+import { ZOOM_KEYS_LABEL, ZOOM_KEYS_SWITCH_HINT, clampZoom, onZoomChange, onZoomKeysChange, setWorldZoom, setZoomKeys, worldZoom, worldZoomMin, zoomKeysHint, zoomKeysOn, zoomLabel, zoomValueText } from '../world-zoom.js?v=b7baaa5e';
 import { BAG_PACKING_CHOICES, BAG_PACKING_LABEL, bagPackingMode, onBagPackingChange, setBagPacking } from '../bag-packing.js?v=96fcfb56';
 import { NOTICE_TIME_CHOICES, NOTICE_TIME_LABEL, noticeTime } from '../notice-time.js?v=1bc80271';
 import { CHAT_SWEARS_CHOICES, CHAT_SWEARS_FAILED, CHAT_SWEARS_HINT, CHAT_SWEARS_LABEL, CHAT_SWEARS_NOTE, chatSwears } from '../chat-swears.js?v=fd38a349';
@@ -144,7 +144,10 @@ export function createPreferences(doc) {
     parts.small.hidden = !s.forced;
     // ZOOM: "Original window size" is the 2012 picture at 1:1, so the zoom rests while Classic shows it.
     const held = s.mode === CLASSIC && s.size === 'original';
-    const z = clampZoom(worldZoom());
+    const least = worldZoomMin();
+    parts.zoom.min = String(Math.round(least * 100));
+    parts.zoomFar.textContent = zoomLabel(least);
+    const z = clampZoom(worldZoom(), least);
     parts.zoom.disabled = held;
     if (doc.activeElement !== parts.zoom) parts.zoom.value = String(Math.round(z * 100));
     parts.zoomOut.textContent = zoomLabel(z);
@@ -212,7 +215,8 @@ export function createPreferences(doc) {
     parts.zoom = el(doc, 'input', { type: 'range', id: 'prefs-zoom', min: '0', max: '100', step: '1', 'aria-describedby': 'prefs-zoom-ends prefs-zoom-keys' });
     parts.zoomOut = el(doc, 'output', { for: 'prefs-zoom' });
     const zoomEnds = el(doc, 'span', { id: 'prefs-zoom-ends', class: 'prefs-zoom-ends' });
-    zoomEnds.append(el(doc, 'span', {}, 'Wide'), el(doc, 'span', {}, 'Original'));
+    parts.zoomFar = el(doc, 'span', {}, 'Wide');
+    zoomEnds.append(parts.zoomFar, el(doc, 'span', {}, 'Original'));
     parts.zoomHeld = el(doc, 'p', { class: 'prefs-note', 'data-prefs-note': 'zoom-held', hidden: true }, 'Original window size keeps the world at 1000 by 600, so zoom waits until it is off.');
     // The keys that do the same from anywhere in the game (world-zoom.js zoomKeyAction).
     parts.zoomKeys = el(doc, 'p', { id: 'prefs-zoom-keys', class: 'prefs-note prefs-zoom-keys' }, zoomKeysHint(zoomKeysOn()));
@@ -317,7 +321,7 @@ export function createPreferences(doc) {
     simpleReloadBtn.addEventListener('click', () => reloadWithRendererPreference());
     parts.simpleReload.append(doc.createTextNode(`${SIMPLE_GRAPHICS_RELOAD_NOTE} `), simpleReloadBtn);
     parts.zoom.addEventListener('input', () => {
-      setWorldZoom(clampZoom(Number(parts.zoom.value) / 100));
+      setWorldZoom(clampZoom(Number(parts.zoom.value) / 100, worldZoomMin()));
       sync();
     });
     // NIGHT TINT: the same switch as the Menu's (js/night-tint.js).

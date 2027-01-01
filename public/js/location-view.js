@@ -48,6 +48,14 @@ export const VIEW_MAX_W = 1680;
  */
 export const VIEW_CEIL_H = 720;
 /**
+ * FARTHER THAN WIDE (I1401, Austin 2026-12-31): the view at the zoom's farthest level (js/world-zoom.js ZOOM_FAR), drawn
+ * smaller than 1:1 to hold a crowd: as wide as a drawn landscape reaches (js/landscape-reach.js LANDSCAPE_VIEW_W) and as
+ * tall as most streets are (VIEW_HOLD_H).
+ */
+export const VIEW_FAR_W = 2000;
+export const VIEW_FAR_H = 1000;
+const FAR_LEVEL = 0.5;
+/**
  * Where a narrow, tall window (where the 960 px width floor wins) stops
  * growing the view and leaves a band above the canvas instead: streets are
  * 1000 px tall or more (all but 38 of 1,463 imported).
@@ -191,6 +199,13 @@ export function zoomMovesStage(args = {}) {
   const wide = stageFor({ ...args, zoom: 0 }).scale;
   const close = stageFor({ ...args, zoom: 1 }).scale;
   return Math.abs(close - wide) > Math.max(close, wide) * 0.005;
+}
+
+/** PURE (FARTHER THAN WIDE): whether this street shows more past Wide in this window; stageFor's arguments without `zoom`. */
+export function zoomGoesFarther(args = {}) {
+  if (args.phone || args.fitZoom || finite(args.pinnedHeight) > 0) return false;
+  const wide = stageFor({ ...args, zoom: 0 }).scale;
+  return stageFor({ ...args, zoom: -FAR_LEVEL }).scale < wide * 0.98;
 }
 
 /**
@@ -378,10 +393,10 @@ function computerStage({ width: W, height: H, packReserve: pack, sceneWidth, sce
   const fillSw = wider ? Math.max(LOCATION_VIEW_W, fillTo) : sw;
   // SCENE BOTTOM (G1157): close enough that the canvas ends at the scene's bottom line.
   const bottomScale = groundFit ? groundFitScale({ height: H, ...groundFit }) : 0;
-  const baseScale = (capW, capH, fill) => {
+  const baseScale = (capW, capH, fill, least = 1) => {
     let s = W < LOCATION_VIEW_W || H < floorH
       ? Math.min(W / LOCATION_VIEW_W, H / floorH)
-      : Math.max(1, W / capW, H / (capH + pack));
+      : Math.max(least, W / capW, H / (capH + pack));
     s = Math.max(s, fill, H / (sh + pack), bottomScale);
     return Math.min(s, W / LOCATION_VIEW_W, H / floorH);
   };
@@ -389,12 +404,15 @@ function computerStage({ width: W, height: H, packReserve: pack, sceneWidth, sce
   const cap = sideMargins ? stretchCap(baseScale(ORIGINAL_VIEW_W, ORIGINAL_VIEW_H, 0)) : Infinity;
   const capFill = (s) => (s > cap * (1 + STRETCH_CAP_SLACK) + 1e-9 ? cap : s);
   const widthFill = border ? 0 : capFill(W / fillSw);
-  const ruleScale = (capW, capH) => baseScale(capW, capH, widthFill);
+  const ruleScale = (capW, capH, least) => baseScale(capW, capH, widthFill, least);
   const z = Math.min(1, Math.max(0, finite(zoom, 0)));
+  // FARTHER THAN WIDE: 0 at Wide, 1 at the farthest; never a house fit, which has its own picture at Wide.
+  const out = fitZoom || z > 0 ? 0 : Math.min(1, Math.max(0, -finite(zoom, 0) / FAR_LEVEL));
   let scale = ruleScale(VIEW_MAX_W, VIEW_CEIL_H);
   // Toward Original, never out: a house fit's floors can already be closer.
   const zoomIn = (s) => (z > 0 ? s * (Math.max(s, ruleScale(ORIGINAL_VIEW_W, ORIGINAL_VIEW_H)) / s) ** z : s);
   if (!fitZoom) scale = zoomIn(scale);
+  if (out > 0) scale *= (Math.min(scale, ruleScale(VIEW_FAR_W, VIEW_FAR_H, 0)) / scale) ** out;
   // HOUSE FIT: out until the view holds `fitViewH`, never past the scene's own height or width.
   // WHOLE VIEW (#2198): a room that must be seen whole (`fitWhole`) is held at its own height instead.
   const hold = fitWhole && finite(fitViewH) > 0 ? Math.max(VIEW_HOLD_H, Math.min(finite(fitViewH), sh)) : VIEW_HOLD_H;

@@ -13,6 +13,10 @@
  * written in try/catch: private windows), never in a save and never sent to the
  * realtime server: it changes only how this window draws the street.
  *
+ * FARTHER THAN WIDE (I1401, Austin 2026-12-31, for crowds and group pictures): on a computer the level goes on under 0, to
+ * ZOOM_FAR, where the view reaches VIEW_FAR_W x VIEW_FAR_H (js/location-view.js) and the street is drawn smaller. Wide is
+ * where it was, and nobody starts under it. A home street, a phone and a street that cannot show more keep their own ends.
+ *
  * Controls: the Menu's Settings group and the Sound popover (js/ui/topbar.js),
  * Preferences on `,` (js/classic/classic-prefs.js), and the keys `=` (or `+`)
  * closer, `-` wider and `0` back to Original (zoomKeyAction), the 2012 client's own
@@ -26,31 +30,37 @@
 export const ZOOM_STORAGE_KEY = 'groddle.zoom';
 export const ZOOM_EVENT = 'groddle:zoom';
 export const ZOOM_WIDE = 0;
+/** FARTHER THAN WIDE: the farthest level, five `-` presses past Wide. */
+export const ZOOM_FAR = -0.5;
 export const ZOOM_ORIGINAL = 1;
 /** Where a player who never chose starts, and where `0` goes back to. */
 export const ZOOM_DEFAULT = ZOOM_ORIGINAL;
 /** One `=` or `-` press: ten presses from Wide to Original. */
 export const ZOOM_KEY_STEP = 0.1;
 
-/** PURE: a zoom level 0..1 from anything (the default when unreadable), on a 1/100 grid. */
-export function clampZoom(v) {
+/** PURE: a zoom level `min`..1 from anything (the default when unreadable), on a 1/100 grid. */
+export function clampZoom(v, min = ZOOM_WIDE) {
   const n = Number(v);
   if (v === null || v === '' || !Number.isFinite(n)) return ZOOM_DEFAULT;
-  return Math.round(Math.min(1, Math.max(0, n)) * 100) / 100;
+  return Math.round(Math.min(1, Math.max(min, n)) * 100) / 100;
 }
 
-/** PURE: the live label: "Wide", "Original", or how far along, in percent. */
+/** PURE: the live label: "Farthest", "Farther", "Wide", "Original", or how far from Wide to Original, in percent. */
 export function zoomLabel(z) {
-  const v = clampZoom(z);
-  if (v <= 0) return 'Wide';
+  const v = clampZoom(z, ZOOM_FAR);
+  if (v <= ZOOM_FAR) return 'Farthest';
+  if (v < 0) return 'Farther';
+  if (v === 0) return 'Wide';
   if (v >= 1) return 'Original';
   return `${Math.round(v * 100)}%`;
 }
 
 /** PURE: the words a screen reader hears for a level. */
 export function zoomValueText(z) {
-  const v = clampZoom(z);
-  if (v <= 0) return 'Wide';
+  const v = clampZoom(z, ZOOM_FAR);
+  if (v <= ZOOM_FAR) return 'Farthest';
+  if (v < 0) return 'Farther than Wide';
+  if (v === 0) return 'Wide';
   if (v >= 1) return 'Original, the closest';
   return `${Math.round(v * 100)}% of the way from Wide to Original`;
 }
@@ -151,27 +161,27 @@ export function zoomKeyToast(action, fixed = false) {
  */
 export const ZOOM_FIXED_NOTE = 'This street looks the same at every zoom.';
 
-/** PURE: the level after a zoom key. */
-export function nextZoom(z, action) {
-  const v = clampZoom(z);
-  if (action === 'in') return clampZoom(v + ZOOM_KEY_STEP);
-  if (action === 'out') return clampZoom(v - ZOOM_KEY_STEP);
+/** PURE: the level after a zoom key, no farther than `min`. */
+export function nextZoom(z, action, min = ZOOM_WIDE) {
+  const v = clampZoom(z, min);
+  if (action === 'in') return clampZoom(v + ZOOM_KEY_STEP, min);
+  if (action === 'out') return clampZoom(v - ZOOM_KEY_STEP, min);
   if (action === 'reset') return ZOOM_DEFAULT;
   return v;
 }
 
-export function loadZoom(storage, key = ZOOM_STORAGE_KEY, fallback = ZOOM_DEFAULT) {
+export function loadZoom(storage, key = ZOOM_STORAGE_KEY, fallback = ZOOM_DEFAULT, min = ZOOM_WIDE) {
   try {
     const raw = storage?.getItem(key) ?? null;
-    return raw === null || raw === '' ? fallback : clampZoom(raw);
+    return raw === null || raw === '' ? fallback : clampZoom(raw, min);
   } catch {
     return fallback;
   }
 }
 
-export function saveZoom(z, storage, key = ZOOM_STORAGE_KEY) {
+export function saveZoom(z, storage, key = ZOOM_STORAGE_KEY, min = ZOOM_WIDE) {
   try {
-    const v = clampZoom(z);
+    const v = clampZoom(z, min);
     // Every choice is kept, Wide too: an empty slot reads as the default (Original).
     storage?.setItem(key, String(v));
   } catch {
@@ -245,9 +255,11 @@ export const HOUSE_ZOOM_STORAGE_KEY = 'groddle.zoom.house';
  * set() stores the level, tells onZoomChange listeners (the stage, the sliders) and
  * sends `groddle:zoom` on the window.
  */
-export function createWorldZoom({ win = globalThis, storage, key = ZOOM_STORAGE_KEY, houseKey = '', fallback = ZOOM_DEFAULT } = {}) {
+export function createWorldZoom({ win = globalThis, storage, key = ZOOM_STORAGE_KEY, houseKey = '', fallback = ZOOM_DEFAULT, far = ZOOM_WIDE } = {}) {
   const store = storage !== undefined ? storage : (() => { try { return win?.localStorage; } catch { return null; } })();
-  let level = loadZoom(store, key, fallback);
+  // FARTHER THAN WIDE: `far` is how far out every street but the home streets may go; `farHere` whether this one shows more there.
+  let level = loadZoom(store, key, fallback, far);
+  let farHere = true;
   // HOUSE ZOOM: the player's own level for home streets (null: never zoomed on one), and where the
   // home street being shown starts (null: another street is shown).
   let house = houseKey ? loadZoom(store, houseKey, null) : null;
@@ -255,11 +267,23 @@ export function createWorldZoom({ win = globalThis, storage, key = ZOOM_STORAGE_
   let fixed = false;
   const listeners = new Set();
   const fixedListeners = new Set();
-  const now = () => (houseStart === null ? level : house ?? houseStart);
+  const min = () => (houseStart === null && farHere ? far : ZOOM_WIDE);
+  const now = () => (houseStart === null ? Math.max(min(), level) : house ?? houseStart);
   return {
     get: now,
     /** HOUSE ZOOM: how far in past its start a home street is zoomed (0 to 1 at Original); 0 on any other street. */
     housePast: () => (houseStart === null || houseStart >= 1 ? 0 : Math.max(0, (now() - houseStart) / (1 - houseStart))),
+    /** The farthest level here: under Wide (0) where more of the street can show. */
+    min,
+    /** FARTHER THAN WIDE: whether this street in this window shows more under Wide (set by the game, as setFixed). */
+    setFarHere(on) {
+      const v = Boolean(on);
+      if (v === farHere) return;
+      farHere = v;
+      for (const fn of [...fixedListeners]) {
+        try { fn(fixed); } catch (err) { console.error(err); }
+      }
+    },
     /** HOUSE ZOOM: the level every other street has. */
     street: () => level,
     /**
@@ -291,12 +315,12 @@ export function createWorldZoom({ win = globalThis, storage, key = ZOOM_STORAGE_
       return () => fixedListeners.delete(fn);
     },
     set(z) {
-      const v = clampZoom(z);
+      const v = clampZoom(z, min());
       const before = now();
       if (v === before) return before;
       if (houseStart === null) level = v;
       else house = v;
-      saveZoom(v, store, houseStart === null ? key : houseKey);
+      saveZoom(v, store, houseStart === null ? key : houseKey, min());
       for (const fn of [...listeners]) {
         try { fn(v, before); } catch (err) { console.error(err); }
       }
@@ -308,7 +332,7 @@ export function createWorldZoom({ win = globalThis, storage, key = ZOOM_STORAGE_
     step(action) {
       // FIXED: a key changes nothing on this street, so the level (this device's choice for every street) stays.
       if (fixed) return now();
-      return this.set(action === 'reset' ? fallback : nextZoom(now(), action));
+      return this.set(action === 'reset' ? fallback : nextZoom(now(), action, min()));
     },
     onChange(fn) {
       listeners.add(fn);
@@ -317,12 +341,15 @@ export function createWorldZoom({ win = globalThis, storage, key = ZOOM_STORAGE_
   };
 }
 
-const zoom = createWorldZoom({ houseKey: HOUSE_ZOOM_STORAGE_KEY });
-/** This window's zoom level, 0 (Wide) to 1 (Original). */
+const zoom = createWorldZoom({ houseKey: HOUSE_ZOOM_STORAGE_KEY, far: ZOOM_FAR });
+/** This window's zoom level, ZOOM_FAR to 0 (Wide) to 1 (Original). */
 export const worldZoom = () => zoom.get();
 export const setWorldZoom = (z) => zoom.set(z);
 export const stepWorldZoom = (action) => zoom.step(action);
 export const onZoomChange = (fn) => zoom.onChange(fn);
+/** FARTHER THAN WIDE: the farthest level on this street, and the game's word on whether it shows more there. */
+export const worldZoomMin = () => zoom.min();
+export const setZoomFarHere = (on) => zoom.setFarHere(on);
 export const zoomFixed = () => zoom.fixed();
 export const setZoomFixed = (f) => zoom.setFixed(f);
 export const onZoomFixedChange = (fn) => zoom.onFixedChange(fn);

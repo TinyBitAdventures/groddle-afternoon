@@ -16,13 +16,14 @@ import {
   zoomValueText,
   zoomKeyAction,
   nextZoom,
+  ZOOM_FAR,
   loadZoom,
   saveZoom,
   createWorldZoom,
-} from '../public/js/world-zoom.js?v=eb181164';
-import { stageFor, ORIGINAL_VIEW_W, ORIGINAL_VIEW_H, LOCATION_VIEW_W, VIEW_FLOOR_H, MIN_PACK_HEIGHT } from '../public/js/location-view.js?v=68229b53';
-import { classicLayout, classicScale, classicZoomScale, chromeWidth, railFor } from '../public/js/classic/classic-layout.js?v=d5706790';
-import { classicZoomVar } from '../public/js/classic/classic-zoom.js?v=f65161f3';
+} from '../public/js/world-zoom.js?v=b7baaa5e';
+import { stageFor, zoomGoesFarther, VIEW_FAR_W, VIEW_FAR_H, ORIGINAL_VIEW_W, ORIGINAL_VIEW_H, LOCATION_VIEW_W, VIEW_FLOOR_H, MIN_PACK_HEIGHT } from '../public/js/location-view.js?v=281ecb4d';
+import { classicLayout, classicScale, classicZoomScale, chromeWidth, railFor } from '../public/js/classic/classic-layout.js?v=d7a650b7';
+import { classicZoomVar } from '../public/js/classic/classic-zoom.js?v=ad8c3d51';
 import { hotkeySections, clientKeyAction } from '../public/js/client-hotkeys.js?v=5e913829';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -215,7 +216,7 @@ test('the controls: Menu Settings and the Sound popover (topbar), Preferences, a
   // #681: measureStage builds the args once (zoom with them) and every stage it returns comes from them.
   const measure = game.slice(game.indexOf('function measureStage('), game.indexOf('function phoneCloseup('));
   // #1854: a home street's own level is set from those args before the zoom is read.
-  assert.match(measure, /const args = (?:\{ \.\.\.stageArgs\(\), zoom: worldZoom\(\) \};|stageArgs\(\);\n(?:[^\n]*\n\s*if \(socialBig\?\.shape\(\)[^\n]*return socialStage\(args\);\n)?[^\n]*\n\s*setHouseZoom\([^\n]*\n\s*args\.zoom = worldZoom\(\);)\n\s*const stage = stageFor\(args\);/);
+  assert.match(measure, /const args = (?:\{ \.\.\.stageArgs\(\), zoom: worldZoom\(\) \};|stageArgs\(\);\n(?:[^\n]*\n\s*if \(socialBig\?\.shape\(\)[^\n]*return socialStage\(args\);\n)?[^\n]*\n\s*setHouseZoom\([^\n]*\n(?:\s*\/\/[^\n]*\n\s*setZoomFarHere\([^\n]*\n)?\s*args\.zoom = worldZoom\(\);)\n\s*const stage = stageFor\(args\);/);
   assert.match(measure, /return sceneDrop > 0 \? stageFor\(\{ \.\.\.args, sceneDrop \}\) : stage;/);
   assert.equal((measure.match(/stageFor\(/g) || []).length, 2, 'no stage without the zoom');
   assert.match(game, /onZoomChange\(\(\) => applyWorldZoom\(\)\);/);
@@ -223,4 +224,38 @@ test('the controls: Menu Settings and the Sound popover (topbar), Preferences, a
   // game.js loads Classic's zoom before main() adds its resize listener.
   assert.ok(game.indexOf("import './js/classic/classic-zoom.js?v=") < game.indexOf("window.addEventListener('resize', () => {"));
   assert.ok(MIN_PACK_HEIGHT === 132);
+});
+
+test('farther than Wide (I1401): a computer\'s zoom goes on under 0, where the street shows more', () => {
+  const storage = memory();
+  const zoom = createWorldZoom({ win: null, storage, houseKey: 'house', fallback: 0, far: ZOOM_FAR });
+  assert.equal(zoom.get(), 0, 'nobody starts under Wide');
+  assert.equal(nextZoom(0, 'out'), 0, 'a zoom without a far end stops at Wide');
+  zoom.set(-9);
+  assert.equal(zoom.get(), ZOOM_FAR);
+  assert.equal(createWorldZoom({ win: null, storage, fallback: 0, far: ZOOM_FAR }).get(), ZOOM_FAR, 'kept for next time');
+  assert.equal(createWorldZoom({ win: null, storage, fallback: 0 }).get(), 0, 'and read as Wide where there is none');
+  zoom.setFarHere(false);
+  assert.equal(zoom.get(), 0, 'a street that shows no more is at Wide');
+  assert.equal(zoom.min(), 0);
+  zoom.setFarHere(true);
+  assert.equal(zoom.get(), ZOOM_FAR, 'and the level is back on the next street');
+  assert.deepEqual([ZOOM_FAR, -0.2, 0].map(zoomLabel), ['Farthest', 'Farther', 'Wide']);
+});
+
+test('farther than Wide: the view grows with the level, whole in the window and no wider than a drawn landscape', () => {
+  for (const [width, height] of [[1280, 720], [1440, 830], [1920, 1010], [2560, 1300]]) {
+    const args = { width, height, streetW: 6000, streetH: 1000 };
+    let last = 0;
+    for (const z of [0, -0.1, -0.25, -0.4, ZOOM_FAR]) {
+      const s = stageFor({ ...args, zoom: z });
+      assert.ok(s.viewW >= last - 1, `${width}x${height} at ${z}: ${s.viewW} after ${last}`);
+      last = s.viewW;
+      assert.ok(s.viewW <= Math.max(VIEW_FAR_W, stageFor({ ...args, zoom: 0 }).viewW) + 2);
+    }
+    assert.ok(last > stageFor({ ...args, zoom: 0 }).viewW * 1.1, `${width}x${height}: ${last}`);
+    assert.ok(zoomGoesFarther(args));
+    assert.ok(!zoomGoesFarther({ ...args, phone: true }));
+  }
+  assert.ok(VIEW_FAR_H <= 1000);
 });

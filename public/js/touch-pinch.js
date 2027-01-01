@@ -44,16 +44,16 @@ export const PINCH_DEAD_PX = 6;
 /**
  * PURE: the level after a pinch. `span` is how much bigger level 1 draws than level 0 (the stage's
  * scale ratio): the street grows by exactly the fingers' spread, so what is between them stays
- * between them. Held to 0..1, on the zoom's 1/100 grid.
+ * between them. Held to `least`..1 (least: under 0 where the zoom goes farther than Wide), on the zoom's 1/100 grid.
  */
-export function pinchLevel(startLevel, startDist, dist, span) {
+export function pinchLevel(startLevel, startDist, dist, span, least = 0) {
   const s = Number(span);
   const a = Number(startDist);
   const b = Number(dist);
-  const z0 = Math.min(1, Math.max(0, Number(startLevel) || 0));
+  const z0 = Math.min(1, Math.max(least, Number(startLevel) || 0));
   if (!(s > 1.005) || !(a > 0) || !(b > 0)) return z0;
   const z = z0 + Math.log(b / a) / Math.log(s);
-  return Math.round(Math.min(1, Math.max(0, z)) * 100) / 100;
+  return Math.round(Math.min(1, Math.max(least, z)) * 100) / 100;
 }
 
 /** PURE: whether a press was a tap (it never left TAP_SLOP_PX and no second finger came). */
@@ -68,7 +68,7 @@ export function isWorldTap({ dx = 0, dy = 0, pinched = false, cancelled = false 
  * Returns { defer(e), destroy() }: defer(e) is true when the canvas's pointerdown should wait (a
  * real touch); synthetic presses (the stick's tap-through) act at once.
  */
-export function installPinchZoom({ canvas, tap, getLevel, setLevel, span = () => 1, begin = () => {}, end = () => {}, setData = () => {}, win = globalThis.window, now = () => Date.now() } = {}) {
+export function installPinchZoom({ canvas, tap, getLevel, setLevel, least = () => 0, span = () => 1, begin = () => {}, end = () => {}, setData = () => {}, win = globalThis.window, now = () => Date.now() } = {}) {
   if (!canvas) return null;
   canvas.style.touchAction = 'none';
   const pageZoom = guardPageZoom(canvas, { win });
@@ -154,7 +154,7 @@ export function installPinchZoom({ canvas, tap, getLevel, setLevel, span = () =>
       begin();
     }
     pinch.moved = true;
-    want = pinchLevel(pinch.level, pinch.dist, d, span());
+    want = pinchLevel(pinch.level, pinch.dist, d, span(), least());
     if (!frame) frame = win?.requestAnimationFrame ? win.requestAnimationFrame(flush) : (flush(), 0);
   };
   const onEnd = (e) => {
