@@ -8,7 +8,7 @@
  * closing the page loses nothing. This file decides what flies and when; game.js draws it (flyToPackFrom).
  */
 
-/** The verbs whose yield flies: one flight a result, the thing gathered. What else came along floats as before. */
+/** The verbs whose yield flies: one flight a result, the thing gathered. What else came along floats as before. Rocks: include/mining.js 344. */
 const GATHER = Object.freeze({ npc_piggy: 'nibble', npc_chicken: 'squeeze', npc_butterfly: 'milk', garden_plot: 'harvest', wood_tree: 'harvest' });
 
 /** createItemFromOffsetDelayed's 4000 ms, and its second between two bonuses due at once (387-390). */
@@ -19,7 +19,29 @@ export const MAX_FLIGHTS = 4;
 
 export function gathers(classId, verbId) {
   const c = String(classId || '');
-  return (GATHER[c] || (c.startsWith('trant_') ? 'harvest' : '')) === verbId && Boolean(verbId);
+  return (GATHER[c] || (c.startsWith('trant_') ? 'harvest' : /^rock_[a-z]+_\d$/.test(c) ? 'mine' : '')) === verbId && Boolean(verbId);
+}
+
+/**
+ * W573 (Austin 2027-01-01, "others like lumps of earth don't"): the nodes that hand their yield over with
+ * pc.createItemFromSource fly it too: dirt_pile.js 413 and 431, peat_1.js 268, ice_knob.js 273,
+ * mortar_barnacle.js 261, jellisac.js 202, paper_tree.js 498, npc_sloth.js 425. A Dust Trap's and a Salmon's
+ * never did (their items came straight to the pack), so those float as words.
+ */
+const NODES = new Set(['dirt_pile', 'peat_1', 'peat_2', 'peat_3', 'ice_knob', 'mortar_barnacle', 'jellisac', 'paper_tree', 'npc_sloth']);
+export const nodeFlies = (classId) => NODES.has(String(classId || ''));
+/** A Patch's dig (patch.js 587) and a dead tree's Planks (trant_bean_dead.js 171). */
+export const plotFlies = (verbId) => verbId === 'dig' || verbId === 'clear';
+
+/** Flies each [classTsid, qty] from `sprite`, or hands it to `float(classTsid, qty, i)` where it can't fly (i counts the floated). Call it once the pack is redrawn. */
+export function flyOrFloat(engine, gains, sprite, float) {
+  let i = 0;
+  for (const [id, n] of gains) {
+    const source = sprite && !sprite.destroyed && sprite.parent ? sprite : null;
+    if (source && engine.flyToPack?.(id, n, source)) continue;
+    float(id, n, i);
+    i += 1;
+  }
 }
 
 /**
@@ -28,7 +50,7 @@ export function gathers(classId, verbId) {
  */
 export function gatherPlan(classId, verbId, result, ordinary = {}) {
   if (!result?.ok || !gathers(classId, verbId)) return null;
-  const main = result.animalKinship?.itemClassTsid || result.harvest?.fruitClass || result.gardenPlot?.cropId || '';
+  const main = result.animalKinship?.itemClassTsid || result.harvest?.fruitClass || result.gardenPlot?.cropId || result.rock?.chunkId || '';
   const id = Number(ordinary[main]) > 0 ? main : Object.keys(ordinary).find((k) => Number(ordinary[k]) > 0);
   const [superId, superN] = Object.entries(result.effects?.superItems || {})[0] || [];
   const line = result.effects?.superLine;

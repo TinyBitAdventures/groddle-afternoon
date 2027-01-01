@@ -50,7 +50,7 @@ const { APARTMENT, setBogApartment, apartmentDecorSeed } = await import('../publ
 const { APT_LOOK, apartmentRoom } = await import('../public/js/apartment-style.js?v=01485fb3');
 const { BOG_GLASS_SKY, bogStyleSpec, setActiveBogStyle } = await import('../public/js/bog-apartment.js?v=d14db16c');
 const { BOG_APARTMENT_LAYOUTS, createHomeDecorState, normalizeHomeDecorState, setBogPodTexture, setHomeTexture } = await import('../public/js/home-decor.js?v=a0946168');
-const { greenhouseSkyPalette, isGreenhouseCeiling, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=ffc9138c');
+const { greenhouseSkyPalette, isGreenhouseCeiling, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=6109ed4d');
 const { skyLook } = await import('../public/js/sky-clock.js?v=1cff67cf');
 
 after(() => {

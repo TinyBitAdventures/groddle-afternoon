@@ -37,7 +37,7 @@ import { lyingOnGround } from '../sit-lie.js?v=e9b3bca8';
 import { createEnergyLossClock, ENERGY_LOSS_TICK_MS, energyLossSkip, periodicEnergyLoss } from '../energy-decay.js?v=99298048';
 import { energyMax, loseEnergy } from '../metabolics.js?v=48f784bf';
 import { isNewxpSceneTsid } from '../newxp.js?v=b19ee811';
-import { homesFeature } from './homes-feature.js?v=ffc9138c';
+import { homesFeature } from './homes-feature.js?v=6109ed4d';
 import { meditationFeature } from './meditation-feature.js?v=7f011dbf';
 import { newxpFeature } from './newxp-feature.js?v=2800309b';
 

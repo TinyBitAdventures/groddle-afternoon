@@ -12,7 +12,7 @@ import { createQuestState } from '../public/js/quests.js?v=da7c6d4b';
 import { acceptOffer, homeTreesGrown, SEED_TO_SCYTHE } from '../public/js/quest-offers.js?v=d30f7df7';
 import { homeTreePlace, onOwnYard, ownYardPlace, questOffersFeature } from '../public/js/features/quest-offers-feature.js?v=bffaa71d';
 import { createPlot, growTree, normalizePlot, tickPlot } from '../public/js/patches.js?v=f28c55c6';
-import { prepareStreetPlots } from '../public/js/features/patches-feature.js?v=b96dafa0';
+import { prepareStreetPlots } from '../public/js/features/patches-feature.js?v=c0ac94c6';
 import { noteWoodCare } from '../public/js/woodcutting.js?v=a7a80c02';
 
 const here = dirname(fileURLToPath(import.meta.url));

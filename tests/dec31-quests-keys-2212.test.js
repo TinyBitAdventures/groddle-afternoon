@@ -171,7 +171,7 @@ describe('#2212a: neighbor yard resource tending counts toward good_neighbor', (
       },
     };
 
-    const { yardVerbsMpFeature } = await import('../public/js/features/yard-verbs-mp-feature.js?v=30ecbab6');
+    const { yardVerbsMpFeature } = await import('../public/js/features/yard-verbs-mp-feature.js?v=e1e27959');
     yardVerbsMpFeature.onTick(16, 1, engine);
     for (let i = 0; i < 40 && !globalThis.groddleYard?.visit; i += 1) await new Promise((r) => setTimeout(r, 5));
     const visit = globalThis.groddleYard.visit;

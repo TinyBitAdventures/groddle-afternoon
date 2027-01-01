@@ -83,6 +83,7 @@ import { slugsFromEffects } from '../speech-slugs.js?v=2fb98575';
 import { plotSignature, replayRng } from '../shared-patches.js?v=9fde2f0f';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { depthZ } from '../item-bands.js?v=ef8603a4';
+import { flyOrFloat, plotFlies } from '../gather-flight.js?v=f5e753a5';
 
 export const PATCHES_FEATURE_ID = 'patches';
 export const SOIL_GROUP_PREFIX = 'soil:';
@@ -828,9 +829,11 @@ function performVerb(engine, entity, verbId, over = null) {
   if (result.toolUse?.broke) engine.toast(result.toolUse.msg, 3600);
   logPlotVerb(engine, result);
   let lift = 0;
-  for (const out of result.outputs || []) {
-    engine.floatText(x, y - 60 - lift, `+${itemLabel(out.classTsid, out.qty)}`, 0xfff4d6);
-    lift += 18;
+  const gains = (result.outputs || []).map((out) => [out.classTsid, out.qty]);
+  const floatOut = (id, n, i) => engine.floatText(x, y - 60 - i * 18, `+${itemLabel(id, n)}`, 0xfff4d6);
+  if (!plotFlies(result.verbId)) {
+    gains.forEach(([id, n], i) => floatOut(id, n, i));
+    lift = gains.length * 18;
   }
   // The answer's slugs show these; the floats stand in only when nothing will answer.
   const slugs = result.response ? plotVerbSlugs(result) : null;
@@ -845,6 +848,8 @@ function performVerb(engine, entity, verbId, over = null) {
   if (result.verbId === 'tend' || result.verbId === 'dig') soilPuff(engine, x, y);
   engine.playSound?.({ pet: 'PET_TRANT', water: 'WATERING_CAN', dig: 'SHOVEL', tend: 'HOE', plant: 'GARDEN_PLANT' }[result.verbId] || 'ITEM_PICKUP', { volume: 0.6, jitter: 0.05 });
   engine.refreshPack();
+  // W573: what a dig or a cleared tree gives flies to the pack (js/gather-flight.js).
+  if (plotFlies(result.verbId)) flyOrFloat(engine, gains, sprite, floatOut);
   const rebuild = before !== entity.plot.stage || result.verbId === 'pet';
   const myGeneration = generation;
   // GSJS: the seedling answers a planting or petting; the patch answers the rest.

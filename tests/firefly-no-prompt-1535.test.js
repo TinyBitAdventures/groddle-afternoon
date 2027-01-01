@@ -15,7 +15,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 
-import { FIREFLY_TARGET } from '../public/js/features/resource-nodes-feature.js?v=c80d4e35';
+import { FIREFLY_TARGET } from '../public/js/features/resource-nodes-feature.js?v=df779c4d';
 
 const ROOT = join(import.meta.dirname, '..');
 

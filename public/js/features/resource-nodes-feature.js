@@ -139,6 +139,7 @@ import { salmonSwimAt } from '../street-creatures.js?v=e5e32d32';
 import { GAME_EPOCH_MS } from '../game-day.js?v=fbd5cf0d';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { anchorBottomCentre } from '../sprite-feet.js?v=c11b1587';
+import { flyOrFloat, nodeFlies } from '../gather-flight.js?v=f5e753a5';
 
 export const RESOURCE_FEATURE_ID = 'resource-nodes';
 export const RESOURCE_GROUP_PREFIX = 'resource:';
@@ -1233,7 +1234,7 @@ function playSloth(engine, entity, event, opts = {}) {
 
 /**
  * createSnail / createSnailItem (367-430): each round of 1-4 Snails goes into the pack 1.2 s after
- * its spit (resource-nodes.js takeDueSnails), floated over the player as it lands. Rounds due while
+ * its spit (resource-nodes.js takeDueSnails), flying from the Sloth as it lands. Rounds due while
  * you were away are waiting when you come back, as they lay on the street's floor in Glitch.
  * #915 (Austin 2026-12-02): each round also says so in the Activity log, "You got 3 Snails." Ours:
  * createSnailItem gave them with no line (players/inc_items.js 521-563 createItemFromSource sends none).
@@ -1245,9 +1246,9 @@ export function paySlothSnails(engine, entity, now) {
   engine.query?.('suppressDiscovery', 'snail');
   addItem(engine.inv, 'snail', n);
   const p = engine.player;
-  if (p) floatGain(engine, p.x, (p.y || 0) - 130, 'snail', n);
   engine.pushActivity?.(`You got ${n} Snail${n === 1 ? '' : 's'}.`);
   engine.refreshPack?.();
+  flyOrFloat(engine, [['snail', n]], entity.view?.sprite, (id, qty) => { if (p) floatGain(engine, p.x, (p.y || 0) - 130, id, qty); });
   engine.save?.();
   return n;
 }
@@ -1701,7 +1702,9 @@ function applyResult(engine, entity, result) {
   // G953 (#436): a Super Harvest's bonus floats on its own, beside its own log line (jellisac.js
   // 182-205 granted it apart), so no float says the sum while the log says the parts.
   for (const out of result.outputs || []) if (!out.due && !out.superHarvest) merged.set(out.classTsid, (merged.get(out.classTsid) || 0) + out.qty);
-  const floats = [...merged].concat((result.outputs || []).filter((o) => o.superHarvest && !o.due).map((o) => [o.classTsid, o.qty]));
+  // W573: what Glitch flew to the pack flies here too, once the pack is redrawn (below); a bonus and the rest float.
+  const flights = nodeFlies(result.classTsid) ? [...merged] : [];
+  const floats = (flights.length ? [] : [...merged]).concat((result.outputs || []).filter((o) => o.superHarvest && !o.due).map((o) => [o.classTsid, o.qty]));
   for (const [classTsid, qty] of floats) {
     floatGain(engine, anchorX, anchorY - lift, classTsid, qty);
     lift += 28;
@@ -1751,6 +1754,7 @@ function applyResult(engine, entity, result) {
     entities = entities.filter((other) => other !== entity);
   }
   engine.refreshPack();
+  flyOrFloat(engine, flights, entity.view?.sprite, (classTsid, qty, i) => floatGain(engine, anchorX, anchorY - lift - i * 28, classTsid, qty));
   engine.save();
   publish(engine);
 }

@@ -6,7 +6,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { BONUS_DELAY_MS, BONUS_GAP_MS, bonusPoint, createBonusQueue, gatherPlan, gathers } from '../public/js/gather-flight.js?v=5a90d3b8';
+import { BONUS_DELAY_MS, BONUS_GAP_MS, bonusPoint, createBonusQueue, flyOrFloat, gatherPlan, gathers, nodeFlies } from '../public/js/gather-flight.js?v=f5e753a5';
 import { ordinaryItems, runVerb } from '../public/content.js?v=7998862b';
 import { createTrantState } from '../public/js/trants.js?v=b9577da7';
 
@@ -14,8 +14,8 @@ const pc = () => ({ energy: 300, mood: 40, imagination: 0, xp: 0 });
 const plan = (classId, verb, r) => gatherPlan(classId, verb, r, ordinaryItems(r.effects));
 
 describe('what flies', () => {
-  it('animals, trees and gardens, nothing else', () => {
-    for (const [c, v] of [['npc_piggy', 'nibble'], ['npc_chicken', 'squeeze'], ['npc_butterfly', 'milk'], ['trant_gas', 'harvest'], ['wood_tree', 'harvest'], ['garden_plot', 'harvest']]) assert.equal(gathers(c, v), true, c);
+  it('animals, trees, gardens and rocks, nothing else', () => {
+    for (const [c, v] of [['npc_piggy', 'nibble'], ['npc_chicken', 'squeeze'], ['npc_butterfly', 'milk'], ['trant_gas', 'harvest'], ['wood_tree', 'harvest'], ['garden_plot', 'harvest'], ['rock_metal_1', 'mine'], ['rock_sparkly_1', 'mine']]) assert.equal(gathers(c, v), true, c);
     for (const [c, v] of [['npc_piggy', 'feed'], ['mineable_rock', 'mine'], ['garden_plot', 'plant'], ['dropped_item', 'pickup'], ['', '']]) assert.equal(gathers(c, v), false, c);
   });
 
@@ -40,6 +40,29 @@ describe('what flies', () => {
     assert.deepEqual(plan('npc_piggy', 'nibble', r).item, { id: 'meat', n: 2 });
     assert.equal(plan('npc_piggy', 'nibble', { ...r, ok: false }), null);
     assert.equal(plan('npc_piggy', 'nibble', { ok: true, effects: { items: {} } }), null);
+  });
+});
+
+describe('W573: nodes fly their yield too, as pc.createItemFromSource did', () => {
+  it('a mined rock flies its chunks, and a gem found beside them floats', () => {
+    const r = { ok: true, rock: { chunkId: 'sparkly' }, effects: { items: { showy_sapphire: 1, sparkly: 3 } } };
+    assert.deepEqual(plan('rock_sparkly_1', 'mine', r).item, { id: 'sparkly', n: 3 });
+  });
+
+  it('dirt, peat, ice, barnacles, jellisacs, paper and Snails; not a Dust Trap or a Salmon', () => {
+    for (const c of ['dirt_pile', 'peat_1', 'ice_knob', 'mortar_barnacle', 'jellisac', 'paper_tree', 'npc_sloth']) assert.equal(nodeFlies(c), true, c);
+    for (const c of ['dust_trap', 'npc_salmon', '', undefined]) assert.equal(nodeFlies(c), false, String(c));
+  });
+
+  it('flies from the node, and floats the words where it cannot', () => {
+    const sprite = { parent: {} };
+    const flew = [];
+    const words = [];
+    flyOrFloat({ flyToPack: (...a) => flew.push(a) }, [['earth', 4]], sprite, (...a) => words.push(a));
+    assert.deepEqual([flew, words], [[['earth', 4, sprite]], []]);
+    flyOrFloat({ flyToPack: () => null }, [['earth', 4], ['loam', 2]], sprite, (...a) => words.push(a));
+    flyOrFloat({}, [['peat', 1]], null, (...a) => words.push(a));
+    assert.deepEqual(words, [['earth', 4, 0], ['loam', 2, 1], ['peat', 1, 0]]);
   });
 });
 

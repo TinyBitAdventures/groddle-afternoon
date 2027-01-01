@@ -6,7 +6,7 @@
 import { afterEach, beforeEach, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { greetersFeature } from '../public/js/features/greeters-feature.js?v=e70e7bc2';
+import { greetersFeature } from '../public/js/features/greeters-feature.js?v=ea69ecf2';
 import { NEW_PLAYERS_TEXT, newPlayersOf } from '../public/js/greeters.js?v=23f2c97a';
 import { page } from './social-fake-dom.js';
 

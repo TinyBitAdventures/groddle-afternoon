@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { furnitureStoreProfile } from '../public/js/features/homes-feature.js?v=ffc9138c';
+import { furnitureStoreProfile } from '../public/js/features/homes-feature.js?v=6109ed4d';
 import { FOX_LICENSE, foxRangerStoreProfile } from '../public/js/foxes.js?v=b99e260a';
 import { RACE_DISPENSER_STREETS, RACE_STORE_ITEMS, RACE_TICKET_PRICE, RACE_TICKET_STACK } from '../public/js/races.js?v=9f77d5be';
 import { HALL_STORE, hallItems } from '../public/js/bureaucratic-hall.js?v=19565587';

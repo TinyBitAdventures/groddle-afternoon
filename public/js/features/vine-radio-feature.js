@@ -54,7 +54,7 @@ import { sharedPoint } from '../hall-radio.js?v=04fb95d2';
 import { makeWorldLabel, markWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { SIDE_SHEET_IDS, bindTabs, selectTab } from '../ui/panel-shell.js?v=a6c63bd6';
 import { homeStreetName, possessive, visitSceneTsid, houseName } from '../neighbours-mp.js?v=72fc7790';
-import { visitorHomeScene, visitorHomeState } from './homes-feature.js?v=ffc9138c';
+import { visitorHomeScene, visitorHomeState } from './homes-feature.js?v=6109ed4d';
 import {
   PREVIEW_MS,
   RADIO_ART,

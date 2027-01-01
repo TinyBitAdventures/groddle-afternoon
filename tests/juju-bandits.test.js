@@ -34,7 +34,7 @@ import {
 import { DROP_TABLES } from '../public/js/drop-tables.js?v=e2bd83de';
 import { REMAKE_QUEST_NPCS } from '../public/js/quest-offers.js?v=d30f7df7';
 import { OFFER_OVERRIDES } from '../public/js/quest-rooms/catalog.js?v=c1d5dc9c';
-import { FEATURES } from '../public/js/features/index.js?v=3372f560';
+import { FEATURES } from '../public/js/features/index.js?v=9bfe479d';
 import { remakeStatus } from '../public/js/imagination-remake.js?v=6355d529';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
