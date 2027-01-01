@@ -14125,7 +14125,7 @@
       "file": "assets/streets/GM5NOWMODEL0002.json",
       "hubId": "137",
       "hubName": "Nottis",
-      "platforms": 29,
+      "platforms": 15,
       "decos": 46,
       "reconstructed": true
     },
@@ -14153,7 +14153,7 @@
       "hubId": "137",
       "hubName": "Nottis",
       "platforms": 29,
-      "decos": 46,
+      "decos": 42,
       "reconstructed": true
     },
     "GGTOWERSFLOOR04": {

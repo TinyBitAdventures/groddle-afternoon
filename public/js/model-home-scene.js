@@ -15,13 +15,13 @@
 import { cleanRoomNo, homeRoomKey } from './home-rooms.js?v=6bb87bd6';
 import { isRoomOf } from './home-kinds.js?v=c82a73fb';
 import { cleanModelLayout, keepModelHome, modelHomeOf, modelRoomAt } from './model-home-rooms.js?v=417b734e';
-import { dressChimney } from './home-front.js?v=f1f6b198';
-import { buildDoorSprite } from './door-view.js?v=f43e2928';
-import { loadDecoManifest, oneArmSignpost } from './street-render.js?v=1a041418';
+import { dressChimney } from './home-front.js?v=cc2a6000';
+import { buildDoorSprite } from './door-view.js?v=54087be8';
+import { loadDecoManifest, oneArmSignpost } from './street-render.js?v=921c27c3';
 import { fetchRetry } from './load-retry.js?v=477aa7a7';
 import { snowHouseId } from './lot-houses.js?v=27435189';
-import { SNOW_LAYOUT, hasSnowHatch, snowChimney, withSnowHome } from './snow-homes.js?v=4a804197';
-import { SNOW_HATCH_TEXT, drawLoftHatch, snowHatchVerb } from './snow-hatch.js?v=274b1d83';
+import { SNOW_LAYOUT, snowChimney, withSnowHome } from './snow-homes.js?v=2b7b128e';
+import { hangSnowWays } from './snow-hatch.js?v=f1453098';
 import { withRoofBeds } from './roof-beds.js?v=001fd706';
 import { wallsScreen } from './street-model.js?v=f049b36b';
 import { blockLabel, blockOf, modelHouseOf, modelLayoutOf, pickedHouse, quarterOfStreet } from './quarter.js?v=9da78b9f';
@@ -29,7 +29,6 @@ import { blockLabel, blockOf, modelHouseOf, modelLayoutOf, pickedHouse, quarterO
 export const MODEL_HOME_DIR = 'assets/home-interiors/';
 export const MODEL_DOOR_CLASS = 'model_home_door';
 export const MODEL_STAIRS_CLASS = 'model_home_stairs';
-export const MODEL_HATCH_CLASS = 'model_home_roof_hatch';
 /** The gate at the far end of a snow home's yard (Austin 2026-12-31: "On the back, can we have an exit fence?"), as the treehouse yard's. */
 export const MODEL_GATE_CLASS = 'model_home_gate';
 /** What of its post you point at, and how high over its foot the prompt stands (homes-feature.js WAY_OUT_HIT, SIGN_PROMPT_LIFT). */
@@ -323,7 +322,7 @@ export function modelHomeScene(engine, deps) {
       const gate = drawModelGate(engine, home);
       if (gate) engine.register({ classId: MODEL_GATE_CLASS, featureId, label: MODEL_SCENE_TEXT.gateLabel, subtitle: MODEL_SCENE_TEXT.leaveTip(at.hall), sprite: gate, state: { room: 'model' } });
       smokeOver(engine, at.layout, at.house, { own: true });
-      if (hasSnowHatch(at.house)) engine.register({ classId: MODEL_HATCH_CLASS, featureId, label: SNOW_HATCH_TEXT.label, subtitle: SNOW_HATCH_TEXT.out, sprite: drawLoftHatch(engine), state: { room: 'model' } }).firstVerb = true;
+      if (at.layout === SNOW_LAYOUT) hangSnowWays(engine, at.house);
       return { door: front };
     },
     enter() {
@@ -341,14 +340,13 @@ export function modelHomeScene(engine, deps) {
 }
 
 /** PURE: the front door or a stair of a model home of yours: Enter goes through it as through a street's door. */
-export const isModelHomeDoor = (target) => [MODEL_DOOR_CLASS, MODEL_GATE_CLASS, MODEL_STAIRS_CLASS, MODEL_HATCH_CLASS].includes(target?.classId);
+export const isModelHomeDoor = (target) => [MODEL_DOOR_CLASS, MODEL_GATE_CLASS, MODEL_STAIRS_CLASS].includes(target?.classId);
 
 /** The verbs of its door and stairs, or null for any other target. PURE. */
 export function modelHomeVerbs(target, layout) {
   if (target?.classId === MODEL_DOOR_CLASS || target?.classId === MODEL_GATE_CLASS) {
     return [{ id: 'model_leave', label: MODEL_SCENE_TEXT.leaveVerb, tooltip: target.subtitle || '', enabled: true, reason: '', primary: true, durationMs: 0 }];
   }
-  if (target?.classId === MODEL_HATCH_CLASS) return [snowHatchVerb('model_roof')];
   if (target?.classId === MODEL_STAIRS_CLASS) {
     const file = modelHomeFile(layout);
     const stair = modelStair(layout, target.state?.stairs);
@@ -404,11 +402,11 @@ export function visitorModelHomeScene(engine, { layout, room, house = '', parts,
       });
       const doors = drawModelDoors(eng, file, house);
       smokeOver(eng, layout, house, parts.smoke || {});
+      if (layout === SNOW_LAYOUT) hangSnowWays(eng, house);
       const gardens = parts.drawYard(eng, parts.cult, home.entry.y, 0, { drawn, plots: parts.plots, livePatches: parts.livePatches });
       return {
         exit: doors.find((d) => !d.stair)?.sprite || null,
         gate: drawModelGate(eng, home),
-        hatch: hasSnowHatch(house) ? drawLoftHatch(eng) : null,
         stairs: doors.filter((d) => d.stair).map(({ stair, sprite }) => ({ stair, sprite, words: stairWords(home, stair) })),
         gardens,
         pieces,

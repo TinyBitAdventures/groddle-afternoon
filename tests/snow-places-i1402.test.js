@@ -2,9 +2,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
-import { GENTLE, snowsAllYear } from '../public/js/snow-places.js?v=3ec52c27';
-import { SNOW_MODEL_STREET, SNOW_SHOW_HOMES, withSnowHome } from '../public/js/snow-homes.js?v=4a804197';
-import { buildSnowInteriors } from '../tools/model-home/build.mjs';
+import { GENTLE, snowsAllYear } from '../public/js/snow-places.js?v=33283107';
+import { SNOW_MODEL_STREET, SNOW_SHOW_HOMES, withSnowHome } from '../public/js/snow-homes.js?v=2b7b128e';
 
 const file = (tsid) => JSON.parse(readFileSync(new URL(`../public/assets/streets/${tsid}.json`, import.meta.url), 'utf8'));
 
@@ -13,7 +12,7 @@ describe('where it snows all year (I1402)', () => {
     assert.ok(snowsAllYear(file(SNOW_MODEL_STREET.tsid)));
     for (const { tsid, house } of SNOW_SHOW_HOMES) {
       assert.ok(snowsAllYear(file(tsid)), tsid);
-      assert.ok(snowsAllYear({ ...withSnowHome(JSON.parse(Object.values(buildSnowInteriors())[0]), house), tsid: 'RH_HOME_1' }), house);
+      assert.ok(snowsAllYear({ ...withSnowHome(JSON.parse(readFileSync(new URL('../public/assets/home-interiors/snow-home.json', import.meta.url), 'utf8')), house), tsid: 'RH_HOME_1' }), house);
     }
   });
   it('no other street, model home or nothing at all', () => {

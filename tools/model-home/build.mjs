@@ -11,13 +11,13 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { arrivalInTarget } from '../../public/js/location-navigation.js?v=68e6d462';
-import { LAB_HOMES, MODEL_HOMES, MODEL_STREET, homeRow, leadsRow, modelHomeRows, nextHome } from '../../public/js/model-home.js?v=ad04b08f';
+import { LAB_HOMES, MODEL_HOMES, MODEL_STREET, homeRow, leadsRow, modelHomeRows, nextHome } from '../../public/js/model-home.js?v=44e54204';
 import { QUARTER_END_SIGN_IDS, QUARTER_ENDS_OPEN, QUARTER_PARENT_SIGN_ID, QUARTERS, WAITING_QUARTERS, blockChoice, quarterById, soonSignpost } from '../../public/js/quarter.js?v=9da78b9f';
-import { TESTER_LAB_ARRIVE, TESTER_LAB_ARRIVE_SCREEN } from '../../public/js/tester-lab.js?v=c52fcb43';
+import { TESTER_LAB_ARRIVE, TESTER_LAB_ARRIVE_SCREEN } from '../../public/js/tester-lab.js?v=6200c5ef';
 import { WINTER_QUARTERS } from '../../public/js/winter-block.js?v=822a58b9';
 import { beside, modelWinterStreet } from '../winter-block.mjs';
 import { cottageLayout } from './cottages.mjs';
-import { withSnowHome } from '../../public/js/snow-homes.js?v=4a804197';
+import { withSnowHome } from '../../public/js/snow-homes.js?v=2b7b128e';
 import { INTERIORS, WAITING_INTERIORS, homeInterior } from './interior.mjs';
 import { arriveSpot, boundsOf, modelHomeIndexEntry, modelHomeStreet, wayArm } from './street.mjs';
 

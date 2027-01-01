@@ -40,8 +40,19 @@ function candyLadders(decos, left) {
   }, decos);
 }
 
+/**
+ * The Snow Castle has the igloo's rooms under a roof of its own (I1620): battlements and a turret (tools/snow-home/art.mjs castleTop).
+ * `of` the strips of the picture (snow_home_shell_<n>) that differ, `h` how tall they are, px: taller than the igloo's, for the turret.
+ */
+export const SNOW_CASTLE_STRIPS = Object.freeze({ of: Object.freeze([3, 4, 5]), h: 1500 });
+const castleStrip = (d) => {
+  const n = Number(/^snow_home_shell_(\d)$/.exec(d.sprite || '')?.[1]);
+  return SNOW_CASTLE_STRIPS.of.includes(n) ? { ...d, h: SNOW_CASTLE_STRIPS.h, src: `${SNOW_ART}castle/${d.sprite}.webp` } : d;
+};
+
 /** PURE: a street file of the layout with the rooms of `house` in it; as it is for a house with the rooms of snow, or another layout. */
 export function withSnowLook(file, house) {
+  if (house === 'castle') return { ...file, layers: file.layers.map((l) => (l.decos ? { ...l, decos: l.decos.map(castleStrip) } : l)) };
   const dir = Object.hasOwn(LOOK_DIRS, String(house)) ? LOOK_DIRS[house] : '';
   if (!dir) return file;
   const dress = (d) => (d.src?.startsWith(SNOW_ART) && !d.src.startsWith(`${SNOW_ART}${dir}`) ? { ...d, src: `${SNOW_ART}${dir}${d.src.slice(SNOW_ART.length)}` } : d);
@@ -76,11 +87,33 @@ const SNOWY = sunk({
   low: [[1700, 1113], [1740, 1042], [1780, 1015], [1820, 1001], [1900, 989], [1940, 922], [1980, 884], [2020, 866]],
   up: [[2280, 661], [2330, 571], [2380, 525], [2420, 501], [2500, 469], [2580, 452], [2620, 448], [2780, 439], [2860, 438], [2940, 441], [3020, 447], [3100, 458], [3180, 478], [3260, 507], [3340, 540], [3420, 573], [3500, 601], [3600, 629]],
 });
+/** The yard's level, and the great room's. */
+const YARD = 1285;
+
 /** Where a pitched roof stops you, a step short of its far eave. */
 const FAR_END = 3486;
+/**
+ * The Snow Castle's own (I1620): along its battlements where the gaps between the teeth end, a corner tower over the balcony's end
+ * (`more`), and the turret, a plain jump up from the battlements (Austin 2027-01-01: "Remove ladder. Folks can just jump up").
+ * `walls` are the faces you can't walk through: the keep's over the corner tower, and the turret's. `end` is its far side.
+ */
+const BATTLEMENTS = 444;
+const CASTLE = Object.freeze({
+  low: SNOWY.low,
+  up: [[2336, BATTLEMENTS], [3242, BATTLEMENTS]],
+  more: [[[2244, 604], [2340, 604]], [[3212, 318], [3438, 318]]],
+  walls: [
+    { id: 'keep', x: 2342, y: 456, h: 148 },
+    { id: 'turret', x: 3240, y: 330, h: BATTLEMENTS - 330 },
+    // The end walls of the loft and the great room, on up inside the turret: no jump in there gets past them.
+    { id: 'loft_top', x: 3307, y: 330, h: 221 },
+    { id: 'great_top', x: 3323, y: 330, h: 226 },
+  ],
+  end: 3430,
+});
 export const SNOW_ROOFS = Object.freeze({
   igloo: SNOWY,
-  castle: SNOWY,
+  castle: CASTLE,
   cabin: sunk({
     low: [[1660, 1096], [1700, 1069], [1780, 1016], [1860, 964], [1940, 911], [2020, 866]],
     up: [[2180, 666], [2220, 625], [2300, 574], [2380, 527], [2460, 484], [2540, 444], [2620, 409], [2700, 379], [2780, 356], [2820, 348], [2860, 347], [2900, 354], [2980, 376], [3060, 405], [3140, 440], [3220, 479], [3300, 522], [3380, 569], [3460, 618], [3500, 644]],
@@ -99,14 +132,23 @@ export function withSnowHome(file, house) {
   if (!isSnowFile(file)) return file;
   const { l, t } = file.bounds;
   const [name, roofs] = roofsOf(house);
-  const lines = [roofs.low, roofs.up].flatMap((pts) => pts.slice(1).map(([x2, y2], i) => [...pts[i], x2, y2]))
+  const lines = [roofs.low, roofs.up, ...(roofs.more || [])].flatMap((pts) => pts.slice(1).map(([x2, y2], i) => [...pts[i], x2, y2]))
     .map(([x1, y1, x2, y2], i) => ({ id: `${SNOW_ROOF_PREFIX}${name}_over_${i}`, x1: x1 + l, y1: y1 + t, x2: x2 + l, y2: y2 + t, pc_perm: -1, item_perm: 0 }));
   const platforms = [...file.platforms, ...lines];
   // From the sky down to the far eave: no jump on the roof clears it.
   const eave = roofs.up.at(-1)[1];
-  const barriers = roofs.end ? [...file.barriers, { id: 'wall_model_home_far_side', x: roofs.end + l, y: t, h: eave, pc_perm: null }] : file.barriers;
-  const stats = { ...file.stats, platformCount: platforms.length, barrierCount: barriers.length };
-  return withSnowLook({ ...file, platforms, barriers, stats }, house);
+  const barriers = [
+    ...file.barriers,
+    ...(roofs.walls || []).map(({ id, x, y, h }) => ({ id: `wall_model_home_${id}`, x: x + l, y: y + t, h, pc_perm: null })),
+    ...(roofs.end ? [{ id: 'wall_model_home_far_side', x: roofs.end + l, y: t, h: eave, pc_perm: null }] : []),
+  ];
+  const home = withSnowLook({ ...file, platforms, barriers }, house);
+  return { ...home, stats: { ...file.stats, platformCount: platforms.length, barrierCount: barriers.length, decoCount: home.layers.reduce((n, y) => n + (y.decos?.length || 0), 0) } };
+}
+/** PURE: { ground, top } of the home whose lines (`platforms`, js/street-model.js platformsScreen) these are: its yard's floor and its highest roof's (js/sky-orb.js orbHomeLine). Null anywhere else. */
+export function snowSkyHome(platforms) {
+  const over = (platforms || []).filter((p) => p?.id?.startsWith(SNOW_ROOF_PREFIX) && p.id.includes('_over_'));
+  return over.length ? { ground: YARD, top: Math.min(...over.flatMap((p) => [p.y1, p.y2])) } : null;
 }
 /** PURE: whether a street's file is a home with rooms of this layout, whichever house (its art's folder). */
 export const isSnowFile = (file) => (file?.layers || []).some((y) => y.decos?.some((d) => d.src?.startsWith(SNOW_ART)));
@@ -115,7 +157,14 @@ export const isSnowFile = (file) => (file?.layers || []).some((y) => y.decos?.so
  * The chimney over a snow home's rooms, { x, y, wide } its opening in the layout's px, or null: Tiny Speck's stocking chimney
  * on three of them; the Gingerbread House has a candy cane there. It smokes as one on a street does (js/home-front.js).
  */
-export const snowChimney = (house) => (house === 'ginger' ? null : house === 'cabin' ? { x: 2597, y: 304, wide: 26 } : { x: 2718, y: 328, wide: 26 });
+const MOUTHS = Object.freeze({ cabin: [2597, 304], castle: [2597, 322], igloo: [2718, 328] });
+export function snowChimney(house) {
+  if (house === 'ginger') return null;
+  const [x, y] = Object.hasOwn(MOUTHS, String(house)) ? MOUTHS[house] : MOUTHS.igloo;
+  return { x, y, wide: 26 };
+}
+/** Where you come out of it (I1619): the great room's floor before the fireplace, where one stands in every model house. */
+export const SNOW_HEARTH = Object.freeze({ x: 2696, y: YARD });
 
 /** What the four have in common: the yard you come in by, and the rooms their lamps light. */
 const PLAN = Object.freeze({
@@ -127,7 +176,7 @@ const PLAN = Object.freeze({
       [2300, 1674, 2296, 1526, 2340, 1430, 2430, 1396, 3210, 1396, 3300, 1430, 3344, 1526, 3340, 1674],
     ],
   },
-  arrive: { x: 520, y: 1285 },
+  arrive: { x: 520, y: YARD },
 });
 
 /** The street and three homes the Lab had to itself in v0.131.0, gone from the game: whoever's save says one is set down on SNOW_MODEL_STREET. */
@@ -136,10 +185,10 @@ export const isRetiredSnowPlace = (tsid) => RETIRED.has(String(tsid || '').slice
 
 /**
  * The hatch in a Snow Castle's loft (I1390; ours, inventions snow-castle-hatch), in the layout's px: `x` along the
- * ceiling, clear of the ladder and the bed, `y` the ceiling's lower edge there and `floor` the boards under it. It climbs out on
- * the castle's battlements, on its street. The other three have no flat roof, so none has a hatch (js/roof-hatch.js).
+ * ceiling, clear of the ladder and the bed, `y` the ceiling's lower edge there and `floor` the boards under it. It opens on the
+ * battlements right above (I1620), at `roof`, beside the chimney. The other three have no flat roof, so none has a hatch (js/roof-hatch.js).
  */
-export const SNOW_HATCH = Object.freeze({ house: 'castle', x: 2680, y: 556, floor: 870 });
+export const SNOW_HATCH = Object.freeze({ house: 'castle', x: 2680, y: 556, floor: 870, roof: Object.freeze({ x: 2702, y: BATTLEMENTS }) });
 /** The roofs of the houses on SNOW_MODEL_STREET, laid with it (tools/winter-block.mjs): `<prefix><house>_<n>`. */
 export const SNOW_ROOF_PREFIX = LAID_ROOF_PREFIX;
 export const hasSnowHatch = (house) => house === SNOW_HATCH.house;

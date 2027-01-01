@@ -37,7 +37,7 @@ import {
   towerStreetExit,
 } from '../balcony-jump.js?v=c66e6bd5';
 import { loadStreetData, STREET_INDEX } from '../street-loader.js?v=59ab0eb2';
-import { textureFromUrl } from '../textures.js?v=fd83a729';
+import { textureFromUrl } from '../textures.js?v=11bd5173';
 import { roofJumpStep } from '../rooftop.js?v=b2264ed0';
 
 /** The hand-over under way (the lobby read, the gate asked): { at }. */
@@ -186,6 +186,12 @@ export const balconyJumpFeature = {
       falling.at = 1;
       engine.setData?.('balconyJump', 'falling');
     } else if (falling && falling.at) falling = null;
+  },
+
+  /** I1619: down from a roof by its hatch or its chimney: no jump off it. */
+  roofWayTaken() {
+    roofWatch = null;
+    return true;
   },
 
   onTick(dtMs, now, engine) {

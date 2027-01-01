@@ -10,10 +10,9 @@ import { describe, it } from 'node:test';
 import { JUMP_SPEED, NORMAL_BUFF, avatarGround, stepAvatar, steerBody } from '../public/js/avatar-step.js?v=69c3b8bb';
 import { TRIPLE_JUMP_UPGRADES, rawTripleJumpMultiplier, scaledTripleJumpMultiplier } from '../public/js/movement.js?v=701da055';
 import { barriersScreen, platformsScreen, wallsScreen } from '../public/js/street-model.js?v=f049b36b';
-import { modelChimneys } from '../public/js/features/model-home-feature.js?v=e7cfb04b';
-import { SNOW_ROOFS, SNOW_SHOW_HOMES, SNOW_MODEL_STREET, snowChimney, withSnowHome } from '../public/js/snow-homes.js?v=4a804197';
-import { buildSnowInteriors } from '../tools/model-home/build.mjs';
-import { MODEL_GATE_CLASS, isModelHomeDoor, modelHomeBarriers, modelHomeVerbs } from '../public/js/model-home-scene.js?v=7411c74b';
+import { modelChimneys } from '../public/js/features/model-home-feature.js?v=49df4967';
+import { SNOW_ROOFS, SNOW_SHOW_HOMES, SNOW_MODEL_STREET, snowChimney, withSnowHome } from '../public/js/snow-homes.js?v=2b7b128e';
+import { MODEL_GATE_CLASS, isModelHomeDoor, modelHomeBarriers, modelHomeVerbs } from '../public/js/model-home-scene.js?v=26743795';
 import { slideUnder } from '../public/js/roof-slide.js?v=120b6918';
 import { CHIMNEYS } from '../public/js/chimney-smoke.js?v=6c2d53f1';
 
@@ -63,14 +62,15 @@ for (const { tsid, house, label } of SNOW_SHOW_HOMES) {
       for (let x = 2030; x <= 2250; x += 10) {
         assert.ok(hop(x, 1).y >= 860, `a plain jump from ${x}`);
         const up = hop(x, third);
-        if (up.y < 700 && Math.abs(up.y - yOn(roofs.up, up.x)) < 3) starts.push(x);
+        const on = [roofs.up, ...(roofs.more || [])].filter((pts) => up.x >= pts[0][0] - 9 && up.x <= pts.at(-1)[0] + 9);
+        if (up.y < 700 && on.some((pts) => Math.abs(up.y - yOn(pts, up.x)) < 3)) starts.push(x);
       }
       assert.ok(starts.length >= 5, `only from ${starts}`);
       assert.ok(!street.layers.some((l) => (l.decos || []).some((d) => /snowcube/.test(d.sprite) && d.y - street.bounds.t < 1000)), 'no blocks of snow on the balcony');
       assert.equal(platforms.some((p) => /step/.test(p.id)), false);
     });
 
-    it('along the roof to its far end and back: a pitched one stops you before its eave, at a walk or the highest jump', () => {
+    if (house !== 'castle') it('along the roof to its far end and back: a pitched one stops you before its eave, at a walk or the highest jump', () => {
       const [x, y] = roofs.up[2];
       const end = roofs.end || W - 26;
       const far = drive(x, y, () => ({ dir: 1 }), 900);
@@ -88,6 +88,7 @@ for (const { tsid, house, label } of SNOW_SHOW_HOMES) {
 
     it('a plain jump in the loft stays under the roof, and its end walls reach it', () => {
       for (let x = 2320; x < 3290; x += 60) assert.equal(Math.round(drive(x, 870, (_, i) => ({ jump: i === 0 }), 200, (b) => b.onGround).y), 870, `from ${x}`);
+      if (house === 'castle') return; // tests/snow-castle-roof-i1620.test.js
       for (const [id, floor] of [['loft_end', 870], ['great_end', 1285]]) {
         const w = barriers.find((b) => b.id === `wall_model_home_${id}`);
         const roof = yOn(roofs.up, w.x);
@@ -128,8 +129,7 @@ describe('the log cabin on the street of model houses smokes too', () => {
 });
 
 describe('an owner\'s home has them too, by the house they picked', () => {
-  const [text] = Object.values(buildSnowInteriors());
-  const file = JSON.parse(text);
+  const file = JSON.parse(readFileSync(join(import.meta.dirname, '../public/assets/home-interiors/snow-home.json'), 'utf8'));
 
   it('the same roofs and walls as the model home of that house', () => {
     for (const { tsid, house } of SNOW_SHOW_HOMES) {

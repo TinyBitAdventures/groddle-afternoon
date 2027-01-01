@@ -8,12 +8,12 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import { JUMP_SPEED, NORMAL_BUFF, avatarGround, stepAvatar, steerBody } from '../public/js/avatar-step.js?v=69c3b8bb';
-import { seatsFeature } from '../public/js/features/seats-feature.js?v=a2fda7f9';
+import { seatsFeature } from '../public/js/features/seats-feature.js?v=2072b3ab';
 import { floorBetween } from '../public/js/reach.js?v=1cb48301';
 import { laidRoofMarks } from '../public/js/lot-houses.js?v=27435189';
 import { TRIPLE_JUMP_UPGRADES, rawTripleJumpMultiplier, scaledTripleJumpMultiplier } from '../public/js/movement.js?v=701da055';
 import { roofLean, slideUnder } from '../public/js/roof-slide.js?v=120b6918';
-import { CANDY_LADDERS, SNOW_MODEL_STREET, SNOW_ROOFS, SNOW_SHOW_HOMES } from '../public/js/snow-homes.js?v=4a804197';
+import { CANDY_LADDERS, SNOW_MODEL_STREET, SNOW_ROOFS, SNOW_SHOW_HOMES } from '../public/js/snow-homes.js?v=2b7b128e';
 import { barriersScreen, platformYAt, platformsScreen } from '../public/js/street-model.js?v=f049b36b';
 
 const pub = join(import.meta.dirname, '../public');
@@ -66,6 +66,10 @@ describe('sitting on a roof', () => {
     for (const { tsid, house } of SNOW_SHOW_HOMES) {
       const home = platformsScreen(read(tsid));
       const at = (x) => Math.min(...home.filter((l) => l.roof && x >= l.x1 && x <= l.x2).map((l) => platformYAt(l, x)));
+      if (house === 'castle') { // its battlements are level (I1620)
+        for (let x = 2360; x < 3420; x += 20) assert.equal(roofLean(home, x, at(x)), 0, `${house} at ${x}`);
+        continue;
+      }
       assert.ok(roofLean(home, 2400, at(2400)) < -0.2, `${house}: up to the right`);
       assert.ok(roofLean(home, 3200, at(3200)) > 0.15, `${house}: down to the right`);
       assert.ok(Math.abs(roofLean(home, 2860, at(2860))) < 0.1, `${house}: level on the ridge`);

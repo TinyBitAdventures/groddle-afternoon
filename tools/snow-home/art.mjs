@@ -6,7 +6,8 @@
  *
  * The four winter houses share its floors, ladders and rooms, so an owner may change theirs and nothing in it moves. An Igloo
  * and a Snow Castle have the rooms of snow; a Log Cabin and a Gingerbread House have rooms of what they are built of
- * (Austin 2026-12-31: "slightly different artwork to better match their front design"), under a pitched roof (LOOKS).
+ * (Austin 2026-12-31: "slightly different artwork to better match their front design"), under a pitched roof (LOOKS). The Snow
+ * Castle has the igloo's rooms under battlements and a turret of its own (I1620, castleTop), after k03_snowcastle_01.
  *
  * Every surface is Tiny Speck's own (kukubee_misc, CC0): its snow is k03_foreground_cloud_01's paper, its logs, boards and
  * chimney k03_logcabin_01's, its quilt k03_backgroundcloud_03's, its icicles k03_iceland_01 and _03, its ornaments the ones
@@ -21,7 +22,7 @@ import { mkdirSync, mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CANDY_LADDERS, CANDY_LADDER_W } from '../../public/js/snow-homes.js?v=4a804197';
+import { CANDY_LADDERS, CANDY_LADDER_W, SNOW_CASTLE_STRIPS } from '../../public/js/snow-homes.js?v=2b7b128e';
 import { openBrowser } from '../qa/browser.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -31,6 +32,8 @@ const tmp = mkdtempSync(join(tmpdir(), 'snow-home-'));
 export const W = 4000; // the street ends at 3600: the rest is what shows past it, beside the side panel
 export const H = 1400;
 export const STRIP = 900;
+/** How much taller the castle's two strips with the turret are, at the top. */
+const CASTLE_UP = SNOW_CASTLE_STRIPS.h - H;
 
 const png = (args, name) => {
   const out = join(tmp, `${name}.png`);
@@ -122,7 +125,56 @@ const paper = (d, tint, more = '') => `<path d="${d}" fill="url(#snow)" ${more}/
 const rect = (x, y, w, h) => `M${x} ${y}h${w}v${h}h${-w}Z`;
 const pic = (p, x, y, k = 1, more = '') => `<image href="${p.href}" x="${n1(x)}" y="${n1(y)}" width="${n1(p.w * k)}" height="${n1(p.h * k)}" ${more}/>`;
 
-function snowHouse() {
+/* The Snow Castle's top (I1620): a keep over the loft, a corner tower over the balcony's end, and the turret at the far end. */
+const KEEP = { l: 2332, r: 3250, floor: 140 };
+const CORNER = { l: 2240, r: 2352, floor: 300 };
+const TURRET = { l: 3206, r: 3444, floor: 14 };
+/** Its shape in place of the igloo's dome: HILL up to the balcony, then walls, the turret's foot spreading into the snow bank. */
+const CASTLE = `${HILL.slice(0, HILL.indexOf('C2250 480'))}L2256 ${CORNER.floor}H2348V${KEEP.floor}H3244V${TURRET.floor}H3408`
+  + 'C3410 300 3418 470 3440 590C3456 676 3510 722 3620 736C3760 748 3900 742 4020 738L4020 1420L-20 1420Z';
+/** The edge of a battlement from `l` to `r`: teeth [left, right, height] standing on `floor`, the gaps between them hollowed a little, as theirs are. */
+function teeth(l, r, floor, list) {
+  const q = 13;
+  let d = `M${l} ${floor + 30}`;
+  let x = l;
+  for (const [a, b, h] of list) {
+    const top = floor - h;
+    d += a > x ? `L${x} ${floor}H${a - q}Q${a - 1} ${floor} ${a} ${floor - q}` : '';
+    d += `L${a + 2} ${top + 11}Q${a + 3} ${top + 1} ${a + 14} ${top}L${b - 13} ${top - 2}Q${b - 2} ${top - 2} ${b - 1} ${top + 9}`;
+    d += b < r ? `L${b} ${floor - q}Q${b + 1} ${floor} ${b + q} ${floor}` : `L${b} ${floor}`;
+    x = b < r ? b + q : b;
+  }
+  return `${d}L${r} ${floor}V${floor + 30}`;
+}
+/** A battlement over a wall: its teeth, its foot bowed as a round tower's is, and its shade on the wall under it. */
+function crown({ l, r, floor }, list, { foot, bow, shade, tint, under, lean = 0 }) {
+  const mid = (l + r) / 2;
+  const low = floor + foot;
+  const body = `${teeth(l, r, floor, list)}L${r - lean} ${low}Q${mid} ${low - bow * 2} ${l + lean} ${low}Z`;
+  const dark = `M${l + lean} ${low - 2}Q${mid} ${low - bow * 2 - 2} ${r - lean} ${low - 2}L${r - lean - 12} ${low + shade}Q${mid} ${low + shade - bow * 2} ${l + lean + 12} ${low + shade}Z`;
+  return paper(dark, under) + paper(body, tint);
+}
+function castleTop() {
+  const keep = '#dcebf1';
+  const blue = '#a6c9d8';
+  // The flat stretch with no teeth is where the chimney stands and the hatch opens (Austin 2027-01-01: "a flat area for the chimney").
+  let g = crown(CORNER, [[CORNER.l, 2268, 36], [2296, 2322, 34]], { foot: 34, bow: 3, shade: 15, tint: '#b9d8e4', under: '#8fb9cb', lean: 4 });
+  g += crown(KEEP, [[KEEP.l, 2394, 52], [2426, 2474, 55], [2764, 2826, 54], [2870, 2932, 57], [2976, 3040, 55], [3084, 3146, 52], [3186, KEEP.r, 47]], { foot: 43, bow: 9, shade: 21, tint: keep, under: blue, lean: 5 });
+  g += paper('M2500 146C2520 130 2540 136 2560 133C2584 124 2610 127 2632 137C2642 139 2650 142 2660 146Z', keep); // the snow about the chimney's foot
+  // The turret: its wall, its window under a lie of snow, a slit, and its own teeth.
+  g += paper('M3243 84H3408C3410 300 3418 470 3440 590C3456 676 3510 722 3620 736V780H3236C3244 560 3240 300 3243 84Z', '#e9f2f8');
+  g += paper('M3291 262C3288 204 3296 164 3326 162C3352 162 3358 204 3354 262Z', '#b6d6e2') + paper('M3301 262C3299 208 3306 174 3329 168C3352 166 3358 206 3354 262Z', '#9fc2d6');
+  g += '<path d="M3282 262C3282 254 3288 256 3300 255H3354C3366 254 3366 260 3364 268C3363 276 3356 274 3355 284C3354 296 3346 296 3346 284C3346 274 3336 278 3326 274C3312 280 3300 272 3296 276C3292 290 3285 286 3286 274C3282 272 3282 268 3282 262Z" transform="translate(2 4)" fill="#9cc3d4"/>'
+    + paper('M3282 262C3282 254 3288 256 3300 255H3354C3366 254 3366 260 3364 268C3363 276 3356 274 3355 284C3354 296 3346 296 3346 284C3346 274 3336 278 3326 274C3312 280 3300 272 3296 276C3292 290 3285 286 3286 274C3282 272 3282 268 3282 262Z', '#fbfdfe');
+  g += paper('M3386 190C3386 176 3394 176 3395 190L3396 216C3395 226 3387 226 3386 216Z', '#9fc2d6');
+  g += '<path d="M3372 380C3366 410 3390 404 3396 392C3404 380 3414 400 3422 404M3366 560C3384 534 3398 548 3404 574C3410 600 3436 592 3450 622" fill="none" stroke="#a9cbd9" stroke-width="4" stroke-linecap="round" opacity=".85"/>';
+  g += crown(TURRET, [[TURRET.l, 3246, 38], [3272, 3312, 41], [3340, 3378, 39], [3406, TURRET.r, 36]], { foot: 84, bow: 9, shade: 24, tint: '#e9f2f8', under: blue, lean: 8 });
+  g += paper('M3420 92C3419 108 3414 116 3418 130C3420 138 3429 138 3430 128C3431 114 3427 106 3430 92Z', '#cfe3ec'); // an icicle under its rim
+  return g;
+}
+
+function snowHouse(castle = false) {
+  const shape = castle ? CASTLE : HILL;
   const defs = patterns();
   for (const [id, r] of Object.entries(ROOMS)) defs.push(`<clipPath id="in-${id}"><path d="${roomPath(r)}"/></clipPath>`);
   defs.push(`<clipPath id="in-tunnel"><path d="${TUNNEL}"/></clipPath><clipPath id="in-way"><path d="${LOFT_WAY}"/></clipPath>`);
@@ -174,20 +226,21 @@ function snowHouse() {
   // Everything between the rooms: the hill, white on top and ice further down.
   out.unshift(...ways); // behind the rooms: where a way in meets its room there is no wall
   const open = [...Object.values(ROOMS).map(roomPath), TUNNEL, LOFT_WAY, ...HOLES.map(shaft)];
-  const cut = `<path d="${HILL}" fill="#fff"/>${open.map((d) => `<path d="${d}" fill="#000"/>`).join('')}`;
-  out.push(`<mask id="hillmask" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}">${cut}</mask><clipPath id="in-any">${open.map((d) => `<path d="${d}"/>`).join('')}</clipPath>`);
+  const cut = `<path d="${shape}" fill="#fff"/>${castle ? `<path d="M2200 -100H3460V602H2200Z" fill="#fff"/>` : ''}${open.map((d) => `<path d="${d}" fill="#000"/>`).join('')}`;
+  out.push(`<mask id="hillmask" maskUnits="userSpaceOnUse" x="0" y="${castle ? -CASTLE_UP : 0}" width="${W}" height="${H + CASTLE_UP}">${cut}</mask><clipPath id="in-any">${open.map((d) => `<path d="${d}"/>`).join('')}</clipPath>`);
   // The hill's own shade, falling a little way into every opening.
   out.push(`<g clip-path="url(#in-any)"><g filter="url(#soft)" transform="translate(4 9)"><g mask="url(#hillmask)"><rect width="${W}" height="${H}" fill="#24628b" opacity=".62"/></g></g></g>`);
   const hill = [];
-  for (const how of ['fill="url(#snow)"', 'fill="#e9f1f7" style="mix-blend-mode:multiply"', 'fill="url(#deep)" style="mix-blend-mode:multiply"']) hill.push(`<path d="${HILL}" ${how}/>`);
+  for (const how of ['fill="url(#snow)"', 'fill="#e9f1f7" style="mix-blend-mode:multiply"', 'fill="url(#deep)" style="mix-blend-mode:multiply"']) hill.push(`<path d="${shape}" ${how}/>`);
   const stripes = [];
   for (let x = -260; x < W; x += between(190, 420)) {
     const w = between(26, 110);
     stripes.push(`<path d="M${n1(x)} 1000h${n1(w)}l250 420h${n1(-w)}Z"/>`);
   }
   hill.push(`<g fill="url(#gleam)">${stripes.join('')}</g><g>`
-    + '<path d="M1700 838C1790 800 1850 806 1886 800M2262 470C2286 452 2310 446 2352 440M3334 470C3430 480 3520 500 3620 520M3354 800C3440 806 3520 812 3620 830" fill="none" stroke="#a9c6d6" stroke-width="3" opacity=".8"/></g>');
-  out.push(`<g mask="url(#hillmask)"><g style="isolation:isolate">${hill.join('')}</g></g>`);
+    + `<path d="M1700 838C1790 800 1850 806 1886 800M2262 470C2286 452 2310 446 2352 440${castle ? '' : 'M3334 470C3430 480 3520 500 3620 520'}M3354 800C3440 806 3520 812 3620 830" fill="none" stroke="#a9c6d6" stroke-width="3" opacity=".8"/></g>`);
+  if (castle) out.push(stack(2505, 22));
+  out.push(`<g mask="url(#hillmask)"><g style="isolation:isolate">${hill.join('')}${castle ? castleTop() : ''}</g></g>`);
 
   // The snow's own lip over a room, with its drips.
   const lip = (l, r, y, opt) => {
@@ -205,7 +258,7 @@ function snowHouse() {
   out.push(lip(1996, 3244, arch(ROOMS.great), { every: 260, long: 40 }));
   out.push(lip(2460, 3230, arch(ROOMS.loft), { every: 240, long: 34 }));
 
-  out.push(`<g transform="translate(2626 28)"><clipPath id="stack"><path d="M0 30L92 -4L150 28L148 62L128 58L106 111L98 116L66 136L39 141L30 128L47 96L41 68L33 54L22 64L14 62Z"/></clipPath><g clip-path="url(#stack)">${pic(PIC.chimney, 0, 0)}</g></g>`);
+  if (!castle) out.push(stack(2626, 28));
 
   function boards(r) {
     const w = r.r - r.l;
@@ -216,7 +269,8 @@ function snowHouse() {
     for (let i = 0; i < 3; i += 1) for (let x = r.l + 90 + i * 83; x < r.r; x += 270) g += `<rect x="${x}" y="${row[i]}" width="2.5" height="${row[i + 1] - row[i]}" fill="#8a5a24" opacity=".5"/>`;
     return `${g}<rect x="${r.l - 20}" y="${r.foot}" width="${w + 40}" height="7" fill="#6b3f14" opacity=".35"/>`;
   }
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="isolation:isolate"><defs>${defs.join('')}</defs>${out.join('')}</svg>`;
+  const [top, tall] = castle ? [-CASTLE_UP, H + CASTLE_UP] : [0, H];
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${tall}" viewBox="0 ${top} ${W} ${tall}" style="isolation:isolate"><defs>${defs.join('')}</defs>${out.join('')}</svg>`;
 }
 
 /* ------------------------------------------------------------------ */
@@ -339,7 +393,8 @@ function snowOn(f, a, b, deep, { every = 210, long = 44 } = {}) {
 }
 /** The balcony you stand on, over the porch. */
 const deck = (fill, dark) => `<rect x="1996" y="562" width="284" height="30" fill="${fill}"/><rect x="1996" y="586" width="284" height="8" fill="${dark}" opacity=".5"/>${paper('M1994 560C2060 554 2200 556 2282 560V570C2200 566 2080 574 1994 569Z', '#edf4f9')}`;
-const stack = () => `<g transform="translate(2505 0)"><clipPath id="stack"><path d="M0 30L92 -4L150 28L148 62L128 58L106 111L98 116L66 136L39 141L30 128L47 96L41 68L33 54L22 64L14 62Z"/></clipPath><g clip-path="url(#stack)">${pic(PIC.chimney, 0, 0)}</g></g>`;
+/** Their cabin's chimney, its top left at (x, y). */
+const stack = (x = 2505, y = 0) => `<g transform="translate(${x} ${y})"><clipPath id="stack"><path d="M0 30L92 -4L150 28L148 62L128 58L106 111L98 116L66 136L39 141L30 128L47 96L41 68L33 54L22 64L14 62Z"/></clipPath><g clip-path="url(#stack)">${pic(PIC.chimney, 0, 0)}</g></g>`;
 
 function builtHouse(look) {
   const L = LOOKS[look];
@@ -439,11 +494,16 @@ function candyLadder(h) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W0}" height="${h}" viewBox="0 0 ${W0} ${h}"><defs>${defs.join('')}</defs>${body}</svg>`;
 }
 
+/** The chimney by itself, before whoever climbs down it (js/snow-chimney.js): its front, cut out round the back of its opening. */
+const chimneyFront = () => `<svg xmlns="http://www.w3.org/2000/svg" width="150" height="120" viewBox="0 0 150 120"><defs><mask id="cut" maskUnits="userSpaceOnUse" x="0" y="-10" width="150" height="130"><rect y="-10" width="150" height="130" fill="#fff"/><path d="M64 -10H120V9A28 7 0 0 1 64 9Z" fill="#000"/></mask></defs><g mask="url(#cut)">${stack(0, 0)}</g></svg>`;
+
 /** Every house's pictures, and where they are kept: the snow rooms at the top of art/, the other two in a folder of their own. */
 const HOUSES = {
   snow: { dir: '', shell: snowHouse, door },
+  castle: { dir: 'castle', shell: () => snowHouse(true), h: SNOW_CASTLE_STRIPS.h, strips: SNOW_CASTLE_STRIPS.of }, // the rest of it is the igloo's
+  chimney: { dir: '', pieces: () => [['chimney', chimneyFront(), 150, 120]], strips: [] },
   cabin: { dir: 'cabin', shell: () => builtHouse('cabin'), door },
-  ginger: { dir: 'ginger', shell: () => builtHouse('ginger'), door: biscuitDoor, ladders: () => CANDY_LADDERS.map(({ name, h }) => [`ladder_${name}`, candyLadder(h), CANDY_LADDER_W, h]) },
+  ginger: { dir: 'ginger', shell: () => builtHouse('ginger'), door: biscuitDoor, pieces: () => CANDY_LADDERS.map(({ name, h }) => [`ladder_${name}`, candyLadder(h), CANDY_LADDER_W, h]) },
 };
 const only = process.argv.find((a) => a.startsWith('--look='))?.slice(7);
 const save = promisify(execFile);
@@ -456,9 +516,10 @@ try {
     seed = 7;
     const to = join(here, '..', '..', 'public', 'assets', 'home-interiors', 'snow-home', house.dir);
     mkdirSync(to, { recursive: true });
-    for (const [name, svg, w, h] of [['shell', house.shell(), W, H], ['door', house.door(), 150, 250], ...(house.ladders?.() || [])]) {
+    for (const [name, svg, w, h] of [...(house.shell ? [['shell', house.shell(), W, house.h || H]] : []), ...(house.door ? [['door', house.door(), 150, 250]] : []), ...(house.pieces?.() || [])]) {
       await page.setContent(`<body style="margin:0;background:transparent">${svg}`);
       for (let i = 0; i * STRIP < w; i += 1) {
+        if (name === 'shell' && house.strips && !house.strips.includes(i + 1)) continue;
         const file = join(tmp, `${look}-${name}-${i}.png`);
         await page.setViewportSize({ width: Math.min(STRIP, w - i * STRIP), height: h });
         await page.evaluate((x) => { document.querySelector('svg').style.marginLeft = `${-x}px`; }, i * STRIP);
@@ -467,7 +528,7 @@ try {
       }
     }
     // The boards in front of a hole, cut from the picture itself: you climb down behind them.
-    for (const { id, x, y, b } of HOLES) {
+    for (const { id, x, y, b } of house.strips ? [] : HOLES) {
       const at = Math.floor(x / STRIP);
       const [w, h] = [HOLE.side * 4, (b - y) * 2];
       const cutOut = `ellipse ${w / 2},0 ${HOLE.rx * 2},${HOLE.ry * 2} 0,360`;

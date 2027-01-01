@@ -44,7 +44,7 @@ import { arrivalInTarget } from '../public/js/location-navigation.js?v=68e6d462'
 import { closedForEveryone, freeWays, openWorld } from '../public/js/open-roads.js?v=47e24943';
 import { TELEPORTERS } from '../public/js/hidden-floors.js?v=b2573d6b';
 import { WINTRY_PORTAL_TELEPORTERS } from '../public/js/wintry-portal.js?v=1437deda';
-import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=3a5ba5e9';
+import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=9e895fbd';
 import { quartersData } from '../tools/build-realtime-quarters.mjs';
 import { HAS_SERVER, serverPath } from '../tools/repos.mjs';
 import { Display, fakePixi } from './fake-scene.js';
@@ -404,8 +404,8 @@ describe('in the browser (solo, 1280 x 800): walk the blocks and buy a lot on th
       return true;
     });
     assert.ok(clicked, 'Buy this lot is offered');
-    await page.waitForFunction(() => [...document.querySelectorAll('button')].some((b) => b.offsetParent && b.textContent.trim() === 'Buy it'), null, { timeout: 5000 });
-    await page.evaluate(() => [...document.querySelectorAll('button')].find((b) => b.offsetParent && b.textContent.trim() === 'Buy it').click());
+    await page.waitForFunction(() => [...document.querySelectorAll('button')].some((b) => b.offsetParent && /^Buy for /.test(b.textContent.trim())), null, { timeout: 5000 });
+    await page.evaluate(() => [...document.querySelectorAll('button')].find((b) => b.offsetParent && /^Buy for /.test(b.textContent.trim())).click());
     await page.waitForFunction(() => document.querySelector('canvas')?.dataset.quarterMine === '1235', null, { timeout: 10_000 });
     const after = await page.evaluate(() => ({ mine: document.querySelector('canvas').dataset.quarterMine, currants: window.groddleQA.hudStats({}).currants }));
     assert.deepEqual(after, { mine: '1235', currants: 6000 });

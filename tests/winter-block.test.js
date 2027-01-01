@@ -18,19 +18,19 @@ import { platformYAt, platformsScreen, signpostReachY, wallsScreen } from '../pu
 import { SNOW_HOUSES, SNOW_HOUSE_PICKS, LOT_HOUSE_MAX_W, MEADOW_HOUSES, isBlockOnlyHouse, lotHouseName } from '../public/js/lot-houses.js?v=27435189';
 import { HOUSE_LAYOUT_LOT_STYLES, houseLines, houseLot, labQuarterHouseChoices, lotHouse } from '../public/js/home-house.js?v=836c4cca';
 import { normalizeLotHouse } from '../public/js/homes.js?v=d576373e';
-import { visitLotHouse } from '../public/js/neighbours-mp.js?v=173e8813';
-import { frontOf, lotHouseLines, pickedSpot } from '../public/js/features/quarter-feature.js?v=3a5ba5e9';
+import { visitLotHouse } from '../public/js/neighbours-mp.js?v=666848e3';
+import { frontOf, lotHouseLines, pickedSpot } from '../public/js/features/quarter-feature.js?v=9e895fbd';
 import { doorSaleArt } from '../public/js/door-sign-art.js?v=e9759562';
 import { NORMAL_BUFF } from '../public/js/avatar-step.js?v=69c3b8bb';
-import { SNOW_ART, SNOW_SHOW_HOMES, withSnowLook } from '../public/js/snow-homes.js?v=4a804197';
-import { normalizeModelAt } from '../public/js/model-home-scene.js?v=7411c74b';
-import { LAB_HOMES, MODEL_HOMES, MODEL_STREET, isLabHome, modelHome, modelHomeEcology } from '../public/js/model-home.js?v=ad04b08f';
-import { TESTER_LAB_LABEL, TESTER_LAB_PROTOTYPES, TESTER_LAB_TSID } from '../public/js/tester-lab.js?v=c52fcb43';
+import { SNOW_ART, SNOW_SHOW_HOMES, withSnowLook } from '../public/js/snow-homes.js?v=2b7b128e';
+import { normalizeModelAt } from '../public/js/model-home-scene.js?v=26743795';
+import { LAB_HOMES, MODEL_HOMES, MODEL_STREET, isLabHome, modelHome, modelHomeEcology } from '../public/js/model-home.js?v=44e54204';
+import { TESTER_LAB_LABEL, TESTER_LAB_PROTOTYPES, TESTER_LAB_TSID } from '../public/js/tester-lab.js?v=6200c5ef';
 import { jumpChain, lineYAt, walk } from './jump-sweep.js';
-import { rideFromLab, testerLabFeature } from '../public/js/features/tester-lab-feature.js?v=fd58864e';
-import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
-import { unlistedStreetWhy } from '../public/js/map-graph.js?v=66f37f27';
-import { isNonCountingStreet } from '../public/js/exploration.js?v=bbcf343c';
+import { rideFromLab, testerLabFeature } from '../public/js/features/tester-lab-feature.js?v=e43da680';
+import { createFeatureHost } from '../public/js/feature-host.js?v=658580e9';
+import { unlistedStreetWhy } from '../public/js/map-graph.js?v=ea41167f';
+import { isNonCountingStreet } from '../public/js/exploration.js?v=9d8dfabe';
 import { streetsData } from '../tools/build-realtime-streets.mjs';
 import { buildWinterQuarter } from '../tools/winter-block.mjs';
 import { buildInteriors } from '../tools/model-home/build.mjs';
@@ -303,7 +303,7 @@ describe('inside: one plan, and rooms that match the house (Austin 2026-12-31)',
 
   it('an Igloo and a Snow Castle have the rooms of snow, a Log Cabin and a Gingerbread House their own, all the art there', () => {
     assert.equal(art(file).length, 8, 'five strips of the house, two floorboards, the front door');
-    for (const id of ['igloo', 'castle', '', 'meadow', undefined]) assert.equal(withSnowLook(file, id), file);
+    for (const id of ['igloo', '', 'meadow', undefined]) assert.equal(withSnowLook(file, id), file);
     for (const id of ['cabin', 'ginger']) {
       const f = withSnowLook(file, id);
       const candy = (s) => /snow_home_ladder_/.test(s);
@@ -312,7 +312,11 @@ describe('inside: one plan, and rooms that match the house (Austin 2026-12-31)',
       if (id !== 'ginger') assert.deepEqual(where(f), where(file), 'nothing in it moves');
       assert.deepEqual([f.platforms, f.ladders, f.home.rooms, f.home.gardens], [file.platforms, file.ladders, file.home.rooms, file.home.gardens]);
     }
-    for (const id of ['', 'cabin', 'ginger']) for (const s of art(withSnowLook(file, id))) assert.ok(existsSync(join(pub, s)), s);
+    // I1620: the castle is the igloo inside; only the strips with its roof in them are its own, as far down and wider by none.
+    const castle = withSnowLook(file, 'castle');
+    assert.deepEqual(art(castle).filter((s, i) => s !== art(file)[i]), [3, 4, 5].map((n) => `${SNOW_ART}castle/snow_home_shell_${n}.webp`));
+    assert.deepEqual(where(castle).map(({ h, ...d }) => d), where(file).map(({ h, ...d }) => d), 'nothing in it moves');
+    for (const id of ['', 'castle', 'cabin', 'ginger']) for (const s of art(withSnowLook(file, id))) assert.ok(existsSync(join(pub, s)), s);
   });
 
   it('its floors are on the walk line, its walls clear of the ladders, and both ladders can be climbed', () => {

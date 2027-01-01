@@ -26,6 +26,7 @@ import {
   QUARTERS,
   QUARTER_BLOCKS,
   QUARTER_POL,
+  SNOW_HOME_POL,
   QUARTER_TEXT,
   APARTMENT_TEXT,
   SELL_BACK,
@@ -36,7 +37,7 @@ import {
   refusalText,
   sellBack,
 } from '../public/js/quarter.js?v=9da78b9f';
-import { quarterFeature, _quarterAnswered, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=3a5ba5e9';
+import { quarterFeature, _quarterAnswered, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=9e895fbd';
 import { GAME_DIR, HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { Display, fakePixi } from './fake-scene.js';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
@@ -88,7 +89,7 @@ describe('the price source: each quarter at its closest Glitch pol type (inc_dat
       if (q.kind === 'model') {
         for (const b of q.blocks) {
           const s = street(b.tsid);
-          const want = b.pol?.price ?? b.price;
+          const want = b.pol?.price ?? b.price ?? (q.id === 'SF' ? SNOW_HOME_POL.price : undefined); // Snowfall Quarter: one price (Austin 2027-01-01)
           assert.equal(s.quarter.price, want, b.tsid);
           for (const spot of s.quarter.lots) assert.equal(lotPrice(s, spot.lot), want, `${b.tsid} ${spot.lot}`);
         }
@@ -103,7 +104,7 @@ describe('the price source: each quarter at its closest Glitch pol type (inc_dat
         for (const spot of s.quarter.lots) assert.equal(lotPrice(s, spot.lot), want.price, `${b.tsid} ${spot.lot}`);
       }
     }
-    assert.equal(QUARTER_BLOCKS.length, 29); // + Gregarious Towers' floor 4 (2026-12-31), + Isalan Interval 1500 and Egret Taun Towers' three floors (2026-12-30), + Alakol Estates' 1200 and 2200 blocks (2026-12-29)
+    assert.equal(QUARTER_BLOCKS.length, 31); // + Snowfall Quarter's 1100 and 1200 blocks (2027-01-01), + Gregarious Towers' floor 4 (2026-12-31), + Isalan Interval 1500 and Egret Taun Towers' three floors (2026-12-30), + Alakol Estates' 1200 and 2200 blocks (2026-12-29)
   });
 
   it('a lot\'s own price wins over the block\'s; a street with none is free', () => {

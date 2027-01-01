@@ -22,7 +22,8 @@
  */
 
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
-import { textureFromUrl } from '../textures.js?v=fd83a729';
+import { snowSkyHome } from '../snow-homes.js?v=2b7b128e';
+import { textureFromUrl } from '../textures.js?v=11bd5173';
 import { dametimeParts } from '../game-day.js?v=fbd5cf0d';
 import { onSkyOrbChange, skyOrbOn } from '../sky-orb-setting.js?v=85bf37d6';
 import {
@@ -32,15 +33,17 @@ import {
   SKY_ORB_STYLES,
   moonPhaseForDay,
   orbArtFor,
+  orbCameraStep,
   orbFloorLift,
   orbFloorStep,
+  orbHomeLine,
   orbInSky,
   sceneOrbDepth,
   skyOrbOptions,
   skyOrbReason,
   skyOrbsAt,
   streetOwnOrb,
-} from '../sky-orb.js?v=002ff352';
+} from '../sky-orb.js?v=d80097ec';
 
 export const SKY_ORB_FEATURE_ID = 'sky-orb';
 
@@ -61,6 +64,8 @@ const run = {
   out: { sun: { x: 0, y: 0 }, moon: { x: 0, y: 0 } }, // orbInSky's answer, kept per body
   skyIn: { layerX: 0, layerY: 0, layerW: 0, layerH: 0, horizonY: 0, skyBandH: 0, vpW: 0, vpH: 0, camX: 0, streetW: 0, depth: ORB_DEPTH },
   floor: { at: null, y: null }, // #2222: the floor the horizon goes by (sky-orb.js orbFloorStep)
+  view: { cam: null, last: null, jump: false, air: false }, // the same in a home with a roof to climb on: the camera its sky goes by (orbCameraStep)
+  line: null, // and where the horizon is in that view (orbHomeLine), or null anywhere else
   lift: 0, // how far up the sun and moon go for it, this frame
   reason: 'off',
   last: '',
@@ -343,8 +348,20 @@ function readLayer(layer) {
   // #1627: a home landscape's own drift (its layer's orbDepth), unless a QA ?skyorbdepth= asks for another.
   k.depth = sceneOrbDepth(run.options?.depth, layer.orbDepth);
   // #2222: the horizon and the floor, both in the view (the layer's 0,0 is the camera's).
-  run.lift = k.horizonY > 0 && run.floor.y !== null ? orbFloorLift(k.layerY + k.horizonY, run.floor.y - (layer.camY || 0)) : 0;
+  if (run.line !== null && run.view.cam !== null) run.lift = k.layerY + k.horizonY - (run.view.cam + run.line - (layer.camY || 0));
+  else run.lift = k.horizonY > 0 && run.floor.y !== null ? orbFloorLift(k.layerY + k.horizonY, run.floor.y - (layer.camY || 0)) : 0;
   return true;
+}
+
+/** Where a home with a roof to climb on has the horizon in the view (sky-orb.js orbHomeLine), or null on any other street. */
+function homeLine(engine, layer) {
+  const at = snowSkyHome(engine.platforms);
+  if (!at || !(layer?.viewH > 0) || !(layer.horizonY > 0) || typeof engine.cameraRestY !== 'function') return null;
+  return orbHomeLine({
+    yardY: layer.layerY + (layer.camY || 0) + layer.horizonY - engine.cameraRestY(at.ground),
+    vpH: layer.viewH,
+    topFeetY: at.top - engine.cameraRestY(at.top),
+  });
 }
 
 /** Each ASK_MS: which body is up, how bright and warm, its art's size; and the QA list of what shows. */
@@ -502,12 +519,15 @@ export const skyOrbFeature = {
     run.askedAt = -Infinity;
     run.floor.at = null;
     run.floor.y = null;
+    run.view.cam = null;
+    run.line = null;
     run.lift = 0;
   },
 
   onTick(dtMs, _now, engine) {
     if (!engine?.started) return;
     orbFloorStep(run.floor, engine.player, dtMs);
+    if (run.line !== null && run.sky?.layer?.viewH > 0) orbCameraStep(run.view, engine.player, run.sky.layer.camY || 0, dtMs);
     const now = globalThis.performance?.now?.() ?? Date.now();
     if (now - run.askedAt >= ASK_MS) {
       run.askedAt = now;
@@ -530,6 +550,8 @@ export const skyOrbFeature = {
         return;
       }
       ensureBodies(engine, sky.layer, options);
+      run.line = homeLine(engine, sky.layer);
+      if (run.line !== null && run.view.cam === null) orbCameraStep(run.view, engine.player, sky.layer.camY || 0, 0);
       settle(sky.layer);
       publish(engine, options);
       return;
@@ -550,7 +572,7 @@ export const skyOrbFeature = {
 /** Tests: the run state back to a fresh page. */
 export function resetSkyOrbRun() {
   clearBodies();
-  Object.assign(run, { layer: null, ownOrb: { street: null, deco: null }, askedAt: -Infinity, sky: null, options: null, up: [], at: { sun: null, moon: null }, floor: { at: null, y: null }, lift: 0, reason: 'off', last: '', panel: null, shown: [] });
+  Object.assign(run, { layer: null, ownOrb: { street: null, deco: null }, askedAt: -Infinity, sky: null, options: null, up: [], at: { sun: null, moon: null }, floor: { at: null, y: null }, view: { cam: null, last: null, jump: false, air: false }, line: null, lift: 0, reason: 'off', last: '', panel: null, shown: [] });
 }
 
 /** Tests: the run state. */

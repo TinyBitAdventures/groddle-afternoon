@@ -4,20 +4,22 @@
  * - Ecology: their location files are lost, so none has an archived row; each is kept empty here.
  * - Night: a home's lamps light its rooms, with a player's own rooms' light (js/home-night.js; ours).
  * - The storage doors of the glass houses say what is behind them: an estate's own closet (js/estate-closet.js; ours).
- * - The Snow Castle's roof hatch (js/snow-hatch.js): from its loft out onto its battlements on the street of model houses, and back in.
+ * - The ways over the rooms of a snow home (js/snow-hatch.js): the Snow Castle's hatch between its loft and its battlements, and down
+ *   the chimney of three of them (js/snow-chimney.js); here for a home of your own and a visited one too. On the street of model
+ *   houses the castle has a hatch into its loft.
  * - The chimneys smoke: the log cabin's on that street, and those over the rooms of three of the snow homes (js/home-front.js).
  * - The Map: a card in the region's Shortcuts naming its model homes, with the way to each (ours; no map drew them).
  * - QA data while in one: modelHome ('1', '' elsewhere). QA: ?streetdemo=<tsid>&timedemo=day.
  */
-import { lightFor, markHomeLight } from '../home-night.js?v=3b95c056';
-import { MODEL_HOMES, MODEL_HOME_TEXT, MODEL_STREET, isModelHome, isModelStreet, modelHome, modelHomeCard, modelHomeEcology, modelHomeNight, modelWay } from '../model-home.js?v=ad04b08f';
+import { lightFor, markHomeLight } from '../home-night.js?v=9f1e9808';
+import { MODEL_HOMES, MODEL_HOME_TEXT, MODEL_STREET, isModelHome, isModelStreet, modelHome, modelHomeCard, modelHomeEcology, modelHomeNight, modelWay } from '../model-home.js?v=44e54204';
 import { ESTATE_CLOSET_TEXT } from '../estate-closet.js?v=74c92728';
-import { SNOW_HATCH, SNOW_LAYOUT, SNOW_ROOF_PREFIX, hasSnowHatch, snowChimney } from '../snow-homes.js?v=4a804197';
-import { SNOW_HATCH_TEXT, battlementsAt, drawBattlementHatch, drawLoftHatch, snowHatchVerb } from '../snow-hatch.js?v=274b1d83';
-import { dressChimney } from '../home-front.js?v=f1f6b198';
+import { SNOW_HATCH, SNOW_LAYOUT, SNOW_ROOF_PREFIX, hasSnowHatch, snowChimney } from '../snow-homes.js?v=2b7b128e';
+import { SNOW_HATCH_TEXT, SNOW_WAY_CLASS, battlementsAt, drawBattlementHatch, hangSnowWays, snowHatchVerb, snowWayVerbs } from '../snow-hatch.js?v=f1453098';
+import { chimneyOwner, climbDownChimney, dropChimneyClimb } from '../snow-chimney.js?v=57ac48e3';
+import { dressChimney } from '../home-front.js?v=cc2a6000';
 import { CHIMNEYS } from '../chimney-smoke.js?v=6c2d53f1';
-import { DOOR_Z } from '../door-view.js?v=f43e2928';
-import { loadStreetData } from '../street-loader.js?v=59ab0eb2';
+import { DOOR_Z } from '../door-view.js?v=54087be8';
 import { platformsScreen, worldToScreen } from '../street-model.js?v=f049b36b';
 
 export const MODEL_HOME_FEATURE_ID = 'model-home';
@@ -133,23 +135,24 @@ function dropCloset() {
   closet = null;
 }
 
-// ~~ The Snow Castle's roof hatch ~~
+// ~~ The ways over the rooms of a snow home, and the hatch on the castle out on its street ~~
 
 const CLASS_HATCH = 'model_home_hatch';
 const CASTLE = MODEL_HOMES.find((h) => h.street === MODEL_STREET.tsid && hasSnowHatch(h.house));
 let hatch = null;
 
-/** PURE: where the hatch lets you out on the street of model houses (`street` its file), { x, y } in its px, or null. */
+/** PURE: where the hatch is on the castle on the street of model houses (`street` its file), { x, y } in its px, or null. */
 export const castleRoofSpot = (street) => battlementsAt(street ? platformsScreen(street).filter((p) => p.id.startsWith(`${SNOW_ROOF_PREFIX}${CASTLE.house}_`)) : []);
 
 function hangHatch(street, engine) {
   dropHatch();
   if (!engine.PIXI || !engine.entityLayer || !engine.register) return;
-  const inside = modelHome(street?.tsid) === CASTLE;
-  const at = !inside && isModelStreet(street?.tsid) ? castleRoofSpot(street) : null;
-  if (!inside && !at) return;
-  const sprite = inside ? drawLoftHatch(engine) : drawBattlementHatch(engine, at);
-  hatch = { sprite, engine, target: engine.register({ featureId: MODEL_HOME_FEATURE_ID, classId: CLASS_HATCH, label: SNOW_HATCH_TEXT.label, subtitle: inside ? SNOW_HATCH_TEXT.out : SNOW_HATCH_TEXT.back, sprite, state: { inside } }) };
+  const home = modelHome(street?.tsid);
+  if (home?.layout === SNOW_LAYOUT) hangSnowWays(engine, home.house);
+  const at = isModelStreet(street?.tsid) ? castleRoofSpot(street) : null;
+  if (!at) return;
+  const sprite = drawBattlementHatch(engine, at);
+  hatch = { sprite, engine, target: engine.register({ featureId: MODEL_HOME_FEATURE_ID, classId: CLASS_HATCH, label: SNOW_HATCH_TEXT.label, subtitle: SNOW_HATCH_TEXT.back, sprite, state: {} }) };
   Object.assign(hatch.target, { firstVerb: true, enterFirst: true });
 }
 
@@ -160,13 +163,24 @@ function dropHatch() {
   hatch = null;
 }
 
-/** Through it: out onto the battlements, or back in under it. */
-async function throughHatch(engine, inside) {
-  const at = inside ? castleRoofSpot(await loadStreetData(MODEL_STREET.tsid).catch(() => null)) : { x: SNOW_HATCH.x, y: SNOW_HATCH.floor };
-  if (!at) return;
+/** In through the one on the street: into the loft, under its own. */
+async function throughHatch(engine) {
   engine.playSound?.('DOOR_OPEN', { volume: 0.35 });
-  const ok = await engine.enter(inside ? MODEL_STREET.tsid : CASTLE.tsid, { spawnX: at.x, spawnY: at.y });
-  if (ok !== false) engine.setData?.('roofHatchOut', inside ? `${at.x},${at.y}` : '');
+  const ok = await engine.enter(CASTLE.tsid, { spawnX: SNOW_HATCH.x, spawnY: SNOW_HATCH.floor });
+  if (ok !== false) engine.setData?.('roofHatchOut', '');
+}
+
+/** Through a way over the rooms: by the hatch at once, down the chimney by a climb. */
+function takeSnowWay(engine, { way, ...at }, target) {
+  if (way === 'chimney') return climbDownChimney(engine, at, target);
+  const p = engine.player;
+  if (!p) return false;
+  engine.playSound?.('DOOR_OPEN', { volume: 0.35 });
+  Object.assign(p, { ...at.to, vx: 0, vy: 0, onGround: true });
+  engine.snapCamera?.();
+  engine.query?.('roofWayTaken', engine);
+  engine.setData?.('roofHatchOut', way === 'up' ? `${at.to.x},${at.to.y}` : '');
+  return true;
 }
 
 // ~~ The chimneys ~~
@@ -201,19 +215,27 @@ export const modelHomeFeature = {
     putOutLamps();
     dropCloset();
     dropHatch();
+    dropChimneyClimb();
   },
 
+  /** You are in a chimney. */
+  ownsAvatarMove: () => chimneyOwner(),
+  /** And there is nothing to press Enter for meanwhile. */
+  quietEnterHint: () => (chimneyOwner() ? true : null),
+
   verbsFor(target) {
-    if (target?.classId === CLASS_HATCH) return [snowHatchVerb('snow_hatch', !target.state.inside)];
+    if (target?.classId === SNOW_WAY_CLASS) return snowWayVerbs(target);
+    if (target?.classId === CLASS_HATCH) return [snowHatchVerb('snow_hatch', true)];
     if (target?.classId !== CLASS_CLOSET) return null;
     return [{ id: 'closet_look', label: ESTATE_CLOSET_TEXT.look, tooltip: ESTATE_CLOSET_TEXT.lookTip, enabled: true, reason: '', primary: true }];
   },
 
   runVerb(target, verbId, engine) {
     if (target?.classId === CLASS_HATCH && verbId === 'snow_hatch') {
-      throughHatch(engine, target.state.inside);
+      throughHatch(engine);
       return true;
     }
+    if (target?.classId === SNOW_WAY_CLASS && verbId === 'snow_way') return takeSnowWay(engine, target.state.way, target);
     if (target?.classId !== CLASS_CLOSET || verbId !== 'closet_look') return false;
     engine.toast?.(ESTATE_CLOSET_TEXT.show, 4200);
     return true;

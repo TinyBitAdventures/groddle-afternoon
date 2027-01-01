@@ -345,6 +345,8 @@ export const HOUSE_FURNISHINGS = Object.freeze({
   AV: Object.freeze(['bag_trophycase_bottletree', 'bag_cabinet_bottletree_3_3']),
   OV: Object.freeze(['bag_trophycase_bottletree', 'bag_cabinet_bottletree_3_3']),
   CV: Object.freeze(['bag_trophycase_bottletree', 'bag_cabinet_bottletree_3_3']),
+  // Snowfall Quarter: no house of Glitch's stood there, so the meadow homes' (what furnishingsFor gave them already).
+  SF: Object.freeze(['bag_trophycase_ok', 'bag_cabinet_ok_3_3']),
 });
 
 export function furnishingsFor(quarterId) {

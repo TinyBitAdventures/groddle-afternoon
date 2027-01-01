@@ -434,6 +434,48 @@ export function orbFloorLift(horizonY, floorY) {
 }
 
 /**
+ * A home with a roof to climb on (js/snow-homes.js snowSkyHome: { ground, top }, the yard's floor and the highest roof's): the sun and
+ * moon keep one place in the view from the yard up to the highest roof, whichever way you go between them. They slid over the
+ * sky for a second and more after every way up (Austin 2027-01-01: "They unrealistically change positions in the sky"), as
+ * the camera was there long before their horizon was (orbFloorStep), and that horizon was another one on each floor.
+ *
+ * PURE: where the horizon is in the view, px from its top: where the yard has it (`yardY`), but with the whole arc in the view, and over the
+ * feet of whoever stands on the highest roof, `topFeetY` from the view's top.
+ */
+export function orbHomeLine({ yardY, vpH, topFeetY }) {
+  const arc = (ORB_ARC.horizon - ORB_ARC.peak) * ORB_SKY_H;
+  return Math.min(Math.max(Number(yardY) || 0, arc + ORB_TOP * vpH), topFeetY - ORB_FLOOR.clear);
+}
+
+/** A jump this much harder than a plain one is on its way somewhere (a Triple Jump's third, up to a roof). */
+const STRONG_JUMP = 1.15 * (570 / 60);
+
+/**
+ * PURE: the camera such a home's sky goes by, one tick on: the view's own, but for a plain jump, which moves the view and not the sky
+ * (#1402). `state` { cam, last, jump, air } (nulls and falses at first) is changed in place and returned; `feet` the player's
+ * { onGround, climbing, vy }, `camY` the view's top in the world.
+ */
+export function orbCameraStep(state, feet, camY, dtMs = 16) {
+  if (state.cam === null) return Object.assign(state, { cam: camY, last: camY, jump: false, air: false });
+  const moved = camY - state.last;
+  state.last = camY;
+  const vy = Number(feet?.vy) || 0;
+  const air = Boolean(feet) && feet.onGround !== true && feet.climbing !== true;
+  if (air && !state.air) state.jump = vy < 0;
+  // Harder than a plain jump, or down past where it began: not one any more.
+  if (air && state.jump && (vy < -STRONG_JUMP || camY - state.cam > 8)) state.jump = false;
+  // Landed, and the view back at rest. A view that went further than any jump takes it was moved there.
+  if (!air && state.jump && Math.abs(moved) < 0.25) state.jump = false;
+  state.air = air;
+  if (Math.abs(moved) > ORB_FLOOR.step * 2) return Object.assign(state, { cam: camY, jump: false });
+  if (state.jump) return state;
+  state.cam += moved;
+  const left = camY - state.cam;
+  state.cam = Math.abs(left) < 0.5 ? camY : state.cam + left * (1 - Math.exp(-Math.max(0, Number(dtMs) || 0) / ORB_FLOOR.easeMs));
+  return state;
+}
+
+/**
  * PURE: the sun or moon deco a street paints in its own art (OWN_ORB_DECOS), or null. A street file's layers carry
  * their decos; a home scene (the home street, a neighbour's street) carries no layers, so game.js homeSkyFields
  * gives it `ownOrb` from its landscape (lookOwnOrb): Takia Taken and Whimsical Way paint Tiny Speck's crescent
