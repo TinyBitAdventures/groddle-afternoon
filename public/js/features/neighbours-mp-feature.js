@@ -2983,12 +2983,16 @@ function createSession(engine, client) {
     notice(String(msg.text || T.knockSent), 3600);
   });
   client.on('msg:home_refused', (msg) => {
-    // Austin 2026-12-01: at the door of an owner who hides their name, the refusal never names them.
-    const hidden = [visit, aptKnock, treeKnock, modelKnock].some((v) => v?.hideName && Number(msg.owner) === v.owner);
+    // Austin 2026-12-01: at the door of an owner who hides their name, the refusal never names them (#2321: include lotKnock).
+    const hidden = [visit, aptKnock, treeKnock, modelKnock, lotKnock].some((v) => v?.hideName && Number(msg.owner) === v.owner);
     if (visit && Number(msg.owner) === visit.owner) knocking = 0;
     if (modelKnock && Number(msg.owner) === modelKnock.owner) {
       knocking = 0;
       modelKnock = null;
+    }
+    if (lotKnock && Number(msg.owner) === lotKnock.owner) {
+      knocking = 0;
+      lotKnock = null;
     }
     if (aptKnock && Number(msg.owner) === aptKnock.owner) {
       knocking = 0;

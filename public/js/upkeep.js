@@ -423,8 +423,9 @@ export function groundDirt(street, { seed = street?.tsid || '', x0 = street?.bou
       return put('stone_moss_1', 8, 100 + rand() * 40, { flip, r: Math.round(tilt), z });
     }
   };
+  const yMax = Number.isFinite(street?.bounds?.b) ? street.bounds.b : Infinity;
   const lines = floors
-    .filter((p) => Math.min(p.y1, p.y2) >= yMin)
+    .filter((p) => Math.min(p.y1, p.y2) >= yMin && Math.max(p.y1, p.y2) <= yMax)
     .map((p) => ({ p, lo: Math.max(x0, Math.min(p.x1, p.x2)), hi: Math.min(x1, Math.max(p.x1, p.x2)) }))
     .filter((f) => f.hi - f.lo >= 120)
     .sort((a, b) => (b.hi - b.lo) - (a.hi - a.lo)); // the long floors first: the street's main walks

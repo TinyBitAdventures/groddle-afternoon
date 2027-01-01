@@ -456,18 +456,26 @@ export function colourwaySwatches(item) {
   const colours = variants.map((v) => Object.fromEntries(slots.map((k) => [k, slotColour(v.colors?.[k])])));
   /** Whether a slot looks about the same in every colourway. */
   const stays = (k) => Boolean(k) && colours.every((c) => slotGap(colours[0][k], c[k]) < SWATCH_NEAR * 2);
+  /** #2312: a slot toggled on/off across variants (e.g. LED Converse soles) deserves a corner even when small. */
+  const toggles = (k) => colours.some((c) => !c[k]) && colours.some((c) => Boolean(c[k]));
   const picks = colours.map((c) => {
     const groups = [];
     for (const k of slots.filter((s) => c[s]).sort((a, b) => seen[b] - seen[a])) {
       const same = groups.find((g) => colourDistance(g.colour, c[k]) < SWATCH_NEAR);
-      if (same) same.weight += seen[k]; else groups.push({ colour: c[k], weight: seen[k], slot: k });
+      if (same) { same.weight += seen[k]; if (toggles(k)) same.toggle = true; }
+      else groups.push({ colour: c[k], weight: seen[k], slot: k, toggle: toggles(k) });
     }
     groups.sort((a, b) => b.weight - a.weight);
     // Part of it is the same in every colourway (the Rook's skull): what changes goes first, when it covers nearly as much.
     const other = stays(groups[0]?.slot) ? groups.findIndex((g) => !stays(g.slot) && g.weight >= groups[0].weight * 0.6) : -1;
     if (other > 0) groups.unshift(...groups.splice(other, 1));
     const all = groups.reduce((n, g) => n + g.weight, 0) || 1;
-    return groups.length ? groups.slice(0, SWATCH_SLOTS).filter((g, i) => !i || (g.weight / all) * 100 >= SWATCH_WORTH).map((g) => g.colour) : [neutral];
+    const shown = groups.length ? groups.slice(0, SWATCH_SLOTS).filter((g, i) => !i || (g.weight / all) * 100 >= SWATCH_WORTH) : [];
+    for (const g of groups) {
+      if (shown.length >= SWATCH_SLOTS) break;
+      if (g.toggle && !shown.includes(g)) shown.push(g);
+    }
+    return shown.length ? shown.map((g) => g.colour) : [neutral];
   });
   // Alike as drawn, but not alike: the slot they differ in that covers the most goes in the corner of both.
   const alike = (a, b) => bandGap(picks[a], picks[b]) < SWATCH_NEAR;

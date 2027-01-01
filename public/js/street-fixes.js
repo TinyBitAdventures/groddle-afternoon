@@ -17,6 +17,17 @@
 import { LADDER_GAP_FIXES } from './ladder-gap-fixes.js?v=5fdf3b27';
 
 export const STREET_FIXES = Object.freeze({
+  // Camsteeple Strat (live report #2320, Dr Flavius): ladder_1293046513554 (x 1192, y -444, h 250,
+  // spanning -694..-444) only has one 87 px `heights_ladder_2` deco at y -603, leaving the lower
+  // 159 px (-603..-444) visually bare. Stack two matching `heights_ladder_2` decos down to -444.
+  GCR1356LOEM1NUI: Object.freeze({
+    why: 'ladder_1293046513554 lower 159 px (-603..-444) had no visual rungs below the single heights_ladder_2 deco',
+    decos: Object.freeze([
+      Object.freeze({ id: 'fix_2320_camsteeple_ladder_1', sprite: 'heights_ladder_2', x: 1190, y: -522, w: 70, h: 87, z: 158, r: 0 }),
+      Object.freeze({ id: 'fix_2320_camsteeple_ladder_2', sprite: 'heights_ladder_2', x: 1190, y: -444, w: 70, h: 87, z: 158, r: 0 }),
+    ]),
+  }),
+
   // Cebarkul (live report #1401; Austin 2026-12-16, Option A: extend the hanging vine climb zone).
   // The hanging vine (liana_2: x -273, y -296, h 158) hangs beneath the floating island platform
   // pl1266767856551 (x -491..-71, y -545), but ladder_1332910180960 (x -264, y -289, w 50) only

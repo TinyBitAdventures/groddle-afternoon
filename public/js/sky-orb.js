@@ -218,26 +218,44 @@ const SKY_AIR_DECO_RE = /cloud|sky|star|mist|fog|haze|glow|ray|shaft|sun|moon|bi
  * `medTop + arcLift` so the noon peak stays at or above `medTop` and visible from ground level. With no land/water
  * decos, falls back to the classic band baseline (`layerH - (1 - ORB_ARC.horizon) * band`).
  */
-export function streetSkyHorizon(skyLayer, layerH, { local = true, topOffset = 0 } = {}) {
+export function streetSkyHorizon(skyLayer, layerH, { local = true, topOffset = 0, fallbackLayers = [] } = {}) {
   const lh = Number(layerH) || Number(skyLayer?.h) || 0;
   if (!(lh > 0)) return 0;
   const band = Math.min(lh, ORB_SKY_H);
   const arcLift = (ORB_ARC.horizon - ORB_ARC.peak) * band;
   const fallback = lh - (1 - ORB_ARC.horizon) * band;
-  const yOff = local ? 0 : -(Number(topOffset) || 0);
-  const tops = [];
-  const bots = [];
-  for (const d of skyLayer?.decos || []) {
-    if (!d || d.hidden) continue;
-    if (SKY_AIR_DECO_RE.test(String(d.sprite || ''))) continue;
-    const h = Math.max(0, Number(d.h) || 0);
-    const w = Math.max(0, Number(d.w) || 0);
-    if (!(h > 0 || w > 0)) continue;
-    const bot = (Number(d.y) || 0) + yOff;
-    const top = bot - h;
-    if (bot <= 0 || top >= lh) continue;
-    tops.push(top);
-    bots.push(bot);
+  const collect = (layer, isLocal) => {
+    const srcH = Number(layer?.h) || lh;
+    const scaleY = srcH > 0 ? lh / srcH : 1;
+    const yOff = isLocal ? 0 : -(Number(topOffset) || 0);
+    const tops = [];
+    const bots = [];
+    for (const d of layer?.decos || []) {
+      if (!d || d.hidden) continue;
+      if (SKY_AIR_DECO_RE.test(String(d.sprite || ''))) continue;
+      const h = Math.max(0, Number(d.h) || 0) * scaleY;
+      const w = Math.max(0, Number(d.w) || 0);
+      if (!(h > 0 || w > 0)) continue;
+      const bot = ((Number(d.y) || 0) + yOff) * scaleY;
+      const top = bot - h;
+      if (bot <= 0 || top >= lh) continue;
+      tops.push(top);
+      bots.push(bot);
+    }
+    return { tops, bots };
+  };
+  let { tops, bots } = collect(skyLayer, local);
+  // #2311: if the backmost sky layer has only clouds (e.g. Balzare/Roobric tall streets), check the next far mountain/land layer.
+  if (!tops.length && Array.isArray(fallbackLayers)) {
+    for (const fl of fallbackLayers) {
+      if (!fl || fl === skyLayer) continue;
+      const got = collect(fl.layer || fl, fl.local ?? local);
+      if (got.tops.length) {
+        tops = got.tops;
+        bots = got.bots;
+        break;
+      }
+    }
   }
   if (!tops.length) return fallback;
   tops.sort((a, b) => a - b);

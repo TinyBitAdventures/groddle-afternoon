@@ -96,6 +96,9 @@ export const FOLLOW_TEXT = Object.freeze({
   lost: (name) => `You lost sight of ${name}.`,
   pillFollowing: (name) => `Following ${name}`,
   pillStop: 'Stop',
+  pillStopLeading: 'Stop leading',
+  stopLeadingTip: 'Stop everyone from following you.',
+  notLeading: 'Nobody is following you.',
   pillLed: (names) => `Followed by ${listNames(names)}`,
 });
 

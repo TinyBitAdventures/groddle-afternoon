@@ -1075,7 +1075,7 @@ import { climbBobY, ladderAnimState, ladderSwap } from './js/ladder-anim.js?v=6f
 import { VECTOR_AVATAR } from './js/avatar-vector-sheets.js?v=79e10294';
 import { PLACEHOLDER_SHEETS, isPlaceholderPack, ownPackFor, washPlaceholderPixels, whenOwnLookReady } from './js/avatar-placeholder.js?v=ae5c39e4';
 import { createNpcGlitchKit } from './js/npc-glitch.js?v=f7535f7a';
-import { avatarBakeScaleFor, bakeIdleSheet, bakeLook, bakeSheet, enqueueBake, loadCatalog as loadAvatarCatalog, paintPreview as paintVectorPreview, prepareIdle, prepareLook, repaintSheet } from './js/avatar-compositor.js?v=55f39a94';
+import { avatarBakeScaleFor, bakeIdleSheet, bakeLook, bakeSheet, clearTintCache, enqueueBake, loadCatalog as loadAvatarCatalog, paintPreview as paintVectorPreview, prepareIdle, prepareLook, repaintSheet } from './js/avatar-compositor.js?v=55f39a94';
 import { LATE_SHEETS, anchorSheetFrames, createRetireQueue, ensureAnimSheets, ensureLateSheet, fillPackAnims, packComplete, redrawFrame, showsStandIn } from './js/avatar-pack.js?v=94cc2eaf';
 import { HAIR_AGE_ROWS, catalogItem, colourwaySwatches, hairSwatchBackground, lookKey, offeredArticles, randomVectorFields, resolveLook, swatchBackground } from './js/avatar-looks.js?v=7acfdd8b';
 import { TESTER_LAB_LABEL, isTesterLabTsid, normalizeTesterLabState, testerLabAllowed, testerLabPlaceSubtitle } from './js/tester-lab.js?v=6200c5ef';
@@ -16567,26 +16567,53 @@ function vectorDefaultPack(key) {
  * look's at 1x; null when they cannot be painted (no default sheets, no canvas).
  */
 let vectorPlaceholderSheets;
+function repaintPlaceholderSheets() {
+  if (!vectorPlaceholderSheets) return 0;
+  let n = 0;
+  for (const name of PLACEHOLDER_SHEETS) {
+    const sheet = vectorPlaceholderSheets[name];
+    const source = sheet?.source;
+    if (!source || source.destroyed || !sheet?.repaint) continue;
+    try {
+      if (sheet.repaint()) {
+        source.update();
+        n += 1;
+      }
+    } catch (err) {
+      console.warn('avatar placeholder repaint failed', name, err);
+    }
+  }
+  return n;
+}
 function placeholderSheets() {
   if (vectorPlaceholderSheets !== undefined) return vectorPlaceholderSheets;
   const out = {};
   try {
     for (const name of PLACEHOLDER_SHEETS) {
       const from = textures[`vectorAvatar${name[0].toUpperCase()}${name.slice(1)}`];
-      const image = from?.frames?.[0]?.source?.resource;
       const def = VECTOR_AVATAR.sheets[name];
-      if (!image || !def) continue;
+      if (!from?.frames?.[0]?.source?.resource || !def) continue;
       const canvas = document.createElement('canvas');
-      canvas.width = def.cols * def.fw;
-      canvas.height = def.rows * def.fh;
-      const ctx = canvas.getContext('2d', { willReadFrequently: true });
-      // A sharp screen may have swapped in the 3x file: drawn at 1x either way.
-      ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
-      const px = ctx.getImageData(0, 0, canvas.width, canvas.height);
-      washPlaceholderPixels(px.data);
-      ctx.putImageData(px, 0, 0);
+      const paint = () => {
+        const image = from?.frames?.[0]?.source?.resource;
+        if (!image) return false;
+        canvas.width = def.cols * def.fw;
+        canvas.height = def.rows * def.fh;
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        if (!ctx) return false;
+        // A sharp screen may have swapped in the 3x file: drawn at 1x either way.
+        ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+        const px = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        washPlaceholderPixels(px.data);
+        ctx.putImageData(px, 0, 0);
+        return true;
+      };
+      if (!paint()) continue;
       const source = new PIXI.CanvasSource({ resource: canvas, resolution: 1, scaleMode: 'linear', autoGarbageCollect: true });
-      out[name] = { frames: sliceSheet(source, { fw: def.fw, fh: def.fh, cols: def.cols, rows: def.rows }, def.cells) };
+      canvas.addEventListener?.('contextrestored', () => {
+        if (!source.destroyed && paint()) source.update();
+      });
+      out[name] = { source, repaint: paint, frames: sliceSheet(source, { fw: def.fw, fh: def.fh, cols: def.cols, rows: def.rows }, def.cells) };
     }
   } catch (err) {
     console.warn('avatar placeholder failed', err);
@@ -16767,7 +16794,7 @@ function vectorAnimPack(key, app, { full = false, made = 0, crowd = false, prior
 let lookSheetsRepainted = 0;
 function watchLookSheet(bake, base, name) {
   base.lookSheet = name;
-  base.resource?.addEventListener?.('contextrestored', () => { repaintLookSheet(bake, base); });
+  base.resource?.addEventListener?.('contextrestored', () => { clearTintCache(); repaintLookSheet(bake, base); });
 }
 function repaintLookSheet(bake, base) {
   if (!bake.prep || !base.lookSheet || base.destroyed) return Promise.resolve(false);
@@ -16790,7 +16817,8 @@ function repaintLookSheet(bake, base) {
 }
 /** #1216: after a WebGL restore, every baked look's every sheet (yours and other players'), one at a time. */
 async function repaintVectorBakes() {
-  let n = 0;
+  clearTintCache();
+  let n = repaintPlaceholderSheets();
   for (const bake of [...vectorBakes.values()]) {
     for (const base of [...bake.bases]) if (await repaintLookSheet(bake, base)) n += 1;
   }
@@ -22986,8 +23014,8 @@ function quoinResultCopy(result) {
   const amount = result.actual ?? result.amount;
   // G213: refused (Super Pooped, dead): the gate already sent the source's line.
   if (result.blocked) return `+0 ${result.resolvedTypeId}`;
-  if (result.resolvedTypeId === 'xp') return `+${amount} iMG`;
-  if (result.resolvedTypeId === 'qurazy') return `Qurazy! +${amount} iMG`;
+  if (result.resolvedTypeId === 'xp') return formatMoodXpReward(pc, result.baseAmount ?? result.amount, amount);
+  if (result.resolvedTypeId === 'qurazy') return formatMoodXpReward(pc, result.baseAmount ?? result.amount, amount, { prefix: 'Qurazy! ' });
   // items/quoin.js 245-248: the coin shows the quoin's own amount (delta: amount), full meter or not.
   if (result.resolvedTypeId === 'energy') return `+${result.amount} energy`;
   if (result.resolvedTypeId === 'mood') return `+${result.amount} mood`;

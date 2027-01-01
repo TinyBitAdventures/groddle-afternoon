@@ -88,6 +88,28 @@ function publish(engine) {
 
 function markerSpot(engine, index) {
   const points = engine.placement(QURAZY_PLACEMENT_GROUP) || [];
+  // #2317 (Yen): in Naraka (hub 40), croaked players are Pooped/Super Pooped (jump: 0.5 = 1/4 jump height),
+  // so avoid spawning Qurazy quoins on high floating ledges unreachable without full Triple Jump.
+  if (String(engine?.street?.hubId || '') === '40' && Array.isArray(engine?.platforms) && engine.platforms.length) {
+    let maxFloorY = -Infinity;
+    for (const p of engine.platforms) {
+      if (!p || (p.pcPerm !== undefined && p.pcPerm !== -1 && p.pcPerm !== 0)) continue;
+      if (Number.isFinite(p.y1)) maxFloorY = Math.max(maxFloorY, p.y1);
+      if (Number.isFinite(p.y2)) maxFloorY = Math.max(maxFloorY, p.y2);
+    }
+    if (Number.isFinite(maxFloorY)) {
+      const lowPoints = points.filter((pt) => Number.isFinite(pt?.y) && maxFloorY - pt.y <= 220);
+      if (lowPoints.length) {
+        const picked = lowPoints[index % lowPoints.length] || lowPoints[0];
+        return { x: picked.x, y: picked.y };
+      }
+      const quoinSpots = (engine.placement('quoins') || []).filter((pt) => Number.isFinite(pt?.y) && maxFloorY - pt.y <= 220);
+      if (quoinSpots.length) {
+        const picked = quoinSpots[index % quoinSpots.length] || quoinSpots[0];
+        return { x: picked.x, y: picked.y };
+      }
+    }
+  }
   const point = points[index] || points[0];
   if (point) return { x: point.x, y: point.y };
   // The planner ran out of room: above the street's last natural quoin spot.

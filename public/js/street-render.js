@@ -5413,7 +5413,11 @@ export function buildStreetView(street, PIXI, opts = {}) {
   // cover it. Made only when the feature asks for it: with the sun and moon turned off nothing is added.
   const skyLayerH = skyLc ? skyLc.parallaxLayer.h : sourceH;
   const skyLayerLocal = Boolean(skyLc) || /^T_/.test(String(skyLayer?.id || ''));
-  const skyHorizonY = streetSkyHorizon(skyLayer, skyLayerH, { local: skyLayerLocal, topOffset: street.bounds?.t || 0 });
+  const skyFallbackLayers = layerContainers
+    .filter((lc) => lc.parallaxLayer && lc.zIndex < 0 && lc !== skyLc)
+    .sort((a, b) => a.zIndex - b.zIndex)
+    .map((lc) => ({ layer: lc.parallaxLayer, local: true }));
+  const skyHorizonY = streetSkyHorizon(skyLayer, skyLayerH, { local: skyLayerLocal, topOffset: street.bounds?.t || 0, fallbackLayers: skyFallbackLayers });
   const skyBandH = Math.min(skyLayerH, ORB_SKY_H);
   let skyOrbs = null;
   let lastSkyGradY = 0;

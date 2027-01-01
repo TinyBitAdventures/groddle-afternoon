@@ -80,11 +80,11 @@ describe('paging', () => {
 });
 
 describe('what a tile wears', () => {
-  it('pickPart: a top and trousers stay on under a dress (Glitch, #1562); a skirt replaces trousers and a dress', () => {
+  it('pickPart: a top and trousers stay on under a dress or skirt (Glitch, #1562, #2312); skirt and dress replace each other', () => {
     assert.deepEqual(pickPart({ outfit: { shirt: 'a', pants: 'b', skirt: 's' }, variant: { dress: 2 } }, 'dress', 'd').outfit, { shirt: 'a', pants: 'b', skirt: 'none', dress: 'd' });
     assert.deepEqual(pickPart({ outfit: { dress: 'd' } }, 'shirt', 'long_sleeve_v_neck').outfit, { dress: 'd', shirt: 'long_sleeve_v_neck' });
-    assert.deepEqual(pickPart({ outfit: { pants: 'b', dress: 'd' } }, 'skirt', 's').outfit, { pants: 'none', dress: 'none', skirt: 's' });
-    assert.deepEqual(pickPart({ outfit: { dress: 'd', skirt: 's' } }, 'pants', 'p').outfit, { dress: 'd', skirt: 'none', pants: 'p' });
+    assert.deepEqual(pickPart({ outfit: { pants: 'b', dress: 'd' } }, 'skirt', 's').outfit, { pants: 'b', dress: 'none', skirt: 's' });
+    assert.deepEqual(pickPart({ outfit: { dress: 'd', skirt: 's' } }, 'pants', 'p').outfit, { dress: 'd', skirt: 's', pants: 'p' });
     const v = pickPart({ outfit: { hat: 'cap' }, variant: { hat: 3 }, tint: { hat: 'ff0000' } }, 'hat', 'none');
     assert.equal(v.outfit.hat, 'none');
     assert.equal(v.variant.hat, undefined);

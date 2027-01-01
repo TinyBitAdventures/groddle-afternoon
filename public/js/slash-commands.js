@@ -174,6 +174,7 @@ export const REMAKE_COMMANDS = Object.freeze({
   // I587 (Austin 2026-12-30): js/chat-style.js spoilerCommand, run by the chat box itself (js/ui/social-drawer.js).
   '/spoiler': 'Says the words after it covered, until each reader presses them.',
   '/clothing': 'Switch to a saved clothing set without changing your face, hair, or skin (/clothing 1, /clothing save [name], or /clothing to list; /outfit also works).',
+  '/stoplead': 'Stop everyone who is following you.',
 });
 
 /**
@@ -227,6 +228,7 @@ export const COMMAND_HELP = Object.freeze([
   Object.freeze(['/afk', 'Go AFK (doze off), or wake up again']),
   Object.freeze(['/spoiler', 'Say words others press to read (/spoiler words, or ||words||)']),
   Object.freeze(['/clothing', 'Switch saved outfits (/clothing <number>, or /clothing to list)']),
+  Object.freeze(['/stoplead', 'Stop everyone who is following you']),
 ]);
 
 /** The commands players are shown: COMMAND_HELP without /hall while the hall work is held back (HALL_FEATURES). */
@@ -511,6 +513,9 @@ export function slashPlan(text, ctx = {}) {
       if (ctx.dead) return { command, say: SLASH_TEXT.dead };
       if (ctx.busy) return { command, say: SLASH_TEXT.busy };
       return { command, clothing: true };
+    }
+    case '/stoplead': {
+      return { command, stopLead: true };
     }
     case '/stuck': {
       if (ctx.dead) return { command, say: STUCK_TEXT.dead };

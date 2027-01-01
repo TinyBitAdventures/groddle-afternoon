@@ -129,7 +129,9 @@ function createSession(engine, client) {
 
   function ensurePill() {
     if (pill?.isConnected) return pill;
-    const bar = typeof document !== 'undefined' ? document.querySelector('[data-realtime-bar]') : null;
+    const bar = typeof document !== 'undefined'
+      ? (document.querySelector('[data-realtime-bar]') || engine.social?.statusSlot || null)
+      : null;
     if (!bar) return null;
     if (!document.getElementById('follow-mp-css')) {
       const style = document.createElement('style');
@@ -148,7 +150,10 @@ function createSession(engine, client) {
     stop.dataset.followStop = '';
     stop.textContent = FOLLOW_TEXT.pillStop;
     stop.title = FOLLOW_TEXT.stopTip;
-    stop.addEventListener('click', () => stopFollowing());
+    stop.addEventListener('click', () => {
+      if (following) stopFollowing();
+      else if (followers.length) stopLeading();
+    });
     pill.append(text, stop);
     bar.append(pill);
     return pill;
@@ -169,11 +174,15 @@ function createSession(engine, client) {
     const stop = p.querySelector('[data-follow-stop]');
     if (following) {
       text.textContent = FOLLOW_TEXT.pillFollowing(following.name);
+      stop.textContent = FOLLOW_TEXT.pillStop;
+      stop.title = FOLLOW_TEXT.stopTip;
       stop.hidden = false;
       p.hidden = false;
     } else if (followers.length) {
       text.textContent = FOLLOW_TEXT.pillLed(followers.map((f) => f.name));
-      stop.hidden = true;
+      stop.textContent = FOLLOW_TEXT.pillStopLeading;
+      stop.title = FOLLOW_TEXT.stopLeadingTip;
+      stop.hidden = false;
       p.hidden = false;
     } else {
       p.hidden = true;
@@ -200,6 +209,15 @@ function createSession(engine, client) {
     const id = Number(target?.playerId) || 0;
     if (!followers.some((f) => f.id === id)) return false;
     client.send('follow_evade', { id });
+    return true;
+  }
+
+  /** Stop leading: dismiss every player currently following you (Locutus chat, 2027-01-01). */
+  function stopLeading() {
+    if (!followers.length) return false;
+    for (const f of [...followers]) {
+      client.send('follow_evade', { id: f.id });
+    }
     return true;
   }
 
@@ -437,6 +455,7 @@ function createSession(engine, client) {
     get last() { return last; },
     ask,
     evade,
+    stopLeading,
     stop: stopFollowing,
     verbs(target) {
       const follower = followers.find((f) => f.id === Number(target.playerId));
@@ -553,6 +572,13 @@ export const followMpFeature = {
     if (engine?.mode !== 'multiplayer' || !session?.following || session.following.stopping) return null;
     session.stop();
     return true;
+  },
+
+  /** /stoplead: dismiss every player currently following you. */
+  followStopLeading(engine) {
+    if (engine?.mode !== 'multiplayer' || !session) return { ok: false, line: FOLLOW_TEXT.notLeading };
+    if (!session.stopLeading()) return { ok: false, line: FOLLOW_TEXT.notLeading };
+    return { ok: true };
   },
 
   /** Ticket 71: the follow's walk, jump and placing for game.js handleInput (follow-mp.js followSteer). */

@@ -72,14 +72,16 @@ export const sameStreet = (a, b) => Boolean(a) && Boolean(b) && G(a) === G(b);
  * stand nowhere are left out. `ecology`: street-ecology.json; `streetIndex`: assets/streets/index.json.
  * @returns {{ key: string, label: string, icon: string, streets: string[] }[]}
  */
-export function vendorKinds(ecology, streetIndex, stores = STORE_CATALOG) {
+export function vendorKinds(ecology, streetIndex, stores = STORE_CATALOG, { includeHub = '' } = {}) {
   const byKey = new Map(stores.map((s) => [s.key, new Set()]));
   const byStoreId = new Map(stores.map((s) => [s.storeId, s.key]));
   const streetsMeta = streetIndex?.streets || {};
+  const extraHub = String(includeHub || '');
   for (const [tsid, here] of streetVendors(ecology, streetIndex)) {
     const meta = streetsMeta[tsid] || streetsMeta[`L${tsid.slice(1)}`];
     const hubId = String(meta?.hubId || '');
-    if (meta?.unlisted || !PUBLIC_HUBS.has(hubId) || unlistedStreet(tsid, hubId) || isPrivateStreet(tsid)) continue;
+    const inExtraHub = Boolean(extraHub && hubId === extraHub);
+    if (!inExtraHub && (meta?.unlisted || !PUBLIC_HUBS.has(hubId) || unlistedStreet(tsid, hubId) || isPrivateStreet(tsid))) continue;
     for (const v of here) {
       const key = v.who === 'street_spirit' ? v.storeKey : byStoreId.get(v.storeId);
       if (byKey.has(key)) byKey.get(key).add(tsid);

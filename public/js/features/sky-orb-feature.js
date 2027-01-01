@@ -353,10 +353,25 @@ function readLayer(layer) {
   return true;
 }
 
-/** Where a home with a roof to climb on has the horizon in the view (sky-orb.js orbHomeLine), or null on any other street. */
+/** Where a home with a roof to climb on or a tall multi-tier street (#2311) has the horizon in the view (sky-orb.js orbHomeLine), or null on normal flat streets. */
 function homeLine(engine, layer) {
-  const at = snowSkyHome(engine.platforms);
-  if (!at || !(layer?.viewH > 0) || !(layer.horizonY > 0) || typeof engine.cameraRestY !== 'function') return null;
+  if (!(layer?.viewH > 0) || !(layer.horizonY > 0) || typeof engine.cameraRestY !== 'function') return null;
+  let at = snowSkyHome(engine.platforms);
+  if (!at && (layer.layerH || 0) > layer.viewH * 1.15 && Array.isArray(engine.platforms) && engine.platforms.length) {
+    let ground = -Infinity;
+    let top = Infinity;
+    for (const p of engine.platforms) {
+      if (!p || (p.pcPerm !== undefined && p.pcPerm !== -1 && p.pcPerm !== 0)) continue;
+      const y1 = Number(p.y1);
+      const y2 = Number(p.y2);
+      if (Number.isFinite(y1)) { ground = Math.max(ground, y1); top = Math.min(top, y1); }
+      if (Number.isFinite(y2)) { ground = Math.max(ground, y2); top = Math.min(top, y2); }
+    }
+    if (Number.isFinite(ground) && Number.isFinite(top) && ground - top > ORB_FLOOR.step) {
+      at = { ground, top };
+    }
+  }
+  if (!at) return null;
   return orbHomeLine({
     yardY: layer.layerY + (layer.camY || 0) + layer.horizonY - engine.cameraRestY(at.ground),
     vpH: layer.viewH,

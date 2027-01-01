@@ -639,6 +639,10 @@ export function runSlashCommand(engine, text, { typed = true } = {}) {
     // Ours: /afk toggles Doze/AFK (same as hotkey 4 and the Local tab Away button).
     engine.toggleAfk?.();
     last = `${plan.command}:${engine.playerAfk ? 'on' : 'off'}`;
+  } else if (plan.stopLead) {
+    const out = engine.query?.('followStopLeading', engine);
+    if (out?.line) activity(engine, out.line);
+    last = `${plan.command}:${out?.ok ? 'ok' : 'none'}`;
   } else if (plan.code) {
     // Lane devlook: /code, the team's laptop sit (features/code-mode-feature.js codeCommand: its checks, its words).
     const out = engine.query?.('codeCommand', engine);

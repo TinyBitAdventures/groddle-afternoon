@@ -58,14 +58,32 @@ function cpu2d(canvas) {
 const TINT_CACHE_BUDGET = 24 * 1024 * 1024;
 const tintCache = new Map();
 let tintCacheBytes = 0;
+
+/** Clear cached tinted bitmap canvases & blend layers after WebGL/Canvas2D context loss so lost backing stores never paint transparent (#2252 crowd eyeballs-only fix). */
+export function clearTintCache() {
+  for (const entry of tintCache.values()) {
+    if (entry?.canvas) {
+      entry.canvas.width = 0;
+      entry.canvas.height = 0;
+    }
+  }
+  tintCache.clear();
+  tintCacheBytes = 0;
+  layerPool.length = 0;
+}
+
 function tintedBitmap(img, cm, key) {
   if (!cm) return img;
   const k = `${key}|${cm.map((v) => v.toFixed(4)).join(',')}`;
   const hit = tintCache.get(k);
-  if (hit) {
+  if (hit && hit.canvas?.width > 0 && hit.canvas?.height > 0) {
     tintCache.delete(k);
     tintCache.set(k, hit);
     return hit.canvas;
+  }
+  if (hit) {
+    tintCache.delete(k);
+    tintCacheBytes = Math.max(0, tintCacheBytes - (hit.bytes || 0));
   }
   const c = document.createElement('canvas');
   c.width = img.width;
@@ -224,7 +242,13 @@ function resolveFill(ctx, p, cm, itemAlpha, src, srcName) {
   if (f.t === 'b') {
     const img = src.bitmaps?.get(f.id);
     if (!img) return null;
-    const pat = ctx.createPattern(tintedBitmap(img, cm, `${srcName}:${f.id}`), f.repeat === false ? 'no-repeat' : 'repeat');
+    const bmp = tintedBitmap(img, cm, `${srcName}:${f.id}`);
+    const pat = bmp && bmp.width > 0 && bmp.height > 0 ? ctx.createPattern(bmp, f.repeat === false ? 'no-repeat' : 'repeat') : null;
+    if (!pat) {
+      const col = applyCM(cm, [160, 160, 160, 1]);
+      const style = rgba(col, itemAlpha);
+      return { kind: 'direct', style, seal: !p.s && itemAlpha >= SEAM_OPAQUE_ALPHA && col[3] * itemAlpha >= SEAM_OPAQUE_ALPHA ? style : null };
+    }
     pat.setTransform(new DOMMatrix([f.m[0], f.m[1], f.m[2], f.m[3], f.m[4], f.m[5]]));
     const opaque = !p.s && f.repeat !== false && itemAlpha >= SEAM_OPAQUE_ALPHA && (!cm || (cm[18] + cm[19] / 255) * itemAlpha >= SEAM_OPAQUE_ALPHA);
     return { kind: 'bitmap', style: pat, seal: opaque ? pat : null };

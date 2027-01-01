@@ -61,13 +61,16 @@ export const START_COLOURWAY = Object.freeze({ 'pants/glitter_pants': 2 });
  * other words name a single colour. The Mandarin outfit's third (1043) is black with a white collar: a priest's robe.
  * Found by its own name, or with no search, it starts in its first as before.
  */
-export const SEARCH_COLOURWAY = Object.freeze({ 'coat/mandarin_outfit': 2 });
+export const SEARCH_COLOURWAY = Object.freeze({
+  'coat/mandarin_outfit': 2,
+  'shoes/converse': 7,
+});
 
 /**
  * Wear `name` as the look's `type`, dropping what it cannot be worn with
- * (a skirt replaces trousers; AvatarSwf: skirt excludes dress). A top and
- * trousers stay on under a dress, as in Glitch (AvatarSwf adds pants, shirt,
- * then the dress; inc_avatar.js saves each slot on its own; #1562).
+ * (AvatarSwf: skirt excludes dress). A top and trousers stay on under a dress
+ * or skirt, as in Glitch (AvatarSwf adds pants, shirt, then skirt or dress;
+ * inc_avatar.js saves each slot on its own; #1562, #2312).
  * A new article starts in its first colourway, or its START_COLOURWAY, or `colourway` (searchColourway).
  * Mutates and returns `v` (saved vector fields).
  */
@@ -80,8 +83,7 @@ export function pickPart(v, type, name, colourway = null) {
   const start = colourway ?? START_COLOURWAY[`${type}/${name}`];
   if (start) (v.variant ||= {})[type] = start;
   if (type === 'dress' && name !== 'none') v.outfit.skirt = 'none';
-  if (type === 'skirt' && name !== 'none') { v.outfit.pants = 'none'; v.outfit.dress = 'none'; }
-  if (type === 'pants' && name !== 'none') v.outfit.skirt = 'none';
+  if (type === 'skirt' && name !== 'none') v.outfit.dress = 'none';
   return v;
 }
 
@@ -188,6 +190,8 @@ export const SEARCH_ALIASES = Object.freeze({
   censor_bar_girls: Object.freeze(['censored', 'censor bars', 'bars']),
   // I828: every one of these is its black colourway (SEARCH_COLOURWAY), so words for another of its colors do not go here.
   mandarin_outfit: Object.freeze(['priest', 'vicar', 'robe', 'cassock', 'black robe', 'clerical robe', 'clergy', 'minister', 'pastor', 'white collar']),
+  // #2312 (Hawkwell): Converse variants 6 and 7 have glowing animated LED soles hidden behind plain sneaker chips.
+  converse: Object.freeze(['led', 'led shoes', 'light up', 'light-up', 'glow', 'blinking', 'sneakers', 'trainers']),
 });
 
 const searchText = (q) => String(q || '').trim().toLowerCase();

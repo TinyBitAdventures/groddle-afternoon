@@ -28,14 +28,22 @@ export const VENDOR_FINDER_FEATURE_ID = 'vendor-finder';
 
 let kindsCache = null;
 let kindsFrom = null;
+let kindsHub = '';
 
-/** The kinds of vendor and their streets, once the street catalog is in. */
-function kinds() {
+function hubForStreet(tsid) {
+  const t = String(tsid || '');
+  return String((STREET_INDEX.streets?.[t] || STREET_INDEX.streets?.[t.replace(/^L/, 'G')])?.hubId || '');
+}
+
+/** The kinds of vendor and their streets, once the street catalog is in (includes the current non-public hub, e.g. Gentle Island's Bag Vendor). */
+function kinds(engine = null) {
   const eco = getStreetEcologyCatalog();
   if (!eco?.streets || !Object.keys(eco.streets).length) return [];
-  if (kindsFrom !== eco) {
-    kindsCache = vendorKinds(eco, STREET_INDEX);
+  const includeHub = hubForStreet(engine?.streetTsid);
+  if (kindsFrom !== eco || kindsHub !== includeHub) {
+    kindsCache = vendorKinds(eco, STREET_INDEX, undefined, { includeHub });
     kindsFrom = eco;
+    kindsHub = includeHub;
   }
   return kindsCache;
 }
@@ -49,7 +57,7 @@ export const vendorFinderFeature = {
   id: VENDOR_FINDER_FEATURE_ID,
 
   vendorFinderRows(engine) {
-    const rows = vendorFinderRows(kinds(), {
+    const rows = vendorFinderRows(kinds(engine), {
       here: engine?.streetTsid || '',
       find: (streets) => engine?.query?.('mapRoute', 'find', { to: streets }, engine) || null,
     });
@@ -57,8 +65,8 @@ export const vendorFinderFeature = {
   },
 
   /** #894: the kinds of vendor that sell this item (the Make window's Find), [] when none stands anywhere. */
-  vendorFinderSellers(classTsid) {
-    return kindsSelling(kinds(), classTsid);
+  vendorFinderSellers(classTsid, engine = null) {
+    return kindsSelling(kinds(engine), classTsid);
   },
 
   /**
@@ -66,7 +74,7 @@ export const vendorFinderFeature = {
    * `opts` (I407): what you want there, { item: its class, count, name: its name for that many }.
    */
   vendorFinderFind(key, engine, opts = {}) {
-    const wanted = (Array.isArray(key) ? key : [key]).map((k) => kinds().find((x) => x.key === k)).filter(Boolean);
+    const wanted = (Array.isArray(key) ? key : [key]).map((k) => kinds(engine).find((x) => x.key === k)).filter(Boolean);
     if (!wanted.length || !engine) return null;
     const tag = wanted.map((k) => k.key).join('+');
     const say = (line, ms = 4000) => {
