@@ -22,8 +22,8 @@
  * Only what is played in the street itself takes the whole window (Decorate, Camera Mode, a race or a quest room: `busy`),
  * and this view comes back after.
  *
- * Your Glitch sits down as you switch (Austin 2026-12-31), so others see you are there to talk, and energy stops
- * falling while you stay put (rests); walk, jump or do something on the street and it falls as usual.
+ * Your Glitch stays as they are as you switch (Austin 2027-01-01, #2293; at first they sat down): /sit or the pose button
+ * sits them. Energy stops falling while you stay put (rests); walk, jump or do something on the street and it falls as usual.
  *
  * Online and Modern only: solo has nobody to talk to, and Classic keeps its chats beside the world already.
  *
@@ -36,7 +36,7 @@ import { bindChatPicker } from './chat-picker.js?v=3d4b04e5';
 import { pressLeavesKeys, reconcileChildren } from './keyed-nodes.js?v=9ab4de5c';
 import { followEnd } from './follow-end.js?v=eab8cf24';
 import { WORLD_SELECTOR } from './focus-return.js?v=da190597';
-import { handleChatHoverFocus } from './social-drawer.js?v=2e0e65d7';
+import { handleChatHoverFocus } from './social-drawer.js?v=d99c94cc';
 
 export const BIG_KEY = 'j';
 export const STREET_SIZE_KEY = 'bigSocialStreet';
@@ -164,9 +164,9 @@ function el(tag, attrs = {}, text = '') {
  * Mounts it over the drawer. `started()` the game runs and chat is there; `busy()` the street needs the whole window;
  * `windowOpen()` a window lies over it all, so J and Esc are that window's; `packWindow()` one that works with the pack;
  * `phone` a phone (html.touch-phone); `modern()` the Modern interface; `body()` your Glitch now
- * ({ x, y, seated, acting }) or null; `sit()` sits them down.
+ * ({ x, y, seated, acting }) or null.
  */
-export function mountSocialBig({ root, drawer, storage = null, phone = false, modern = () => true, started = () => true, busy = () => false, windowOpen = () => false, packWindow = () => false, body = () => null, sit = () => {}, safeTop = () => 0, setData = () => {}, win = globalThis }) {
+export function mountSocialBig({ root, drawer, storage = null, phone = false, modern = () => true, started = () => true, busy = () => false, windowOpen = () => false, packWindow = () => false, body = () => null, safeTop = () => 0, setData = () => {}, win = globalThis }) {
   if (!root || !drawer || drawer.mode !== 'online') return null;
   const doc = document;
   const html = doc.documentElement;
@@ -536,7 +536,6 @@ export function mountSocialBig({ root, drawer, storage = null, phone = false, mo
       wanted = true;
       movedAt = win.performance.now();
       if (!isLocal() && drawer.typable(front())) other = front();
-      sit();
       sync(true);
       if (keys) focusBox();
     } else {

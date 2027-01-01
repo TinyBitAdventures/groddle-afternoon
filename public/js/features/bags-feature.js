@@ -160,7 +160,7 @@ import { createMinnAccount } from '../minn-account.js?v=d29d2312';
 import { BAG_NAME_MAX, BAG_RENAME_COPY, BAG_RENAME_HINT, bagLabel, canRenameBag, cleanBagName, renamedTo } from '../bag-names.js?v=7b298e6d';
 import { openNamePrompt } from '../ui/name-prompt.js?v=49f41661';
 import { BAG_PACKING_FIXED, bagPacking, parseBagPacking } from '../bag-packing.js?v=96fcfb56';
-import { KEPT_TEXT, isKept, isKeptBag, keptFree, keptFreeCopies, keptReason, normalizeKept, pruneKept, setKeeper } from '../kept-items.js?v=7c85f85a';
+import { KEPT_TEXT, isKept, isKeptBag, keptFree, keptFreeCopies, keptReason, normalizeKept, pruneKept, setKeeper } from '../kept-items.js?v=99d9e3d2';
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';
 import { BAG_NOT_FOUND, noteBagAction } from '../bag-trail.js?v=fe9c0e14';
 import { BAG_LOOK_TEXT, bagLookView } from '../bag-look.js?v=933fec04';
@@ -288,7 +288,7 @@ bagPacking.onChange((mode, why) => {
 
 /** Keep this (js/kept-items.js): the row on every item's and bag's menu, a switch that leaves the menu open. */
 export const KEEP_VERB = 'bags_keep';
-const keepVerb = (on, bag) => ({ id: KEEP_VERB, label: bag ? KEPT_TEXT.bag : KEPT_TEXT.keep, enabled: true, reason: '', on, sortGroup: 'keep', tooltip: bag ? (on ? KEPT_TEXT.tipBagOn : KEPT_TEXT.tipBagOff) : on ? KEPT_TEXT.tipOn : KEPT_TEXT.tipOff });
+const keepVerb = (on, bag, all = '') => ({ id: KEEP_VERB, label: bag ? KEPT_TEXT.bag : all ? KEPT_TEXT.keepAll(all) : KEPT_TEXT.keep, enabled: true, reason: '', on, sortGroup: 'keep', tooltip: bag ? (on ? KEPT_TEXT.tipBagOn : KEPT_TEXT.tipBagOff) : on ? KEPT_TEXT.tipOn : KEPT_TEXT.tipOff });
 const anyKept = () => slice.kept.cls.length > 0 || Object.keys(slice.kept.bags).length > 0;
 let peekCache = null;
 
@@ -1929,7 +1929,7 @@ export const bagsFeature = {
       const full = layout.free <= 0;
       out.push({ id: `bags_take:${p.container}`, sortGroup: 'put', label: `Take out of ${box.label}`, enabled: !full, reason: full ? TAKE_OUT_FULL(box.label) : '', tooltip: PACK_COPY.moveHere });
     }
-    out.push(keepVerb(isKept(slice.kept, cls), false));
+    out.push(keepVerb(isKept(slice.kept, cls), false, (Number(engine.inv[cls]) || 0) > 1 ? itemName(cls, 2) : ''));
     return out;
   },
 

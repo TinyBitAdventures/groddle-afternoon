@@ -115,39 +115,39 @@ import { cleanRoomNo, homeRoomNo, homeRoomOfKey, placeName, readPlaceName, readR
 import { homeKindRow, isRoomOf } from '../home-kinds.js?v=c82a73fb';
 import { itemName } from '../item-names.js?v=02574403';
 import { createMinnAccount } from '../minn-account.js?v=d29d2312';
-import { runStreetTransition } from '../screen-fx.js?v=d2984d00';
+import { runStreetTransition } from '../screen-fx.js?v=a6840320';
 import { waitForSceneTextures } from '../start-backdrop.js?v=e69844d6';
 import { isFailed, isLoaded, whenLoaded } from '../textures.js?v=11bd5173';
 import { STREET_INDEX } from '../street-loader.js?v=59ab0eb2';
 import { ITEM_CATALOG, addItem, countItem, listPackItemSlots, removeItem } from '../inventory.js?v=f2b875a0';
-import { withoutOpened } from '../guests-may-take.js?v=96b25632';
-import { keptCopies, keptLeaves, keptWhy } from '../kept-items.js?v=7c85f85a';
-import { copyPicks, filterUnkeptPicks, leavingWire, markLeaving, pickKey, receiveWire, takeCopies } from '../copy-picks.js?v=ef920ff5';
+import { withoutOpened } from '../guests-may-take.js?v=452f8d19';
+import { keptCopies, keptLeaves, keptWhy } from '../kept-items.js?v=99d9e3d2';
+import { copyPicks, filterUnkeptPicks, leavingWire, markLeaving, pickKey, receiveWire, takeCopies } from '../copy-picks.js?v=1bbd017b';
 import { TOOL_CONDITION_CATALOG } from '../tools.js?v=b7d8e78e';
-import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=3d46dfbf';
+import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=4db3a3ac';
 import { clearPlot, fertilizePlot, getPlot, harvestPlot, listPlantableSeeds, plantPlot, tickGarden, waterPlot } from '../garden.js?v=e14b05cc';
 import { BUTLER_RIG_SCALE, ButlerPainter, butlerRigNow, loadButlerRig } from '../butler-rig.js?v=6ba5033b';
 import { BUTLER, BUTLER_INFO, butlerInfoText, butlerPostRx, normalizeButlerParts } from '../butler.js?v=ec3aad02';
-import { butlerApi } from './butler-feature.js?v=c54e026c';
+import { butlerApi } from './butler-feature.js?v=11d4a1d6';
 import { BUTLER_FEAT, BUTLER_ROUNDS_TEXT, addGiven, butlerRoundRows, butlerRoundsFor, noteButler } from '../butler-rounds.js?v=cf36217e';
 import { ButlerTick } from '../butler-tick.js?v=f60379f2';
-import { standsOnTowerRoof, towerRoofSpot } from './home-tower-feature.js?v=b4d836d5';
+import { standsOnTowerRoof, towerRoofSpot } from './home-tower-feature.js?v=c9d0a811';
 import { ROOF_FALL, ROOF_HATCH_TEXT, offUpperRoof, onInteriorRoof, roofHatchExit, towerRoofEntryFloor, houseHatchLeadsInside } from '../roof-hatch.js?v=dfce2f9c';
-import { homesFeature, visitorHomeScene, visitorHomeState, HOME_DOOR_PICTURE, climbDownHouseHatch, climbOntoHouseRoof, roofFallSpot } from './homes-feature.js?v=dd398c33';
+import { homesFeature, visitorHomeScene, visitorHomeState, HOME_DOOR_PICTURE, climbDownHouseHatch, climbOntoHouseRoof, roofFallSpot } from './homes-feature.js?v=d8f76b49';
 import { FALL_ARRIVE_ABOVE, FALL_CHAIN_MAX_MS, FALL_MAX_MS, chainFallCheck, cutFloorLines, fallCheck, fallCut, fallDone, holeUnder, landingX } from '../home-floor-holes.js?v=8091c12f';
 import { createHomeLink, HOME_LINK_VIA } from '../home-link.js?v=daeadf23';
 import { visitRadio } from '../vine-radio.js?v=73986513';
 import { HOUSE_RADIO_CLASS, visitHouseRadio } from '../house-radio.js?v=38b3635f';
-import { homeMusicFile } from '../homes.js?v=d576373e';
-import { APARTMENT_ROOM_TEXT, APARTMENT_TSID, isBogApartmentHere, setBogApartment } from '../apartment.js?v=fc07f816';
+import { homeMusicFile } from '../homes.js?v=c1c5a3b9';
+import { APARTMENT_ROOM_TEXT, APARTMENT_TSID, isBogApartmentHere, setBogApartment } from '../apartment.js?v=07f8cccc';
 import { isBogApartmentStreet } from '../bog-apartments.js?v=1f5b2a60';
-import { TREEHOUSE_TEXT, TREEHOUSE_TSID, treehouseLotName } from '../treehouse.js?v=8ade2f1d';
+import { TREEHOUSE_TEXT, TREEHOUSE_TSID, treehouseLotName } from '../treehouse.js?v=1df61030';
 import { treehouseStoreStep, treehouseStoreVerbs } from '../treehouse-store.js?v=f6203f08';
 import { registerTreehouseStore } from '../treehouse-store-view.js?v=624114f2';
-import { MODEL_SCENE_TEXT, loadModelHome, modelHomeFile, takeModelStairs } from '../model-home-scene.js?v=fb7e547a';
-import { modelLayoutOf } from '../quarter.js?v=9da78b9f';
+import { MODEL_SCENE_TEXT, loadModelHome, modelHomeFile, takeModelStairs } from '../model-home-scene.js?v=64eccbb3';
+import { modelLayoutOf } from '../quarter.js?v=4de23e97';
 import { LOCATION_NAME_EVENT } from '../location-name.js?v=6c24fd9d';
-import { HIDDEN_OWNER } from '../quarter-lot-look.js?v=02205595';
+import { HIDDEN_OWNER } from '../quarter-lot-look.js?v=d3f1cff3';
 import { streetStyleFor } from '../home-styles.js?v=b142872e';
 import { visitGardenPlots, visitSceneKey } from '../home-live.js?v=40923b85';
 import {
@@ -223,12 +223,12 @@ import {
   rememberInside,
   normalizePlaceAccess,
   placeLockedText,
-} from '../neighbours-mp.js?v=666848e3';
-import { homeKind, homeShown, keyHomes, receivedWords, yourHome } from '../home-keys.js?v=e47d687d';
+} from '../neighbours-mp.js?v=72fc7790';
+import { homeKind, homeShown, keyHomes, receivedWords, yourHome } from '../home-keys.js?v=5f33135a';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
-import { butlerCarries, registerButlerDrop } from '../butler-drop.js?v=98fd1058';
-import { takeDragged } from '../drag-stack.js?v=0bda686f';
-import { worldPoint } from './world-drop-feature.js?v=a2798a52';
+import { butlerCarries, registerButlerDrop } from '../butler-drop.js?v=038a39cd';
+import { takeDragged } from '../drag-stack.js?v=b537d097';
+import { worldPoint } from './world-drop-feature.js?v=ff3ad646';
 import { clampToExpansion, elevatorStops, floorJobFor, TOWER_JOBS } from '../home-tower.js?v=435573f9';
 import { countStart } from '../ui/count-chooser.js?v=aa3089ab';
 import { createItemPicker } from '../ui/item-picker.js?v=a142da40';
@@ -3369,12 +3369,12 @@ function createSession(engine, client) {
       return mayOpenApartment({ me: me(), owner: o, aptKey: here?.aptKey === true || holdsKeyFrom(keys, o, visitKeyPlaces(here || {}).aptKey), letIn: letIn && (here?.letIn === true || here?.view?.insideApartment === true) });
     },
     /** An apartment door's verbs for a visitor (neighbours-mp.js doorVerbs: Go inside with the apartment's key, else Knock on the door). */
-    apartmentDoorVerbs(owner, name, roomNo = 0) {
-      return doorVerbs({ key: holdsKeyFrom(keys, Number(owner) || 0, placeName('apartment', roomNo)), ownerName: name }).map((v) => ({ ...v, tooltip: v.id === 'enter' ? APARTMENT_ROOM_TEXT.visitTip(name) : v.tooltip }));
+    apartmentDoorVerbs(owner, name, roomNo = 0, keyed = false) {
+      return doorVerbs({ key: keyed || holdsKeyFrom(keys, Number(owner) || 0, placeName('apartment', roomNo)), ownerName: name }).map((v) => ({ ...v, tooltip: v.id === 'enter' ? APARTMENT_ROOM_TEXT.visitTip(name) : v.tooltip }));
     },
     /** A treehouse door's verbs for a visitor: Go inside with its key, else Knock (features/treehouse-feature.js). */
-    treehouseDoorVerbs(owner, name, roomNo = 0) {
-      return doorVerbs({ key: holdsKeyFrom(keys, Number(owner) || 0, placeName('treehouse', roomNo)), ownerName: name }).map((v) => ({
+    treehouseDoorVerbs(owner, name, roomNo = 0, keyed = false) {
+      return doorVerbs({ key: keyed || holdsKeyFrom(keys, Number(owner) || 0, placeName('treehouse', roomNo)), ownerName: name }).map((v) => ({
         ...v,
         id: v.id === 'enter' ? 'treehouse_inside' : 'treehouse_knock',
         tooltip: v.id === 'enter' ? TREEHOUSE_TEXT.visitTip(name || 'Someone') : v.tooltip,
@@ -3389,14 +3389,14 @@ function createSession(engine, client) {
     /** The layout of the model home visited now (js/quarter.js modelLayoutOf), '' for none. */
     visitLayout: () => (visit?.room === 'model' ? visitLayout() : ''),
     /** A model home's door for a visitor: Go inside with the key to that home, else Knock (features/quarter-feature.js). */
-    modelHomeDoorVerbs(owner, name, roomNo) {
+    modelHomeDoorVerbs(owner, name, roomNo, keyed = false) {
       if (!isRoomOf('model', roomNo)) return null;
-      return doorVerbs({ key: holdsKeyFrom(keys, Number(owner) || 0, placeName('model', roomNo)), ownerName: name }).map((v) => ({ ...v, tooltip: v.id === 'enter' ? MODEL_VISIT_TEXT.into(name) : v.tooltip }));
+      return doorVerbs({ key: keyed || holdsKeyFrom(keys, Number(owner) || 0, placeName('model', roomNo)), ownerName: name }).map((v) => ({ ...v, tooltip: v.id === 'enter' ? MODEL_VISIT_TEXT.into(name) : v.tooltip }));
     },
     /** #2071: An extra Quarter lot's door for a visitor: Go inside with its key, else Knock. */
-    lotHomeDoorVerbs(owner, name, roomNo) {
+    lotHomeDoorVerbs(owner, name, roomNo, keyed = false) {
       if (!isRoomOf('lot', roomNo)) return null;
-      return doorVerbs({ key: holdsKeyFrom(keys, Number(owner) || 0, placeName('lot', roomNo)), ownerName: name }).map((v) => ({ ...v, tooltip: v.id === 'enter' ? `Into ${name ? `${name}'s` : 'their'} house` : v.tooltip }));
+      return doorVerbs({ key: keyed || holdsKeyFrom(keys, Number(owner) || 0, placeName('lot', roomNo)), ownerName: name }).map((v) => ({ ...v, tooltip: v.id === 'enter' ? `Into ${name ? `${name}'s` : 'their'} house` : v.tooltip }));
     },
     /** On a visit to someone's treehouse: the visit's lot ({ street, lot }), for a fall off its back ledge. */
     treehouseVisited: () => (visit?.room === 'treehouse' && readVisitScene(engine.streetTsid) ? visit.view?.treehouse || { street: visit.returnTo?.tsid, lot: 0 } : null),
@@ -4036,7 +4036,7 @@ export const neighboursMpFeature = {
   /** features/treehouse-feature.js: a visitor's verbs at someone's treehouse door ({ id, name }), or null outside multiplayer. */
   treehouseDoorVerbs(owner, engine) {
     if (!session || engine?.mode !== 'multiplayer') return null;
-    return session.treehouseDoorVerbs(owner?.id, String(owner?.name || ''), cleanRoomNo(owner?.room));
+    return session.treehouseDoorVerbs(owner?.id, String(owner?.name || ''), cleanRoomNo(owner?.room), owner?.key === true);
   },
 
   /** features/balcony-jump-feature.js: on a visit inside someone's treehouse, its lot ({ street, lot }), else null. */
@@ -4056,9 +4056,9 @@ export const neighboursMpFeature = {
     return session.mayOpenApartment(owner, opts);
   },
 
-  apartmentDoorVerbs(id, name, engine, roomNo = 0) {
+  apartmentDoorVerbs(id, name, engine, roomNo = 0, keyed = false) {
     if (!session || engine?.mode !== 'multiplayer') return null;
-    return session.apartmentDoorVerbs(id, String(name || ''), cleanRoomNo(roomNo));
+    return session.apartmentDoorVerbs(id, String(name || ''), cleanRoomNo(roomNo), keyed === true);
   },
 
   /** features/quarter-feature.js: at someone's model home's door (home `roomNo` of theirs): in, or a knock; true once asked. */
@@ -4069,9 +4069,9 @@ export const neighboursMpFeature = {
   },
 
   /** features/quarter-feature.js: a visitor's verbs at that door, or null outside multiplayer. */
-  modelHomeDoorVerbs(id, name, engine, roomNo = 0) {
+  modelHomeDoorVerbs(id, name, engine, roomNo = 0, keyed = false) {
     if (!session || engine?.mode !== 'multiplayer') return null;
-    return session.modelHomeDoorVerbs(id, String(name || ''), cleanRoomNo(roomNo));
+    return session.modelHomeDoorVerbs(id, String(name || ''), cleanRoomNo(roomNo), keyed === true);
   },
 
   /** #2071: features/quarter-feature.js: at someone's extra Quarter lot's door (roomNo >= 1): in, or a knock. */
@@ -4082,9 +4082,9 @@ export const neighboursMpFeature = {
   },
 
   /** #2071: features/quarter-feature.js: a visitor's verbs at an extra Quarter lot door. */
-  lotHomeDoorVerbs(id, name, engine, roomNo = 0) {
+  lotHomeDoorVerbs(id, name, engine, roomNo = 0, keyed = false) {
     if (!session || engine?.mode !== 'multiplayer') return null;
-    return session.lotHomeDoorVerbs(id, String(name || ''), cleanRoomNo(roomNo));
+    return session.lotHomeDoorVerbs(id, String(name || ''), cleanRoomNo(roomNo), keyed === true);
   },
 
   /** features/solo-feats-feature.js (I861): the Butlers given to and found full during today's Feat, for its card; null on any other Feat. */

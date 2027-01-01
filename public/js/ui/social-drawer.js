@@ -144,6 +144,7 @@ import { htmlToText } from '../html-text.js?v=4835aba1';
 import { BUDDY_SORTS, BUDDY_SORT_TEXT } from '../buddies.js?v=b2348885';
 import { APPEAR_OFFLINE_TEXT, appearOfflineSwitch } from '../appear-offline.js?v=0da37e0c';
 import { PLACE_TEXT } from '../chat-places.js?v=529a564d';
+import { NEW_PLAYERS_TEXT } from '../greeters.js?v=23f2c97a';
 import { isBuddyChat } from '../buddy-chats.js?v=74ceb18c';
 import { SNAP_PICK_ICON, SNAP_PICK_TEXT, backToBox, openSnapPick, putInBox } from '../chat-snap-pick.js?v=fb406842';
 import { followEnd } from './follow-end.js?v=eab8cf24';
@@ -1514,7 +1515,7 @@ export function mountSocialDrawer({
 
   const isFirstNew = (l, f) => Boolean(f) && !l.note && (f.rk ? l.rk === f.rk : l.at === f.at && l.playerId === f.playerId);
 
-  const newLine = el('div', { class: 'social-new', 'data-social-new': '', role: 'separator', 'aria-label': PLACE_TEXT.line }, PLACE_TEXT.line);
+  const newLine = el('div', { class: 'social-fresh', 'data-social-new': '', role: 'separator', 'aria-label': PLACE_TEXT.line }, PLACE_TEXT.line);
 
   // —— Rendering ——
   function iconButton(attrs, icon, n, quiet = 0) {
@@ -1661,6 +1662,8 @@ export function mountSocialDrawer({
   function renderChats() {
     const secs = listed();
     const out = [];
+    const fresh = newPlayersRow();
+    if (fresh) out.push(fresh);
     if (online) {
       // I1344: a private chat with a few buddies, from the list on a phone.
       const b = el('button', { type: 'button', class: 'social-chat-new', 'data-social-buddy-chat': '', title: BUDDY_CHAT_TEXT.tip }, `+ ${BUDDY_CHAT_TEXT.button}`);
@@ -2067,6 +2070,41 @@ export function mountSocialDrawer({
     return statusOwn.node;
   }
 
+  /** Greeters only (features/greeters-feature.js): who is new and online, folded to one row until it is pressed. */
+  let newPlayers = null;
+  let newPlayersOpen = false;
+  const newPlayersHead = el('button', { type: 'button', class: 'social-fresh-head', 'aria-expanded': 'false', 'data-social-new-players': '' });
+  const newPlayersBox = el('div', { class: 'social-fresh' });
+  newPlayersHead.addEventListener('click', () => {
+    newPlayersOpen = !newPlayersOpen;
+    render();
+  });
+  function newPlayersRow() {
+    if (!newPlayers) return null;
+    const list = newPlayers.players;
+    newPlayersHead.setAttribute('aria-expanded', String(newPlayersOpen));
+    newPlayersHead.title = newPlayersOpen ? NEW_PLAYERS_TEXT.close : NEW_PLAYERS_TEXT.open;
+    newPlayersHead.replaceChildren(el('span', { class: 'social-fresh-title' }, NEW_PLAYERS_TEXT.title), ...(list ? [el('span', { class: 'social-fresh-n', 'data-social-new-count': '' }, String(list.length))] : []));
+    const body = [];
+    if (newPlayersOpen && list && !list.length) body.push(el('p', { class: 'social-note' }, NEW_PLAYERS_TEXT.none));
+    else if (newPlayersOpen && list) {
+      const ul = el('ul', { class: 'social-buddies' });
+      for (const p of list) {
+        const av = avatarOf(p.name);
+        const li = el('li', { 'data-social-new-player': String(p.id) });
+        const what = el('span', { class: 'social-buddy-what' });
+        what.append(el('span', { class: 'social-buddy-name' }, p.name), el('small', {}, p.where));
+        const hi = el('button', { type: 'button', class: 'social-chip', 'aria-label': NEW_PLAYERS_TEXT.hiTo(p.name) }, NEW_PLAYERS_TEXT.hi);
+        hi.addEventListener('click', () => newPlayers?.hi(p));
+        li.append(el('span', { class: 'social-av', 'data-hue': String(av.hue), 'aria-hidden': 'true' }, av.initial), what, hi);
+        ul.append(li);
+      }
+      body.push(ul);
+    }
+    newPlayersBox.replaceChildren(newPlayersHead, ...body);
+    return newPlayersBox;
+  }
+
   function renderBuddies() {
     const data = buddyData();
     const out = [];
@@ -2074,6 +2112,8 @@ export function mountSocialDrawer({
     if (offline) out.push(offline);
     const status = statusRow();
     if (status) out.push(status);
+    const fresh = newPlayersRow();
+    if (fresh) out.push(fresh);
     if (!data) {
       out.push(el('p', { class: 'social-empty' }, 'Loading your buddies…'));
       return out;
@@ -3748,6 +3788,15 @@ export function mountSocialDrawer({
       statusSave = save || null;
       render();
     },
+    /** Greeters: the new players online ({ players: [{ id, name, where }] or null while asked for, hi(player) }), or null. */
+    setNewPlayers(state) {
+      if (!state && !newPlayers) return;
+      newPlayers = state || null;
+      if (!newPlayers) newPlayersOpen = false;
+      render();
+    },
+    /** Is that row on the screen now? Its list is asked for again only then. */
+    newPlayersShown: () => Boolean(newPlayers && newPlayersBox.isConnected && newPlayersBox.offsetParent),
     /** I1343: your Snaps for a chat line ({ album(), share(id) }), or null without an account. */
     setSnapPick(state) {
       snapAsk = state || null;

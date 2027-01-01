@@ -8,7 +8,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { before, describe, it } from 'node:test';
-import { CREST_COLOURS, CREST_SHAPE_ART } from '../public/js/hall-extras.js?v=b0057ab2';
+import { CREST_COLOURS, CREST_SHAPE_ART } from '../public/js/hall-extras.js?v=6d1013ae';
 import { GAME_DIR, HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { dbSkip, engineDir, runFixture } from './php-db.js';
 

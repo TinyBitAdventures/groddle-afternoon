@@ -32,11 +32,11 @@ import { join } from 'node:path';
 
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
-import { homeStreetMpFeature, VISIT_DOOR_CLASS } from '../public/js/features/home-street-mp-feature.js?v=cc294fc1';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=dd398c33';
-import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=b31b2b99';
-import { visitSceneTsid } from '../public/js/neighbours-mp.js?v=666848e3';
-import { APARTMENT_TEXT, friendApartment, homeArm, lotArrival } from '../public/js/quarter.js?v=9da78b9f';
+import { homeStreetMpFeature, VISIT_DOOR_CLASS } from '../public/js/features/home-street-mp-feature.js?v=3047834d';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=d8f76b49';
+import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=ca90c9bd';
+import { visitSceneTsid } from '../public/js/neighbours-mp.js?v=72fc7790';
+import { APARTMENT_TEXT, friendApartment, homeArm, lotArrival } from '../public/js/quarter.js?v=4de23e97';
 import { towerMarkSize } from '../public/js/apartment-tower-look.js?v=3f16e591';
 import { clearStreetCache, clearStreetIndex } from '../public/js/street-loader.js?v=59ab0eb2';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
@@ -310,8 +310,8 @@ describe('the site tells a visitor the apartment, unless its owner hides their n
     });
   });
 
-  it('the buddy and the key-holder still read her hidden name on the door itself (nameShownTo, not ruled on)', () => {
-    assert.deepEqual(r.plate, { 7: true, 8: false, 9: false, 10: true, 11: false, 12: true, 13: false });
+  it('nobody else reads her hidden name on the door itself, buddy and key-holder too (nameShownTo, Austin 2027-01-01)', () => {
+    assert.deepEqual(r.plate, { 7: true, 8: false, 9: false, 10: false, 11: false, 12: false, 13: false });
   });
 
   it('#1026 the other way round: Gus hides his name on his lot only; his apartment still has its way, his lot\'s arm is his own', () => {
@@ -320,13 +320,13 @@ describe('the site tells a visitor the apartment, unless its owner hides their n
     for (const as of [7, 8, 9, 10, 11, 12]) assert.equal(r.street[13][as].quarter, null, `no arm to a hidden lot as ${as} (lotFor)`);
   });
 
-  it('#1026 the rows: each home\'s name by its own show_name (a buddy still reads a hidden one, not ruled on)', () => {
+  it('#1026 the rows: each home\'s name by its own show_name (a hidden one to its owner alone)', () => {
     assert.equal(r.block[8][1205], 'Zz Ada', 'Ada\'s lot sign shows her name though her door hides it');
     assert.equal(r.floor[8][260], null, 'her door hides it from a stranger');
     assert.equal(r.block[8][1215], null, 'Gus\'s lot sign hides his name from a stranger');
     assert.equal(r.floor[8][270], 'Zz Gus', 'his door shows it');
-    assert.equal(r.block[10][1215], 'Zz Gus', 'a buddy reads a hidden lot name (nameShownTo)');
-    assert.equal(r.floor[10][260], 'Zz Ada', 'and a hidden door name');
+    assert.equal(r.block[10][1215], null, 'nor to a buddy');
+    assert.equal(r.floor[10][260], null, 'nor the door');
     assert.equal(r.block[13][1215], 'Zz Gus', 'the owner his own');
   });
 

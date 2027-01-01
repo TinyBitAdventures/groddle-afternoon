@@ -1,7 +1,7 @@
 /** W521 (Austin 2027-01-01): an administrator's own commands in the "/" list over the chat box, and nobody else's. */
 import assert from 'node:assert/strict';
 import { afterEach, describe, it } from 'node:test';
-import { codeAllowed } from '../public/js/code-mode.js?v=8b00bea9';
+import { codeAllowed } from '../public/js/code-mode.js?v=e9aa2536';
 import { commandHelp, commandHelpLines, misplacedCommand, slipCommand, staffCommandHelp, strayLetterCommand } from '../public/js/slash-commands.js?v=7aa8f0ad';
 import { KEY_WORDS, listedCommands, matchCommands } from '../public/js/ui/command-list.js?v=d3ab68ba';
 

@@ -3,9 +3,9 @@
  * (an apartment door's name plaque, #854: Hide my name on the door; a Quarter lot's sign, #807:
  * show_name off) is named nowhere in the game to other players: not on the door's hover ("Owned by
  * <name>" copied the lot's line), not in its verbs and tooltips, not in the knock and its answers, not
- * in the visit the door leads to (its labels and lines say "Someone" or "the owner"). The owner still
- * reads their own name, and so do a holder of the place's key and one with the owner on their buddy list
- * (Austin's exception: they see the name in their keyring and buddy list anyway). The site decides and
+ * in the visit the door leads to (its labels and lines say "Someone" or "the owner"). Only the owner still
+ * reads their own name (Austin 2027-01-01, #2321; before, a holder of the place's key and a buddy did too). A key
+ * still opens the door it is for: that row says `key`, never whose home it is. The site decides and
  * sends nobody else the name (groddle-afternoon-site src/Quarter.php nameShownTo: the block answer,
  * Neighbours::home with `via`, the realtime server's lots table); the game shows what it gets.
  * features/quarter-feature.js (shownOwner), js/quarter-lot-look.js (ownerNameShown, HIDDEN_OWNER),
@@ -40,11 +40,11 @@ globalThis.Image ??= class { set src(_) {} };
 const body = new FakeEl('body');
 globalThis.document = { baseURI: 'https://groddle.localhost/play/online/', createElement: (t) => new FakeEl(t), createTextNode: (t) => ({ text: t }), head: new FakeEl('head'), body, getElementById: () => null, querySelector: () => null };
 
-const { HIDDEN_OWNER, ownerNameShown } = await import('../public/js/quarter-lot-look.js?v=02205595');
-const { NEIGHBOURS_TEXT, hiddenRefusalText, doorVerbs, normalizeHomeView } = await import('../public/js/neighbours-mp.js?v=666848e3');
-const { normalizeLots } = await import('../public/js/quarter.js?v=9da78b9f');
-const { quarterFeature, _resetQuarter } = await import('../public/js/features/quarter-feature.js?v=b31b2b99');
-const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=f411fb8f');
+const { HIDDEN_OWNER, ownerNameShown } = await import('../public/js/quarter-lot-look.js?v=d3f1cff3');
+const { NEIGHBOURS_TEXT, hiddenRefusalText, doorVerbs, normalizeHomeView } = await import('../public/js/neighbours-mp.js?v=72fc7790');
+const { normalizeLots } = await import('../public/js/quarter.js?v=4de23e97');
+const { quarterFeature, _resetQuarter } = await import('../public/js/features/quarter-feature.js?v=ca90c9bd');
+const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=9f5c806c');
 
 after(() => {
   for (const [k, v] of Object.entries(saved)) {
@@ -64,7 +64,7 @@ describe('the rule: who reads the owner\'s name (js/quarter-lot-look.js)', () =>
   it('the name as the site gave it: none when it kept it back', () => {
     assert.equal(ownerNameShown({ owner: { id: 7, name: 'Ada' } }), 'Ada');
     assert.equal(ownerNameShown({ owner: { id: 8, name: '', hidden: true }, showName: false }), '');
-    // A key-holder or buddy gets the name with the sign's own choice off: the name shows to them.
+    // The owner gets their name with the sign's own choice off: it shows to them.
     assert.equal(ownerNameShown({ owner: { id: 8, name: 'Bo' }, showName: false }), 'Bo');
     assert.equal(HIDDEN_OWNER.owned, 'Already owned');
   });
@@ -391,7 +391,7 @@ const skipDb = (!HAS_SITE && 'no site repo')
   || (!existsSync(join(engineDir, 'src/Minn/Autoloader.php')) && 'Minn Engine not found (set MINN_ENGINE_DIR)')
   || (!reachable && 'no MariaDB to make a throwaway database on (set GRODDLE_TEST_MYSQL)');
 
-describe('the site sends a hidden name to the owner, a key-holder and a buddy only (src/Quarter.php nameShownTo)', { skip: skipDb }, () => {
+describe('the site sends a hidden name to the owner only (src/Quarter.php nameShownTo)', { skip: skipDb }, () => {
   let r;
   before(() => {
     r = JSON.parse(execFileSync(PHP, [...phpArgs, join(root, 'tests/fixtures/quarter/hidden-owner-name.php'), engineDir, SITE_DIR, join(root, 'public'), db.host, db.user, db.pass], { timeout: 60000 }).toString());
@@ -406,14 +406,14 @@ describe('the site sends a hidden name to the owner, a key-holder and a buddy on
     assert.equal(r.dropped, true);
   });
 
-  it('the block answer: Ada\'s hidden name to herself, her house key\'s holder (the lot only) and her buddy; never to a stranger', () => {
+  it('the block answer: Ada\'s hidden name to herself alone; her house key\'s holder reads that it opens the lot', () => {
     assert.deepEqual(r.block[7].lot['1205'], ada, 'the owner');
     assert.deepEqual(r.block[8].lot['1205'], lotOnly(r.standIn.lot), 'a stranger (on whose buddy list he is not, though she has him on hers)');
     assert.deepEqual(r.block[8].apartment['260'], lotOnly(r.standIn.flat));
-    assert.deepEqual(r.block[9].lot['1205'], ada, 'her house key: the lot leads to the house');
+    assert.deepEqual(r.block[9].lot['1205'], { ...lotOnly(r.standIn.lot), key: true }, 'her house key: the lot leads to the house');
     assert.deepEqual(r.block[9].apartment['260'], lotOnly(r.standIn.flat), 'no key to the apartment');
-    assert.deepEqual(r.block[10].lot['1205'], ada, 'Ada on her buddy list');
-    assert.deepEqual(r.block[10].apartment['260'], ada);
+    assert.deepEqual(r.block[10].lot['1205'], lotOnly(r.standIn.lot), 'Ada on her buddy list');
+    assert.deepEqual(r.block[10].apartment['260'], lotOnly(r.standIn.flat));
     for (const as of [7, 8, 9, 10]) assert.deepEqual(r.block[as].lot['1215'], { id: 11, name: 'Zz Eve' }, 'a shown name to everyone');
     assert.equal(r.block[8].ownerNames, 'shown-only');
   });
@@ -422,17 +422,19 @@ describe('the site sends a hidden name to the owner, a key-holder and a buddy on
     assert.deepEqual(r.home[8].lot, hidden);
     assert.deepEqual(r.home[8].apartment, hidden);
     assert.deepEqual(r.home[8].plain, ada);
-    assert.deepEqual(r.home[9].lot, ada);
+    assert.deepEqual(r.home[9].lot, hidden);
+    assert.deepEqual(r.home[9].plain, ada);
     assert.deepEqual(r.home[9].apartment, hidden);
-    assert.deepEqual(r.home[10].apartment, ada);
+    assert.deepEqual(r.home[10].apartment, hidden);
+    assert.deepEqual(r.home[10].plain, ada, 'a buddy\'s Visit from the buddy list');
     assert.deepEqual(r.home[7].apartment, ada);
   });
 
   it('a visit asked by the hidden lot\'s own number finds its owner and never names them, whatever the ask says', () => {
     for (const ask of ['lot', 'bare', 'wrong', 'flat']) assert.deepEqual(r.by[8][ask], { owner: hidden, named: false }, ask);
-    assert.deepEqual(r.by[9].bare, { owner: ada, named: true }, 'her house key names her at the lot');
+    assert.deepEqual(r.by[9].bare, { owner: hidden, named: false }, 'nor to her house key\'s holder');
     assert.deepEqual(r.by[9].flat, { owner: hidden, named: false }, 'and not at the apartment');
-    assert.deepEqual(r.by[10].flat.owner, ada);
+    assert.deepEqual(r.by[10].flat, { owner: hidden, named: false }, 'nor to a buddy');
     assert.deepEqual(r.byShown.owner, { id: 11, name: 'Zz Eve' });
     assert.deepEqual(r.bySold.owner, { id: 11, name: 'Zz Eve' }, 'the number is the lot\'s, so it means whoever holds it now');
   });
@@ -451,6 +453,8 @@ describe('the site sends a hidden name to the owner, a key-holder and a buddy on
     }
     const lots = normalizeLots([{ lot: 1205, owner: r.block[8].lot['1205'] }], [1205]);
     assert.deepEqual(lots.get(1205).owner, { id: r.standIn.lot, name: '', hidden: true }, 'an older game keeps the lot as held');
+    assert.equal(normalizeLots([{ lot: 1205, owner: r.block[9].lot['1205'] }], [1205]).get(1205).owner.key, true, 'your key is kept');
+    assert.equal(normalizeLots([{ lot: 1205, owner: { id: 7, name: 'Ada', key: true } }], [1205]).get(1205).owner.key, undefined, 'a shown name has the key ring');
   });
 
   it('the realtime server\'s lots table (told to everyone on the block) has no hidden name', () => {

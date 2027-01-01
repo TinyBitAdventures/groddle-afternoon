@@ -1,7 +1,7 @@
 /**
  * I1392 (Austin 2026-12-31): Social as big as the window, the street in it (js/ui/social-big.js). Large across the top for
  * Local, small in the corner for any other chat, a second chat beside; on a phone the street over the drawer. Your
- * Glitch sits down as you switch, and energy rests while you stay put.
+ * Glitch stays as they are as you switch (#2293), and energy rests while you stay put.
  * Browser check: 1440 x 900, 1024 x 768, 2000 x 1100, 800 x 900, and phones at 390 x 780 and 780 x 390.
  * Run: node --test tests/social-big.test.js
  */
@@ -10,9 +10,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { REST_AFTER_MS, STREET_SIZE_KEY, bigLayout, bigShape, createStreetSizes, dropOf, listParts, restsNow } from '../public/js/ui/social-big.js?v=5e921a2d';
+import { REST_AFTER_MS, STREET_SIZE_KEY, bigLayout, bigShape, createStreetSizes, dropOf, listParts, restsNow } from '../public/js/ui/social-big.js?v=9b8e374b';
 import { MIN_PACK_HEIGHT, SOCIAL_STAGE_CUT, socialStage } from '../public/js/location-view.js?v=7a9d78de';
-import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=2e0e65d7';
+import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=d99c94cc';
 import { createNotifier } from '../public/js/notify.js?v=ad1a1b27';
 import { memoryStore, page } from './social-fake-dom.js';
 
@@ -186,9 +186,10 @@ describe('in the game', () => {
     const rules = css.slice(css.indexOf('/* === LARGE SOCIAL'), css.indexOf('/* === end LARGE SOCIAL'));
     assert.match(rules, /\.award-screen, [^{]*\.feed-picker[^{]*\{ position: fixed; \}/);
   });
-  it('only sits a Glitch who stands about', () => {
+  it('never sits anybody down by itself, on a computer or a phone (Austin 2027-01-01, #2293)', () => {
     const block = game.slice(game.indexOf('? mountSocialBig({'), game.indexOf('function phoneSafeTop'));
-    assert.match(block, /if \(!player \|\| seat\.active \|\| currentAction \|\| climb\.active \|\| !player\.onGround/);
+    assert.doesNotMatch(block, /seatCommand|\bsit:/);
+    assert.doesNotMatch(readFileSync(new URL('../public/js/ui/social-big.js', import.meta.url), 'utf8'), /\bsit\(\)/);
     assert.match(game, /socialRests: \(\) => socialBig\?\.rests\(\) === true/);
   });
   it('keeps the way back on every shape', () => {

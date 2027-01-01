@@ -51,8 +51,8 @@ const docBefore = globalThis.document;
 globalThis.document = { baseURI: 'https://groddle.localhost/', createElement: (t) => new FakeEl(t), createTextNode: (t) => ({ text: t }), head: new FakeEl('head'), body: new FakeEl('body'), getElementById: () => null, querySelector: () => null };
 
 const { HOME_PLACES, homePlaceAt, ownSkyReason, skyFollowsClock, skyLook } = await import('../public/js/sky-clock.js?v=1cff67cf');
-const { APARTMENT, APARTMENT_TSID } = await import('../public/js/apartment.js?v=fc07f816');
-const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=dd398c33');
+const { APARTMENT, APARTMENT_TSID } = await import('../public/js/apartment.js?v=07f8cccc');
+const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=d8f76b49');
 const { buildNeighbourBackground } = await import('../public/js/features/neighbour-scene.js?v=73a1c4f6');
 const { NEIGHBOURS } = await import('../public/js/neighbours.js?v=78497bbd');
 

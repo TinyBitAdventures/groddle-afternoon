@@ -135,7 +135,7 @@
  */
 
 import { animalStretch, itemWalls } from '../item-walls.js?v=810ed3c5';
-import { fedFromStarving } from '../bacon-saver.js?v=33485055';
+import { fedFromStarving } from '../bacon-saver.js?v=0f823a53';
 import { dressVerbCostume } from '../pot-luck.js?v=e704c060';
 import { OBJECT_NAME_MAX, sanitizeObjectName, strippedNameNotice } from '../object-names.js?v=7bf96d88';
 import {
@@ -178,18 +178,18 @@ import {
   treeSkill,
   usedToday,
   waitingIds,
-} from '../street-objects.js?v=ba8707ee';
+} from '../street-objects.js?v=18b25817';
 import { ENDED_STATES, NO_REALTIME_STATES, answerWaitMs, createOnlineRequests, offlineLine, sharedOffline, waitLine } from '../online-request.js?v=5fa7a635';
 import { MEGA_ROCK_LINE, ROCK_CATALOG } from '../mining.js?v=18ef311d';
 import { countItem, removeItem } from '../inventory.js?v=f2b875a0';
 import { TRANT_META, trantStatusLabel } from '../trants.js?v=b9577da7';
 import { quoteWoodTreeHarvest } from '../woodcutting.js?v=a7a80c02';
 import { highestLightGreenThumbRank, quoteTrantCare } from '../trant-care.js?v=ec1bff1f';
-import { animalStatusLabel, pickerMaxCount } from '../animals.js?v=03fa6618';
+import { animalStatusLabel, pickerMaxCount } from '../animals.js?v=d5298338';
 import { applyKinshipUses, highestAnimalKinshipRank, quoteAnimalKinship } from '../animal-kinship.js?v=29956fb9';
 import { CREW_NODES } from '../help-dig.js?v=7a854b00';
 import { animalPatrolRange, ANIMAL_BODY, flightGroundFor, TREE_FOOTPRINT } from '../street-ecology.js?v=70b96171';
-import { INCUBATION, PIGGY_FEED, incubationLostNotice, itemBaseCost, namedAnimalLabel, resetIncubation } from '../animal-husbandry.js?v=a8a0e91e';
+import { INCUBATION, PIGGY_FEED, incubationLostNotice, itemBaseCost, namedAnimalLabel, resetIncubation } from '../animal-husbandry.js?v=09b1b4f7';
 import { chickenStillPose } from '../chicken-idles.js?v=cdf5ab9c';
 import {
   applyCreatureState,
@@ -216,7 +216,7 @@ import {
   dragonWalkAt,
   kittyWalkAt,
   walkerSpan,
-} from '../street-creatures.js?v=b61ce094';
+} from '../street-creatures.js?v=e5e32d32';
 
 export const STREET_OBJECTS_FEATURE_ID = 'street-objects';
 const RECONCILE_MS = 250;

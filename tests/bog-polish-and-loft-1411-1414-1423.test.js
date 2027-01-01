@@ -44,7 +44,7 @@ globalThis.document = {
 };
 
 const { FROUGHTFUL_VILLA_TSID } = await import('../public/js/bog-apartments.js?v=1f5b2a60');
-const { setBogApartment } = await import('../public/js/apartment.js?v=fc07f816');
+const { setBogApartment } = await import('../public/js/apartment.js?v=07f8cccc');
 const {
   BOG_APARTMENT,
   BOG_APARTMENT_STYLES,
@@ -61,7 +61,7 @@ const {
   bogStyleSpec,
   resolveBogStyle,
   setActiveBogStyle,
-} = await import('../public/js/bog-apartment.js?v=c731bf4d');
+} = await import('../public/js/bog-apartment.js?v=d14db16c');
 const {
   BOG_APARTMENT_LAYOUTS,
   BOG_STOCK_FIXTURES,
@@ -73,12 +73,12 @@ const {
   snapPlacement,
   stackSurfaceAt,
   toggleBogStockFixture,
-} = await import('../public/js/home-decor.js?v=4a327967');
+} = await import('../public/js/home-decor.js?v=a0946168');
 const {
   BOG_CELLAR_BED,
   createBogCellarState,
   placementCheck,
-} = await import('../public/js/home-cultivation.js?v=3d46dfbf');
+} = await import('../public/js/home-cultivation.js?v=4db3a3ac');
 const { spriteWorldHitBox } = await import('../public/js/pick.js?v=a6de310b');
 const { avatarHitBox, boxesTouch } = await import('../public/js/reach.js?v=1cb48301');
 const { findClimbWallNear } = await import('../public/js/street-model.js?v=f049b36b');
@@ -86,7 +86,7 @@ const {
   homesFeature,
   settleStacksOntoFloor,
   visitorHomeScene,
-} = await import('../public/js/features/homes-feature.js?v=dd398c33');
+} = await import('../public/js/features/homes-feature.js?v=d8f76b49');
 
 const ROOT = join(import.meta.dirname, '..');
 

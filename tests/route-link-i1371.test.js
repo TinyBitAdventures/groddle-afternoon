@@ -5,11 +5,11 @@ import { readFileSync } from 'node:fs';
 import { ROUTE_LINK_NAME_MAX, ROUTE_LINK_STOPS, gameLinkSegments, plainGameLinks, readGameLink, routeChatLink } from '../public/js/chat-game-links.js?v=f6935cd8';
 import { appendLinkedText, bindChatLinks, setRouteStreetNames } from '../public/js/chat-links.js?v=b227b1a5';
 import { ROUTE_MAX_STOPS, ROUTE_NAME_MAX_LEN, decodeRouteShare, encodeRouteShare } from '../public/js/map-routes.js?v=e17118ab';
-import { chatGameLinksFeature, followChatLink, onPaste } from '../public/js/features/chat-game-links-feature.js?v=a8bd0325';
+import { chatGameLinksFeature, followChatLink, onPaste } from '../public/js/features/chat-game-links-feature.js?v=d979dfdf';
 import { pendingChatLinks } from '../public/js/chat-game-links.js?v=f6935cd8';
-import { namedPlace } from '../public/js/named-place.js?v=717b83f1';
+import { namedPlace } from '../public/js/named-place.js?v=049db2f9';
 import { ROUTE_CARD_TEXT, closeRouteCard, openRouteCard } from '../public/js/ui/route-card.js?v=17630c46';
-import { ARCADE_COTTAGES } from '../public/js/model-home.js?v=44e54204';
+import { ARCADE_COTTAGES } from '../public/js/model-home.js?v=f39b7ab5';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const STREETS = JSON.parse(read('public/assets/streets/index.json')).streets;

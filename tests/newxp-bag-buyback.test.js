@@ -12,7 +12,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { CHEAP_BAG_PRICE, cheapBagPrice } from '../public/js/newxp.js?v=b19ee811';
-import { __newxpTest } from '../public/js/features/newxp-feature.js?v=1cf22287';
+import { __newxpTest } from '../public/js/features/newxp-feature.js?v=a8fed25b';
 import { vendorBuy, vendorSell, vendorSellValue } from '../public/js/vendor.js?v=bbd0153d';
 import { createInventory, countItem } from '../public/js/inventory.js?v=f2b875a0';
 

@@ -40,8 +40,8 @@ globalThis.document = {
 const {
   TESTER_LAB_TSID,
   TESTER_LAB_WEIRD_ROOMS,
-} = await import('../public/js/tester-lab.js?v=6200c5ef');
-const { LAB_HOMES, MODEL_STREET } = await import('../public/js/model-home.js?v=44e54204');
+} = await import('../public/js/tester-lab.js?v=3554c8bc');
+const { LAB_HOMES, MODEL_STREET } = await import('../public/js/model-home.js?v=f39b7ab5');
 const {
   enterLabHome,
   enterTesterLab,
@@ -49,8 +49,8 @@ const {
   returnFromWeirdRoom,
   rideFromLab,
   testerLabFeature,
-} = await import('../public/js/features/tester-lab-feature.js?v=655883bd');
-const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=f411fb8f');
+} = await import('../public/js/features/tester-lab-feature.js?v=4cd792b4');
+const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=9f5c806c');
 
 after(() => {
   if (docBefore === undefined) delete globalThis.document;

@@ -19,9 +19,9 @@ import {
   rockTicketBeats,
   ticketCount,
   useHomeTicket,
-} from '../public/js/home-ticket.js?v=96bed9c7';
+} from '../public/js/home-ticket.js?v=530f3f3d';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=f2b875a0';
-import { createHomeState } from '../public/js/homes.js?v=d576373e';
+import { createHomeState } from '../public/js/homes.js?v=c1c5a3b9';
 
 const spike = join(import.meta.dirname, '..');
 const GS = join(spike, '../glitch-GameServerJS');

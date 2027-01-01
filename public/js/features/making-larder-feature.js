@@ -21,14 +21,14 @@
  */
 import { addItem, countItem, ensureItem } from '../inventory.js?v=f2b875a0';
 import { itemCount } from '../item-names.js?v=02574403';
-import { cabinetTake, sdbCheckEmpty, sdbSelling, takeDisplayStack } from '../home-storage.js?v=a388d856';
+import { cabinetTake, sdbCheckEmpty, sdbSelling, takeDisplayStack } from '../home-storage.js?v=a4a269bf';
 import { saveStore, savedThrough } from '../save-store.js?v=26cb01ad';
 import { setMakingLarder } from '../making.js?v=22d3c370';
 import { homeRoomNo, placeName, readPlaceName } from '../home-rooms.js?v=6bb87bd6';
 import { ROOM_KINDS } from '../home-kinds.js?v=c82a73fb';
-import { larderCounts, larderLine, larderPlan, larderShort } from '../making-larder.js?v=77c9e2cd';
-import { homesFeature } from './homes-feature.js?v=dd398c33';
-import { takeStoredOnline } from './craftybot-feature.js?v=2c66703c';
+import { larderCounts, larderLine, larderPlan, larderShort } from '../making-larder.js?v=3c97146b';
+import { homesFeature } from './homes-feature.js?v=d8f76b49';
+import { takeStoredOnline } from './craftybot-feature.js?v=23333542';
 
 export const MAKING_LARDER_FEATURE_ID = 'making-larder';
 

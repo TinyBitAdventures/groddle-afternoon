@@ -30,12 +30,12 @@
  * - I928 (ours): an administrator speaks as a Giant to everyone online (the server's giant_says): the same
  *   screen, once what the player is doing is over. Canvas: giantSays (waiting:<why> | showing | '').
  */
-import { questStatus } from '../quest-offers.js?v=438a1411';
+import { questStatus } from '../quest-offers.js?v=1c9909e7';
 import { GIANT_LAYOUT, GIANT_SCREEN_FADE_MS, GIANT_SCREEN_TIMES, GIANT_SAYS_CLICK_MS, GIANT_SAYS_KEEP_MS, giantCutArt, giantLoveResponse, giantSaysScreen, giantScreenLayout, giantScreenScale } from '../giant-love.js?v=550457af';
 import { pcLabel } from '../pc-label.js?v=d54da634';
-import { GIANTS, inEmblemHitbox } from '../shrines.js?v=9d61749f';
+import { GIANTS, inEmblemHitbox } from '../shrines.js?v=7f1987b2';
 import { vogPages } from '../newxp.js?v=b19ee811';
-import { screenInput, typingElsewhere } from '../screen-fx.js?v=d2984d00';
+import { screenInput, typingElsewhere } from '../screen-fx.js?v=a6840320';
 import { communityMap } from '../community-map.js?v=d452f4a4';
 
 export const SHRINE_HINT_FEATURE_ID = 'shrine-hint';

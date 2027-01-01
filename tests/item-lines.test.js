@@ -27,7 +27,7 @@ import { buildPlatformCandidates, planStreetPlacements } from '../public/js/stre
 import { landingY, nearestSurfaceY, walkSurfaceY } from '../public/js/walk-surface.js?v=b3938bb1';
 import { parseLocationEvents, runLocationEvent, createEventRuntime } from '../public/js/location-events.js?v=51d98b1c';
 import { convertLocationXml } from '../public/js/location-xml.js?v=cf8168ae';
-import { ARCADE_COTTAGES, LAB_HOMES, MODEL_HOMES } from '../public/js/model-home.js?v=44e54204';
+import { ARCADE_COTTAGES, LAB_HOMES, MODEL_HOMES } from '../public/js/model-home.js?v=f39b7ab5';
 
 const root = join(import.meta.dirname, '..');
 const streetsDir = join(root, 'public/assets/streets');

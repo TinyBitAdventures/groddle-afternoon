@@ -22,7 +22,7 @@
 
 import * as kit from './kit.js?v=0d14570e';
 import { measuredStreet } from '../measured-room.js?v=7f9b2b6e';
-import { buildStreetView } from '../street-render.js?v=f2fdf93a';
+import { buildStreetView } from '../street-render.js?v=683b8b2a';
 import { BACK_ALLEY } from './back-alley-room-art.js?v=e2640fa3';
 
 export const BACK_ALLEY_TSID = 'LIF177DTS6T1KFG';

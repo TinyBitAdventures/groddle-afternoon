@@ -20,7 +20,7 @@ import { FURNITURE_PLATS } from '../furniture-plats-data.js?v=c15fdb7d';
 import { INTERROGATION_FALLBACK } from '../interrogation-room.js?v=f621c3b9';
 import { PARTY_SPACES } from '../party-spaces.js?v=d3bbc51d';
 import { normalizeRadio, radioSeekSec } from '../birthday-party.js?v=2505079e';
-import { testerLabAllowed, testerLabPreview } from '../tester-lab.js?v=6200c5ef';
+import { testerLabAllowed, testerLabPreview } from '../tester-lab.js?v=3554c8bc';
 import { EVENT_LINK_EVENT } from '../chat-links.js?v=b227b1a5';
 import {
   EVENT_ATM_OPTIONS,

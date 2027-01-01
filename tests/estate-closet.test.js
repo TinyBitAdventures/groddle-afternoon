@@ -6,16 +6,16 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { before, describe, it } from 'node:test';
-import * as D from '../public/js/home-decor.js?v=4a327967';
-import { ESTATE_CLOSET_CLASS, ESTATE_CLOSET_TEXT, isEstateCloset } from '../public/js/estate-closet.js?v=74c92728';
-import { CABINETS, movesLoose } from '../public/js/home-storage.js?v=a388d856';
+import * as D from '../public/js/home-decor.js?v=a0946168';
+import { ESTATE_CLOSET_CLASS, ESTATE_CLOSET_TEXT, isEstateCloset } from '../public/js/estate-closet.js?v=9be9b798';
+import { CABINETS, movesLoose } from '../public/js/home-storage.js?v=a4a269bf';
 import { OLD_CABINETS } from '../public/js/old-house-storage-data.js?v=fa3e6097';
 import { keepModelHome } from '../public/js/model-home-rooms.js?v=417b734e';
-import { buybackRoom } from '../public/js/home-buyback.js?v=262f5b13';
-import { boxSelect, pickable } from '../public/js/home-steward.js?v=90c3798a';
-import { isOneClick } from '../public/js/world-context-menu.js?v=d1719b0d';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=dd398c33';
-import { modelHomeCloset } from '../public/js/features/model-home-feature.js?v=49df4967';
+import { buybackRoom } from '../public/js/home-buyback.js?v=174b7ed3';
+import { boxSelect, pickable } from '../public/js/home-steward.js?v=a8f50bb0';
+import { isOneClick } from '../public/js/world-context-menu.js?v=461badc8';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=d8f76b49';
+import { modelHomeCloset, modelHomeFeature } from '../public/js/features/model-home-feature.js?v=da6c7c33';
 
 const root = join(import.meta.dirname, '..');
 const json = (rel) => JSON.parse(readFileSync(join(root, 'public', rel), 'utf8'));
@@ -110,5 +110,18 @@ describe('the closet', () => {
     const large = modelHomeCloset(json('assets/streets/GHV38BSD7G32CMQ.json'));
     assert.deepEqual([Math.round(large.x), Math.round(large.y)], [files['alakol-large'].home.closet.x, files['alakol-large'].home.closet.y]);
     assert.equal(modelHomeCloset({ tsid: 'GHV38BSD7G32CMQX', layers: [] }), null);
+    assert.equal(large.display, undefined, 'its own closet');
+  });
+
+  it('every other show home\'s cabinet says it is only for show (Austin 2027-01-01, #2298)', () => {
+    for (const tsid of ['GCR16D52TSL1BSH', 'GA5BHS0TKEB2L5R', 'GLI11DPLDT71MD4', 'GLI1219QFT7184O', 'GLI125HTFT71C3R']) {
+      const at = modelHomeCloset(json(`assets/streets/${tsid}.json`));
+      assert.ok(at?.display === true && at.w > 90 && at.h > 90, tsid);
+    }
+    assert.equal(modelHomeCloset(json('assets/streets/GM5NOWMODEL0001.json')).display, undefined, 'a winter home has the closet');
+    const said = [];
+    const look = (state) => modelHomeFeature.runVerb({ classId: 'model_home_closet', state }, 'closet_look', { toast: (t) => said.push(t) });
+    assert.ok(look({ display: true }) && look({}));
+    assert.deepEqual(said, [ESTATE_CLOSET_TEXT.display, ESTATE_CLOSET_TEXT.show]);
   });
 });

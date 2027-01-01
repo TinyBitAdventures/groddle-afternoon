@@ -77,7 +77,7 @@
  */
 
 import { homeRoomOfKey, placeKey } from '../home-rooms.js?v=6bb87bd6';
-import { homeAnimalBoundsFor, homesFeature } from './homes-feature.js?v=dd398c33';
+import { homeAnimalBoundsFor, homesFeature } from './homes-feature.js?v=d8f76b49';
 import { packPickupRefused, packPickupRoom, packPickupVerb } from '../pickup-room.js?v=1acc430c';
 import { slugsFromEffects } from '../speech-slugs.js?v=2fb98575';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=c1e7c6b1';
@@ -86,7 +86,7 @@ import { isItemSolid } from '../street-model.js?v=f049b36b';
 import { displayTopOf, itemstackOverlayPoint, playPoofIn, playSheetOverlay, poofInSprite } from '../overlay-art.js?v=41a46319';
 import { SET_FREE, applySetFree, canSetFree, setFreeGoneLine, setFreePrompt } from '../animal-set-free.js?v=80b4607c';
 import { GAME_EPOCH_MS, getGameDayKey } from '../game-day.js?v=fbd5cf0d';
-import { createAnimalState, resetAnimalDay, animalStatusLabel, listAnimalFeedOptions } from '../animals.js?v=03fa6618';
+import { createAnimalState, resetAnimalDay, animalStatusLabel, listAnimalFeedOptions } from '../animals.js?v=d5298338';
 import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=c11b1587';
 import { strippedNameNotice } from '../object-names.js?v=7bf96d88';
 import {
@@ -155,18 +155,18 @@ import {
   resetIncubation,
   stepHogtie,
   stickPlaceState,
-} from '../animal-husbandry.js?v=a8a0e91e';
-import { batterflyResponseFor, flierAt, flierSeed, flightFloorFor, followPath, hourlyGuanoDrops, PATH_STEP } from '../street-creatures.js?v=b61ce094';
+} from '../animal-husbandry.js?v=09b1b4f7';
+import { batterflyResponseFor, flierAt, flierSeed, flightFloorFor, followPath, hourlyGuanoDrops, PATH_STEP } from '../street-creatures.js?v=e5e32d32';
 import { flightGroundFor } from '../street-ecology.js?v=70b96171';
 import { loseEnergy, shiftMetabolic, topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { textureFromUrl } from '../textures.js?v=11bd5173';
 import { PIGGY_DEATH_DROPS, PIGGY_DEATH_PUFF, SAD_BABY, forcedRoll, isSadIn } from '../animal-mood.js?v=c8cc8797';
-import { animalAscends, animalCrowdChanged, animalCrowdSad, animalPlaceIsDepressing, crowdLimit, ownsPlace, smokePuff as sharedSmokePuff } from './animal-mood-feature.js?v=1f7dc968';
+import { animalAscends, animalCrowdChanged, animalCrowdSad, animalPlaceIsDepressing, crowdLimit, ownsPlace, smokePuff as sharedSmokePuff } from './animal-mood-feature.js?v=72d448f5';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { animalStretch, itemWalls } from '../item-walls.js?v=810ed3c5';
-import { YARD_WALL_GAP, followYardPath, freeYardSpot, holdYardWalk, resolveAnimalBounds } from '../yard-wander.js?v=9af44b1f';
-import { HAND_OVER, handOverLine, mustWalk, startHandOver, stepHandOver } from '../chicken-hand-over.js?v=ad5a54cc';
+import { YARD_WALL_GAP, followYardPath, freeYardSpot, holdYardWalk, resolveAnimalBounds } from '../yard-wander.js?v=c94fdca7';
+import { HAND_OVER, handOverLine, mustWalk, startHandOver, stepHandOver } from '../chicken-hand-over.js?v=e075ddab';
 import { chickenPose, showsChickenIdle, yardChickenPose } from '../chicken-idle-art.js?v=fbf13503';
 import { chickenStillPose } from '../chicken-idles.js?v=cdf5ab9c';
 import { PACKED_SHEETS } from '../packed-sheets-data.js?v=192c6f15';
@@ -174,7 +174,7 @@ import { createPackedLoader } from '../packed-sheets.js?v=5c8b0d1a';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { artOfClass } from '../ui/dialog-card.js?v=88d134b3';
 import { ownGroundPlaces, ownGroundRows, pruneOwnGround, sharedGroundStacks } from '../ground-stacks.js?v=22792362';
-import { pickStickRadius, stickRadiusAskText, stickRadiusChoices, stickRadiusSubtitle } from '../stick-radius.js?v=4c5a941b';
+import { pickStickRadius, stickRadiusAskText, stickRadiusChoices, stickRadiusSubtitle } from '../stick-radius.js?v=1c1ab75b';
 
 export const HUSBANDRY_FEATURE_ID = 'animal-husbandry';
 export const BATTERFLY_GROUP = 'batterfly';

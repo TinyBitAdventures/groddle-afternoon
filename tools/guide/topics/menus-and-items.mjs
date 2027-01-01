@@ -59,7 +59,7 @@ export default {
       list: [
         '**Show recipes** lists everything you could make with it.',
         '**Create link for chat** puts its name in the chat box, so others can click it and see what you mean.',
-        '**Keep this** stops something you treasure being sold, donated, traded, given or dropped by mistake. A small ribbon marks it, and you can still eat and use it. A bag has it too, for everything inside.',
+        '**Keep this** stops something you treasure being sold, donated, traded, given or dropped by mistake. A small ribbon marks it, and you can still eat and use it. With more than one, the row says **Keep all** and marks every one of them. A bag has it too, for everything inside.',
         '**Find Sellers** looks for other players who sell it. It works when you play online.',
         'The little **book** on the corner opens the item\'s own card.',
       ],

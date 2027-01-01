@@ -12394,6 +12394,13 @@ html[data-street-cards] .notify-notices { visibility: hidden; }
    "X online, X here" row just under it, which opens Buddies, so the drawer could not be closed. */
 .sd-head,
 .social-status { flex: none; }
+/* Greeters: the new players online, folded to a row over Chats and Buddies (social-drawer.js newPlayersRow). */
+.social-fresh { margin: 0 var(--sp-4) var(--sp-3); border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface-bright); }
+.social-fresh-head { display: flex; align-items: center; gap: var(--sp-3); width: 100%; min-height: 40px; margin: 0; padding: 0 var(--sp-4); border: 0; border-radius: inherit; background: none; color: var(--text); font: inherit; font-weight: 800; text-align: start; cursor: pointer; }
+.social-fresh-head::after { content: ''; flex: none; width: 7px; height: 7px; margin-inline-start: auto; border: solid var(--text-muted); border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); }
+.social-fresh-head[aria-expanded="true"]::after { transform: translateY(2px) rotate(-135deg); }
+.social-fresh-n { min-width: 22px; padding: 1px 7px; border-radius: var(--radius-round); background: var(--accent-soft); color: var(--accent); font-size: var(--fs-sm); text-align: center; }
+.social-fresh .social-buddies, .social-fresh .social-note { margin: 0; padding: 0 var(--sp-3) var(--sp-3); }
 @media (max-width: 499px), (max-height: 499px), (pointer: coarse) {
   .social-drawer .sd-head { padding-top: var(--sp-2); padding-right: var(--sp-2); padding-bottom: var(--sp-2); }
   .social-drawer .social-x { width: 44px; height: 44px; }

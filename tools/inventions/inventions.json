@@ -1287,7 +1287,7 @@
       "id": "new-ur-party",
       "title": "Happy New Ur's party pieces: the Midnight Sparkly keepsake (one a year) and the badge Rang In the New Ur for a midnight seen (online on the server's word), the Confetti Popper (Toy Vendor, or a Tinkertool with Paper, a Sparkly and an Element for its colour; a bang and a confetti burst the street sees, everyone near jumps), Bubbly (Cocktail Shaker: grapes and a Tiny Bubble) and its Toast, Sparkly Batterflies from the big midnight to the end of January 1, party hats on street Chickens on December 31 and January 1",
       "kind": "content",
-      "status": "proposed",
+      "status": "kept",
       "where": [
         {
           "file": "public/js/new-ur-party.js",
@@ -1328,6 +1328,71 @@
       "why": "Austin's picks 2026-11-23 (G1195, research/seasonal/new-year-plan.md steps 4 to 8): the popper (Toy Vendor and made from Paper + Sparkly in Element colours), Bubbly and Toast, sparkly Batterflies, Chicken party hats, a keepsake and badge for anyone online at a midnight. Glitch had no New Year item, quest or badge. Glitch habits followed: the Glitchmas Cracker (seasonal Toy Vendor stock, single use, GLITCHMAS_CRACKER bang, the burst seen by the street), Sno Cones taking their colour from an Element, include/drink.js drinks, Pot Luck Day's costume system with Tiny Speck's CC0 party_hat. Ours: every rule, number and word; the Batterflies run to the end of January 1 rather than the plan's one Groddle day; the popper and badge centre icons are placeholders until Grok Bot's pack (research/art-briefs/new-ur-2026-11-23).",
       "rows": [
         "G1195"
+      ],
+      "ruling": "Austin 2027-01-01 (explainer jan-1-afternoon-decisions, a player's find): keep the New Ur party pieces, with Encyclopedia pages for Bubbly and the Confetti Poppers like every other holiday's.",
+      "noCompare": "Glitch had no New Year item to set beside these; the nearest, the Glitchmas Cracker, is a Glitchmas one.",
+      "items": [
+        {
+          "id": "midnight_sparkly",
+          "def": "public/js/new-ur-party.js#NEW_UR_ITEMS.midnight_sparkly",
+          "use": [
+            "A keepsake, one a year. It can't be traded or sold."
+          ],
+          "search": "new year new ur midnight keepsake sparkly"
+        },
+        {
+          "id": "confetti_popper",
+          "def": "public/js/new-ur-party.js#NEW_UR_ITEMS.confetti_popper",
+          "use": [
+            "Pop it for a bang and a burst of confetti. Everyone near you jumps. It is used up."
+          ],
+          "search": "new year new ur party popper confetti bang"
+        },
+        {
+          "id": "confetti_popper_red",
+          "def": "public/js/new-ur-party.js#NEW_UR_ITEMS.confetti_popper_red",
+          "recipe": "public/js/new-ur-party.js#NEW_UR_RECIPES.confetti_popper_red",
+          "use": [
+            "Pop it for a bang and a burst of confetti. Everyone near you jumps. It is used up."
+          ],
+          "search": "new year new ur party popper confetti red"
+        },
+        {
+          "id": "confetti_popper_green",
+          "def": "public/js/new-ur-party.js#NEW_UR_ITEMS.confetti_popper_green",
+          "recipe": "public/js/new-ur-party.js#NEW_UR_RECIPES.confetti_popper_green",
+          "use": [
+            "Pop it for a bang and a burst of confetti. Everyone near you jumps. It is used up."
+          ],
+          "search": "new year new ur party popper confetti green"
+        },
+        {
+          "id": "confetti_popper_blue",
+          "def": "public/js/new-ur-party.js#NEW_UR_ITEMS.confetti_popper_blue",
+          "recipe": "public/js/new-ur-party.js#NEW_UR_RECIPES.confetti_popper_blue",
+          "use": [
+            "Pop it for a bang and a burst of confetti. Everyone near you jumps. It is used up."
+          ],
+          "search": "new year new ur party popper confetti blue"
+        },
+        {
+          "id": "confetti_popper_shiny",
+          "def": "public/js/new-ur-party.js#NEW_UR_ITEMS.confetti_popper_shiny",
+          "recipe": "public/js/new-ur-party.js#NEW_UR_RECIPES.confetti_popper_shiny",
+          "use": [
+            "Pop it for a bang and a burst of confetti. Everyone near you jumps. It is used up."
+          ],
+          "search": "new year new ur party popper confetti shiny"
+        },
+        {
+          "id": "bubbly",
+          "def": "public/js/new-ur-party.js#NEW_UR_ITEMS.bubbly",
+          "recipe": "public/js/new-ur-party.js#NEW_UR_RECIPES.bubbly",
+          "use": [
+            "Drink it for a little mood and energy, or Toast with the players near you and everyone gets a lift."
+          ],
+          "search": "new year new ur champagne sparkling grape juice toast drink"
+        }
       ]
     },
     {
@@ -11508,7 +11573,7 @@
     },
     {
       "id": "feed-max-what-counts",
-      "title": "A Feed's How many goes no higher than still does something: one of any food but a crop for a Piggy, up to a stack of a crop, and for a Batterfly what reaches its top Guano",
+      "title": "A Feed's How many goes no higher than still does something: one of any food but a crop for a Piggy, up to a stack of a crop, and for a Batterfly what reaches its top Guano; the Feed what? menu says so for a Piggy, who grumbles about food that is no crop or herb",
       "kind": "behaviour",
       "status": "kept",
       "where": [
@@ -11526,7 +11591,7 @@
         }
       ],
       "why": "Glitch fed up to one stack (npc_piggy.js feed 628-629: \"We will only feed one stack, so limit to stackmax\"), and food past the point that did anything was eaten for nothing: a Piggy's XP is once whatever the count (671-674) and only a crop's count feeds the plops (721-727); a Batterfly's food counter goes back to 0 at its top Guano (npc_batterfly.js 796-818). Eating already stops at full energy (include/food.js food_eat 105-116).",
-      "ruling": "Austin 2026-12-02 (#903): \"Can we only allow feeding to a max amount, similar to how eating works for players?\" (lane feed1202)",
+      "ruling": "Austin 2026-12-02 (#903): \"Can we only allow feeding to a max amount, similar to how eating works for players?\" (lane feed1202) Austin 2027-01-01 (#2305): keep it, with a hint in the menu; \"Maybe the pig can complain how they don't like that stuff ... I'll eat anything but this is not what I call food.\"",
       "rows": [
         "G1369"
       ]
@@ -17427,7 +17492,7 @@
     },
     {
       "id": "large-social",
-      "title": "Social as big as the window with your street in it (J), your Glitch sitting down as you switch, energy resting while you stay put",
+      "title": "Social as big as the window with your street in it (J), energy resting while you stay put",
       "kind": "feature",
       "status": "kept",
       "where": [
@@ -17445,7 +17510,7 @@
         }
       ],
       "why": "I1392: some players come to talk more than to play. The website's chat page has no street, so in the game the street stays on the screen beside the chats.",
-      "ruling": "Austin 2026-12-31: yes to the mix of 'Across the top' and 'In a corner', on phones too; the Glitchen sits down on switching, and energy stops falling while Social fills the screen, unless the player moves about on the small street.",
+      "ruling": "Austin 2026-12-31: yes to the mix of 'Across the top' and 'In a corner', on phones too; the Glitchen sits down on switching, and energy stops falling while Social fills the screen, unless the player moves about on the small street. Austin 2027-01-01 (#2293): nobody is sat down on switching, on a computer or a phone; /sit or the pose button only.",
       "rows": []
     },
     {

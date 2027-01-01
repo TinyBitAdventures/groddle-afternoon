@@ -397,6 +397,24 @@ export function piggyFeedMax(classTsid) {
 }
 
 /**
+ * What a Piggy says to food that is no crop or herb (ours, Austin 2027-01-01, #2305: "Maybe the pig can complain how they
+ * don't like that stuff ... I'll eat anything but this is not what I call food"). It eats it all the same.
+ */
+export const PIGGY_FUSSY_LINES = Object.freeze([
+  "I'll eat anything, but this is not what I call food.",
+  'Well, it went down. Got anything from a garden?',
+  'I ate that to be polite. A Potato next time?',
+  'Hmm. Crunchy in the wrong places. Feed me something good!',
+  "One was plenty. Now, a handful of Corn, that's a meal.",
+]);
+
+/** PURE: the Piggy's line for that food, '' for a crop or a herb. */
+export function piggyFussyLine(classTsid, rng = Math.random) {
+  if (isCrop(classTsid)) return '';
+  return PIGGY_FUSSY_LINES[Math.min(PIGGY_FUSSY_LINES.length - 1, Math.floor(rng() * PIGGY_FUSSY_LINES.length))];
+}
+
+/**
  * npc_animal feed for a Piggy: feed up to one stack at once (#903: piggyFeedMax). Mutates the
  * piggy state and returns the XP, plop entries to queue, the source line,
  * and `snack` (piggySnackLine) when the food did not fill a hungry Piggy.
@@ -427,6 +445,7 @@ export function feedPiggyStack(state, classTsid, requested = 1) {
     plops,
     msg: `You fed the Piggy ${count} ${itemLabel(classTsid, count)}.`,
     snack,
+    says: piggyFussyLine(classTsid),
   };
 }
 

@@ -37,8 +37,8 @@ import {
   CARD_CATALOG_TEXT,
   buildCardCatalogIndex,
   searchCardCatalog,
-} from '../library-card-catalog.js?v=2c1a2862';
-import { hallLive } from '../hall-demo.js?v=9831479c';
+} from '../library-card-catalog.js?v=72df3925';
+import { hallLive } from '../hall-demo.js?v=9a08f29e';
 import { hallOwnerOf } from '../group-hall-street.js?v=e3313d1f';
 import {
   LIBRARY_BAY_CAPACITY,
@@ -63,8 +63,8 @@ import {
   librarySkyAt,
   mayNameBays,
   shelfBookUrl,
-} from '../group-hall-library.js?v=ba75d927';
-import { giveBook, packBooks, readBook, takePackBook } from './hall-books-feature.js?v=2504d545';
+} from '../group-hall-library.js?v=2a718258';
+import { giveBook, packBooks, readBook, takePackBook } from './hall-books-feature.js?v=0be21824';
 
 export const HALL_LIBRARY_FEATURE_ID = 'hall-library';
 const CLASS_ANNEX_DOOR = 'hall_library_annex_door';

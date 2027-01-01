@@ -100,6 +100,38 @@ export const GLITCH_ONE_CLICK_DOORS = Object.freeze({ street_door: 'enter', para
  */
 export const HOUSE_ONE_CLICK_DOORS = Object.freeze({ furniture_door: 'door_go', mp_home_floor_door: 'floor_go' });
 
+/**
+ * Austin 2027-01-01 (mr granberry: some doors open at a click, others ask): the ways in and out of somebody else's home
+ * and of a Group Hall, when going through is all there is to do there. Your own door keeps its menu (Enter, Customize, who
+ * may come in), which a phone could not reach by a right-click. So does a door you would knock at, as a stray click would
+ * call its owner, and a house in a Quarter that only leads to its owner's home street.
+ */
+export const WAY_IN_DOORS = Object.freeze({
+  mp_home_door: Object.freeze(['enter']),
+  mp_home_front_door: Object.freeze(['go_outside']),
+  mp_home_apartment_door: Object.freeze(['go_back']),
+  quarter_lot: Object.freeze(['quarter_apt_in', 'quarter_lot_in', 'quarter_model_in']),
+  treehouse_door: Object.freeze(['treehouse_inside']),
+  group_hall_room_exit: Object.freeze(['hall_room_leave']),
+  group_hall_lot_door: Object.freeze(['hall_room_lot']),
+  group_hall_machine_door: Object.freeze(['hall_room_machine']),
+  group_hall_library_exit: Object.freeze(['hall_library_leave']),
+  hall_library_annex_door: Object.freeze(['hall_library_enter']),
+});
+/** A Group Hall on its street: a click on the building goes in. Its signpost and Enter keep the menu of every way in. */
+const HALL_BUILDING = 'group_hall_lot_marker';
+
+/** PURE: the one way through such a door, of the menu's `verbs` (a list, or a function that gives it); null: its menu. */
+function wayIn(thing, verbs) {
+  const cls = String(thing?.classId || '');
+  const hall = cls === HALL_BUILDING && Boolean(thing.state?.building) && !thing.state.signpost;
+  const ids = Object.prototype.hasOwnProperty.call(WAY_IN_DOORS, cls) ? WAY_IN_DOORS[cls] : hall ? ['enter'] : null;
+  if (!ids) return null;
+  const list = (typeof verbs === 'function' ? verbs() : verbs) || [];
+  const verb = list.find((v) => ids.includes(v?.id) && v.enabled !== false);
+  return verb && (hall || list.length === 1) ? verb : null;
+}
+
 /** PURE: the verb a click on a door runs ('' for a thing that is not a door). */
 function doorVerbId(thing) {
   const cls = String(thing?.classId || '');
@@ -118,7 +150,8 @@ export const ENTER_ONE_CLICK = Object.freeze(['tower_elevator', 'tester_lab_coat
 
 /** PURE (#385): is `thing` a Glitch door, which a click goes through, or a thing Enter runs as one (#1544)? */
 export function isOneClickDoor(thing) {
-  return Boolean(doorVerbId(thing)) || ENTER_ONE_CLICK.includes(String(thing?.classId || ''));
+  const cls = String(thing?.classId || '');
+  return Boolean(doorVerbId(thing)) || ENTER_ONE_CLICK.includes(cls) || Object.prototype.hasOwnProperty.call(WAY_IN_DOORS, cls);
 }
 
 /**
@@ -195,6 +228,8 @@ export function oneClickChoice(thing, verbs = []) {
     const verb = firstVerb(typeof verbs === 'function' ? verbs() : verbs);
     return verb ? { kind: 'run', verb } : { kind: 'menu' };
   }
+  const way = wayIn(thing, verbs);
+  if (way) return { kind: 'run', verb: way };
   const item = oneClickItem(thing);
   const door = doorVerbId(thing) ? { verb: doorVerbId(thing) } : null;
   const entry = door

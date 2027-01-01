@@ -1029,6 +1029,8 @@ export function normalizeLots(rows, lots = QUARTER_ALL_LOTS) {
     // The Staff plaque (js/staff-plaque.js): the site marks an administrator's house, a hidden name or not.
     const owner = hidden ? { id, name, hidden } : { id, name };
     if (row.owner.staff === true) owner.staff = true;
+    // A hidden door you hold the key to: whose it is stays unsaid, that your key opens it does not (src/Quarter.php).
+    if (hidden && row.owner.key === true) owner.key = true;
     // R99: which of its owner's apartments it is (only the owner's page uses it; the site leaves out 0).
     const room = cleanRoomNo(row.room);
     out.set(lot, { owner, house, style, ...(room ? { room } : {}) });

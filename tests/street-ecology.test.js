@@ -20,7 +20,7 @@ import {
   streetWidth,
   worldToScreen,
 } from '../public/js/street-model.js?v=f049b36b';
-import { giantForStreet } from '../public/js/shrines.js?v=9d61749f';
+import { giantForStreet } from '../public/js/shrines.js?v=7f1987b2';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const publicRoot = join(__dirname, '../public');

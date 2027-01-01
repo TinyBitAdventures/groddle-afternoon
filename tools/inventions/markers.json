@@ -179,6 +179,7 @@
   "public/js/animal-husbandry.js": {
     "guess: * guess; they now come from the live street pages": "guessed-street-animals",
     "ours: * Ours for a stick: Glitch's stick drop was takeable's,": "magic-stick-drop-places",
+    "ours: a Piggy says to food that is no crop or herb (ours, Austin 2027-01-01, #2305: \"Maybe the pig can": "feed-max-what-counts",
     "remake-own: // The word filter (the remake's own addition, js/word-filter.js): a bad word is kept": "word-filter"
   },
   "public/js/animal-set-free.js": {

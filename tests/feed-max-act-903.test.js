@@ -22,8 +22,8 @@ import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 import { join } from 'node:path';
 import { ensureItem } from '../public/js/inventory.js?v=f2b875a0';
-import { feedPiggyStack, guanoForFoodCounter } from '../public/js/animal-husbandry.js?v=a8a0e91e';
-import { feedAnimal, pickerMaxCount } from '../public/js/animals.js?v=03fa6618';
+import { PIGGY_FUSSY_LINES, piggyFussyLine, feedPiggyStack, guanoForFoodCounter } from '../public/js/animal-husbandry.js?v=09b1b4f7';
+import { feedAnimal, pickerMaxCount } from '../public/js/animals.js?v=d5298338';
 
 // What the game's item catalog says of Allspice (all_spice.js: stackmax 250, base_cost 3).
 ensureItem('all_spice', { label: 'Allspice', namePlural: 'Allspices', baseCost: 3, stackMax: 250, tags: ['food'] });
@@ -48,6 +48,10 @@ describe('#903: a Feed takes no more than still does something', () => {
     assert.equal(res.count, 1);
     assert.equal(inv.all_spice, 249);
     assert.equal(feedPiggyStack({ hunger: 0 }, 'all_spice', 250).count, 1);
+    // Austin 2027-01-01 (#2305): it grumbles about food that is no crop, and never about a crop or a herb.
+    assert.ok(PIGGY_FUSSY_LINES.includes(res.says));
+    for (const cls of ['potato', 'pumpkin', 'rookswort']) assert.equal(piggyFussyLine(cls), '', cls);
+    for (const r of [0, 0.5, 0.999999, 1]) assert.ok(piggyFussyLine('bean', () => r));
     // A crop still feeds the plops: 9 Potatoes is 3 seeds (round(9 / 3)).
     const crop = feedPiggyStack({ hunger: 0 }, 'potato', 9);
     assert.equal(crop.count, 9);

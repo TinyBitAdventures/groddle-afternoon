@@ -60,7 +60,7 @@ import { canBeTraded } from './tradeable.js?v=74913b08';
 import { ITEM_CATALOG } from './inventory.js?v=f2b875a0';
 import { ITEM_PLURALS } from './item-plurals-data.js?v=62e96051';
 import { FRIDGE_FOOD_CLASSES } from './pack-slots-data.js?v=f8e7a16b';
-import { ESTATE_CLOSET_CLASS, ESTATE_CLOSET_SLOTS } from './estate-closet.js?v=74c92728';
+import { ESTATE_CLOSET_CLASS, ESTATE_CLOSET_SLOTS } from './estate-closet.js?v=9be9b798';
 import { REFRIGERATOR_CLASS, REFRIGERATOR_SLOTS } from './refrigerator.js?v=80989f10';
 
 /**

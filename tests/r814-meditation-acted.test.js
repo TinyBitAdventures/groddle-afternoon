@@ -15,7 +15,7 @@ import { readFileSync } from 'node:fs';
 import { createFeatureHost } from '../public/js/feature-host.js?v=658580e9';
 import { createInventory } from '../public/js/inventory.js?v=f2b875a0';
 import { createToolConditionState } from '../public/js/tools.js?v=b7d8e78e';
-import { meditationFeature } from '../public/js/features/meditation-feature.js?v=ac5bc6aa';
+import { meditationFeature } from '../public/js/features/meditation-feature.js?v=7f011dbf';
 
 const game = readFileSync(new URL('../public/game.js', import.meta.url), 'utf8');
 const body = (name) => {

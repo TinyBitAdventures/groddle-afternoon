@@ -7,7 +7,7 @@
 import { after, afterEach, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
-import { HAND_OVER, mustWalk, startHandOver, stepHandOver } from '../public/js/chicken-hand-over.js?v=ad5a54cc';
+import { HAND_OVER, mustWalk, startHandOver, stepHandOver } from '../public/js/chicken-hand-over.js?v=e075ddab';
 
 const saved = { document: globalThis.document, raf: globalThis.requestAnimationFrame, fetch: globalThis.fetch, mm: globalThis.matchMedia };
 globalThis.document = {
@@ -23,8 +23,8 @@ fakePixi.AnimatedSprite = Display;
 globalThis.PIXI ??= fakePixi;
 globalThis.Image ??= class { set src(_) {} };
 
-const { INCUBATION } = await import('../public/js/animal-husbandry.js?v=a8a0e91e');
-const { animalHusbandryFeature: feature } = await import('../public/js/features/animal-husbandry-feature.js?v=9b633f3a');
+const { INCUBATION } = await import('../public/js/animal-husbandry.js?v=09b1b4f7');
+const { animalHusbandryFeature: feature } = await import('../public/js/features/animal-husbandry-feature.js?v=fb3dd96f');
 
 after(() => {
   for (const [k, g] of [['document', 'document'], ['raf', 'requestAnimationFrame'], ['fetch', 'fetch'], ['mm', 'matchMedia']]) {

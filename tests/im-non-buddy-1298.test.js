@@ -31,7 +31,7 @@ import {
   refusalText,
 } from '../public/js/player-im.js?v=66db5790';
 import { playerImFeature } from '../public/js/features/player-im-feature.js?v=0e874ac7';
-import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=2e0e65d7';
+import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=d99c94cc';
 import { createNotifier } from '../public/js/notify.js?v=ad1a1b27';
 import { memoryStore, page } from './social-fake-dom.js';
 import { sitePath, skipWithoutSite } from '../tools/repos.mjs';

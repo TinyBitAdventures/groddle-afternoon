@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
-import { GENTLE, snowsAllYear } from '../public/js/snow-places.js?v=33283107';
+import { GENTLE, snowsAllYear } from '../public/js/snow-places.js?v=8b8fd4f2';
 import { SNOW_MODEL_STREET, SNOW_SHOW_HOMES, withSnowHome } from '../public/js/snow-homes.js?v=2b7b128e';
 
 const file = (tsid) => JSON.parse(readFileSync(new URL(`../public/assets/streets/${tsid}.json`, import.meta.url), 'utf8'));

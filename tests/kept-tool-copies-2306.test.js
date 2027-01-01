@@ -19,7 +19,7 @@ import {
   keptGives,
   keptWhy,
   normalizeKept,
-} from '../public/js/kept-items.js?v=7c85f85a';
+} from '../public/js/kept-items.js?v=99d9e3d2';
 import {
   ITEM_CATALOG,
   addItem,
@@ -42,8 +42,8 @@ import {
   packPicks,
   takeCopies,
   unkeptCopyPicks,
-} from '../public/js/copy-picks.js?v=ef920ff5';
-import { bagsFeature } from '../public/js/features/bags-feature.js?v=55279b47';
+} from '../public/js/copy-picks.js?v=1bbd017b';
+import { bagsFeature } from '../public/js/features/bags-feature.js?v=d3d169e7';
 
 // —— Minimal fake DOM for Auctions & Mail feature tests ——
 function fakeEl(tag = 'div') {
@@ -291,7 +291,7 @@ describe('#2306 Auctions end-to-end with kept Toolbox + unkept pack Hoe', () => 
       }
       return new Response(JSON.stringify(out), { status: 200, headers: { 'content-type': 'application/json' } });
     };
-    ({ auctionsFeature } = await import('../public/js/features/auctions-feature.js?v=1453903f'));
+    ({ auctionsFeature } = await import('../public/js/features/auctions-feature.js?v=d0ce1e3f'));
   });
 
   async function mountAuctions(engine) {
@@ -394,6 +394,11 @@ describe('#2306 Auctions end-to-end with kept Toolbox + unkept pack Hoe', () => 
     const verb = freshMod.auctionsFeature.packVerbs('hoe', engine, { copy: 1 }).find((v) => v.id === 'auctions_sell');
     assert.equal(verb.enabled, false);
     assert.equal(verb.reason, KEPT_TEXT.why);
+    // Austin 2027-01-01: with two of them the row says it means both.
+    const row = () => bagsFeature.packVerbs('hoe', engine).find((v) => v.id === 'bags_keep');
+    assert.equal(row().label, 'Keep all Hoes');
+    engine.inv.hoe = 1;
+    assert.equal(row().label, 'Keep this');
   });
 });
 

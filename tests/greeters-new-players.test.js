@@ -6,8 +6,8 @@
 import { afterEach, beforeEach, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { greetersFeature } from '../public/js/features/greeters-feature.js?v=779b9ce2';
-import { NEW_PLAYERS_TEXT, newPlayersOf } from '../public/js/greeters.js?v=d61e3914';
+import { greetersFeature } from '../public/js/features/greeters-feature.js?v=dcb49369';
+import { NEW_PLAYERS_TEXT, newPlayersOf } from '../public/js/greeters.js?v=23f2c97a';
 import { page } from './social-fake-dom.js';
 
 function setup({ gr = 'f' } = {}) {
@@ -89,5 +89,23 @@ describe('new players online, for Greeters', () => {
     const t = setup();
     t.s.tickNew();
     assert.equal(t.asks(), 0);
+  });
+
+  it('Social gets the same list for a Greeter, asks while its row is on screen, and loses it with the badge (#2278)', () => {
+    const t = setup();
+    const told = [];
+    let shown = true;
+    t.engine.social = { setNewPlayers: (v) => told.push(v), newPlayersShown: () => shown };
+    t.s.tickNew(Date.now());
+    assert.equal(t.asks(), 1);
+    t.client.frame({ t: 'greeter_new_players', players: [{ id: 3, name: 'Ada', level: 1 }] });
+    assert.deepEqual(told.at(-1).players.map((p) => [p.id, p.name]), [[3, 'Ada']]);
+    told.at(-1).hi({ id: 3, name: 'Ada' });
+    assert.ok(t.asked.some(([n, id]) => n === 'imOpen' && id === 3));
+    shown = false;
+    t.s.tickNew(Date.now() + 60000);
+    assert.equal(t.asks(), 1, 'never while nobody looks');
+    t.client.frame({ t: 'greeter_state', gr: '', muted: false });
+    assert.equal(told.at(-1), null);
   });
 });

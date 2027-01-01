@@ -12,8 +12,8 @@
  * - QA data while in one: modelHome ('1', '' elsewhere). QA: ?streetdemo=<tsid>&timedemo=day.
  */
 import { lightFor, markHomeLight } from '../home-night.js?v=9f1e9808';
-import { MODEL_HOMES, MODEL_HOME_TEXT, MODEL_STREET, isModelHome, isModelStreet, modelHome, modelHomeCard, modelHomeEcology, modelHomeNight, modelWay } from '../model-home.js?v=44e54204';
-import { ESTATE_CLOSET_TEXT } from '../estate-closet.js?v=74c92728';
+import { MODEL_HOMES, MODEL_HOME_TEXT, MODEL_STREET, isModelHome, isModelStreet, modelHome, modelHomeCard, modelHomeEcology, modelHomeNight, modelWay } from '../model-home.js?v=f39b7ab5';
+import { ESTATE_CLOSET_TEXT } from '../estate-closet.js?v=9be9b798';
 import { SNOW_HATCH, SNOW_LAYOUT, SNOW_ROOF_PREFIX, hasSnowHatch, snowChimney } from '../snow-homes.js?v=2b7b128e';
 import { SNOW_HATCH_TEXT, SNOW_WAY_CLASS, battlementsAt, drawBattlementHatch, hangSnowWays, snowHatchVerb, snowWayVerbs } from '../snow-hatch.js?v=f1453098';
 import { chimneyOwner, climbDownChimney, dropChimneyClimb } from '../snow-chimney.js?v=57ac48e3';
@@ -101,13 +101,15 @@ function putOutLamps() {
 const CLASS_CLOSET = 'model_home_closet';
 /** Glitch's storage as a glass house draws it: the house's own piece, or the cabinet that stands for it. */
 const CLOSET_ART = new Set(['placeholder_storage', 'bag_cabinet_alakol_4_4']);
+/** The other show homes' cabinets (tools/model-home/furniture.mjs BAG_PIECES): furniture on show, which an owned home comes without. */
+const CABINET_ART = /^bag_cabinet_/;
 let closet = null;
 
-/** PURE: the double doors of the model home `street`, { x, y (their foot), w, h } in the street's px, or null. */
+/** PURE: the double doors of the model home `street`, { x, y (their foot), w, h } in the street's px (`display`: a cabinet only for show), or null. */
 export function modelHomeCloset(street) {
   if (!isModelHome(street?.tsid)) return null;
-  const d = ((street.layers || []).find((l) => l.id === 'middleground')?.decos || []).find((o) => CLOSET_ART.has(o.sprite));
-  return d ? { ...worldToScreen(street, d.x, d.y), w: d.w, h: d.h } : null;
+  const d = ((street.layers || []).find((l) => l.id === 'middleground')?.decos || []).find((o) => CLOSET_ART.has(o.sprite) || CABINET_ART.test(o.sprite));
+  return d ? { ...worldToScreen(street, d.x, d.y), w: d.w, h: d.h, ...(CLOSET_ART.has(d.sprite) ? {} : { display: true }) } : null;
 }
 
 /** A see-through box over the doors, to look at them: nothing is kept in a show home. */
@@ -125,7 +127,7 @@ function hangCloset(street, engine) {
   sprite._worldHitW = at.w;
   sprite._worldHitH = at.h;
   entityLayer.addChild(sprite);
-  closet = { sprite, engine, target: engine.register({ featureId: MODEL_HOME_FEATURE_ID, classId: CLASS_CLOSET, label: ESTATE_CLOSET_TEXT.label, subtitle: '', sprite, state: {} }) };
+  closet = { sprite, engine, target: engine.register({ featureId: MODEL_HOME_FEATURE_ID, classId: CLASS_CLOSET, label: at.display ? ESTATE_CLOSET_TEXT.cabinet : ESTATE_CLOSET_TEXT.label, subtitle: '', sprite, state: { display: at.display === true } }) };
 }
 
 function dropCloset() {
@@ -237,7 +239,7 @@ export const modelHomeFeature = {
     }
     if (target?.classId === SNOW_WAY_CLASS && verbId === 'snow_way') return takeSnowWay(engine, target.state.way, target);
     if (target?.classId !== CLASS_CLOSET || verbId !== 'closet_look') return false;
-    engine.toast?.(ESTATE_CLOSET_TEXT.show, 4200);
+    engine.toast?.(target.state?.display ? ESTATE_CLOSET_TEXT.display : ESTATE_CLOSET_TEXT.show, 4200);
     return true;
   },
 

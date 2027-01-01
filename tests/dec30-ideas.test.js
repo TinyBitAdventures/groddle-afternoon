@@ -13,10 +13,10 @@ import { join } from 'node:path';
 import * as races from '../public/js/races.js?v=9f77d5be';
 import * as floors from '../public/js/hidden-floors.js?v=b2573d6b';
 import * as places from '../public/js/map-places.js?v=0c0a15a6';
-import { isNonCountingStreet } from '../public/js/exploration.js?v=9d8dfabe';
-import { MENU_ROWS, MODERN_MENU_ROWS, backRowFor } from '../public/js/ui/topbar.js?v=b5a3bcc1';
+import { isNonCountingStreet } from '../public/js/exploration.js?v=6e0ac6e9';
+import { MENU_ROWS, MODERN_MENU_ROWS, backRowFor } from '../public/js/ui/topbar.js?v=fb6549ae';
 import { SHRINE_CHOICE_MIN_SEC, shrineAsks, shrineChoiceRows } from '../public/js/ui/shrine-choice.js?v=084c28b7';
-import { syncWorkCard, workCardWords } from '../public/js/ui/work-card.js?v=d724e4bc';
+import { syncWorkCard, workCardWords } from '../public/js/ui/work-card.js?v=9fbf5161';
 
 const root = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

@@ -48,8 +48,8 @@ import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inv
 import { canUseTool, copyForVerb, copyTags, setCopyTag, takeToolCopy, useToolCondition } from '../tools.js?v=b7d8e78e';
 import { noteArrivedWords } from '../copy-tags.js?v=4883dc8f';
 import { getGameDayKey } from '../game-day.js?v=fbd5cf0d';
-import { runStreetTransition } from '../screen-fx.js?v=d2984d00';
-import { STREET_VISITS_SLOT, loadingCardDetails, recordStreetEntry, streetLoadingVisit } from '../exploration.js?v=9d8dfabe';
+import { runStreetTransition } from '../screen-fx.js?v=a6840320';
+import { STREET_VISITS_SLOT, loadingCardDetails, recordStreetEntry, streetLoadingVisit } from '../exploration.js?v=6e0ac6e9';
 import {
   BOARD_ART,
   BOARD_CAPACITY,
@@ -131,18 +131,18 @@ import {
   visitorLetter,
 } from '../neighbours.js?v=78497bbd';
 import { buildNeighbourBackground, neighbourLoadingColors, neighbourPlatforms } from './neighbour-scene.js?v=73a1c4f6';
-import { homeMusicFile } from '../homes.js?v=d576373e';
+import { homeMusicFile } from '../homes.js?v=c1c5a3b9';
 import { closeNoteView, noteViewOpen, openBoardView, openNotePicker, openNoteView, openReportView } from '../note-view.js?v=2c43f4c5';
 import { BOARD_MP_TEXT, boardByline } from '../boards-mp.js?v=d378448b';
 import { GROUND_NOTE_TEXT, groundNoteReportable } from '../ground-notes.js?v=ecf380c9';
 import { textureFromUrl } from '../textures.js?v=11bd5173';
-import { butlerApi } from './butler-feature.js?v=c54e026c';
-import { neighboursMpApi } from './neighbours-mp-feature.js?v=f411fb8f';
+import { butlerApi } from './butler-feature.js?v=11d4a1d6';
+import { neighboursMpApi } from './neighbours-mp-feature.js?v=9f5c806c';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';
 import { MAIL_POST_SENDER } from '../mailbox.js?v=5629e4f6';
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=c11b1587';
-import { markStreetEntity } from '../street-render.js?v=f2fdf93a';
+import { markStreetEntity } from '../street-render.js?v=683b8b2a';
 
 export const FURNITURE_FEATURE_ID = 'street-furniture';
 const PLAYER_ID = 'player';

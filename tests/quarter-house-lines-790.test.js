@@ -17,13 +17,13 @@ import { after, before, beforeEach, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { QUARTER_BLOCKS, QUARTER_TSID, quarterOfStreet } from '../public/js/quarter.js?v=9da78b9f';
+import { QUARTER_BLOCKS, QUARTER_TSID, quarterOfStreet } from '../public/js/quarter.js?v=4de23e97';
 import { LOT_HOUSE_ROOFS } from '../public/js/lot-houses.js?v=27435189';
 import { houseLines } from '../public/js/home-house.js?v=836c4cca';
 import { platformsScreen } from '../public/js/street-model.js?v=f049b36b';
 import { settleStackY } from '../public/js/walk-surface.js?v=b3938bb1';
 import { JUMP_SPEED, NORMAL_BUFF, avatarGround, stepAvatar, steerBody } from '../public/js/avatar-step.js?v=69c3b8bb';
-import { QUARTER_HOUSE_LINE_PREFIX, lotHouse, lotHouseLines, quarterFeature, _resetQuarter, setLotHouseShown } from '../public/js/features/quarter-feature.js?v=b31b2b99';
+import { QUARTER_HOUSE_LINE_PREFIX, lotHouse, lotHouseLines, quarterFeature, _resetQuarter, setLotHouseShown } from '../public/js/features/quarter-feature.js?v=ca90c9bd';
 import { Display, fakePixi } from './fake-scene.js';
 
 const root = join(import.meta.dirname, '..');

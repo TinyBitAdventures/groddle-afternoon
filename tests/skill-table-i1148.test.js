@@ -10,8 +10,8 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { SITE_DIR, sitePath, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
-import { SKILL_CATEGORIES, SKILL_CATEGORY_ORDER } from '../public/js/skill-tree.js?v=a19c8ff7';
-import { SKILL_POINTS_PER_SECOND } from '../public/js/skills.js?v=9ad479b2';
+import { SKILL_CATEGORIES, SKILL_CATEGORY_ORDER } from '../public/js/skill-tree.js?v=cce5054c';
+import { SKILL_POINTS_PER_SECOND } from '../public/js/skills.js?v=7b8f7d4e';
 
 const skip = skipWithoutSite || (!HAS_PHP && 'needs the php CLI');
 const pub = (p) => new URL(`../public/${p}`, import.meta.url).pathname;

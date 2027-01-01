@@ -66,30 +66,30 @@ import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=f2b875a0';
 import { RECIPE_CATALOG, isRecipeCatalogReady, setRecipeCatalog } from '../making.js?v=22d3c370';
-import { PLAT_DEPTH, floorBandOfY, furnitureDef, furnitureScale, furnitureSize, pieceArt } from '../home-decor.js?v=4a327967';
-import { isStorageClass, storageHasContents } from '../home-storage.js?v=a388d856';
-import { pieceLabel } from '../furniture-upgrades.js?v=c996f0ee';
-import { BOG_CELLAR_BED, balconySpotDepth, balconySpotY, cultivationDef, homeStreetLayout, restoreDescription } from '../home-cultivation.js?v=3d46dfbf';
-import { treehouseYard } from '../treehouse.js?v=8ade2f1d';
+import { PLAT_DEPTH, floorBandOfY, furnitureDef, furnitureScale, furnitureSize, pieceArt } from '../home-decor.js?v=a0946168';
+import { isStorageClass, storageHasContents } from '../home-storage.js?v=a4a269bf';
+import { pieceLabel } from '../furniture-upgrades.js?v=6753f223';
+import { BOG_CELLAR_BED, balconySpotDepth, balconySpotY, cultivationDef, homeStreetLayout, restoreDescription } from '../home-cultivation.js?v=4db3a3ac';
+import { treehouseYard } from '../treehouse.js?v=1df61030';
 import { placeName } from '../home-rooms.js?v=6bb87bd6';
 import { depthZ } from '../item-bands.js?v=ef8603a4';
 import { signpostX as fixtureSignpostX } from '../home-street-fixtures.js?v=db14c1f3';
 import { PROTO_DEPLETED_ART } from '../home-proto-art.js?v=aece4221';
 import { NOTE_POLE_CONTAINERS, NOTE_POLE_PARTS, NOTE_POLE_SIGN_Y } from '../note-pole-art.js?v=2689e40e';
 import { textureFromUrl } from '../textures.js?v=11bd5173';
-import { addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=f2fdf93a';
-import { addQuarterArm } from './quarter-feature.js?v=b31b2b99';
-import { APARTMENT_TEXT, QUARTER_TEXT, friendApartment, normalizeHeld } from '../quarter.js?v=9da78b9f';
+import { addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=683b8b2a';
+import { addQuarterArm } from './quarter-feature.js?v=ca90c9bd';
+import { APARTMENT_TEXT, QUARTER_TEXT, friendApartment, normalizeHeld } from '../quarter.js?v=4de23e97';
 import { towerMark } from '../apartment-tower-look.js?v=3f16e591';
 import { openNotePicker, openNoteView } from '../note-view.js?v=2c43f4c5';
-import { homeStreetName, insideQuery, possessive, readVisitScene, visitedTowerName } from '../neighbours-mp.js?v=666848e3';
-import { BACK_YARD_GROUND_Y, SIGN_PROMPT_LIFT, STREET_GROUND_Y, homesFeature, visitorHomeState } from './homes-feature.js?v=dd398c33';
-import { BENCH_ART, towerApi } from './home-tower-feature.js?v=b4d836d5';
+import { homeStreetName, insideQuery, possessive, readVisitScene, visitedTowerName } from '../neighbours-mp.js?v=72fc7790';
+import { BACK_YARD_GROUND_Y, SIGN_PROMPT_LIFT, STREET_GROUND_Y, homesFeature, visitorHomeState } from './homes-feature.js?v=d8f76b49';
+import { BENCH_ART, towerApi } from './home-tower-feature.js?v=c9d0a811';
 import { readTowerFloorWire, towerFloorProject, towerFloorWire } from '../home-tower.js?v=435573f9';
-import { projectApi } from './street-jobs-feature.js?v=c41cab8f';
+import { projectApi } from './street-jobs-feature.js?v=205458d7';
 import { createRepairBubbles } from '../repair-bubbles.js?v=0bf2e5cb';
 import { reducedMotion } from '../furniture-anim-core.js?v=940ad4a7';
-import { giveCarriedNote, noteWriteWhy, readNoteWords, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=b21ff589';
+import { giveCarriedNote, noteWriteWhy, readNoteWords, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=1f0582eb';
 import { saveStore, savedThrough } from '../save-store.js?v=26cb01ad';
 import {
   GOOD_NEIGHBOUR_AT,
@@ -139,7 +139,7 @@ import {
   signpostArms,
   signpostCandidates,
   signpostFaces,
-} from '../home-street-mp.js?v=d39a4dd4';
+} from '../home-street-mp.js?v=ee3b44fd';
 import { FRIENDS_SIGNPOST_STYLE, friendsSignpost } from '../ui/friends-signpost.js?v=ae2ce379';
 import { standOnFeet } from '../sprite-feet.js?v=c11b1587';
 import { SNAP_FRAME_CLASS } from '../snap-frame.js?v=6b274150';

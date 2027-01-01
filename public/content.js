@@ -63,14 +63,14 @@ import {
   ensureAnimalState,
   listAnimalFeedOptions,
   feedAnimal,
-} from './js/animals.js?v=03fa6618';
+} from './js/animals.js?v=d5298338';
 import {
   quoteAnimalKinship,
   ANIMAL_KINSHIP_CLICK_REFUSALS,
   performAnimalKinship,
   highestAnimalKinshipRank,
 } from './js/animal-kinship.js?v=29956fb9';
-import { fedFromStarving } from './js/bacon-saver.js?v=33485055';
+import { fedFromStarving } from './js/bacon-saver.js?v=0f823a53';
 import { MUSICBLOCK_CATALOG } from './js/musicblocks.js?v=70f7289a';
 import { nextDialogue, formatSpokenLine } from './js/dialogue.js?v=fcfed1af';
 import {
@@ -89,7 +89,7 @@ import {
   namingVerbs,
   queuePlops,
   startIncubation,
-} from './js/animal-husbandry.js?v=a8a0e91e';
+} from './js/animal-husbandry.js?v=09b1b4f7';
 import { loseEnergy, metabolicGain, moodMax } from './js/metabolics.js?v=48f784bf';
 import { SET_FREE, setFreeVerbState } from './js/animal-set-free.js?v=80b4607c';
 import { BUTTER_UP, SING_TO, butterUpVerbState, butterUpChicken, singToVerbState, singToButterfly } from './js/animal-flattery.js?v=00eec4db';
@@ -1148,7 +1148,7 @@ export function runVerb(target, verbId, ctx) {
     msgs.push(fed.msg);
     finalizeMsgs(msgs, effects);
     // `snack`: the food did not fill a hungry Piggy (js/animal-husbandry.js piggySnackLine); game.js shows it after the feed.
-    return { ok: true, msgs, effects, anim: 'feed', animalChanged: true, fedCount: fed.count, plops: fed.plops, snack: fed.snack || '', starvingFed: fedFromStarving(before, s) };
+    return { ok: true, msgs, effects, anim: 'feed', animalChanged: true, fedCount: fed.count, plops: fed.plops, snack: fed.snack || '', starvingFed: fedFromStarving(before, s), ...(fed.says ? { speech: { speaker: 'Piggy', text: fed.says, durationMs: 5000 } } : {}) };
   }
 
   // --- Chicken: Request incubation (Animal Husbandry) ---

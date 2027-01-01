@@ -19,10 +19,10 @@ import { join } from 'node:path';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
 import { Display, fakePixi } from './fake-scene.js';
-import { DOOR_GNOME, DOOR_GNOME_TEXT as D, DOOR_REACH, doorGnomeSpot, doorPlace, doorPlaceState, gnomesComingHome, hallDoorsOf, nearestGnome, readDoorPlace } from '../public/js/door-gnome.js?v=e6e8ded7';
-import { GNOME_CLASS, GNOME_TEXT, normalizeGnomeSlice, normalizePlaced } from '../public/js/garden-gnome.js?v=cf16ce99';
-import { gardenGnomeFeature as feature } from '../public/js/features/garden-gnome-feature.js?v=a04afe2f';
-import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=b31b2b99';
+import { DOOR_GNOME, DOOR_GNOME_TEXT as D, DOOR_REACH, doorGnomeSpot, doorPlace, doorPlaceState, gnomesComingHome, hallDoorsOf, nearestGnome, readDoorPlace } from '../public/js/door-gnome.js?v=72c861c6';
+import { GNOME_CLASS, GNOME_TEXT, normalizeGnomeSlice, normalizePlaced } from '../public/js/garden-gnome.js?v=05182966';
+import { gardenGnomeFeature as feature } from '../public/js/features/garden-gnome-feature.js?v=38574e04';
+import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=ca90c9bd';
 
 const root = join(import.meta.dirname, '..');
 const dir = join(root, 'public/assets/streets');

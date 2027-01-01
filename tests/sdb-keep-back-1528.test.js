@@ -23,7 +23,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
-import { parseSdbKeep, sdbForSaleCount, sdbKept, sdbStoreItem, setSdbPrice, STORAGE_TEXT } from '../public/js/home-storage.js?v=a388d856';
+import { parseSdbKeep, sdbForSaleCount, sdbKept, sdbStoreItem, setSdbPrice, STORAGE_TEXT } from '../public/js/home-storage.js?v=a4a269bf';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const engine = process.env.MINN_ENGINE_DIR || join(homedir(), 'Cove/Sites/minn-engine.localhost/public/minn');

@@ -14,12 +14,14 @@ import { isBagClass, unitPlaces } from './pack-slots.js?v=faee49b7';
 
 export const KEPT_TEXT = Object.freeze({
   keep: 'Keep this',
+  /** Austin 2027-01-01 (#2306, jinya): with more than one of it, the row says it marks them all. */
+  keepAll: (plural) => `Keep all ${plural}`,
   bag: 'Keep this bag',
   tipOn: "Keeping all copies of this item across every bag. None can be sold, donated, traded, given or dropped until you turn this off. Eating and using still work.",
   tipOff: "Keeps all copies of this item across every bag from being sold, donated, traded, given or dropped by mistake. Eating and using still work.",
   tipBagOff: 'Stops only this bag, and what is inside it, from being sold, donated, traded, given or dropped by mistake.',
   tipBagOn: "Only this bag and what is inside it can't be sold, donated, traded, given or dropped until you turn this off.",
-  why: 'You are keeping all copies of this item. Turn off Keep this in its menu first.',
+  why: 'You are keeping all copies of this item. Turn Keep off in its menu first.',
   whyIn: 'It is in a bag you are keeping. Take it out first.',
   whySome: (n) => `You are keeping the rest: only ${n} can go.`,
   whyBag: 'You are keeping this bag. Turn off Keep this bag in its menu first.',

@@ -23,8 +23,8 @@ import {
 } from '../public/js/quoins.js?v=73c94511';
 import { setMetabolicGainGate } from '../public/js/metabolics.js?v=48f784bf';
 import { applyDropResult, createDropResult } from '../public/js/drop-tables.js?v=e2bd83de';
-import { applyBuff, createBuffState, tickBuffs } from '../public/js/buffs.js?v=c25b91b9';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=437f0451';
+import { applyBuff, createBuffState, tickBuffs } from '../public/js/buffs.js?v=1d56a1f6';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=e2cbf61d';
 import { applyVerbReward } from '../public/js/verb-rewards.js?v=10618d62';
 
 const here = dirname(fileURLToPath(import.meta.url));

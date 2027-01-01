@@ -335,6 +335,9 @@ export const NEW_PLAYERS_TEXT = Object.freeze({
   none: 'Nobody at level 5 or under is online right now.',
   row: (level, street) => `Level ${level} · ${street || 'Not on a street right now'}`,
   hi: 'Say hi',
+  /** Austin 2027-01-01 (#2278, Dr Flavius): the same list, folded, over Social's Chats and Buddies. */
+  open: 'Show the new players online',
+  close: 'Fold the new players away',
   hiTo: (name) => `Say hi to ${name} in an IM`,
 });
 

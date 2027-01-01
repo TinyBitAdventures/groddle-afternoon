@@ -32,14 +32,14 @@ import {
   isStorageClass,
   normalizeContents,
   storagePickupLock,
-} from '../public/js/home-storage.js?v=a388d856';
+} from '../public/js/home-storage.js?v=a4a269bf';
 import {
   createHomeDecorState,
   furnitureDef,
   listPlaceable,
   placeFurniture,
   surfaceHeight,
-} from '../public/js/home-decor.js?v=4a327967';
+} from '../public/js/home-decor.js?v=a0946168';
 import {
   BONUS_CARDS,
   FURNITURE_UPGRADES,
@@ -48,10 +48,10 @@ import {
   pieceLabel,
   rollBonusUpgrade,
   upgradeArt,
-} from '../public/js/furniture-upgrades.js?v=c996f0ee';
+} from '../public/js/furniture-upgrades.js?v=6753f223';
 import { takesNoSlot } from '../public/js/pack-slots.js?v=faee49b7';
 import { FRIDGE_FOOD_CLASSES } from '../public/js/pack-slots-data.js?v=f8e7a16b';
-import { OWN_ONE_CLICK } from '../public/js/world-context-menu.js?v=d1719b0d';
+import { OWN_ONE_CLICK } from '../public/js/world-context-menu.js?v=461badc8';
 import { HIRES_ICONS } from '../public/js/icon-hires.js?v=06107dec';
 
 const ROOT = join(import.meta.dirname, '..');
@@ -216,15 +216,15 @@ describe('Refrigerator (I489 / #1329)', () => {
       REFRIGERATOR_QUEST_ID,
       REFRIGERATOR_QUEST,
     } = await import('../public/js/refrigerator.js?v=80989f10');
-    const { loadContentCatalogsFromDir, resetContentCatalogs, getQuestCatalog } = await import('../public/js/content-catalogs.js?v=437f0451');
-    const { createQuestState } = await import('../public/js/quests.js?v=059b8f90');
+    const { loadContentCatalogsFromDir, resetContentCatalogs, getQuestCatalog } = await import('../public/js/content-catalogs.js?v=e2cbf61d');
+    const { createQuestState } = await import('../public/js/quests.js?v=05b2ab19');
     const {
       acceptOffer,
       pendingQuestOffers,
       routeQuestEvent,
       syncItemRequirements,
       turnInQuest,
-    } = await import('../public/js/quest-offers.js?v=438a1411');
+    } = await import('../public/js/quest-offers.js?v=1c9909e7');
 
     resetContentCatalogs();
     await loadContentCatalogsFromDir(join(PUB, 'assets/content'));

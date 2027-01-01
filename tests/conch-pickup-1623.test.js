@@ -13,8 +13,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { GROUND_RULE_TEXT, groundPickupRule } from '../public/js/ground-rules.js?v=cbc6011f';
-import { groundRulesFeature } from '../public/js/features/ground-rules-feature.js?v=cd1909ab';
+import { GROUND_RULE_TEXT, groundPickupRule } from '../public/js/ground-rules.js?v=e37d11ae';
+import { groundRulesFeature } from '../public/js/features/ground-rules-feature.js?v=df725838';
 import { room as esquibeth } from '../public/js/quest-rooms/esquibeth.js?v=fe9704a8';
 
 const QUEST = 'last_pilgrimage_of_esquibeth';

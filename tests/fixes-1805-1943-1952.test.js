@@ -17,9 +17,9 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { NONE_TYPES } from '../public/js/avatar-tiles.js?v=c743e830';
-import { madeForYouFeature } from '../public/js/features/made-for-you-feature.js?v=3651e9bd';
-import { puzzlesFeature } from '../public/js/features/puzzles-feature.js?v=d37f3568';
-import { questInstancesFeature } from '../public/js/features/quest-instances-feature.js?v=c1291bf6';
+import { madeForYouFeature } from '../public/js/features/made-for-you-feature.js?v=389c6ef3';
+import { puzzlesFeature } from '../public/js/features/puzzles-feature.js?v=ce491dc0';
+import { questInstancesFeature } from '../public/js/features/quest-instances-feature.js?v=af8da3d8';
 import { COLOUR_LEVEL_STREETS } from '../public/js/puzzle-triggers.js?v=7a6034de';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

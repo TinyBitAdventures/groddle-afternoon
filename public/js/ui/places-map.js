@@ -6,9 +6,9 @@
  * in the Firebogs). On a narrow screen the names are a list under the map.
  */
 import { MARK_BOX, markOf } from '../places-marks.js?v=697c9138';
-import { PLACES_SIGN_TEXT as T } from '../places-signpost.js?v=7ae0bf81';
+import { PLACES_SIGN_TEXT as T } from '../places-signpost.js?v=774a861b';
 import { WORLD_MAP } from '../map-views-data.js?v=07734585';
-import { worldCharts } from '../map-views.js?v=05dbcfc3';
+import { worldCharts } from '../map-views.js?v=4ad0c392';
 
 /** Where the house is, map units. */
 export const HOUSE_SPOT = Object.freeze([584, 437]);

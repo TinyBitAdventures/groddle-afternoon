@@ -122,7 +122,7 @@ try {
     }
     // Who still reads Ada's hidden name on her apartment door itself (the plaque; nameShownTo).
     foreach (array_keys(PLAYERS) as $as) {
-        $out['plate'][$as] = Quarter::nameShownTo($db, 7, $as, Quarter::KIND_APARTMENT, Quarter::showsName($db, 7, Quarter::KIND_APARTMENT));
+        $out['plate'][$as] = Quarter::nameShownTo(7, $as, Quarter::showsName($db, 7, Quarter::KIND_APARTMENT));
     }
     // #1026 the rows a visitor reads: each home's name by its own show_name (Bo a stranger, Di a buddy of both).
     $names = static function (int $as, string $street) use ($seams): array {

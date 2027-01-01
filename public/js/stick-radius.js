@@ -8,7 +8,7 @@
  * (Austin 2026-12-30): the five are a second level of the stick's own menu, as a door's Open, Knock and Locked are
  * (js/door-access.js; game.js renderVerbMenu), the size it has now checked, and Back leaves it as it is.
  */
-import { STICK_DISTANCE, STICK_RADIUS_CHOICES } from './animal-husbandry.js?v=a8a0e91e';
+import { STICK_DISTANCE, STICK_RADIUS_CHOICES } from './animal-husbandry.js?v=09b1b4f7';
 
 export const STICK_RADIUS_TEXT = Object.freeze({
   /** magic_pig_stick.js 127: the conversation's line. */

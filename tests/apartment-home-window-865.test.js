@@ -30,7 +30,7 @@ import {
   homeFromApartment,
   homePlaceOf,
   normalizeHomeState,
-} from '../public/js/homes.js?v=d576373e';
+} from '../public/js/homes.js?v=c1c5a3b9';
 import { SLASH_TEXT, slashPlan } from '../public/js/slash-commands.js?v=7aa8f0ad';
 import { towerLook } from '../public/js/apartment-tower-look.js?v=3f16e591';
 

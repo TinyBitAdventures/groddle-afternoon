@@ -13,7 +13,7 @@ import { dirname, join } from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import { resolveAnimalBounds, yardWindow } from '../public/js/yard-wander.js?v=9af44b1f';
+import { resolveAnimalBounds, yardWindow } from '../public/js/yard-wander.js?v=c94fdca7';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const husbandrySrc = readFileSync(join(root, 'public/js/features/animal-husbandry-feature.js'), 'utf8');

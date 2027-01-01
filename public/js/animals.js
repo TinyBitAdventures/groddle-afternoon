@@ -22,7 +22,7 @@ import {
   INCUBATION,
   isFoodItem,
   itemLabel,
-} from './animal-husbandry.js?v=a8a0e91e';
+} from './animal-husbandry.js?v=09b1b4f7';
 import { ensurePiggyMood, piggyMoodLabel } from './animal-mood.js?v=c8cc8797';
 
 export const ANIMAL_CLASS_IDS = Object.freeze([
@@ -119,6 +119,9 @@ export function listAnimalFeedOptions(classId, inv = {}) {
   return [...known, ...extra].sort(compareFeedFood);
 }
 
+/** Austin 2027-01-01 (#2305, Nen): over the Piggy's foods, why some go by the stack and some singly (#903, piggyFeedMax). */
+export const PIGGY_FEED_HINT = 'Feed crops and herbs by the handful for Plops.';
+
 /**
  * The Feed what? footer for a food that will not fill this hungry Piggy (piggySnackOnly:
  * base cost under 5, npc_piggy.js 671-674), in our words; '' keeps the usual "Cherry (you have 5)".
@@ -189,7 +192,7 @@ export function feedAnimal(classId, state, inv, classTsid, count = 1) {
     s.fed = true;
     s.feedCount = (s.feedCount || 0) + 1;
     s.lastFed = classTsid;
-    return { ok: true, classTsid, label: food.label, nutrition: food.nutrition, count: fed.count, xp: fed.xp, plops: fed.plops, msg: fed.msg, snack: fed.snack };
+    return { ok: true, classTsid, label: food.label, nutrition: food.nutrition, count: fed.count, xp: fed.xp, plops: fed.plops, msg: fed.msg, snack: fed.snack, says: fed.says };
   }
   inv[classTsid] -= 1;
   s.fed = true;

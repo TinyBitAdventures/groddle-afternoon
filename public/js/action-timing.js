@@ -44,7 +44,8 @@ export const DEFAULT_VERBS = new Set([
  * kept a second press from going through twice: wayMustWait does that now (game.js beginVerbAction).
  */
 export const WAY_VERBS = new Set([
-  'door_go', 'enter', 'enter_house', 'enter_tower', 'exit', 'floor_go', 'go_apartment', 'go_back', 'go_outside', 'house_roof', 'house_roof_in', 'knock',
+  'door_go', 'enter', 'enter_house', 'enter_tower', 'exit', 'floor_go', 'go_apartment', 'go_back', 'go_outside',
+  'hall_library_enter', 'hall_library_leave', 'hall_room_leave', 'hall_room_lot', 'hall_room_machine', 'house_roof', 'house_roof_in', 'knock',
   'leave', 'leave_house', 'leave_tower', 'model_stairs', 'return_to_world', 'ride', 'sign_quarter', 'tower_roof', 'travel', 'visit_home_street',
   // `*`: one a number, a signpost's arms.
   'sign_go_*',
@@ -53,10 +54,13 @@ export const WAY_VERBS = new Set([
 /** After a way was taken, the next waits this long: the second press of a double click, or a key's repeat, is no second door. */
 export const WAY_AGAIN_MS = 700;
 
+/** A visited door's Go inside (js/neighbours-mp.js doorVerbs), as the street it stands on names it. */
+const VISIT_WAYS = new Set(['quarter_apt_in', 'quarter_lot_in', 'quarter_model_in', 'treehouse_inside']);
+
 /** PURE: is this verb a way in, out or on? */
 export function isWayVerb(verbId) {
   const base = String(verbId || '').split(':')[0];
-  return WAY_VERBS.has(base) || (base.startsWith('sign_go_') && base.length > 8);
+  return WAY_VERBS.has(base) || VISIT_WAYS.has(base) || (base.startsWith('sign_go_') && base.length > 8);
 }
 
 /** PURE: must a way asked for `sinceMs` after the last one was taken be left alone? `moving`: a street change is under way. */

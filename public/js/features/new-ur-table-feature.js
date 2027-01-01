@@ -16,7 +16,7 @@
 
 import { itemName } from '../item-names.js?v=02574403';
 import { addItem, countItem, itemIcon, removeItem, ITEM_CATALOG } from '../inventory.js?v=f2b875a0';
-import { keptWhy } from '../kept-items.js?v=7c85f85a';
+import { keptWhy } from '../kept-items.js?v=99d9e3d2';
 import { getGameDayKey } from '../game-day.js?v=fbd5cf0d';
 import { RECIPE_CATALOG } from '../making.js?v=22d3c370';
 import { activeSeasons, parseSeasonDate, seasonYearKey, urDate } from '../seasons.js?v=69e99682';

@@ -28,6 +28,9 @@ export const ESTATE_CLOSET_TEXT = Object.freeze({
   look: 'look',
   lookTip: 'See what is behind the doors',
   show: `A built-in closet with ${DOORS.cols * DOORS.rows} slots. Every home like this one comes with its own.`,
+  /** Austin 2027-01-01 (#2298, Osprey): the cabinets that only furnish a show home say so. */
+  cabinet: 'Cabinet',
+  display: 'This cabinet is only for show, so it stays shut. The cabinets in a home of your own open.',
 });
 
 /** Its slots, as Glitch's cabinet (js/home-storage.js CABINETS). */

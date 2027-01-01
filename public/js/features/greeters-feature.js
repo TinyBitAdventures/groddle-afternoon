@@ -63,12 +63,12 @@ import {
   topUpPlan,
   toppedUpText,
   twigVerbs,
-} from '../greeters.js?v=d61e3914';
+} from '../greeters.js?v=23f2c97a';
 import { createMinnAccount } from '../minn-account.js?v=d29d2312';
 import { STREET_INDEX } from '../street-loader.js?v=59ab0eb2';
-import { readHomeStreet } from '../neighbours-mp.js?v=666848e3';
+import { readHomeStreet } from '../neighbours-mp.js?v=72fc7790';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
-import { giveCarriedNote } from './street-furniture-feature.js?v=b21ff589';
+import { giveCarriedNote } from './street-furniture-feature.js?v=1f0582eb';
 import { avatarOf } from '../ui/buddy-face.js?v=21ab86ac';
 import { peopleWindow, swBtn, swEl, swIcon, swRow } from '../ui/social-window.js?v=71429057';
 
@@ -431,6 +431,7 @@ function createSession(engine, client, { account = null } = {}) {
     publish();
     if (gr !== prevGr || (gr && !fresh)) {
       if (gr && (freshRow?.isConnected || freshWanted)) askNew();
+      tellSocial();
       engine.query?.('groupsRender', engine);
     }
   });
@@ -629,6 +630,7 @@ function createSession(engine, client, { account = null } = {}) {
     freshWanted = false;
     engine.setData?.('greeterNew', String(next.length));
     if (!same) engine.query?.('groupsRender', engine);
+    if (!same) tellSocial();
   });
   client.on('state', ({ state: s }) => {
     if (s === 'online') {
@@ -642,7 +644,16 @@ function createSession(engine, client, { account = null } = {}) {
     if (freshRow?.isConnected) freshWanted = true;
     fresh = null;
     freshAsked = 0;
+    tellSocial();
   });
+
+  /** Austin 2027-01-01 (#2278): the list in Social's Chats and Buddies too, for a Greeter; null takes it out. */
+  function tellSocial() {
+    engine.social?.setNewPlayers?.(gr ? {
+      players: fresh && fresh.map((p) => ({ id: p.id, name: p.name, where: NEW_PLAYERS_TEXT.row(p.level, p.street && streetLabel(engine, p.street)) })),
+      hi: (p) => engine.query?.('imOpen', p.id, p.name, engine),
+    } : null);
+  }
 
   /** The list for People, Groups: { title, count, rows }, or null for a player who is no Greeter. */
   function newPlayers() {
@@ -696,7 +707,7 @@ function createSession(engine, client, { account = null } = {}) {
     section,
     newPlayers,
     /** While the list is on screen (or awaiting recovery after a startup/reconnect race) keep it up to date. */
-    tickNew(now = Date.now()) { if (freshRow?.isConnected || (freshWanted && !fresh)) askNew(now); },
+    tickNew(now = Date.now()) { if (freshRow?.isConnected || engine.social?.newPlayersShown?.() || (freshWanted && !fresh)) askNew(now); },
     online,
     syncBadge: () => (state ? syncBadge(state) : ''),
     /** main.js 3661: a free Summon <name> on another online greeter, standing in a greeting location. */

@@ -149,8 +149,8 @@ export function normalizeLotLook(row) {
 /**
  * Austin 2026-12-01: a hidden name is hidden everywhere in the game, not only on the sign or plaque:
  * the door's hover, its verbs, and the visit or knock it leads to. The site decides who may read it
- * (groddle-afternoon-site src/Quarter.php nameShownTo: the owner, a holder of the place's key, one with
- * the owner on their buddy list) and sends nobody else the name. What the others see in its place.
+ * (groddle-afternoon-site src/Quarter.php nameShownTo: the owner alone, Austin 2027-01-01; before, a key's
+ * holder and a buddy too) and sends nobody else the name. What the others see in its place.
  */
 export const HIDDEN_OWNER = Object.freeze({
   /** The hover line where "Owned by <name>" would be. */
