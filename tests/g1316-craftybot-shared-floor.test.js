@@ -37,7 +37,7 @@ import {
   queueSetActive,
 } from '../public/js/craftybot.js?v=b6c0ba8b';
 import { getToolCondition } from '../public/js/tools.js?v=b7d8e78e';
-import { craftybotFeature } from '../public/js/features/craftybot-feature.js?v=23333542';
+import { craftybotFeature } from '../public/js/features/craftybot-feature.js?v=2f706d1e';
 import { homesFeature } from '../public/js/features/homes-feature.js?v=d8f76b49';
 import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?v=a6e8ca1f';
 

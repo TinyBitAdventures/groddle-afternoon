@@ -7,7 +7,7 @@
  * Run: node --test tests/catalog-item-pages.test.js
  */
 import { SEED_CATALOG, growHoursToMs } from '../public/js/garden.js?v=e14b05cc';
-import { formatInfoTime } from '../public/js/item-info.js?v=81fa8431';
+import { formatInfoTime } from '../public/js/item-info.js?v=fad3f874';
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
@@ -81,7 +81,7 @@ describe('What it is for', () => {
     // online, against an item with no use at all (the verbs every item has, Find Sellers and the
     // chat link): a lane that adds a use fails here until uses.json says what it is for.
     const inventory = await import('../public/js/inventory.js?v=f2b875a0');
-    const { FEATURES } = await import('../public/js/features/index.js?v=d07e214d');
+    const { FEATURES } = await import('../public/js/features/index.js?v=54d210dd');
     const PROBE = 'zz_catalog_use_probe';
     inventory.ensureItem(PROBE, { label: 'Probe', baseCost: 10 });
     const verbsOf = (cls, mode) => {

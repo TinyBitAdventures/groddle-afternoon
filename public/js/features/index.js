@@ -87,7 +87,7 @@ import { midTowerFeature } from './mid-tower-feature.js?v=c1ae588d'; FEATURES.pu
 import { treeDeathFeature } from './tree-death-feature.js?v=de34f9ad'; FEATURES.push(treeDeathFeature);
 import { enchantedForestFeature } from './enchanted-forest-feature.js?v=3366d013'; FEATURES.push(enchantedForestFeature);
 import { jujuBanditsFeature } from './juju-bandits-feature.js?v=9f59445f'; FEATURES.push(jujuBanditsFeature);
-import { craftybotFeature } from './craftybot-feature.js?v=23333542'; FEATURES.push(craftybotFeature);
+import { craftybotFeature } from './craftybot-feature.js?v=2f706d1e'; FEATURES.push(craftybotFeature);
 import { moodDecayFeature } from './mood-decay-feature.js?v=a5a3edae'; FEATURES.push(moodDecayFeature);
 import { animalMoodFeature } from './animal-mood-feature.js?v=72d448f5'; FEATURES.push(animalMoodFeature);
 import { butlerFeature } from './butler-feature.js?v=11d4a1d6'; FEATURES.push(butlerFeature);
@@ -220,7 +220,7 @@ import { itemFinderFeature } from './item-finder-feature.js?v=b0ac0274'; FEATURE
 import { seatsFeature } from './seats-feature.js?v=5b64c7d4'; FEATURES.push(seatsFeature);
 import { codeModeFeature } from './code-mode-feature.js?v=3a111f6c'; FEATURES.push(codeModeFeature);
 import { snapFrameFeature } from './snap-frame-feature.js?v=68aabad3'; FEATURES.push(snapFrameFeature);
-import { trophyInfoFeature } from './trophy-info-feature.js?v=967ea732'; FEATURES.push(trophyInfoFeature);
+import { trophyInfoFeature } from './trophy-info-feature.js?v=2dfc8ac2'; FEATURES.push(trophyInfoFeature);
 import { homeLiveFeature } from './home-live-feature.js?v=a19baa3a'; FEATURES.push(homeLiveFeature);
 import { findSellersFeature } from './find-sellers-feature.js?v=03edfc10'; FEATURES.push(findSellersFeature);
 import { questVerbsFeature } from './quest-verbs-feature.js?v=9b65e688'; FEATURES.push(questVerbsFeature);
@@ -370,7 +370,7 @@ import { daysWorkFeature } from './days-work-feature.js?v=6293a4a4'; FEATURES.pu
 import { crowdQuestsFeature } from './crowd-quests-feature.js?v=95c6f489'; FEATURES.push(crowdQuestsFeature);
 // I465, I574 (ours): break a compound down, and cook with what is in the Refrigerator (js/making.js).
 import { makingBreakdownFeature } from './making-breakdown-feature.js?v=79a93b5b'; FEATURES.push(makingBreakdownFeature);
-import { makingLarderFeature } from './making-larder-feature.js?v=111b60e0'; FEATURES.push(makingLarderFeature);
+import { makingLarderFeature } from './making-larder-feature.js?v=906d630e'; FEATURES.push(makingLarderFeature);
 // I893: your own private names for your homes (js/home-names.js).
 import { homeNamesFeature } from './home-names-feature.js?v=f3d83a79'; FEATURES.push(homeNamesFeature);
 // I847: how many animals live on your home street, and how many fit (js/home-animals.js).

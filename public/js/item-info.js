@@ -91,6 +91,16 @@ export function extrasFor(rows, ctx = {}) {
 }
 
 /**
+ * I1114: what stops the player using a shop's good yet, as plain words with the skill in bold: the item's
+ * warnings that hold now (StoreDialog.as 548-576 marked a shelf button whose item had any). A warning about
+ * the moment's energy (the Fancy Pick's tequila joke) is no reason not to buy, so it stays in the Info window.
+ */
+export function shopWarnings(rows, ctx = {}) {
+  const lasting = (Array.isArray(rows) ? rows : []).filter((r) => !(r[2]?.[0] === 'lt' && r[2][1] === 'energy'));
+  return extrasFor(lasting, ctx).warnings.map((w) => String(w).replace(/<a\b[^>]*>/g, '<b>').replace(/<\/a>/g, '</b>'));
+}
+
+/**
  * StringUtil.formatTime(sec) with its defaults (glitch-client StringUtil.as 177-224):
  * "4 mins 30 secs", "1 hour 9 mins", "2 days 3 hours".
  */

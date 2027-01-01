@@ -7067,6 +7067,34 @@ body.buff-purple-pulse::after {
 .vendor-tile.is-all-out .tile-price,
 [data-ui="modern"] #vendor-panel .vendor-tile.is-all-out .tile-price { color: var(--c-red-41b); }
 .vendor-stock { margin: 2px 0 4px; }
+/* I1114: a small red mark on a good you can't use yet, and why in its Buy box (StoreDialog.as 548-576). */
+.vendor-tile { position: relative; }
+.vendor-warn {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--status-danger);
+  color: var(--text-on-dark);
+  font-size: var(--fs-2xs);
+  font-weight: 800;
+  line-height: 1;
+}
+.vendor-tile > .vendor-warn { position: absolute; top: 5px; right: 5px; }
+#vendor-panel .vendor-detail .vendor-detail-body .vendor-warning {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-3);
+  margin: var(--sp-3) 0 0;
+  padding: var(--sp-3);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--status-danger) 10%, var(--surface));
+  color: var(--status-danger);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
 /* I1137: how many you already have, under the price. */
 #vendor-panel .vendor-detail .vendor-detail-body .vendor-have { color: var(--text); font-weight: 800; }
 .vendor-tile .tile-label,

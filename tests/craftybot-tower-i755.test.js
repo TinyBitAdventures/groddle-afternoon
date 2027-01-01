@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import * as C from '../public/js/craftybot.js?v=b6c0ba8b';
-import { craftybotFeature } from '../public/js/features/craftybot-feature.js?v=23333542';
+import { craftybotFeature } from '../public/js/features/craftybot-feature.js?v=2f706d1e';
 import { homesFeature, towerDropTsid } from '../public/js/features/homes-feature.js?v=d8f76b49';
 import { homeTowerFeature } from '../public/js/features/home-tower-feature.js?v=c9d0a811';
 import { loadRecipeCatalogFromFile } from '../public/js/making.js?v=22d3c370';

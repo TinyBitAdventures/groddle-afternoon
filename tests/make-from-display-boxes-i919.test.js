@@ -10,7 +10,7 @@ import { readFileSync } from 'node:fs';
 import { REFRIGERATOR_CLASS } from '../public/js/refrigerator.js?v=80989f10';
 import { SDB_CLASS } from '../public/js/home-storage.js?v=a4a269bf';
 import { larderCounts, larderLine, larderPlan } from '../public/js/making-larder.js?v=3c97146b';
-import { LARDER_TEXT, makingLarderFeature as larder } from '../public/js/features/making-larder-feature.js?v=111b60e0';
+import { LARDER_TEXT, makingLarderFeature as larder } from '../public/js/features/making-larder-feature.js?v=906d630e';
 import { homesFeature } from '../public/js/features/homes-feature.js?v=d8f76b49';
 import { homeStorageFeature } from '../public/js/features/home-storage-feature.js?v=3cdc008a';
 import { ROOM_KINDS } from '../public/js/home-kinds.js?v=c82a73fb';

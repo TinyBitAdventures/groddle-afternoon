@@ -122,7 +122,7 @@ import { ownGroundRows, ownGroundState, pruneOwnGround } from '../ground-stacks.
 import { CRAFTY_QUESTS, CRAFTY_QUEST_EVENTS, craftyQuestToOffer } from '../crafty-bot-quests.js?v=b3122661';
 import { acceptOffer } from '../quest-offers.js?v=1c9909e7';
 import { parseQuestConversation } from '../quests.js?v=05b2ab19';
-import { ITEM_INFO_ART, ITEM_INFO_TEXT } from '../item-info.js?v=81fa8431';
+import { ITEM_INFO_ART, ITEM_INFO_TEXT } from '../item-info.js?v=fad3f874';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { saveStore, savedThrough } from '../save-store.js?v=26cb01ad';
 

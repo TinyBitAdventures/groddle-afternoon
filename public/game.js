@@ -13,7 +13,7 @@ import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=7998862b';
 import { itemCount, itemGain, itemName, setItemNameMissHook } from './js/item-names.js?v=02574403';
 import { createErrorOnce, createFeatureHost, createFrameStages, reportPageError } from './js/feature-host.js?v=658580e9';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=d07e214d';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=54d210dd';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=4f233f1d';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt, onlyInspectOpen, nextRecentInspectAttempts, shouldYieldRecentToChooser } from './js/enter-chooser.js?v=693d90ae';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -1393,12 +1393,12 @@ import { clientKeyAction, createHotkeysSheet, emoteKeyAction, isHotkeySheetRelea
 import { WINDOW_BUTTONS, windowForButton, windowForKey } from './js/window-gate.js?v=15666123';
 import { ENCYCLOPEDIA_MENU_LABEL, createEncyclopedia, isEncyclopediaKey } from './js/encyclopedia-links.js?v=dd527830';
 import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-sheet.js?v=ea3b0ad5';
-import { createItemInfoWindow } from './js/ui/item-info-window.js?v=d441f8d0';
-import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=81fa8431';
+import { createItemInfoWindow } from './js/ui/item-info-window.js?v=43c7441f';
+import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard, shopWarnings } from './js/item-info.js?v=fad3f874';
 import { THINGS, thingInfoClass } from './js/thing-info.js?v=5b546eee';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=e17e3c1c';
 import { createDiscoveryDeck } from './js/item-discovery-deck.js?v=f204cb12';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=967ea732';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=2dfc8ac2';
 import { ticketPlayersLine } from './js/races.js?v=9f77d5be'; // I1255: a race ticket's players on its Get Info card
 import { doorKeyOpensShort, doorKeyOpensText } from './js/door-key-opens.js?v=96829f78';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=639cc988';
@@ -2356,6 +2356,11 @@ function itemInfoGuardCtx() {
     level: Number(pc.level) || 0,
     energy: Number(pc.energy) || 0,
   };
+}
+
+/** I1114: why the player can't use a shop's good yet (js/item-info.js shopWarnings); none until the words load. */
+function vendorWarnings(cls) {
+  return shopWarnings(itemInfoExtras?.[cls], itemInfoGuardCtx());
 }
 
 /** One item's card now (js/item-info.js itemInfoCard), from the numbers the game plays by. */
@@ -9906,6 +9911,9 @@ function renderPinnedQuests() {
 /** The pack stamp (inventory.js packStamp) each open panel was last drawn with. */
 const packPanelStamps = { make: '', vendor: '', shrine: '', features: '' };
 
+/** The shop follows the skills you know too: a good's warning goes the moment you learn its skill (I1114). */
+const vendorStamp = (stamp) => `${stamp}|${(skillState.learned || []).length}|${pc.level}`;
+
 /** True while the player is typing in a field inside this panel (a redraw would take the caret away). */
 function typingIn(panelId) {
   const a = document.activeElement;
@@ -9929,7 +9937,7 @@ function refreshPackPanels() {
     if (document.getElementById('make-result')?.hidden === false) refreshMakeResult(makeStamp);
     else renderMakePanel();
   }
-  if (isVendorOpen() && packPanelStamps.vendor !== stamp && !typingIn('vendor-panel')) renderVendorList();
+  if (isVendorOpen() && packPanelStamps.vendor !== vendorStamp(stamp) && !typingIn('vendor-panel')) renderVendorList();
   if (isShrineOpen() && packPanelStamps.shrine !== stamp && !typingIn('shrine-panel')) renderShrinePanel();
   if (packPanelStamps.features !== stamp) {
     packPanelStamps.features = stamp;
@@ -41396,6 +41404,8 @@ function openVendor() {
   syncVendorTabs();
   renderVendorList();
   panel.hidden = false;
+  // I1114: the warnings' words load with the first shop opened.
+  if (!itemInfoExtras) void loadItemInfoExtras().then(() => { if (isVendorOpen() && !typingIn('vendor-panel')) renderVendorList(); });
 }
 
 function closeVendor() {
@@ -42722,7 +42732,7 @@ function renderVendorList() {
   const shelfScrollers = [list, list.closest('.vendor-body')];
   const shelfKey = `${activeVendor.key}:${vendorTab}`;
   if (!list.hidden && list.dataset.shelf) vendorShelfScroll.take(list.dataset.shelf, shelfScrollers);
-  packPanelStamps.vendor = packStamp(inv, pc, toolState);
+  packPanelStamps.vendor = vendorStamp(packStamp(inv, pc, toolState));
   renderVendorDropZone();
   renderVendorBuyback(list);
 
@@ -42785,6 +42795,8 @@ function renderVendorList() {
     const findAuctions = isBuy ? features.query('vendorFindAuctions', vendorSelected) : null;
     // #812: how many fit in a pack slot (StoreBuyUI.as 534-538 showed ItemInfoUI's pack_slot line).
     const slotFit = isBuy ? slotFitHtml(vendorSelected, ITEM_CATALOG) : '';
+    // I1114: said before the count and Buy. Advice, never a lock: players buy tools for friends.
+    const warnings = isBuy ? vendorWarnings(vendorSelected) : [];
     detail.style.display = 'block';
     detail.classList.toggle('count-pop', vendorPop);
     detail.setAttribute('role', 'group');
@@ -42805,7 +42817,8 @@ function renderVendorList() {
         <p class="vendor-have">${vendorHaveLine(vendorSelected)}</p>` : ''}${slotFit ? `
         <p class="vendor-slot-fit">${slotFit}</p>` : ''}${rockHint ? `
         <p class="vendor-slot-fit vendor-rock-hint"${vendorQty > fitRoom ? '' : ' hidden'}>${PACK_COPY.giftBoxToRockHint}</p>` : ''}${buyLimit ? `
-        <p class="vendor-buy-limit" data-buy-limit="${buyLimit.kind}">${buyLimit.kind === 'room' ? escapeHtml(buyLimit.text) : `<b>${escapeHtml(buyLimit.text)}</b>`}</p>` : ''}
+        <p class="vendor-buy-limit" data-buy-limit="${buyLimit.kind}">${buyLimit.kind === 'room' ? escapeHtml(buyLimit.text) : `<b>${escapeHtml(buyLimit.text)}</b>`}</p>` : ''}${warnings.map((w) => `
+        <p class="vendor-warning"><span class="vendor-warn" aria-hidden="true">!</span><span>${w}</span></p>`).join('')}
         <div class="qty-row"${maxQ > 1 ? '' : ' data-count-single'}${vendorGoLabel(isBuy, maxQ, unit, buySlots(maxQ)).length > VENDOR_GO_BESIDE ? ' data-count-long' : ''}>
           <button type="button" class="count-pop-dec" data-vq="-">−</button>
           <input type="text" class="count-pop-num" value="${vendorQty}" data-vq-val inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="How many" />
@@ -43191,12 +43204,14 @@ function drawVendorTiles(list) {
       tile.dataset.vendorItem = row.classTsid;
       // A counted row none are left of (StoreDialog.as 374-377: "all out!" for its price).
       const allOut = features.query('vendorStock', row.classTsid, engine)?.left === 0;
-      markVendorTile(tile, `${row.label}, ${allOut ? RARE_STOCK_TEXT.shelf : `${row.price} currants`}`);
+      const warnings = vendorWarnings(row.classTsid).map((w) => w.replace(/<[^>]+>/g, ''));
+      markVendorTile(tile, `${row.label}, ${allOut ? RARE_STOCK_TEXT.shelf : `${row.price} currants`}${warnings.map((w) => `. ${w.replace(/\.$/, '')}`).join('')}`);
+      if (warnings.length) tile.title = `${row.label}: ${warnings.join(' ')}`;
       if (allOut) tile.classList.add('is-all-out');
       tile.innerHTML = `
         <img src="${itemIconUrl(row.classTsid)}" alt="" />
         <span class="tile-price">${allOut ? RARE_STOCK_TEXT.shelf : priceText(row.price)}</span>
-        <span class="tile-label">${row.label}</span>`;
+        <span class="tile-label">${row.label}</span>${warnings.length ? '<span class="vendor-warn" aria-hidden="true">!</span>' : ''}`;
       tile.addEventListener('click', () => {
         vendorSelected = row.classTsid;
         // #832: where it starts is the shared rule's (js/ui/count-chooser.js COUNT_STARTS vendor).

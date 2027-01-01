@@ -13,7 +13,7 @@
  * (.item-info), Classic restyles the same elements in css/classic.css. role=dialog with
  * aria-modal, so js/window-stack.js puts it over the window it opened from.
  */
-import { ITEM_INFO_ART, ITEM_INFO_TEXT } from '../item-info.js?v=81fa8431';
+import { ITEM_INFO_ART, ITEM_INFO_TEXT } from '../item-info.js?v=fad3f874';
 import { DISCOVERY_TEXT } from '../item-discovery.js?v=e17e3c1c';
 import { DECK_DOTS_MAX, deckCountText } from '../item-discovery-deck.js?v=f204cb12';
 import { statIconUrl } from '../stat-icons.js?v=bda12122';

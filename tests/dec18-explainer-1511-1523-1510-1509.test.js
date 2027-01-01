@@ -27,7 +27,7 @@ import { GUIDES } from '../tools/encyclopedia/guides.mjs';
 import { TESTER_LAB_KEEPSAKE_META } from '../public/js/tester-lab.js?v=3554c8bc';
 import '../public/js/features/tester-lab-feature.js?v=4cd792b4';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=f2b875a0';
-import { itemInfoCard } from '../public/js/item-info.js?v=81fa8431';
+import { itemInfoCard } from '../public/js/item-info.js?v=fad3f874';
 
 import {
   HAIR_AGE_ROWS,

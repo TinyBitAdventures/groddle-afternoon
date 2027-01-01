@@ -55,7 +55,7 @@ import { holidayNameForSource, holidaysOfItem, seasonalItemDef } from '../encycl
 import { streetsWithIt } from '../encyclopedia/streets.mjs';
 import { sectionRow } from '../encyclopedia/section-row.mjs';
 import { SEED_CATALOG, growHoursToMs } from '../../public/js/garden.js?v=e14b05cc';
-import { formatInfoTime } from '../../public/js/item-info.js?v=81fa8431';
+import { formatInfoTime } from '../../public/js/item-info.js?v=fad3f874';
 import { fillTooltip, foodEatTooltip, inRemake, makeParts, sep, statusLabel, verbRow } from '../encyclopedia/parts.mjs';
 import { neverReleased, neverReleasedNote, neverReleasedTag } from '../encyclopedia/never-released.mjs';
 import { WHY_NOT, hasPage, loadWhyNot, shownStatus } from './why-not.mjs';
