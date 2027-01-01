@@ -21,7 +21,7 @@ import { createFeatureHost } from '../public/js/feature-host.js?v=658580e9';
 import { createDroppedItemState } from '../public/js/world-items.js?v=db0b7e34';
 import { OFFLINE_LINE, PLAY_HERE_STATES } from '../public/js/online-request.js?v=5fa7a635';
 import { PLAY_HERE_STATES as DROPS_PLAY_HERE, dropsMpFeature } from '../public/js/features/drops-mp-feature.js?fresh=play-here-greyed';
-import { PLAY_HERE_TIP, greyForPlayHere } from '../public/js/features/realtime-feature.js?v=f3b0fdd5';
+import { PLAY_HERE_TIP, greyForPlayHere } from '../public/js/features/realtime-feature.js?v=e6a2d28d';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const game = read('public/game.js');

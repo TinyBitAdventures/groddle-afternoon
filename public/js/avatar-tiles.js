@@ -22,9 +22,9 @@
  * from memory. While a tile's look changes (a new hair colour), it keeps its
  * last picture until the new one is ready.
  */
-import { drawListFor, paintItems, prepareLook } from './avatar-compositor.js?v=55f39a94';
+import { drawListFor, paintItems, prepareLook } from './avatar-compositor.js?v=491baaae';
 import { drawListBounds, sleeveHidesBracelet } from './avatar-rig.js?v=c3559f28';
-import { lookKey, resolveLook } from './avatar-looks.js?v=7acfdd8b';
+import { lookKey, resolveLook } from './avatar-looks.js?v=e43f1b38';
 
 /** Tiles on a page (six across, two down in Classic; six across, two down in a wide Modern panel, four across and three down on a phone; #1582). */
 export const TILE_PAGE = 12;
@@ -111,6 +111,15 @@ export function tileFields(vector, type, name, worn, colourway = null) {
 export function tileJob(vector, type, name, worn, catalog, px, colourway = null) {
   const look = resolveLook(tileFields(vector, type, name, worn, colourway), catalog);
   return { type, name, px, look, key: `${type}:${name}@${px}|${lookKey(look)}`, family: `${type}:${name}@${px}` };
+}
+
+/** The same for one colourway of the worn article, on its colour button (#2312: avatar-looks.js colourwaysChangeArt). */
+export function colourwayJob(vector, type, name, i, catalog, px) {
+  const v = tileFields(vector, type, name, name);
+  (v.variant ||= {})[type] = i;
+  if (v.tint) delete v.tint[type];
+  const look = resolveLook(v, catalog);
+  return { type, name, px, look, key: `${type}:${name}@${px}|${lookKey(look)}`, family: `${type}:${name}@${px}#${i}` };
 }
 
 /** Pages for n tiles (at least one). */

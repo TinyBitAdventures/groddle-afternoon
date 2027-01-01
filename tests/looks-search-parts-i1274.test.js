@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { OTHER_MAX, filterOptions, otherFinds } from '../public/js/avatar-tiles.js?v=ba0de6d9';
+import { OTHER_MAX, filterOptions, otherFinds } from '../public/js/avatar-tiles.js?v=c743e830';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const { types } = JSON.parse(readFileSync(join(root, 'public/assets/avatar/catalog.json'), 'utf8'));

@@ -8,8 +8,8 @@
 import { afterEach, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { VENDOR_FINDER_TEXT, vendorFinderRows, vendorKinds, vendorRowWhere } from '../public/js/vendor-finder.js?v=da7c0e8c';
-import { vendorFinderFeature } from '../public/js/features/vendor-finder-feature.js?v=28c7111f';
+import { VENDOR_FINDER_TEXT, vendorFinderRows, vendorKinds, vendorRowWhere } from '../public/js/vendor-finder.js?v=db7b87ee';
+import { vendorFinderFeature } from '../public/js/features/vendor-finder-feature.js?v=55060373';
 import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=70b96171';
 import { findRoute } from '../public/js/map-routes.js?v=e17118ab';
 import { streetGraph } from '../public/js/street-graph.js?v=f8e1e050';

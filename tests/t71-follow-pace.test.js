@@ -28,8 +28,8 @@ import {
   pruneTakeoffs,
   takeoffDue,
   trailingX,
-} from '../public/js/follow-mp.js?v=b477ae01';
-import { followMpFeature } from '../public/js/features/follow-mp-feature.js?v=3ed7a5d7';
+} from '../public/js/follow-mp.js?v=d427181c';
+import { followMpFeature } from '../public/js/features/follow-mp-feature.js?v=f0e42780';
 import { coastX, NORMAL_BUFF, WALK_MAX } from '../public/js/avatar-step.js?v=69c3b8bb';
 import { createJumpState, matchLeaderJumpStep, queueJump, resolveQueuedJump } from '../public/js/movement.js?v=701da055';
 

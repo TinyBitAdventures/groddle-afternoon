@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
-import * as wn from '../public/js/ui/whats-new-window.js?v=205cbcd2';
+import * as wn from '../public/js/ui/whats-new-window.js?v=14f24360';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');
@@ -47,10 +47,14 @@ describe('#1102 the release version at the top of the Menu', () => {
     assert.equal(asked, 1);
   });
 
-  it('stays hidden when the notes do not load', async () => {
+  it('has its place as the Menu opens, before the number comes and without it, so no row moves (#2330)', async () => {
     const doc = fakeDoc();
     assert.equal(await wn.mountMenuVersion(doc, { latestVersion: async () => { throw new Error('offline'); } }), '');
-    assert.equal(doc.list.children[0].hidden, true);
+    assert.equal(doc.list.children[0].hidden, false);
+    assert.equal(doc.list.children[0].textContent, 'Groddle Afternoon');
+    const slow = fakeDoc();
+    wn.mountMenuVersion(slow, { latestVersion: () => new Promise(() => {}) });
+    assert.equal(slow.list.children[0].textContent, 'Groddle Afternoon');
   });
 
   it('the window reads the newest release from play/whats-new.json; the Menu line is read the first time the Menu opens; both skins style it', async () => {

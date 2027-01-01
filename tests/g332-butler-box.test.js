@@ -18,7 +18,7 @@ import { join } from 'node:path';
 
 import { mergeParcels, normalizeParcels } from '../public/js/neighbours-mp.js?v=666848e3';
 import { nextHandover, normalizeButlerState, normalizeParcelBox } from '../public/js/butler.js?v=ec3aad02';
-import { giftsFeature } from '../public/js/features/gifts-feature.js?v=724c83e9';
+import { giftsFeature } from '../public/js/features/gifts-feature.js?v=103a5e69';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 

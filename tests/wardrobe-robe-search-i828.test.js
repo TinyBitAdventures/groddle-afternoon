@@ -7,7 +7,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { SEARCH_ALIASES, SEARCH_COLOURWAY, filterOptions, pickPart, searchColourway, tileFields } from '../public/js/avatar-tiles.js?v=ba0de6d9';
+import { SEARCH_ALIASES, SEARCH_COLOURWAY, filterOptions, pickPart, searchColourway, tileFields } from '../public/js/avatar-tiles.js?v=c743e830';
 
 const PUB = new URL('../public/', import.meta.url);
 const catalog = JSON.parse(readFileSync(new URL('assets/avatar/catalog.json', PUB), 'utf8'));

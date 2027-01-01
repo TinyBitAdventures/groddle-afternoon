@@ -37,9 +37,9 @@ import {
   mountSocialDrawer,
   parseFocusFollowsMouse,
   setFocusFollowsMouse,
-} from '../public/js/ui/social-drawer.js?v=f68dde9e';
-import { SETTINGS_HINTS, createSettingsWindow } from '../public/js/ui/settings-window.js?v=22125736';
-import { createPreferences } from '../public/js/classic/classic-prefs.js?v=01747431';
+} from '../public/js/ui/social-drawer.js?v=2e0e65d7';
+import { SETTINGS_HINTS, createSettingsWindow } from '../public/js/ui/settings-window.js?v=7cbd3a1c';
+import { createPreferences } from '../public/js/classic/classic-prefs.js?v=7fc9149e';
 import { bindChatInput } from '../public/js/ui/chat-input.js?v=230c3a36';
 import { FakeEl, page } from './social-fake-dom.js';
 
@@ -408,6 +408,35 @@ describe('#1361 Option A: Hover-to-canvas and hover-to-chat behavior', () => {
     chatInput.dispatch('keyup', { key: 'd', code: 'KeyD' });
     const freshDown = chatInput.dispatch('keydown', { key: 'd', code: 'KeyD', repeat: false });
     assert.equal(freshDown.defaultPrevented, false, 'fresh KeyD after release types normally');
+  });
+
+  it('a page that moves under a mouse lying still takes no keys (Riscy 2027-01-01: back from large Social, the chat had them)', () => {
+    const { doc, game, dock, input } = page();
+    const on = {};
+    const keep = { document: globalThis.document, add: globalThis.addEventListener };
+    globalThis.document = doc;
+    globalThis.addEventListener = (type, fn) => { (on[type] ||= []).push(fn); };
+    try {
+      setFocusFollowsMouse(true);
+      mountSocialDrawer({ root: game, dock, notifier: { log: () => [], onChange: () => () => {} }, mode: 'online', canChat: () => true, width: () => 1600, height: () => 900, storage: memoryStorage() });
+      const panel = dock.querySelector('.social-body');
+      const move = (screenX, screenY) => on.pointermove.forEach((fn) => fn({ pointerType: 'mouse', screenX, screenY }));
+      move(1500, 300);
+      doc.activeElement = doc.body;
+      panel.dispatch('pointerenter', { pointerType: 'mouse', buttons: 0, screenX: 1500, screenY: 300 });
+      assert.equal(doc.activeElement, doc.body, 'the page moved, not the mouse');
+      panel.dispatch('pointerenter', { pointerType: 'mouse', buttons: 0, screenX: 1490, screenY: 300 });
+      assert.equal(doc.activeElement, input, 'the mouse came in');
+    } finally {
+      setFocusFollowsMouse(false);
+      globalThis.document = keep.document;
+      if (keep.add) globalThis.addEventListener = keep.add; else delete globalThis.addEventListener;
+    }
+  });
+
+  it('large Social\'s second box is a chat box: the street takes the keys from it, and it from the other chat', () => {
+    assert.equal(isChatInputElement({ classList: { contains: (c) => c === 'big-side-input' } }), true);
+    assert.match(read('public/js/ui/social-big.js'), /side\.addEventListener\('pointerenter',[^\n]*handleChatHoverFocus\(e, \{ input: sideInput/);
   });
 
   it('wires pointerenter on the mounted Social drawer pane and respects collapsed rail / compose visibility', () => {

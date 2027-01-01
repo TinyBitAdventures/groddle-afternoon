@@ -20,7 +20,7 @@ import { acceptOffer, routeQuestEvent, turnInQuest } from '../public/js/quest-of
 import { createFeatureHost } from '../public/js/feature-host.js?v=658580e9';
 import { createInventory } from '../public/js/inventory.js?v=f2b875a0';
 import { createToolConditionState } from '../public/js/tools.js?v=b7d8e78e';
-import { meditationFeature } from '../public/js/features/meditation-feature.js?v=96022cde';
+import { meditationFeature } from '../public/js/features/meditation-feature.js?v=ac5bc6aa';
 import * as station from '../public/js/meditation-station.js?v=0fa61e10';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');

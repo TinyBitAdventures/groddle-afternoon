@@ -65,7 +65,7 @@ import { TELEPORTERS } from '../public/js/hidden-floors.js?v=b2573d6b';
 import { WINTRY_PORTAL_TELEPORTERS } from '../public/js/wintry-portal.js?v=1437deda';
 import { hallUpgradeJobs } from '../public/js/group-hall-upgrades.js?v=cbf0c053';
 import { TOWER_RESTORES, TOWER_RESTORE_CLASSES, towerRestoreJob, towerRestoreUpgrade } from '../public/js/apartment-tower-restore.js?v=a0b3924b';
-import { UPKEEP_CLASSES, UPKEEP_IDS, UPKEEP_JOBS, upkeepJob, upkeepOffer } from '../public/js/upkeep.js?v=47d3c0bc';
+import { UPKEEP_CLASSES, UPKEEP_IDS, UPKEEP_JOBS, upkeepJob, upkeepOffer } from '../public/js/upkeep.js?v=d8d718f8';
 import { TREE_CLASSES, TREE_STREET, treeJob } from '../public/js/glitchmas-tree.js?v=0ede5ba2';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

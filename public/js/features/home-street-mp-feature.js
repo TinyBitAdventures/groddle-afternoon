@@ -77,20 +77,19 @@ import { signpostX as fixtureSignpostX } from '../home-street-fixtures.js?v=db14
 import { PROTO_DEPLETED_ART } from '../home-proto-art.js?v=aece4221';
 import { NOTE_POLE_CONTAINERS, NOTE_POLE_PARTS, NOTE_POLE_SIGN_Y } from '../note-pole-art.js?v=2689e40e';
 import { textureFromUrl } from '../textures.js?v=11bd5173';
-import { addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=921c27c3';
-import { addQuarterArm } from './quarter-feature.js?v=a85ab204';
+import { addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=f2fdf93a';
+import { addQuarterArm } from './quarter-feature.js?v=b31b2b99';
 import { APARTMENT_TEXT, QUARTER_TEXT, friendApartment, normalizeHeld } from '../quarter.js?v=9da78b9f';
-import { houseLot } from '../home-house.js?v=836c4cca';
 import { towerMark } from '../apartment-tower-look.js?v=3f16e591';
 import { openNotePicker, openNoteView } from '../note-view.js?v=2c43f4c5';
 import { homeStreetName, insideQuery, possessive, readVisitScene, visitedTowerName } from '../neighbours-mp.js?v=666848e3';
-import { BACK_YARD_GROUND_Y, SIGN_PROMPT_LIFT, STREET_GROUND_Y, homesFeature, visitorHomeState } from './homes-feature.js?v=58052c61';
+import { BACK_YARD_GROUND_Y, SIGN_PROMPT_LIFT, STREET_GROUND_Y, homesFeature, visitorHomeState } from './homes-feature.js?v=dd398c33';
 import { BENCH_ART, towerApi } from './home-tower-feature.js?v=b4d836d5';
 import { readTowerFloorWire, towerFloorProject, towerFloorWire } from '../home-tower.js?v=435573f9';
-import { projectApi } from './street-jobs-feature.js?v=4e34b42c';
+import { projectApi } from './street-jobs-feature.js?v=c41cab8f';
 import { createRepairBubbles } from '../repair-bubbles.js?v=0bf2e5cb';
 import { reducedMotion } from '../furniture-anim-core.js?v=940ad4a7';
-import { giveCarriedNote, noteWriteWhy, readNoteWords, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=ec6cdc88';
+import { giveCarriedNote, noteWriteWhy, readNoteWords, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=b21ff589';
 import { saveStore, savedThrough } from '../save-store.js?v=26cb01ad';
 import {
   GOOD_NEIGHBOUR_AT,
@@ -178,10 +177,11 @@ const GO_APARTMENT = 'go_apartment';
 export const APT_MARK_CLASS = 'mp_friend_apartment';
 /**
  * #1024: the apartment mark's height (world px) and its gap over the door's top (the door piece's own top,
- * homes-feature houseDoorTop); #1026: `pad` round it for the pointer (the picture is small);
- * #2122: `roofGap` lifts it clear of the house gable/roof so hovering the house never hits the apartment mark.
+ * homes-feature houseDoorTop). #2122: hovering the house named the apartment, so it went over the roof; on a house of
+ * three floors that left it alone in the sky (#2308, #2314). It is back over the door, and only the picture itself is
+ * the apartment's: no room round it for the pointer.
  */
-const APT_MARK = Object.freeze({ h: 40, gap: 20, roofGap: 24, pad: 8 });
+const APT_MARK = Object.freeze({ h: 40, gap: 20 });
 const FLOOR_Y = 620;
 /** How long an answer asked for with the loading card (neighbourFaces) still counts as the arrival's. */
 const EARLY_KEEP_MS = 15_000;
@@ -1237,20 +1237,15 @@ function createSession(engine, client) {
     if (!apt || !door || !Number.isFinite(door.x) || !engine.PIXI || !engine.entityLayer) return;
     const box = towerMark(engine.PIXI, apt.tower, { h: APT_MARK.h, restored: engine.query?.('apartmentTowerRestored', apt.tower) === true });
     // The door's hit box reaches from the ground to the door piece's top (homes-feature visitor populate).
-    // #2122: lift the mark above the house roof/gable too so hovering the house never hits "<Owner>'s apartment".
     const doorH = Number(door.height) > 0 ? Number(door.height) : 150;
-    const houseTop = visit?.state?.house
-      ? Math.max(0, -(houseLot(visit.state.house.chassis, visit.state.house.config, visit.state.house.facingRight)?.bounds?.t || 0))
-      : 0;
-    const clearance = Math.max(doorH + APT_MARK.gap, houseTop > 0 ? houseTop + APT_MARK.roofGap : 0);
     box.x = Math.round(door.x);
-    box.y = Math.round((Number.isFinite(door.y) ? door.y : STREET_GROUND_Y) - clearance);
+    box.y = Math.round((Number.isFinite(door.y) ? door.y : STREET_GROUND_Y) - doorH - APT_MARK.gap);
     box.zIndex = 10;
     box.eventMode = 'none';
     // #1026: hovered and clicked as their Tower is (the box's bottom middle at its foot: js/pick.js spriteWorldHitBox).
-    box._worldHitW = Math.max(APT_MARK.h, Number(box._markW) || 0) + APT_MARK.pad * 2;
-    box._worldHitH = APT_MARK.h + APT_MARK.pad * 2;
-    box._worldHitBelow = APT_MARK.pad;
+    box._worldHitW = Number(box._markW) || APT_MARK.h;
+    box._worldHitH = APT_MARK.h;
+    box._worldHitExact = true;
     engine.entityLayer.addChild(box);
     const target = addTarget({ classId: APT_MARK_CLASS, label: APARTMENT_TEXT.friendMark(possessive(visit.name)), subtitle: apt.label, sprite: box, state: { owner: visit.owner, tsid: apt.tsid, lot: apt.lot } });
     drawn.aptMark = { box, apt, target };

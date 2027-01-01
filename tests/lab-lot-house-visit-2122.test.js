@@ -20,10 +20,10 @@ import { changedHomeKinds, homeLiveParts, homeLivePrints } from '../public/js/ho
 import { visitLotHouse } from '../public/js/neighbours-mp.js?v=666848e3';
 import { houseLot, shownHouse } from '../public/js/home-house.js?v=836c4cca';
 import { openHousePicker } from '../public/js/ui/house-picker.js?v=252ab433';
-import { APT_MARK_CLASS, homeStreetMpFeature } from '../public/js/features/home-street-mp-feature.js?v=bb3c5ecc';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=58052c61';
+import { APT_MARK_CLASS, homeStreetMpFeature } from '../public/js/features/home-street-mp-feature.js?v=cc294fc1';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=dd398c33';
 import { visitSceneTsid } from '../public/js/neighbours-mp.js?v=666848e3';
-import { pointInHitBox, spriteWorldHitBox } from '../public/js/pick.js?v=a6de310b';
+import { pointInHitBox, spriteWorldHitBox, targetPad } from '../public/js/pick.js?v=a6de310b';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -186,7 +186,7 @@ describe('#2122: Lab Tier 5 lotHouse live broadcast, picker race, Quarter sync, 
   });
 });
 
-describe('#2122: APT_MARK sits clear above the visited house roof/gable so hovering the house never hits apartment mark', () => {
+describe('#2122, #2308, #2314: the apartment mark is over the door, and hovering the house round it never names the apartment', () => {
   const saved = {};
   let engine;
   let answers;
@@ -245,7 +245,7 @@ describe('#2122: APT_MARK sits clear above the visited house roof/gable so hover
     }
   });
 
-  it('hovering over the Alakol house wall/gable does not hit APT_MARK, while hovering the mark above the roof does', async () => {
+  it('only the small picture itself is the apartment, at window height on a house of three floors too', async () => {
     answers = { [`homes/${KID.id}/street`]: { signpost: [], poles: [], restores: [], sales: [], quarter: null, apartment: { street: 'GDOBRNDMU2V2Q34', lot: 260 } } };
     const view = {
       owner: KID,
@@ -263,15 +263,13 @@ describe('#2122: APT_MARK sits clear above the visited house roof/gable so hover
 
     const [t] = registered.filter((r) => r.classId === APT_MARK_CLASS);
     assert.ok(t, 'apartment mark registered');
-    const { x, y, _worldHitW, _worldHitH, _worldHitBelow } = t.sprite;
-    const box = spriteWorldHitBox({ x, y, _worldHitW, _worldHitH, _worldHitBelow });
-    const alakolTop = Math.abs(houseLot('lot', { sprite: 'door_asset_alakol_4' }, false).bounds.t);
-    const roofY = door.y - alakolTop;
-    assert.ok(box.bottom < roofY, `APT_MARK bottom (${box.bottom}) must be above house roof (${roofY})`);
-    // Hovering on the house wall/gable above the door must NOT hit APT_MARK
-    assert.equal(pointInHitBox(box, door.x, door.y - door.height - 40), false);
-    assert.equal(pointInHitBox(box, door.x, roofY + 20), false);
-    // Hovering the apartment mark itself above the roof DOES hit it
-    assert.equal(pointInHitBox(box, door.x, y - 20), true);
+    const { x, y } = t.sprite;
+    assert.equal(y, door.y - door.height - 20, 'just over the door, not in the sky over the roof');
+    const box = spriteWorldHitBox({ x, y, _worldHitW: t.sprite._worldHitW, _worldHitH: t.sprite._worldHitH }, targetPad(t));
+    assert.equal(pointInHitBox(box, door.x, y - 20), true, 'the picture');
+    assert.ok(box.right - box.left <= 60 && box.bottom - box.top === 40, 'no room round it');
+    assert.ok(box.bottom < door.y - door.height, 'the door is the door');
+    const roofY = door.y + houseLot('lot', { sprite: 'door_asset_alakol_4' }, false).bounds.t;
+    for (const [px, py] of [[door.x, y - 50], [door.x, roofY + 20], [door.x - 45, y - 20], [door.x + 45, y - 20]]) assert.equal(pointInHitBox(box, px, py), false, `the house at ${px}, ${py}`);
   });
 });

@@ -10,9 +10,9 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { quarterFeature } from '../public/js/features/quarter-feature.js?v=a85ab204';
+import { quarterFeature } from '../public/js/features/quarter-feature.js?v=b31b2b99';
 import { crabCanPlayTune, crabVerbs, ignoreToday, playToday } from '../public/js/crabs.js?v=6bd45320';
-import { applyStreetFixes, streetFixFor } from '../public/js/street-fixes.js?v=76d733df';
+import { applyStreetFixes, streetFixFor } from '../public/js/street-fixes.js?v=68034705';
 import { requestCapMax, requestCapPercent } from '../public/js/hall-goals.js?v=ad7399ec';
 
 const root = join(import.meta.dirname, '..');

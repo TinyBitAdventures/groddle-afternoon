@@ -18,14 +18,14 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { PLACE_HOLDS, leavePlaceHold } from '../public/js/instance-holds.js?v=42271e32';
-import { FEATURES } from '../public/js/features/index.js?v=f15e6756';
+import { FEATURES } from '../public/js/features/index.js?v=110e4d67';
 import { createFeatureHost } from '../public/js/feature-host.js?v=658580e9';
 import { startParty } from '../public/js/party-spaces.js?v=d3bbc51d';
 import { partySpacesFeature } from '../public/js/features/party-spaces-feature.js?v=7fc5ddf1';
 import { birthdayPartyFeature } from '../public/js/features/birthday-party-feature.js?v=2aa9d2f4';
 import { CROWNS_ID } from '../public/js/game-of-crowns.js?v=44ed32e6';
 import { MAYHEM_ID } from '../public/js/math-mayhem.js?v=c2e47788';
-import { QUEST_INSTANCES_FEATURE_ID } from '../public/js/features/quest-instances-feature.js?v=a9195227';
+import { QUEST_INSTANCES_FEATURE_ID } from '../public/js/features/quest-instances-feature.js?v=c1291bf6';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const game = readFileSync(join(ROOT, 'public/game.js'), 'utf8');

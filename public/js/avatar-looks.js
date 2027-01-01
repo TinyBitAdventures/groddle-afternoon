@@ -431,6 +431,21 @@ function slotGap(a, b) {
   return colourDistance(a, b);
 }
 
+/** Two colourways whose drawn pieces differ by this much of the article are two different things to wear. */
+export const ART_TOGGLE = 10;
+
+/**
+ * PURE (#2312, a new player who found the lit Converse by chance): whether an article's colourways draw different
+ * pieces, not only other colours (lights in the soles, antlers for a Santa hat), so each is shown as a small picture.
+ */
+export function colourwaysChangeArt(item) {
+  const variants = item?.variants || [];
+  const slots = [...new Set(variants.flatMap((v) => Object.keys(v.colors || {})))].sort((a, b) => a.localeCompare(b, 'en', { numeric: true }));
+  if (!slots.length || item.seen?.length !== slots.length) return false;
+  const shown = variants.map((v) => slots.map((k) => Boolean(slotColour(v.colors?.[k]))));
+  return shown.some((a) => shown.some((b) => slots.reduce((sum, _k, i) => sum + (a[i] && !b[i] ? item.seen[i] : 0), 0) >= ART_TOGGLE));
+}
+
 /** A colour that covers this much of an article is worth a corner of its chip. */
 export const SWATCH_WORTH = 18;
 

@@ -11,15 +11,15 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { puzzlesFeature } from '../public/js/features/puzzles-feature.js?v=921bcd41';
-import { questInstancesFeature } from '../public/js/features/quest-instances-feature.js?v=a9195227';
+import { puzzlesFeature } from '../public/js/features/puzzles-feature.js?v=d37f3568';
+import { questInstancesFeature } from '../public/js/features/quest-instances-feature.js?v=c1291bf6';
 import { COLOUR_LEVEL_STREETS, triggerHit } from '../public/js/puzzle-triggers.js?v=7a6034de';
 import { PUZZLE_TRIGGER_BOXES } from '../public/js/puzzle-trigger-boxes-data.js?v=7b40e3ae';
 import { choreVerb, doChore } from '../public/js/neighbours.js?v=78497bbd';
 import { applyVerbReward } from '../public/js/verb-rewards.js?v=10618d62';
 import { REPAIR_TEXT, createRepairRunner, repairRows } from '../public/js/tool-repairs.js?v=870dfda7';
 import { bindToolInventory, createToolConditionState, setToolRemaining } from '../public/js/tools.js?v=b7d8e78e';
-import { quoinFocusFeature } from '../public/js/features/quoin-focus-feature.js?v=bcc3e57d';
+import { quoinFocusFeature } from '../public/js/features/quoin-focus-feature.js?v=e1c4eca3';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');

@@ -15,7 +15,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { FOX_RANGER_STORE, iconFields, readMapExtras, VENDOR_OVERRIDES } from '../tools/build-map-icons.mjs';
 import { streetVendors } from '../public/js/street-vendors.js?v=dd6cbcb2';
-import { vendorKinds } from '../public/js/vendor-finder.js?v=da7c0e8c';
+import { vendorKinds } from '../public/js/vendor-finder.js?v=db7b87ee';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GSJS = join(root, '..', 'glitch-GameServerJS');

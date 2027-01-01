@@ -62,7 +62,7 @@ import { ecologyForStreet, streetReservedSpots, vendorPaceBlock } from '../stree
 import { LOT_BLOCK_KEYS, lotBlocks } from '../group-hall-lot-blocks.js?v=59bbcde8';
 import { floorRun } from '../street-spirits.js?v=4f233f1d';
 import { worldToScreen } from '../street-model.js?v=f049b36b';
-import { signArmWidth } from '../street-render.js?v=921c27c3';
+import { signArmWidth } from '../street-render.js?v=f2fdf93a';
 import { makeWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { getSkillCatalog } from '../content-catalogs.js?v=437f0451';
 import { listRecipesProducing } from '../making.js?v=22d3c370';
@@ -207,7 +207,7 @@ import { syncWorkCard } from '../ui/work-card.js?v=d724e4bc';
 import { sitePageWhere } from '../site-pages.js?v=639cc988';
 import { streetUpgradePayload, upgradeChangedHere } from '../street-upgrade-screen.js?v=d7cf39a2';
 import { mergeTowerRestores, onTowerProjects, restoreForJob, setTowerProjects, towerBoardSpot } from '../apartment-tower-restore.js?v=a0b3924b';
-import { isUpkeepJob, mergeUpkeep, onUpkeep, setUpkeepRunning, UPKEEP_CLASSES, UPKEEP_JOBS, upkeepJob, upkeepRunning } from '../upkeep.js?v=47d3c0bc';
+import { isUpkeepJob, mergeUpkeep, onUpkeep, setUpkeepRunning, UPKEEP_CLASSES, UPKEEP_JOBS, upkeepJob, upkeepRunning } from '../upkeep.js?v=d8d718f8';
 import { readWireId } from '../home-street-mp.js?v=d39a4dd4';
 import { readTowerFloorWire, towerFloorClass, towerFloorProject } from '../home-tower.js?v=435573f9';
 

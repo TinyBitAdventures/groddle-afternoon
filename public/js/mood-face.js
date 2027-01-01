@@ -8,9 +8,9 @@
  * still the game already has (game.js ownerPortraitUrl), and the same size and pose as that one.
  * js/classic/classic-topbar.js shows them.
  */
-import { loadCatalog, paintPreview, prepareLook } from './avatar-compositor.js?v=55f39a94';
-import { lookKey, resolveLook } from './avatar-looks.js?v=7acfdd8b';
-import { madeLook, ownMade } from './made-for-you.js?v=e58aa93b';
+import { loadCatalog, paintPreview, prepareLook } from './avatar-compositor.js?v=491baaae';
+import { lookKey, resolveLook } from './avatar-looks.js?v=e43f1b38';
+import { madeLook, ownMade } from './made-for-you.js?v=dbbbd7b4';
 import { POL_OWNER_SIZE } from './screen-fx.js?v=d2984d00';
 
 /** The swf frame for each of classic-topbar.js moodState's bands. */

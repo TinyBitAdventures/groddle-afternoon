@@ -5,11 +5,11 @@
  */
 import assert from 'node:assert/strict';
 import { beforeEach, describe, it } from 'node:test';
-import { OUTSIDE_DX, PLACE_DOORS, outsideDoor, placeList, placesSignEnabled, setPlacesSignChoice } from '../public/js/places-signpost.js?v=83cc3c34';
-import { placesSignpostFeature as feature } from '../public/js/features/places-signpost-feature.js?v=2d139fc9';
+import { OUTSIDE_DX, PLACE_DOORS, outsideDoor, placeList, placesSignEnabled, setPlacesSignChoice } from '../public/js/places-signpost.js?v=7ae0bf81';
+import { placesSignpostFeature as feature } from '../public/js/features/places-signpost-feature.js?v=1b32d4cb';
 import { existsSync, readFileSync } from 'node:fs';
-import { HUNG_BOARDS, OVER_DOOR, SIGN_MARK, boardFile, markFile, overDoorLayout, signLayout } from '../public/js/places-marks.js?v=0626b16c';
-import { layoutPlaces } from '../public/js/ui/places-map.js?v=00a0ce59';
+import { HUNG_BOARDS, OVER_DOOR, SIGN_MARK, boardFile, markFile, overDoorLayout, signLayout } from '../public/js/places-marks.js?v=697c9138';
+import { HOUSE_SPOT, layoutPlaces } from '../public/js/ui/places-map.js?v=67e9239f';
 import { WORLD_MAP } from '../public/js/map-views-data.js?v=07734585';
 import { frontDoorsOf } from '../public/js/door-gnome.js?v=e6e8ded7';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
@@ -59,6 +59,12 @@ describe('the sign and the map', () => {
       assert.ok(over.w <= 137, 'no wider than the door');
       for (const [i, a] of over.spots.entries()) for (const b of over.spots.slice(i + 1)) assert.ok(Math.hypot(a.x - b.x, a.y - b.y) >= OVER_DOOR.h);
     }
+  });
+
+  it('#2324: a house\'s pin is at the map\'s foot, far from every region, and a Quarter house has an outline of its own', () => {
+    assert.ok(HOUSE_SPOT[1] > WORLD_MAP.h - 30);
+    for (const [hub, r] of Object.entries(WORLD_MAP.regions)) assert.ok(Math.hypot(r.centre[0] - HOUSE_SPOT[0], r.centre[1] - HOUSE_SPOT[1]) > 50, hub);
+    assert.notEqual(markFile('lot'), markFile('house'));
   });
 
   it('every kind of home is at a region of the map, and no pin or name covers another', () => {
@@ -230,6 +236,32 @@ describe('the post', () => {
     tick();
     assert.deepEqual(press('house'), ['Go to House, Home street', 'Apartment. You are here', 'Go to Treehouse, 1125 Tii Street']);
     assert.equal(went.at(-1), 'teleport');
+  });
+
+  it('#2324, #2322: in front of a Vine Radio by the door, and a phone\'s [Tap] chip stands over the outlines on an apartment\'s arch', () => {
+    solo();
+    door('home_door', { room: 'street' });
+    tick();
+    assert.ok(post().sprite.zIndex > 31 && post().sprite.zIndex < 50);
+    engine.street = streetOf(APT.street);
+    door('quarter_lot');
+    const d = engine.interactables[0];
+    d.quarterLot = APT.lot;
+    tick();
+    const top = post().sprite.y - post().sprite._worldHitH;
+    assert.ok(d.sprite.y - d.sprite._promptLift < top, 'the chip is over them');
+    // The door drawn again, when its owner's name comes.
+    const again = new Display();
+    Object.assign(again, { x: d.sprite.x, y: d.sprite.y, _promptLift: 0 });
+    d.sprite.destroy();
+    d.sprite = again;
+    tick();
+    assert.ok(again._promptLift > 0);
+    setPlacesSignChoice(false);
+    engine.param = () => null;
+    tick();
+    assert.equal(post(), undefined);
+    assert.equal(again._promptLift, 0, 'as it was, without the sign');
   });
 
   it('at a friend\'s, only what the site tells; none where the home names nobody', async () => {

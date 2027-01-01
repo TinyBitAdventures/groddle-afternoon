@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { isTypingField, keyboardBox, keyboardUp, watchPhoneKeyboard } from '../public/js/touch-controls.js?v=c7f6f301';
+import { isTypingField, keyboardBox, keyboardUp, watchPhoneKeyboard } from '../public/js/touch-controls.js?v=cf6209e4';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const css = readFileSync(join(root, 'public/style.css'), 'utf8');
@@ -43,6 +43,16 @@ function fakeDoc() {
 }
 
 describe('the on-screen keyboard on a phone', () => {
+  it('#2330: the phone\'s Menu has its room as it opens, at its top, so no row moves under the finger', () => {
+    const game = readFileSync(join(root, 'public/game.js'), 'utf8');
+    const open = game.slice(game.indexOf('function installMoreMenu()')).split('btn.addEventListener')[0];
+    assert.match(open, /phoneLayout\?\.layout\(\);\s+list\.scrollTop = 0;/);
+  });
+  it('#2326: typing in large Social hides the rows over the lines upright and sideways, and its foot clears the home bar', () => {
+    assert.match(css, /html\[data-big-typing\]:is\(\[data-social-big="stack"\], \[data-social-big="side"\]\) \.social-drawer \.social-body :is\(\.sd-head, \.social-view-head\)/);
+    for (const shape of ['stack', 'side']) assert.match(css, new RegExp(`data-social-big="${shape}"\\]:not\\(\\[data-big-typing\\]\\) \\.social-drawer \\.social-compose \\{ padding-bottom: max\\([^;]*--safe-b`));
+  });
+
   it('typing fields', () => {
     assert.equal(isTypingField({ tagName: 'INPUT', type: 'text' }), true);
     assert.equal(isTypingField({ tagName: 'INPUT', type: 'search' }), true);
@@ -116,6 +126,28 @@ describe('the chat box above the keyboard (#5)', () => {
     vvOn.resize();
     assert.equal(props.has('--kbd-top'), false);
     assert.equal(props.has('--kbd-h'), false);
+  });
+  it('#2326, #2310: large Social places the street by this box, so the street\'s own place is not measured with it', () => {
+    for (const pageTop of [0, 90]) {
+      const win = fakeWin(874);
+      const doc = fakeDoc();
+      const vars = {};
+      doc.documentElement.style = { setProperty: (k, v) => { vars[k] = v; }, removeProperty: (k) => { delete vars[k]; }, getPropertyValue: (k) => vars[k] || '' };
+      doc.documentElement.dataset = { socialBig: 'stack' };
+      // The street's box lies where js/ui/social-big.js last put it.
+      doc.getElementById = () => ({ getBoundingClientRect: () => ({ top: parseFloat(vars['--big-street-t']) || 0 }) });
+      const kb = watchPhoneKeyboard({ doc, win });
+      doc.activeElement = { tagName: 'TEXTAREA' };
+      win.visualViewport.height = 480;
+      win.visualViewport.pageTop = pageTop;
+      const seen = [];
+      for (let i = 0; i < 6; i += 1) {
+        kb.sync();
+        seen.push(vars['--kbd-top']);
+        vars['--big-street-t'] = vars['--kbd-top'];
+      }
+      assert.deepEqual([...new Set(seen)], [`${pageTop + 4}px`], 'it stays where it is');
+    }
   });
   it('style.css: the open drawer you type in fits the box, over the HUD', () => {
     const at = css.indexOf('/* CHAT ABOVE THE KEYBOARD (#5)');

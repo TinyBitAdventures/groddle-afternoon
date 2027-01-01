@@ -31,11 +31,12 @@
  */
 import { withoutBoldMarks } from '../chat-style.js?v=6bae024a';
 import { CHAT_MAX_CHARS, bindChatInput } from './chat-input.js?v=230c3a36';
-import { bindCommandList } from './command-list.js?v=95998c6c';
+import { bindCommandList } from './command-list.js?v=d3ab68ba';
 import { bindChatPicker } from './chat-picker.js?v=3d4b04e5';
 import { pressLeavesKeys, reconcileChildren } from './keyed-nodes.js?v=9ab4de5c';
 import { followEnd } from './follow-end.js?v=eab8cf24';
 import { WORLD_SELECTOR } from './focus-return.js?v=da190597';
+import { handleChatHoverFocus } from './social-drawer.js?v=2e0e65d7';
 
 export const BIG_KEY = 'j';
 export const STREET_SIZE_KEY = 'bigSocialStreet';
@@ -190,6 +191,7 @@ export function mountSocialBig({ root, drawer, storage = null, phone = false, mo
   let movedAt = win.performance.now();
   let rests = false;
 
+  const focusWorld = () => doc.querySelector(WORLD_SELECTOR)?.focus?.({ preventScroll: true });
   const front = () => drawer.showing;
   const isLocal = () => front() === 'local';
   const large = () => sizes.get(isLocal());
@@ -225,7 +227,7 @@ export function mountSocialBig({ root, drawer, storage = null, phone = false, mo
   sideHead.append(sideTitle, sideNote, swapBtn);
   const sideLog = el('div', { class: 'big-side-log social-log', role: 'log', tabindex: '0', 'aria-live': 'polite', 'data-social-big-log': '' });
   const sideForm = el('form', { class: 'big-side-form', autocomplete: 'off' });
-  const sideInput = el('textarea', { class: 'big-side-input', rows: '1', maxlength: String(CHAT_MAX_CHARS), autocomplete: 'off', 'data-social-big-input': '', 'data-1p-ignore': '', 'data-lpignore': 'true', 'data-bwignore': '', 'data-form-type': 'other' });
+  const sideInput = el('textarea', { class: 'big-side-input', rows: '1', name: 'search-chat-2', maxlength: String(CHAT_MAX_CHARS), autocomplete: 'off', 'data-social-big-input': '', 'data-1p-ignore': '', 'data-lpignore': 'true', 'data-bwignore': '', 'data-form-type': 'other' });
   const sideSend = el('button', { type: 'submit', class: 'social-send', 'aria-label': 'Send', title: 'Send' });
   sideSend.innerHTML = ICON('M3.500 10 16.500 4l-4 12-2.500-5z');
   sideForm.append(sideInput, sideSend);
@@ -244,6 +246,9 @@ export function mountSocialBig({ root, drawer, storage = null, phone = false, mo
   const sizeBtn = press(el('button', { type: 'button', class: 'big-size', 'data-social-big-size': '' }), () => {
     sizes.set(isLocal(), !large());
     sync(true);
+    // Pressed on the street with nothing half typed: the keys walk you again (Riscy 2027-01-01: "my avatar and game has frozen").
+    const box = doc.activeElement;
+    if (!phone && (box === input || box === sideInput) && !box.value.trim()) focusWorld();
   });
   const edge = el('div', { class: 'big-edge', title: BIG_TEXT.edge });
   over.append(place, gameBtn, sizeBtn, edge);
@@ -268,6 +273,8 @@ export function mountSocialBig({ root, drawer, storage = null, phone = false, mo
     if (e.key === 'Escape') sideInput.blur();
   });
   pressLeavesKeys(sideLog, { doc });
+  // #1361: with Focus follows mouse on, each of the two chats takes the keys as the pointer comes to it.
+  side.addEventListener('pointerenter', (e) => handleChatHoverFocus(e, { input: sideInput, doc, win, canFocus: () => shown === 'wide' && !sideForm.hidden }));
   const sideEnd = followEnd(sideLog);
   drawer.bindChatRows(rows);
 
@@ -382,7 +389,7 @@ export function mountSocialBig({ root, drawer, storage = null, phone = false, mo
     const can = drawer.typable(id);
     if (sideInput.disabled === can) sideInput.disabled = !can;
     sideForm.hidden = !can;
-    const hint = local ? `Say something on ${streetName() || 'your street'}` : `Message ${name}`;
+    const hint = local ? `Say something${streetName() ? ` on ${streetName()}` : ''}` : `Message ${name}`;
     if (sideInput.placeholder !== hint) {
       sideInput.placeholder = hint;
       sideInput.setAttribute('aria-label', local ? 'Local chat' : name);
@@ -455,7 +462,8 @@ export function mountSocialBig({ root, drawer, storage = null, phone = false, mo
     const size = `${win.innerWidth} ${win.innerHeight}`;
     if (size !== safe.at) safe = { at: size, top: safeTop() };
     const at = bigLayout({ width: win.innerWidth, height: win.innerHeight, phone, large: large(), keys: kbd?.height ? kbd : null, safeTop: safe.top });
-    const v = { 'street-l': at.street.left, 'street-t': at.street.top, 'street-w': at.street.width, 'street-h': at.street.height, 'chat-l': at.chat.left, 'chat-t': at.chat.top, 'chat-w': at.chat.width, 'chat-h': at.chat.height, 'list-w': at.list || 0, 'side-w': at.side || 0, 'main-pad': at.pad?.main || 0, 'side-pad': at.pad?.side || 0 };
+    // The street lies on the page and the chat on the window: where iOS scrolled the page for the keyboard, the chat's top is that much less.
+    const v = { 'street-l': at.street.left, 'street-t': at.street.top, 'street-w': at.street.width, 'street-h': at.street.height, 'chat-l': at.chat.left, 'chat-t': at.chat.top - (kbd ? px(win.scrollY) : 0), 'chat-w': at.chat.width, 'chat-h': at.chat.height, 'list-w': at.list || 0, 'side-w': at.side || 0, 'main-pad': at.pad?.main || 0, 'side-pad': at.pad?.side || 0 };
     const key = JSON.stringify([at.shape, v, large(), Boolean(kbd)]);
     if (key === laid) return;
     laid = key;
@@ -538,7 +546,7 @@ export function mountSocialBig({ root, drawer, storage = null, phone = false, mo
       if (phone) drawer.close();
       else if (!wasOpen) drawer.present(false);
       if (dock.contains(doc.activeElement)) doc.activeElement.blur?.();
-      doc.querySelector(WORLD_SELECTOR)?.focus?.({ preventScroll: true });
+      focusWorld();
     }
     return true;
   }

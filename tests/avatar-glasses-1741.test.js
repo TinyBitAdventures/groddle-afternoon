@@ -6,8 +6,8 @@ import { readFileSync } from 'node:fs';
 import {
   ARTICLE_CONTAINERS, expandRig, frameDrawList, GLASSES_ROWS, lookMatrices, mergeIdleRig, rowsWithGlasses, slotAssignments,
 } from '../public/js/avatar-rig.js?v=c3559f28';
-import { defaultVectorFields, expandCatalog, lookKey, normalizeVectorFields, randomVectorFields, resolveLook } from '../public/js/avatar-looks.js?v=7acfdd8b';
-import { applyClothing, applyFaceLook, extractClothing } from '../public/js/clothing-sets.js?v=1c13a073';
+import { defaultVectorFields, expandCatalog, lookKey, normalizeVectorFields, randomVectorFields, resolveLook } from '../public/js/avatar-looks.js?v=e43f1b38';
+import { applyClothing, applyFaceLook, extractClothing } from '../public/js/clothing-sets.js?v=1df5bdea';
 import { POSE_FRAMES, posedDrawList } from '../public/js/avatar-poses.js?v=4606154a';
 import { drawnArticle, normalizeDrawnRecord, readOutfit } from '../public/js/outfit-svg.js?v=d3925df4';
 import { GLASSES, glassesArticle } from '../tools/glasses/build.mjs';

@@ -10,10 +10,10 @@ import {
   pushSample,
   sampleTrack,
 } from '../public/js/realtime-client.js?v=53adae5d';
-import { enqueueBake } from '../public/js/avatar-compositor.js?v=55f39a94';
+import { enqueueBake } from '../public/js/avatar-compositor.js?v=491baaae';
 import { MAX_ACTIVE_BURSTS, newUrPartyFeature } from '../public/js/features/new-ur-party-feature.js?v=f516ec09';
 import { addItem, createInventory } from '../public/js/inventory.js?v=f2b875a0';
-import { EAGER_LOOKUP_MAX, profilesFeature } from '../public/js/features/profiles-feature.js?v=4dd51728';
+import { EAGER_LOOKUP_MAX, profilesFeature } from '../public/js/features/profiles-feature.js?v=86e32ca1';
 
 describe('crowd perf: adaptive move cadence and jitter-tolerant interpolation', () => {
   it('moveEveryForCrowd scales up cadence on crowded streets', () => {

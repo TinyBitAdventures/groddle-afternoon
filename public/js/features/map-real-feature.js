@@ -41,7 +41,7 @@ import { setVisitWorld, visitNow } from '../map-memory.js?v=7ad2381f';
 import { levelInfoForXp } from '../progression.js?v=03407362';
 import { mapVisit } from '../map-visit.js?v=258d6ccd';
 import { mapStory } from '../community-map.js?v=d452f4a4';
-import { wornOutfit } from '../map-wardrobe.js?v=f218a22f';
+import { wornOutfit } from '../map-wardrobe.js?v=0d0c1385';
 import { peckCost } from '../map-swoop.js?v=6d79f4f5';
 
 export const MAP_REAL_FEATURE_ID = 'map-real';

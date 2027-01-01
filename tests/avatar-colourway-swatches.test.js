@@ -13,7 +13,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, it } from 'node:test';
 
-import { SWATCH_NEAR, chipBands, colourDistance, colourwaySwatches, expandCatalog, slotColour, swatchBackground } from '../public/js/avatar-looks.js?v=7acfdd8b';
+import { colourwayJob } from '../public/js/avatar-tiles.js?v=c743e830';
+import { SWATCH_NEAR, chipBands, colourDistance, colourwaySwatches, colourwaysChangeArt, expandCatalog, slotColour, swatchBackground } from '../public/js/avatar-looks.js?v=e43f1b38';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const catalog = expandCatalog(JSON.parse(readFileSync(join(root, 'public/assets/avatar/catalog.json'), 'utf8')));
@@ -104,6 +105,15 @@ describe('wardrobe colourway chips (#611)', () => {
     assert.equal(swatchBackground({ main: '112233', extra: ['aabbcc'] }), 'linear-gradient(135deg, #112233 0% 60%, #aabbcc 60% 100%)');
     assert.deepEqual(chipBands({ main: '112233', extra: [null, 'aabbcc'] }).map((b) => b[0]), ['112233', '112233', 'aabbcc']);
     assert.equal(swatchBackground(null), '#d8d8d8');
+  });
+
+  it('#2312: colourways that draw other pieces are pictures, the rest stay colours', () => {
+    const of = (type, name) => colourwaysChangeArt(catalog.types[type].find((i) => i.name === name));
+    for (const [type, name] of [['shoes', 'converse'], ['hat', 'elven_boy_hat'], ['hat', 'party_hat'], ['dress', 'striped_lace_front_robe']]) assert.equal(of(type, name), true, name);
+    for (const [type, name] of [['shoes', 'mens_laceup_shoes'], ['shirt', 'cyclist_top']]) assert.equal(of(type, name), false, name);
+    const look = (i) => colourwayJob({ outfit: { shoes: 'converse' }, tint: { shoes: 1 } }, 'shoes', 'converse', i, catalog, 80);
+    assert.notEqual(look(0).key, look(6).key);
+    assert.notEqual(look(0).family, look(6).family, 'one never stands in for another while it is painted');
   });
 
   it('the wardrobe paints its chips from colourwaySwatches, not color_1', () => {

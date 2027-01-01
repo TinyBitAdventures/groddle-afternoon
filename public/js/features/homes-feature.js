@@ -404,7 +404,7 @@ import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playP
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=c1e7c6b1';
 import { createMailboxSprite, homeMailboxClip } from '../mailbox-art.js?v=20d87296';
 import { fadeInNewNear } from '../poof-fade.js?v=e90a8ce9';
-import { projectApi } from './street-jobs-feature.js?v=4e34b42c';
+import { projectApi } from './street-jobs-feature.js?v=c41cab8f';
 import { createRepairBubbles } from '../repair-bubbles.js?v=0bf2e5cb';
 import { TOWER_BOOK_TEXT, moveTowerBook, setTowerBook, towerBookClampX } from '../tower-guestbook.js?v=dd121853';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=435573f9';
@@ -466,7 +466,7 @@ import { anyLampOn } from '../house-lamps.js?v=76ce2b1d';
 import { lightMoon } from '../moon-wallpaper.js?v=1cba6725';
 import { FURNITURE_ANIM } from '../furniture-anim-data.js?v=bdb23c9e';
 import { FALLBACK_MAX as WORLD_ART_FALLBACK_MAX, worldArtFor } from '../world-art.js?v=a1b0f089';
-import { oneArmSignpost } from '../street-render.js?v=921c27c3';
+import { oneArmSignpost } from '../street-render.js?v=f2fdf93a';
 import { ROCK_CATALOG } from '../mining.js?v=18ef311d';
 import { itemBaseCost } from '../vendor.js?v=bbd0153d';
 import {
@@ -548,8 +548,8 @@ import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '..
 import { MAGIC_STICKS, REMOTE_MACHINES } from '../animal-husbandry.js?v=a8a0e91e';
 import { CRAFTYBOT } from '../craftybot.js?v=b6c0ba8b';
 import { pickRanks } from '../copy-picks.js?v=ef920ff5';
-import { clockSkyView, farOrbLayer, multiplyColour } from '../sky-clock-view.js?v=f35c85ad';
-import { lookOwnOrb } from '../sky-orb.js?v=d80097ec';
+import { clockSkyView, farOrbLayer, multiplyColour } from '../sky-clock-view.js?v=d63a2d34';
+import { lookOwnOrb } from '../sky-orb.js?v=f8a85fad';
 import { GUESTS_TEXT } from '../guests-may-take.js?v=96b25632';
 import { drawStandMark } from '../home-stack-marks.js?v=34aa6132';
 import { pcLabel } from '../pc-label.js?v=d54da634';
@@ -561,9 +561,9 @@ import { modelHome } from '../model-home.js?v=44e54204';
 import { cleanModelLayout, modelHomeOf, modelNearestRoom, modelRoomAt } from '../model-home-rooms.js?v=417b734e';
 import { ROOF_BED_ART, ROOF_BED_LAYOUT, ROOF_BED_TEXT, ROOF_BEDS, ROOF_COVERS, ROOF_SOIL, setRoofBed } from '../roof-beds.js?v=001fd706';
 import { SNOW_HATCH } from '../snow-homes.js?v=2b7b128e';
-import { MODEL_DOOR_CLASS, MODEL_GATE_CLASS, MODEL_SCENE_TEXT, modelShotFrame, modelStand, MODEL_STAIRS_CLASS, loadModelHome, modelHomeFile, modelHomeScene, modelHomeVerbs, normalizeModelAt, takeModelStairs, visitorModelHomeScene } from '../model-home-scene.js?v=26743795';
+import { MODEL_DOOR_CLASS, MODEL_GATE_CLASS, MODEL_SCENE_TEXT, modelShotFrame, modelStand, MODEL_STAIRS_CLASS, loadModelHome, modelHomeFile, modelHomeScene, modelHomeVerbs, normalizeModelAt, takeModelStairs, visitorModelHomeScene } from '../model-home-scene.js?v=fb7e547a';
 import { APARTMENT, APARTMENT_BULB_LIGHT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentCameraLeft, apartmentDecorSeed, apartmentInsidePoly, apartmentShotFrame, apartmentFloorLines, apartmentWalls, apartmentLedgeLines, apartmentOutside, isBogApartmentHere, normalizeApartmentAt, setBogApartment, skyBands } from '../apartment.js?v=fc07f816';
-import { isPhoneDevice } from '../touch-controls.js?v=c7f6f301';
+import { isPhoneDevice } from '../touch-controls.js?v=cf6209e4';
 import { FROUGHTFUL_VILLA_TSID, isBogApartmentStreet } from '../bog-apartments.js?v=1f5b2a60';
 import {
   BOG_APARTMENT,

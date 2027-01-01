@@ -95,7 +95,7 @@ import {
 } from '../player-verbs-mp.js?v=679277c4';
 import { baconSmeltLine } from '../item-verbs-more.js?v=a6635aa4';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
-import { madeFor } from '../made-for-you.js?v=e58aa93b';
+import { madeFor } from '../made-for-you.js?v=dbbbd7b4';
 import { PICK_STYLE, createPlayerGrid } from '../ui/player-pick.js?v=f53c7c46';
 
 export const PLAYER_VERBS_FEATURE_ID = 'player-verbs-mp';

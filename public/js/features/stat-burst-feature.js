@@ -14,7 +14,7 @@
  */
 import { createStatWatch, mountStatBursts, STATS } from '../stat-burst.js?v=04a59511';
 import { reducedMotion, statRollsLive } from '../stat-roll.js?v=6efb69a0';
-import { setFaceLook } from '../mood-face.js?v=204c8f12';
+import { setFaceLook } from '../mood-face.js?v=bdec693c';
 import { forceMetabolic } from '../metabolics.js?v=48f784bf';
 import { streetCardUp } from '../screen-fx.js?v=d2984d00';
 

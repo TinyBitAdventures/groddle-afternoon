@@ -2,15 +2,16 @@
  * Your places on the world map (#2261, Austin 2026-12-31: "a clickable map with a more visual map layout in the
  * popup"): Glitch's own chart (js/map-views-data.js WORLD_MAP), a pin with the outline of each home at its region
  * and a name beside it. A press on either goes to that home's front door. A home street is nowhere on Glitch's map, so
- * the house's pin is ours: in the sea beside the whirlpool. On a narrow screen the names are a list under the map.
+ * the house's pin is ours: at the map's foot, in open sea clear of every shore (#2324: beside the whirlpool it read as
+ * in the Firebogs). On a narrow screen the names are a list under the map.
  */
-import { MARK_BOX, markOf } from '../places-marks.js?v=0626b16c';
-import { PLACES_SIGN_TEXT as T } from '../places-signpost.js?v=83cc3c34';
+import { MARK_BOX, markOf } from '../places-marks.js?v=697c9138';
+import { PLACES_SIGN_TEXT as T } from '../places-signpost.js?v=7ae0bf81';
 import { WORLD_MAP } from '../map-views-data.js?v=07734585';
 import { worldCharts } from '../map-views.js?v=05dbcfc3';
 
 /** Where the house is, map units. */
-export const HOUSE_SPOT = Object.freeze([404, 372]);
+export const HOUSE_SPOT = Object.freeze([584, 437]);
 /** Two pins this near (map units) are moved apart. */
 export const PIN_APART = 42;
 const OPENING_MS = 400;

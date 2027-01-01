@@ -14,7 +14,7 @@ import { THEME_GROUPS, GROUP_IDS, themesOf, inGroup, groupCounts, readRecent, pu
 import { hereList, hereWords, readoutWords, worldPoint } from '../public/js/builder/here-list.js?v=f0183ac6';
 import { TIPS, readTips, markTip, nextTip, tipsShown } from '../public/js/builder/editor-tips.js?v=875aa565';
 import { duplicateOps, moveToLayerOps, DUPLICATE_OFFSET } from '../public/js/builder/editor-tools.js?v=dcc759af';
-import { walkCamera, walkInput, newWalker, walkStep, walkFrame } from '../public/js/builder/walk-mode.js?v=98b88e2d';
+import { walkCamera, walkInput, newWalker, walkStep, walkFrame } from '../public/js/builder/walk-mode.js?v=6ebb8a2c';
 import { streetWorld } from '../public/js/builder/reach-graph.js?v=506831c4';
 
 const root = join(import.meta.dirname, '..');

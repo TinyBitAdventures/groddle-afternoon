@@ -22,7 +22,7 @@ import {
   libraryAnnexX,
   libraryFrontSpot,
 } from '../public/js/group-hall-library.js?v=ba75d927';
-import { STREET_FIXES, applyStreetFixes, streetFixPlatforms } from '../public/js/street-fixes.js?v=76d733df';
+import { STREET_FIXES, applyStreetFixes, streetFixPlatforms } from '../public/js/street-fixes.js?v=68034705';
 import { barriersScreen, platformsScreen, streetWidth } from '../public/js/street-model.js?v=f049b36b';
 import { NORMAL_BUFF, WALK_MAX, avatarGround, stepAvatar } from '../public/js/avatar-step.js?v=69c3b8bb';
 import { planStreetPlacements, populationForStreet, setStreetEcologyCatalog, streetReservedSpots } from '../public/js/street-ecology.js?v=70b96171';

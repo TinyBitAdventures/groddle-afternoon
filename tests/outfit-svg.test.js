@@ -12,7 +12,7 @@ import { colourOf, drawnArticle, normalizeDrawnRecord, OUTFIT_SLOTS, readOutfit,
 import { GUIDE_BODY, GUIDE_PARTS, GUIDE_VIEW } from '../public/js/outfit-guide-data.js?v=6ece1f48';
 import { slotAssignments, SLOT_PARTS } from '../public/js/avatar-rig.js?v=c3559f28';
 import { parseDesignPack, serializeDesignPack } from '../public/js/clothing-sandbox.js?v=a82d53d4';
-import { mapOutfit, outfitLook, setMapWardrobe, wearOutfit, wornOutfit } from '../public/js/map-wardrobe.js?v=f218a22f';
+import { mapOutfit, outfitLook, setMapWardrobe, wearOutfit, wornOutfit } from '../public/js/map-wardrobe.js?v=0d0c1385';
 import { outfitId, outfitRefusal } from '../public/js/outfit-rules.js?v=4cd223b2';
 import { creatureAnswer, creatureVerbs, normaliseCreature } from '../public/js/map-creatures.js?v=ac21a92d';
 import { keptDrawings, wardrobeOp } from '../public/js/builder/editor-wardrobe.js?v=d27ab697';

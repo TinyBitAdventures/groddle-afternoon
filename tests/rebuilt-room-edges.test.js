@@ -26,7 +26,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { barriersScreen, blockBarrierCrossing, platformYAt, worldToScreen } from '../public/js/street-model.js?v=f049b36b';
 import * as rooms from '../public/js/rebuilt-rooms.js?v=b4dafbff';
-import * as render from '../public/js/street-render.js?v=921c27c3';
+import * as render from '../public/js/street-render.js?v=f2fdf93a';
 
 const { ETHEREAL_EXIT_DOOR, ETHEREAL_TSID, GROWING_STUFF_TSID, REBUILT_ROOMS, SNOWED_IN_TSID } = rooms;
 const { END_SHADE, endShadeAlpha } = render;

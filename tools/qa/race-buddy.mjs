@@ -20,8 +20,8 @@ import { readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { raceCourse } from '../../public/js/race-courses.js?v=cf27faf7';
-import { expandCatalog } from '../../public/js/avatar-looks.js?v=7acfdd8b';
-import { buildNpcLooks } from '../../public/js/npc-glitch-looks.js?v=f5c05059';
+import { expandCatalog } from '../../public/js/avatar-looks.js?v=e43f1b38';
+import { buildNpcLooks } from '../../public/js/npc-glitch-looks.js?v=c26b9c04';
 import { racePace, routePoseAt, routeTimeline } from '../../public/js/races.js?v=9f77d5be';
 
 const arg = (n, d) => { const a = process.argv.find((x) => x.startsWith(`--${n}=`)); return a ? a.slice(n.length + 3) : d; };

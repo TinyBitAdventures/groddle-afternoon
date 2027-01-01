@@ -32,7 +32,7 @@
  * outfits and saved looks (js/clothing-sets.js isLookSaved) is not put on
  * file; one on file from before stays until you remove it.
  */
-import { FACE_DIMS, OPTIONAL_TYPES, catalogItem, hairPaletteEntry, lookKey, normalizeVectorFields, resolveLook } from './avatar-looks.js?v=7acfdd8b';
+import { FACE_DIMS, OPTIONAL_TYPES, catalogItem, hairPaletteEntry, lookKey, normalizeVectorFields, resolveLook } from './avatar-looks.js?v=e43f1b38';
 
 /** MAX_OUTFITS (ImaginationYourLooksUI.as 54): looks on file, the current one counted. */
 export const YOUR_LOOKS_MAX = 37;

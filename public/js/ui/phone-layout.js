@@ -866,6 +866,8 @@ export function mountPhoneLayout({ doc = globalThis.document, root, sheets = {},
     layout: () => {
       last = null;
       layout();
+      // A sheet that just opened put the pack row away: with its room too, now and not at the next look (#2330).
+      layout();
     },
     regions: () => current,
     /** The room an interaction menu may take (menuRoomOf), in the root's px; null when not laid out. */

@@ -51,7 +51,7 @@ import { CORE_FRAMES, IDLE_FRAMES } from '../../public/js/avatar-anims.js?v=6f84
 
 /** The pose sheets (ours) have no Glitch reference sheet to score against. */
 const POSE_SCORE_KIND = 'ours: posed from the rig (js/avatar-poses.js), no reference';
-import { COLOR_FIELDS, expandCatalog, resolveLook } from '../../public/js/avatar-looks.js?v=7acfdd8b';
+import { COLOR_FIELDS, expandCatalog, resolveLook } from '../../public/js/avatar-looks.js?v=e43f1b38';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, '../..');

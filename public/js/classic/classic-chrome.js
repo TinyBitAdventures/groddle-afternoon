@@ -6,9 +6,9 @@
  * avatar still (game.js ownerPortraitUrl) for the pictures the 2012 chrome showed.
  */
 import { installClassicFrame } from './classic-frame.js?v=c0fcd766';
-import { installClassicTopbar } from './classic-topbar.js?v=79f36d19';
+import { installClassicTopbar } from './classic-topbar.js?v=277d2b26';
 import { installClassicGrowl } from './classic-growl.js?v=b7f09bd9';
-import { installClassicPanes } from './classic-panes.js?v=1e1906eb';
+import { installClassicPanes } from './classic-panes.js?v=dd49ab04';
 import { installClassicPack } from './classic-pack.js?v=a0e696db';
 import { installClassicHub } from './classic-hub.js?v=b3db66cf';
 import { installClassicSkills } from './classic-skills.js?v=67c85c58';

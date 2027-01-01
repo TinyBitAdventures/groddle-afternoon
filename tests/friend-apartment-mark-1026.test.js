@@ -14,10 +14,10 @@
 import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 
-import { APT_MARK_CLASS, homeStreetMpFeature, VISIT_DOOR_CLASS } from '../public/js/features/home-street-mp-feature.js?v=bb3c5ecc';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=58052c61';
+import { APT_MARK_CLASS, homeStreetMpFeature, VISIT_DOOR_CLASS } from '../public/js/features/home-street-mp-feature.js?v=cc294fc1';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=dd398c33';
 import { visitSceneTsid } from '../public/js/neighbours-mp.js?v=666848e3';
-import { spriteWorldHitBox, pointInHitBox } from '../public/js/pick.js?v=a6de310b';
+import { spriteWorldHitBox, pointInHitBox, targetPad } from '../public/js/pick.js?v=a6de310b';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 
 const wait = (ms = 0) => new Promise((r) => setTimeout(r, ms));
@@ -124,12 +124,12 @@ describe('#1026: the apartment mark over a friend\'s door is a thing to hover an
     assert.deepEqual(went, [{ street: GT2, lot: 260 }]);
   });
 
-  it('the pointer finds it: a box round the small picture, clear of the door under it', async () => {
+  it('the pointer finds it: the small picture, clear of the door under it', async () => {
     await visitNub({ street: GT2, lot: 260 });
     const [t] = markTargets();
     // A real PIXI Container has no anchor (the fake's is 0,0): pick.js takes its bottom middle.
-    const { x, y, _worldHitW, _worldHitH, _worldHitBelow } = t.sprite;
-    const box = spriteWorldHitBox({ x, y, _worldHitW, _worldHitH, _worldHitBelow });
+    const { x, y, _worldHitW, _worldHitH } = t.sprite;
+    const box = spriteWorldHitBox({ x, y, _worldHitW, _worldHitH }, targetPad(t));
     assert.ok(box, 'a hit box although the picture loads late');
     assert.ok(pointInHitBox(box, door.x, t.sprite.y - 20), 'the picture\'s middle');
     assert.ok(box.bottom < door.y - door.height, 'the door\'s own top is the door\'s');

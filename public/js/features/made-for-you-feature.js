@@ -22,7 +22,7 @@
  *
  * QA: canvas data madeForYou (off / none / waiting / ready / kept / declined).
  */
-import { MADE_TEXT_MAX, MADE_TEXT_MIN, askMade, bindMade, madeChoice, madeFor, madeId, madeLook, normalizeMade, ownMade, setMadeChoice } from '../made-for-you.js?v=e58aa93b';
+import { MADE_TEXT_MAX, MADE_TEXT_MIN, askMade, bindMade, madeChoice, madeFor, madeId, madeLook, normalizeMade, ownMade, setMadeChoice } from '../made-for-you.js?v=dbbbd7b4';
 import { LAB_COATS, labCoat } from '../lab-coats.js?v=96930e6d';
 import { createMinnAccount } from '../minn-account.js?v=d29d2312';
 import { testerLabAllowed } from '../tester-lab.js?v=6200c5ef';

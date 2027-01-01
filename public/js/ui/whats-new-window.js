@@ -39,15 +39,19 @@ import { focusBack } from './focus-return.js?v=da190597';
  * v0.100"). Read as What's new reads it: the newest release in play/whats-new.json, which each release writes.
  * Not a row (installMenu moves buttons into the groups), so it stays first. Ours: Glitch showed no version.
  */
-export const MENU_VERSION = Object.freeze({ id: 'menu-version', text: (v) => `Groddle Afternoon ${shortVersion(v)}`, tip: (v) => `This is version ${String(v).replace(/^v/, '')}` });
+export const MENU_VERSION = Object.freeze({ id: 'menu-version', waiting: 'Groddle Afternoon', text: (v) => `Groddle Afternoon ${shortVersion(v)}`, tip: (v) => `This is version ${String(v).replace(/^v/, '')}` });
 
-/** Puts the version line at the top of the Menu (made once), filled from the What's new window's notes. Resolves to the version or ''. */
+/**
+ * Puts the version line at the top of the Menu (made once), filled from the What's new window's notes. Resolves to the version or ''.
+ * It has its place at once, the name alone until the number comes: on a phone the first opening pushed every row down
+ * under the finger (#2330).
+ */
 export async function mountMenuVersion(doc, notes) {
   const list = doc?.getElementById?.('more-list');
   if (!list || typeof notes?.latestVersion !== 'function') return '';
   let line = doc.getElementById(MENU_VERSION.id);
   if (!line) {
-    line = el(doc, 'div', { id: MENU_VERSION.id, class: 'menu-version', hidden: true });
+    line = el(doc, 'div', { id: MENU_VERSION.id, class: 'menu-version' }, MENU_VERSION.waiting);
     list.prepend(line);
   }
   let version = '';
@@ -60,7 +64,6 @@ export async function mountMenuVersion(doc, notes) {
   line.textContent = MENU_VERSION.text(version);
   line.setAttribute('title', MENU_VERSION.tip(version));
   line.dataset.version = version;
-  line.hidden = false;
   return version;
 }
 

@@ -13,12 +13,16 @@
  */
 import {
   PLACES_SIGNPOST_ID, PLACES_SIGN_LOOK, PLACES_SIGN_TEXT as T, PLACE_DOORS, outsideDoor, placeList, placesSignChoice, placesSignEnabled, setPlacesSignChoice,
-} from '../places-signpost.js?v=83cc3c34';
-import { HUNG_BOARDS, HUNG_SCALE, OVER_DOOR, SIGN_MARK, SIGN_SCALE, SIGN_TILT, boardFile, markFile, overDoorLayout, signLayout } from '../places-marks.js?v=0626b16c';
-import { openPlacesMap } from '../ui/places-map.js?v=00a0ce59';
+} from '../places-signpost.js?v=7ae0bf81';
+import { HUNG_BOARDS, HUNG_SCALE, OVER_DOOR, SIGN_MARK, SIGN_SCALE, SIGN_TILT, boardFile, markFile, overDoorLayout, signLayout } from '../places-marks.js?v=697c9138';
+import { openPlacesMap } from '../ui/places-map.js?v=67e9239f';
 import { textureFromUrl } from '../textures.js?v=11bd5173';
 
 const CLASS = 'places_signpost';
+/** In front of a home street's Mailbox and Vine Radio (30, 31), behind everybody who walks by (50). */
+const SIGN_Z = 32;
+/** From the top of the outlines over an apartment's door up to a phone's [Tap] chip. */
+const PROMPT_GAP = 8;
 const LOOK_MS = 300;
 /** A friend's places are asked for again after this long. */
 const ASK_MS = 60000;
@@ -32,8 +36,9 @@ let theirs = null;
 
 function drop(engine) {
   if (!drawn) return;
-  const { target, box } = drawn;
+  const { target, box, lifted } = drawn;
   drawn = null;
+  if (lifted && !lifted.sprite.destroyed) lifted.sprite._promptLift = lifted.was;
   engine.unregister?.(target);
   if (box && !box.destroyed) box.destroy({ children: true });
   engine.setData?.('placesSign', 'off');
@@ -137,13 +142,23 @@ function overDoorView(PIXI, door, homes) {
   return { box, x: door.x, y: door.y - OVER_DOOR.lift };
 }
 
+/** #2322: a phone's [Tap] chip for the door goes over the outlines on its arch, as it lay on them. Gives back what it was. */
+function liftPrompt(engine, door, h) {
+  const sprite = (engine.interactables || []).find((t) => t?.sprite && !t.sprite.destroyed && t.classId === 'quarter_lot' && Number(t.quarterLot) === door.lot)?.sprite;
+  if (!sprite) return null;
+  const was = sprite._promptLift;
+  sprite._promptLift = sprite.y - (door.y - OVER_DOOR.lift - h) + PROMPT_GAP;
+  return { sprite, was };
+}
+
 function draw(engine, door, { homes, name, owner = 0 }) {
   const { PIXI } = engine;
   const stands = !door.how || door.how === 'stands';
   const { box, x, y } = door.how === 'over' ? overDoorView(PIXI, door, homes) : boardView(PIXI, door, homes);
   box.x = Math.round(x);
   box.y = Math.round(y);
-  box.zIndex = 10;
+  // On its stake it stands in front of what else is by the door (#2324: a Vine Radio, 31, hid it).
+  box.zIndex = stands ? SIGN_Z : 10;
   box.label = 'places-signpost';
   box._promptLift = box._worldHitH + 8;
   engine.entityLayer.addChild(box);
@@ -159,7 +174,7 @@ function draw(engine, door, { homes, name, owner = 0 }) {
   target.firstVerb = true;
   // Over or under the door you stand at, it is clicked; Enter stays the door's.
   if (!stands) Object.assign(target, { clickOnly: true, reachAnywhere: true });
-  drawn = { key: '', target, box, homes, owner, name, door: door.target || null };
+  drawn = { key: '', target, box, homes, owner, name, door: door.target || null, lifted: null };
   engine.setData?.('placesSign', homes.map((p) => p.words).join('|'));
 }
 
@@ -181,6 +196,8 @@ function look(engine) {
       engine.save?.();
     }
   }
+  // The door is drawn again when its owner's name comes.
+  if (door.how === 'over' && (!drawn.lifted || drawn.lifted.sprite.destroyed)) drawn.lifted = liftPrompt(engine, door, drawn.box._worldHitH);
   return undefined;
 }
 

@@ -9,7 +9,7 @@ import { after, before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=f68dde9e';
+import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=2e0e65d7';
 import { createNotifier } from '../public/js/notify.js?v=ad1a1b27';
 import { applyLineEdit } from '../public/js/chat-edit.js?v=95eaef73';
 import { filterText } from '../public/js/word-filter.js?v=bbb92ee0';

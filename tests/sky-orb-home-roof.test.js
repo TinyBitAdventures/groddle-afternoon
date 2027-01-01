@@ -5,7 +5,7 @@
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { ORB_FLOOR, orbCameraStep, orbHomeLine } from '../public/js/sky-orb.js?v=d80097ec';
+import { ORB_FLOOR, orbCameraStep, orbHomeLine } from '../public/js/sky-orb.js?v=f8a85fad';
 
 const TICK = 1000 / 60;
 const fresh = () => ({ cam: null, last: null, jump: false, air: false });

@@ -873,7 +873,10 @@ export function watchPhoneKeyboard({ doc = globalThis.document, win = globalThis
     // field, so the root's own top already holds that scroll, and adding the view's offsetTop to it
     // counted the scroll twice (the window sat a scroll's height too low, under the keyboard).
     const scrolled = Number(win.scrollY ?? win.pageYOffset) || 0;
-    const rootTop = (Number(doc.getElementById?.('game-root')?.getBoundingClientRect?.().top) || 0) + scrolled;
+    // #2326/#2310: in large Social the root is the street's box, which js/ui/social-big.js places by this very number;
+    // measured with its own place in it, the two moved each other up and down for as long as the keyboard was up.
+    const placed = html.dataset?.socialBig ? parseFloat(style.getPropertyValue?.('--big-street-t')) || 0 : 0;
+    const rootTop = (Number(doc.getElementById?.('game-root')?.getBoundingClientRect?.().top) || 0) + scrolled - placed;
     const pageTop = Number.isFinite(vv?.pageTop) ? vv.pageTop : (Number(vv?.offsetTop) || 0) + scrolled;
     const box = keyboardBox({ top: pageTop, height: vv?.height ?? win.innerHeight, innerHeight: win.innerHeight, rootTop });
     style.setProperty('--kbd-top', `${box.top}px`);

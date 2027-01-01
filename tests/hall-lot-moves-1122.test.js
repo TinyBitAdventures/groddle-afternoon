@@ -17,7 +17,7 @@ import { after, before, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=4e34b42c';
+import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=c41cab8f';
 import { LOT_PLACEMENT, setHallFeatures } from '../public/js/group-hall-lot.js?v=12bd1d08';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 

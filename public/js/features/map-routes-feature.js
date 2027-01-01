@@ -86,7 +86,7 @@
  */
 
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
-import { isTouchDevice } from '../touch-controls.js?v=c7f6f301';
+import { isTouchDevice } from '../touch-controls.js?v=cf6209e4';
 import { STREET_INDEX } from '../street-loader.js?v=59ab0eb2';
 import { SUBWAY_STREETS } from '../street-jobs.js?v=a45bfb57';
 import { CARD_BADGE, STATIONS, SUBWAY_LINE, TEXT as SUBWAY_TEXT, gateFor, isCarTsid, papersHint, stationByTsid, surfaceStation } from '../subway.js?v=0e5cd8a5';

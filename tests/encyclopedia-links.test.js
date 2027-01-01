@@ -27,8 +27,8 @@ import {
 } from '../public/js/encyclopedia-links.js?v=dd527830';
 import { GIANTS } from '../public/js/shrines.js?v=9d61749f';
 import { VENDOR_PROFILES } from '../public/js/vendor.js?v=bbd0153d';
-import { CLIENT_KEY_TABLE, clientKeyAction } from '../public/js/client-hotkeys.js?v=06da6560';
-import { MENU_ROWS } from '../public/js/ui/topbar.js?v=d88e2fb7';
+import { CLIENT_KEY_TABLE, clientKeyAction } from '../public/js/client-hotkeys.js?v=c9782db4';
+import { MENU_ROWS } from '../public/js/ui/topbar.js?v=b5a3bcc1';
 import { questCardMenuRows } from '../public/js/ui/quest-sheet.js?v=a3ade31b';
 import { ISLAND_CONFIRM, ISLAND_LINES } from '../public/js/newxp.js?v=b19ee811';
 import { REMAKE_QUESTS } from '../tools/encyclopedia/unshipped-quests.mjs';

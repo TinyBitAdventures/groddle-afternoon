@@ -4600,6 +4600,10 @@ button.play-context-head:focus-visible {
   margin-top: var(--sp-3);
 }
 .avatar-swatch-small { border-radius: var(--radius-sm); border-width: 1px; }
+/* #2312: colourways that draw other pieces, a picture of each (game.js COLOURWAY_PICTURE_PX). */
+.avatar-palette-pictures { grid-template-columns: repeat(auto-fill, minmax(42px, 1fr)); }
+.avatar-palette-pictures .avatar-swatch { display: grid; place-items: center; max-width: 52px; overflow: hidden; border-width: 2px; background: var(--surface-bright); }
+.avatar-palette-pictures canvas { display: block; width: 100%; height: 100%; }
 /* #1637: the greying hair, one group per hair from a touch of grey to silver, groups side by side as room allows. */
 .avatar-hair-ages { display: flex; flex-wrap: wrap; gap: var(--sp-3) var(--sp-6); margin-top: var(--sp-3); }
 .avatar-hair-age { display: grid; grid-template-columns: repeat(3, 22px); gap: var(--sp-2); }
@@ -18803,7 +18807,13 @@ html[data-social-big="stack"].touch-phone .big-place { max-width: calc(50% - 34p
 html[data-social-big="wide"] .big-place { display: none; }
 html[data-social-big="stack"][data-big-street="small"].touch-phone .big-place, html[data-big-typing] .big-street > :not(.big-game) { display: none !important; }
 /* Typing on a phone, the room over the keyboard is for the lines. */
-html[data-big-typing][data-social-big="stack"] .social-body :is(.sd-head, .social-view-head), html[data-big-typing][data-social-big="stack"] .social-body > .social-status { display: none; }
+html[data-big-typing]:is([data-social-big="stack"], [data-social-big="side"]) .social-drawer .social-body :is(.sd-head, .social-view-head),
+html[data-big-typing]:is([data-social-big="stack"], [data-social-big="side"]) .social-drawer .social-body > .social-status { display: none; }
+/* #2326: the drawer reaches the screen's foot here, where an iPhone has its home bar and round corners, and sideways its notch. */
+html[data-social-big="stack"]:not([data-big-typing]) .social-drawer .social-compose { padding-bottom: max(var(--sp-4), var(--safe-b)); }
+html[data-social-big="side"]:not([data-big-typing]) .social-drawer .social-compose { padding-bottom: max(var(--sp-2), var(--safe-b)); }
+html[data-social-big="side"].touch-phone:not(.kbd-up)[data-ui="modern"] #game-root .local-chat-dock.social-drawer.is-open { height: var(--big-chat-h); }
+html[data-social-big="side"] .social-drawer > .social-body { box-sizing: border-box; padding-left: var(--safe-l); }
 html[data-social-big][data-big-drag] #local-chat-dock { box-shadow: var(--shadow-3); }
 /* === end LARGE SOCIAL === */
 

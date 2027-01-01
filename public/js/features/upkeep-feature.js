@@ -14,8 +14,8 @@
  * restored look: add `&aptrestored=all`. Canvas data: upkeepDirt (`<id>:<shown>/<pieces>` on a cleanup's street, else '').
  * window.groddleUpkeep: state(), pieces() (each piece's screen spot), progress(p) (solo QA: move the dirt to p, 0..1).
  */
-import { applyUpkeepDirt, qaUpkeep, setUpkeepRunning, upkeepDirt, upkeepForStreet, upkeepProgress, upkeepRunning } from '../upkeep.js?v=47d3c0bc';
-import { projectApi } from './street-jobs-feature.js?v=4e34b42c';
+import { applyUpkeepDirt, qaUpkeep, setUpkeepRunning, upkeepDirt, upkeepForStreet, upkeepProgress, upkeepRunning } from '../upkeep.js?v=d8d718f8';
+import { projectApi } from './street-jobs-feature.js?v=c41cab8f';
 
 export const UPKEEP_FEATURE_ID = 'upkeep';
 

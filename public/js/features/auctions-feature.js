@@ -54,7 +54,7 @@
  * window.groddleAuctions in multiplayer.
  */
 
-import { isPlainKey } from '../client-hotkeys.js?v=06da6560';
+import { isPlainKey } from '../client-hotkeys.js?v=c9782db4';
 import { noteCurrants } from '../currants-note.js?v=413baa0a';
 import { itemName } from '../item-names.js?v=02574403';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
@@ -105,7 +105,7 @@ import { receiptCopy } from '../player-mail.js?v=98f9fcf9';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { GROUND_NOTE_TEXT } from '../ground-notes.js?v=ecf380c9';
 import { openReportView } from '../note-view.js?v=2c43f4c5';
-import { readNoteWords } from './street-furniture-feature.js?v=ec6cdc88';
+import { readNoteWords } from './street-furniture-feature.js?v=b21ff589';
 import { createSocialWindow, swBtn, swChip, swEl, swEmpty, swRow, swSearch, swSection, swSeg } from '../ui/social-window.js?v=71429057';
 import { copyIcon } from '../books.js?v=fba540f4';
 

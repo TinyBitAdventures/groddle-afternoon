@@ -3,13 +3,13 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
-import { pickPart, filterOptions, searchColourway } from '../public/js/avatar-tiles.js';
-import { expandCatalog, colourwaySwatches } from '../public/js/avatar-looks.js';
-import { vendorKinds } from '../public/js/vendor-finder.js';
-import { streetSkyHorizon } from '../public/js/sky-orb.js';
-import { groundDirt } from '../public/js/upkeep.js';
-import { STREET_FIXES } from '../public/js/street-fixes.js';
-import { slashPlan, commandHelp } from '../public/js/slash-commands.js';
+import { pickPart, filterOptions, searchColourway } from '../public/js/avatar-tiles.js?v=c743e830';
+import { expandCatalog, colourwaySwatches } from '../public/js/avatar-looks.js?v=e43f1b38';
+import { vendorKinds } from '../public/js/vendor-finder.js?v=db7b87ee';
+import { streetSkyHorizon } from '../public/js/sky-orb.js?v=f8a85fad';
+import { groundDirt } from '../public/js/upkeep.js?v=d8d718f8';
+import { STREET_FIXES } from '../public/js/street-fixes.js?v=68034705';
+import { slashPlan, commandHelp } from '../public/js/slash-commands.js?v=7aa8f0ad';
 
 const root = join(import.meta.dirname, '..');
 

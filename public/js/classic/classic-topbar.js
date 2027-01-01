@@ -28,7 +28,7 @@ import { rollNumber } from '../stat-roll.js?v=6efb69a0';
 import { BURST_EVENT } from '../stat-burst.js?v=04a59511';
 import { moodPercent } from '../vitals.js?v=5f95ff2b';
 import { afterStreetCard } from '../screen-fx.js?v=d2984d00';
-import { moodFaceUrl } from '../mood-face.js?v=204c8f12';
+import { moodFaceUrl } from '../mood-face.js?v=bdec693c';
 
 /** PURE: a ring's share 0..1 from its stroke-dasharray ("63.5 100"). */
 export function shareFromDash(dash) {

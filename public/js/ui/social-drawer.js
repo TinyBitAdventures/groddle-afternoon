@@ -127,7 +127,7 @@ import { EXTRAS_TEXT } from '../chat-extras.js?v=7918266b';
 import { isTeam, onNameMarks, statusControl, statusNode, teamMark, webMark } from '../name-marks.js?v=67512463';
 import { NAME_COLOUR_TEXT, nameColourOfRow, nameColourRows, onNamePicks, playerNameSlot } from '../name-colours.js?v=c625f294';
 import { bindChatInput, newLineButton, putSlash } from './chat-input.js?v=230c3a36';
-import { bindCommandList } from './command-list.js?v=95998c6c';
+import { bindCommandList } from './command-list.js?v=d3ab68ba';
 import { bindChatPicker } from './chat-picker.js?v=3d4b04e5';
 import { callsMe, knownNames, myName, noteName, setMyName } from '../chat-mentions.js?v=3adc784d';
 import { WORLD_SELECTOR } from './focus-return.js?v=da190597';
@@ -531,15 +531,15 @@ export const setFocusFollowsMouse = (on) => focusFollowsSetting.set(on);
 export const onFocusFollowsMouseChange = (fn) => focusFollowsSetting.onChange(fn);
 export const focusFollowsMouse = focusFollowsSetting;
 
-const CHAT_INPUT_SELECTOR = '#local-chat-input, .classic-lower-input';
+const CHAT_INPUT_SELECTOR = '#local-chat-input, .classic-lower-input, .big-side-input';
 const OTHER_EDITABLE_SELECTOR = 'input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="button"]):not([type="submit"]):not([type="reset"]), textarea, select, [contenteditable="true"], [contenteditable=""]';
 const BLOCKING_OVERLAY_SELECTOR = 'dialog[open], [aria-modal="true"], [role="dialog"], .glitch-modal:not([hidden]), .ctx-menu:not([hidden]), #verb-menu:not([hidden]), #pack-popover:not([hidden]), .count-pop:not([hidden]), .player-menu:not([hidden])';
 
-/** PURE (#1361): whether `el` is a primary chat input (#local-chat-input or Classic .classic-lower-input). */
+/** PURE (#1361): whether `el` is a primary chat input (#local-chat-input, Classic's .classic-lower-input or large Social's .big-side-input). */
 export function isChatInputElement(el) {
   if (!el) return false;
   if (typeof el.matches === 'function') return el.matches(CHAT_INPUT_SELECTOR);
-  return el.id === 'local-chat-input' || Boolean(el.classList?.contains?.('classic-lower-input'));
+  return el.id === 'local-chat-input' || ['classic-lower-input', 'big-side-input'].some((c) => Boolean(el.classList?.contains?.(c)));
 }
 
 function isNodeHidden(node, win = globalThis) {
@@ -572,8 +572,30 @@ export function hasBlockingOverlay(doc = globalThis.document, win = doc?.default
   return false;
 }
 
-/** PURE (#1361): true when a pointerenter event must be ignored (touch input or active drag). */
-export function isIgnoredHoverEvent(e, { isDragging = null } = {}) {
+/** Where the mouse last was, by window: { x, y } on the screen. */
+const mouseAt = new WeakMap();
+/** Keeps mouseAt for `win` from the first hover that asks. */
+function watchMouse(win) {
+  if (!win || typeof win.addEventListener !== 'function' || mouseAt.has(win)) return;
+  mouseAt.set(win, null);
+  const note = (e) => { if (e.pointerType !== 'touch') mouseAt.set(win, { x: e.screenX, y: e.screenY }); };
+  for (const type of ['pointermove', 'pointerdown', 'pointerup']) win.addEventListener(type, note, { capture: true, passive: true });
+}
+/**
+ * Whether the page moved under a mouse that lies still: the browser says it "entered" what is there now, at the place
+ * it already was. A mouse that comes in says so before its move is told, so its place is a new one.
+ */
+function pageMovedUnder(e, win) {
+  const at = win && mouseAt.get(win);
+  return Boolean(at) && Number.isFinite(e?.screenX) && e.screenX === at.x && e.screenY === at.y;
+}
+
+/**
+ * #1361: true when a pointerenter event must be ignored (touch input, an active drag, or, as large Social opens
+ * and closes, a page that moved under a still mouse: the chat took the keys as you went back to the game).
+ */
+export function isIgnoredHoverEvent(e, { isDragging = null, win = null } = {}) {
+  if (pageMovedUnder(e, win)) return true;
   if (e?.pointerType === 'touch') return true;
   if (e && typeof e.buttons === 'number' && e.buttons !== 0) return true;
   if (typeof isDragging === 'function' && isDragging()) return true;
@@ -594,7 +616,7 @@ export function handleCanvasHoverFocus(e, {
   isDragging = null,
 } = {}) {
   if (!canvas || !enabled?.()) return false;
-  if (isIgnoredHoverEvent(e, { isDragging })) return false;
+  if (isIgnoredHoverEvent(e, { isDragging, win })) return false;
   if (isBlocked?.() || hasBlockingOverlay(doc, win)) return false;
   const active = doc?.activeElement || null;
   if (active === canvas) return false;
@@ -621,7 +643,7 @@ export function handleChatHoverFocus(e, {
   canFocus = null,
 } = {}) {
   if (!input || !enabled?.()) return false;
-  if (isIgnoredHoverEvent(e, { isDragging })) return false;
+  if (isIgnoredHoverEvent(e, { isDragging, win })) return false;
   if (isBlocked?.() || hasBlockingOverlay(doc, win)) return false;
   if (canFocus && !canFocus()) return false;
   if (input.disabled || isNodeHidden(input, win)) return false;
@@ -1372,6 +1394,7 @@ export function mountSocialDrawer({
   dock.prepend(rail, panel);
   if (!online) status.hidden = true;
   // #1361: optional Focus follows mouse (default OFF) focuses the visible chat input when the pointer enters the chat pane.
+  watchMouse(globalThis);
   const onChatPaneHover = (e) => handleChatHoverFocus(e, {
     input,
     doc: document,

@@ -35,7 +35,7 @@ import { BUDDY_VERBS } from '../buddies.js?v=b2348885';
 import { BUDDY_PIN_VERBS } from '../buddy-pins.js?v=c29bd31b';
 import { BUDDY_DESTINATION_VERB } from '../buddy-list.js?v=cf1b1f9d';
 import { VISIT_VERB } from '../neighbours-mp.js?v=666848e3';
-import { FOLLOW_EVADE_VERB, FOLLOW_STOP_VERB } from '../follow-mp.js?v=b477ae01';
+import { FOLLOW_EVADE_VERB, FOLLOW_STOP_VERB } from '../follow-mp.js?v=d427181c';
 import { SUMMON_VERB } from '../summon-mp.js?v=7f607935';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 

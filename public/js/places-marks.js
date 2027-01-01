@@ -10,9 +10,11 @@ export const PLACE_MARKS = Object.freeze({
   apartment: 'M15 53V12H43V53ZM11 12H47L43 5H15ZM22 20H27M33 20H37M22 28H27M33 28H37M22 36H27M33 36H37M25 53V44H34V53',
   treehouse: 'M26 53C27 45 27 40 25 34M36 53C34 45 34 40 36 34M14 30C4 28 5 15 15 15C16 5 32 2 36 9C47 4 57 14 50 22C55 30 46 34 41 31M19 34H43V22L31 14L19 22ZM28 34V27H34V34',
   model: 'M4 53V27L16 16L28 27V53ZM28 30H56V53H28M26 25L34 19H52L56 30M12 53V42H20V53M34 37H40M46 37H51M34 45H40M46 45H51M12.6 30A3.4 3.4 0 1 0 19.4 30A3.4 3.4 0 1 0 12.6 30',
+  // A house on a Quarter block, its picket fence each side.
+  lot: 'M13 25L30 8L47 25M17 22V53H43V22M25 53V39H35V53M25 25H35V32H25ZM3 53V41L6.5 37L10 41V53M10 46H17M50 53V41L53.5 37L57 41V53M43 46H50',
 });
 
-/** The outline of a kind of home; a Quarter lot's is a house. */
+/** The outline of a kind of home; a house for one it does not know. */
 export const markOf = (kind) => PLACE_MARKS[kind] || PLACE_MARKS.house;
 
 /** The file of it on the sign, or 'wall' for the one over an apartment's door. */

@@ -4045,7 +4045,7 @@
     "remake-own: details, with no picture at all. So this is the remake's own,": "report-picture-rings"
   },
   "public/js/ui/places-map.js": {
-    "ours: * the house's pin is ours: in the sea beside the whirlpool. On a narrow": "places-signpost"
+    "ours: * the house's pin is ours: at the map's foot, in open sea clear of every": "places-signpost"
   },
   "public/js/ui/project-bell.js": {
     "ours: Next stage needs list on a Projects card (I469, ours). js/ui/projects-sheet.js projectCard": "project-bells"

@@ -21,7 +21,7 @@ import {
   hubTileForKey,
   isHubCloseKey,
 } from '../public/js/ui/imagination-hub.js?v=20f09b15';
-import { hotkeySections } from '../public/js/client-hotkeys.js?v=06da6560';
+import { hotkeySections } from '../public/js/client-hotkeys.js?v=c9782db4';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PUBLIC = join(root, 'public');

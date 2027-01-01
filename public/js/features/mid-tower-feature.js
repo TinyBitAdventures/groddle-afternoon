@@ -56,7 +56,7 @@ import {
   boxToScreen,
   midTowerRoomByTsid,
 } from '../tower-mid-rooms.js?v=739c78c8';
-import { touchWords } from '../touch-controls.js?v=c7f6f301';
+import { touchWords } from '../touch-controls.js?v=cf6209e4';
 import { CLICK_ANYWHERE, HALL, HALL_ART, HALL_ART_ROOT, HALL_BUTTON_CLASS, HALL_WIDGET, WALL_BUTTON } from '../hall-rejected-concepts.js?v=1e067007';
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=c11b1587';
 

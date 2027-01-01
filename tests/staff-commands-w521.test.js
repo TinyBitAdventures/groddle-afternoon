@@ -2,8 +2,8 @@
 import assert from 'node:assert/strict';
 import { afterEach, describe, it } from 'node:test';
 import { codeAllowed } from '../public/js/code-mode.js?v=8b00bea9';
-import { commandHelp, commandHelpLines, misplacedCommand, slipCommand, staffCommandHelp, strayLetterCommand } from '../public/js/slash-commands.js?v=953b66ca';
-import { KEY_WORDS, listedCommands, matchCommands } from '../public/js/ui/command-list.js?v=95998c6c';
+import { commandHelp, commandHelpLines, misplacedCommand, slipCommand, staffCommandHelp, strayLetterCommand } from '../public/js/slash-commands.js?v=7aa8f0ad';
+import { KEY_WORDS, listedCommands, matchCommands } from '../public/js/ui/command-list.js?v=d3ab68ba';
 
 const names = (rows) => rows.map(([cmd]) => cmd);
 const STAFF = ['/tp', '/fireworks', '/code'];

@@ -8,12 +8,12 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { after, before, describe, it } from 'node:test';
-import { YOUR_LOOKS_KEEP_MS as KEPT, YOUR_LOOKS_MAX, createYourLooks, lookId, mergeDoubles, noteWear, pastLooks, recordLook, wearLook, wornKey } from '../public/js/your-looks.js?v=36adefd8';
-import { createClothingSets, isLookSaved, overwriteClothingSet, removeFaceLook, saveClothingSet, saveFaceLook, setOutfitHair } from '../public/js/clothing-sets.js?v=1c13a073';
-import { expandCatalog } from '../public/js/avatar-looks.js?v=7acfdd8b';
+import { YOUR_LOOKS_KEEP_MS as KEPT, YOUR_LOOKS_MAX, createYourLooks, lookId, mergeDoubles, noteWear, pastLooks, recordLook, wearLook, wornKey } from '../public/js/your-looks.js?v=f060e106';
+import { createClothingSets, isLookSaved, overwriteClothingSet, removeFaceLook, saveClothingSet, saveFaceLook, setOutfitHair } from '../public/js/clothing-sets.js?v=1df5bdea';
+import { expandCatalog } from '../public/js/avatar-looks.js?v=e43f1b38';
 import { createFeatureHost } from '../public/js/feature-host.js?v=658580e9';
-import { yourLooksFeature } from '../public/js/features/your-looks-feature.js?v=4253b5cd';
-import { clothingSetsFeature } from '../public/js/features/clothing-sets-feature.js?v=e494b2e2';
+import { yourLooksFeature } from '../public/js/features/your-looks-feature.js?v=8f043560';
+import { clothingSetsFeature } from '../public/js/features/clothing-sets-feature.js?v=8b952390';
 
 const text = readFileSync(new URL('../public/assets/avatar/catalog.json', import.meta.url), 'utf8');
 const catalog = expandCatalog(JSON.parse(text));

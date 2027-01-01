@@ -75,7 +75,7 @@ import { HALL_STREET_JOBS } from '../group-hall-street.js?v=e3313d1f';
 import { hallRoomJob } from '../group-hall-social.js?v=2e9193d9';
 import { appendLinkedText } from '../chat-links.js?v=b227b1a5';
 import { lineKey } from '../chat-reactions.js?v=e2534d9c';
-import { isPhoneDevice, isTabletDevice } from '../touch-controls.js?v=c7f6f301';
+import { isPhoneDevice, isTabletDevice } from '../touch-controls.js?v=cf6209e4';
 import { playOverlay } from '../overlays.js?v=fdf747d6';
 import { sharedStreet } from '../shared-street.js?v=db8ffbbe';
 import { anchorBottomCentre } from '../sprite-feet.js?v=c11b1587';
@@ -85,7 +85,7 @@ import { PUBLIC_HIDE } from '../public-picture.js?v=1a0b03fa';
 import { PLAY_HERE_STATES } from '../online-request.js?v=5fa7a635';
 import { createPlayHerePrompt } from '../play-here-prompt.js?v=9f330d0d';
 import { createRemoteIdles, remoteIdleCap } from '../remote-idles.js?v=b86df010';
-import { madeId, madeVersion, ownMade } from '../made-for-you.js?v=e58aa93b';
+import { madeId, madeVersion, ownMade } from '../made-for-you.js?v=dbbbd7b4';
 
 /** The street the server knows you on (js/shared-street.js, R31); kept here for its callers. */
 export { sharedStreet };

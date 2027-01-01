@@ -5,7 +5,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
-import { clientKeyAction, hotkeySections } from '../public/js/client-hotkeys.js?v=06da6560';
+import { clientKeyAction, hotkeySections } from '../public/js/client-hotkeys.js?v=c9782db4';
 import { packStep } from '../public/js/ui/pack-keys.js?v=7b756018';
 
 const read = (p) => readFileSync(new URL(`../public/${p}`, import.meta.url), 'utf8');

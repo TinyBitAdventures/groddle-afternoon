@@ -19,7 +19,7 @@ import { PICTURE_WAIT_TEXT as W, mountReportsSheet } from '../public/js/ui/repor
 import { PICTURE_TEXT as P } from '../public/js/report-pictures.js?v=b2a8ac68';
 import { REPORT_TEXT as T, createReportsApi, isPictureKey, pictureSrc } from '../public/js/reports.js?v=97de2026';
 import { REPORT_LEAVE_OUT } from '../public/js/features/bug-report-feature.js?v=e17ee263';
-import { hotkeySections } from '../public/js/client-hotkeys.js?v=06da6560';
+import { hotkeySections } from '../public/js/client-hotkeys.js?v=c9782db4';
 import { SITE_DIR, sitePath, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
 

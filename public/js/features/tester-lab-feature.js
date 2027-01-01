@@ -18,10 +18,10 @@
 import { LEDGER_TEXT, currantsLedgerChoice } from '../currants-ledger.js?v=e2f78e52';
 import { ENCUMBERED_TEXT, encumberedChoice } from '../encumbered.js?v=223536a7';
 import { HOME_SWAP_TEXT, homeSwapChoice } from '../home-swap.js?v=ecdc05a0';
-import { PLACES_SIGN_TEXT, placesSignChoice } from '../places-signpost.js?v=83cc3c34';
-import { madeChoice } from '../made-for-you.js?v=e58aa93b';
+import { PLACES_SIGN_TEXT, placesSignChoice } from '../places-signpost.js?v=7ae0bf81';
+import { madeChoice } from '../made-for-you.js?v=dbbbd7b4';
 import { LAB_COATS, LAB_COAT_RAIL } from '../lab-coats.js?v=96930e6d';
-import { MADE_TEXT } from './made-for-you-feature.js?v=e65aa330';
+import { MADE_TEXT } from './made-for-you-feature.js?v=3651e9bd';
 import { addItem, ensureItem, itemIcon } from '../inventory.js?v=f2b875a0';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
