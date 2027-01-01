@@ -14,22 +14,9 @@
  * The missing steps of loose-piece ladders on every street (#381, G826) are found and written by
  * tools/ladder-gaps.mjs into js/ladder-gap-fixes.js; this table keeps the fixes made by hand.
  */
-import { LADDER_GAP_FIXES } from './ladder-gap-fixes.js?v=6da8a701';
+import { LADDER_GAP_FIXES } from './ladder-gap-fixes.js?v=5fdf3b27';
 
 export const STREET_FIXES = Object.freeze({
-  // Harbinger Heath (register G615, live report #161; Austin 2026-11-09: add the missing step).
-  // The leftmost ladder (ladder_1300532628840: x -2132, y -153, h 322) is drawn by three decos:
-  // ladder_interior_3steps (y -159, h 199: rungs from -358 down), ladder_int_step (y -410, h 52)
-  // and ladder_tile_center_01_interior behind it. Between -410 and -358 nothing is drawn: 52 px of
-  // ladder with no rungs, in the 2012 location XML exactly as here. One more ladder_int_step, the
-  // street's own piece, is exactly that tall. The climb zone always covered the whole height.
-  GTJ102GGGJK1VDO: Object.freeze({
-    why: 'the leftmost ladder had 52 px with no rungs between its lower piece and its top step',
-    decos: Object.freeze([
-      Object.freeze({ id: 'fix_g615_ladder_step', sprite: 'ladder_int_step', x: -2132, y: -358, w: 72, h: 52, z: 176, r: 0 }),
-    ]),
-  }),
-
   // Cebarkul (live report #1401; Austin 2026-12-16, Option A: extend the hanging vine climb zone).
   // The hanging vine (liana_2: x -273, y -296, h 158) hangs beneath the floating island platform
   // pl1266767856551 (x -491..-71, y -545), but ladder_1332910180960 (x -264, y -289, w 50) only
@@ -52,6 +39,24 @@ export const STREET_FIXES = Object.freeze({
     platforms: Object.freeze([
       Object.freeze({ id: 'fix_1434_gap_1', x1: 2240, y1: -92, x2: 2307, y2: -113, pc_perm: -1, item_perm: -1 }),
       Object.freeze({ id: 'fix_1434_gap_2', x1: 2654, y1: -90, x2: 2735, y2: -114, pc_perm: -1, item_perm: -1 }),
+    ]),
+  }),
+
+  // The Game of Crowns and the Abbasid river (I1607): the sandy road edge is laid end to end from
+  // ground_curb_1, 1,253 px of drawing at a deco w of 204, and the source leaves 1 px (river, two rows) and
+  // 1.4 px (Crowns) between two pieces, a hairline of sky or backdrop. One more piece behind each joint,
+  // the left one's row moved 20 px right: both neighbours cover all of it but the joint.
+  GHFFV931FRF3TMS: Object.freeze({
+    why: 'the two lengths of sandy road edge stop 1.4 px short of each other (x 102)',
+    decos: Object.freeze([
+      Object.freeze({ id: 'fix_1607_curb_joint', sprite: 'ground_curb_1', x: -1374, y: -210, w: 266, h: 114, z: 54, r: 0 }),
+    ]),
+  }),
+  GA9R6BM705F3L3N: Object.freeze({
+    why: 'two rows of sandy road edge have a 1 px joint showing the dark behind them (x -760)',
+    decos: Object.freeze([
+      Object.freeze({ id: 'fix_1607_curb_joint_1', sprite: 'ground_curb_1', x: -1887, y: -306, w: 204, h: 87, z: 10, r: 0 }),
+      Object.freeze({ id: 'fix_1607_curb_joint_2', sprite: 'ground_curb_1', x: -1888, y: -225, w: 204, h: 87, z: 10, r: 0 }),
     ]),
   }),
 

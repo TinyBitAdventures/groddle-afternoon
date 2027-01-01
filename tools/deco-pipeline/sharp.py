@@ -587,18 +587,33 @@ HAND_SVGS = {'moon_asset_smile', 'moon_asset_plain'}
 SAFE_HREF = re.compile(r'(?:xlink:)?href="(?!#)[^"]*"')
 
 
-def tidy_svg(text, stage):
+def tidy_svg(text, stage, past=(0, 0, 0, 0)):
     """FFDec's frame SVG with a stage viewBox (so it scales when drawn larger) and its own
-    attributes stripped. Returns None for anything but plain vector shapes."""
+    attributes stripped. Returns None for anything but plain vector shapes. `past`: how far the art
+    runs past each edge of the stage, stage px (whole_svg); the viewBox takes that in."""
     if re.search(r'<script|<foreignObject|javascript:|<image|data:', text, re.I) or SAFE_HREF.search(text):
         return None
     text = re.sub(r'<\?xml[^>]*\?>\s*', '', text)
     text = re.sub(r'\s+ffdec:[A-Za-z]+="[^"]*"', '', text)
     text = re.sub(r'\s+xmlns:ffdec="[^"]*"', '', text)
     text = re.sub(r'>\s+<', '><', text).strip()
-    w, h = stage
-    text = re.sub(r'<svg ', f'<svg viewBox="0 0 {w:g} {h:g}" preserveAspectRatio="none" ', text, count=1)
+    l, t, rt, b = past
+    w, h = stage[0] + l + rt, stage[1] + t + b
+    text = re.sub(r'<svg ', f'<svg viewBox="{0 - l:g} {0 - t:g} {w:g} {h:g}" preserveAspectRatio="none" ', text, count=1)
+    if any(past):
+        text = re.sub(r'(<svg [^>]*?) height="[^"]*" width="[^"]*"', rf'\1 height="{h:g}px" width="{w:g}px"', text, count=1)
     return text + '\n'
+
+
+def whole_svg(r, text):
+    """The SVG a deco ships: the page's (checked against the raster render), its viewBox wider where
+    the art runs past the page (build.BLEEDS, I1607), as its WebPs are. The list's w x h stays the
+    page's: the game draws the file by js/deco-bleed-data.js."""
+    past = build.BLEEDS.get(r['name'])
+    if not past or not text:
+        return text and tidy_svg(text, r['stage'])
+    sx, sy = r['stage'][0] / r['size2'][0], r['stage'][1] / r['size2'][1]
+    return tidy_svg(text, r['stage'], (past[0] * sx, past[1] * sy, past[2] * sx, past[3] * sy))
 
 
 CLIP = re.compile(r'<clipPath\b.*?</clipPath>', re.S)
@@ -769,6 +784,7 @@ def row_key(r, prow):
     parts = [r['name'], prow.get('swf_sha'), r.get('edge_of'), keep]
     # G1173: a deco its own code masks (build.py SCRIPT_MASKS) is redone when that changes.
     parts += [['script_mask', list(build.SCRIPT_MASKS[r['name']])]] if r['name'] in build.SCRIPT_MASKS else []
+    parts += [['bleed', build.BLEEDS[r['name']]]] if r['name'] in build.BLEEDS else []
     return hashlib.sha256(json.dumps(parts, sort_keys=True).encode()).hexdigest()[:20]
 
 
@@ -946,12 +962,17 @@ def build_chunk(work, chunk, args):
         if ok:
             r['kind'] = 'svg'
             dst = os.path.join(OUT, r['name'] + '.svg')
-            open(dst, 'w').write(seal_svg(r['_svg']) if r['sealed'] else r['_svg'])
+            svg = whole_svg(r, svgs[r['name']])
+            open(dst, 'w').write(seal_svg(svg) if r['sealed'] else svg)
             r['bytes'] = os.path.getsize(dst)
             r['sha'] = sha(dst)
             stale = [f for f in os.listdir(OUT) if f.startswith(r['name'] + '@') and f.endswith('x.webp') and f != r['name'] + '@1.5x.webp' and f not in small_copies()]
             for f in stale:
                 os.remove(os.path.join(OUT, f))
+        elif r['name'] in build.BLEEDS:
+            # No sized WebP of art past its page yet (none needs one): it keeps its 2x and 3x files, whole.
+            r['kind'] = None
+            r['why'] = 'its art runs past its page and its SVG does not match'
         else:
             r['kind'] = 'webp'
             r.pop('sealed', None)

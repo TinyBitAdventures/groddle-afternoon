@@ -5,11 +5,6 @@
  * street's middleground when it loads. Each gap: ladder id, the gap's top and bottom (street y).
  */
 export const LADDER_GAP_FIXES = Object.freeze({
-  // Senna Karup: ladder_1314726683532 -2154..-2112, ladder_1314726683477 -1184..-1137
-  GA91120N5LA249C: Object.freeze([
-    Object.freeze({ id: 'fix_g826_ladder_1314726683532_0', sprite: 'ladder_tile_center_01_interior', x: -748, y: -2112, w: 97, h: 42, z: 176, r: 0 }),
-    Object.freeze({ id: 'fix_g826_ladder_1314726683477_0', sprite: 'ladder_tile_center_01_interior', x: -577, y: -1137, w: 97, h: 47, z: 171, r: 0 }),
-  ]),
   // Zaruu Zilch: ladder_1312500685097 -764..-559
   GA93EC9GHI824JT: Object.freeze([
     Object.freeze({ id: 'fix_g826_ladder_1312500685097_0', sprite: 'ladder_tile_center_04_tree', x: -430, y: -559, w: 110, h: 51.3, z: 58, r: 0 }),
@@ -17,21 +12,9 @@ export const LADDER_GAP_FIXES = Object.freeze({
     Object.freeze({ id: 'fix_g826_ladder_1312500685097_2', sprite: 'ladder_tile_center_04_tree', x: -430, y: -661.5, w: 110, h: 51.3, z: 58, r: 0 }),
     Object.freeze({ id: 'fix_g826_ladder_1312500685097_3', sprite: 'ladder_tile_center_04_tree', x: -430, y: -712.7, w: 110, h: 51.3, z: 58, r: 0 }),
   ]),
-  // Fitadara Fry: ladder_1315009895171 -509..-463
-  GA99CL11LSA2M35: Object.freeze([
-    Object.freeze({ id: 'fix_g826_ladder_1315009895171_0', sprite: 'ladder_tile_center_01_interior', x: 122, y: -463, w: 97, h: 46, z: 95, r: 0 }),
-  ]),
-  // Vilong Hari: ladder_1314033507904 -431..-385
-  GA99VU1246A2VND: Object.freeze([
-    Object.freeze({ id: 'fix_g826_ladder_1314033507904_0', sprite: 'ladder_tile_center_01_interior', x: 153, y: -385, w: 97, h: 46, z: 104, r: 0 }),
-  ]),
   // Subarna Spells: ladder_1306255139339 -1661..-1626
   GA9B6PJ3NM22M0D: Object.freeze([
     Object.freeze({ id: 'fix_g826_ladder_1306255139339_0', sprite: 'zutto_ladder_tile_center_03_stone', x: -26, y: -1626, w: 64.5, h: 35, z: 247, r: 0 }),
-  ]),
-  // Valia Shede: ladder_1314869845869 -385..-349
-  GA9CO2B02OA2BG0: Object.freeze([
-    Object.freeze({ id: 'fix_g826_ladder_1314869845869_0', sprite: 'ladder_tile_center_01_interior', x: 120, y: -349, w: 97, h: 36, z: 119, r: 0 }),
   ]),
   // Nandak Intention: ladder_1306448125409 -772..-694
   GA9DNT3I2U22RS7: Object.freeze([
@@ -42,20 +25,6 @@ export const LADDER_GAP_FIXES = Object.freeze({
   GA9KL9UE1D82RFO: Object.freeze([
     Object.freeze({ id: 'fix_g826_ladder_1311890480633_0', sprite: 'ladder_tile_center_01_tree', x: -269, y: -702, w: 110, h: 36, z: 57, r: 0 }),
   ]),
-  // Kelba Vallu: ladder_1314054787199 -1143..-1098, ladder_1314054787188 -1817..-1772
-  GA9M05J386A296V: Object.freeze([
-    Object.freeze({ id: 'fix_g826_ladder_1314054787199_0', sprite: 'ladder_tile_center_01_interior', x: 742, y: -1098, w: 97, h: 45, z: 118, r: 0 }),
-    Object.freeze({ id: 'fix_g826_ladder_1314054787188_0', sprite: 'ladder_tile_center_01_interior', x: 516, y: -1772, w: 97, h: 45, z: 127, r: 0 }),
-  ]),
-  // Tokali Kola: ladder_1314139938584 -1479..-1434
-  GA9P334396A2GHP: Object.freeze([
-    Object.freeze({ id: 'fix_g826_ladder_1314139938584_0', sprite: 'ladder_tile_center_01_bogwood', x: -777, y: -1434, w: 72, h: 45, z: 189, r: 0 }),
-  ]),
-  // Coci Muttah: ladder_1314132723177 -406..-358, ladder_1314132723177 -502..-456
-  GA9QOQAL96A2L2K: Object.freeze([
-    Object.freeze({ id: 'fix_g826_ladder_1314132723177_0', sprite: 'ladder_tile_center_01_interior', x: 685, y: -358, w: 97, h: 48, z: 88, r: 0 }),
-    Object.freeze({ id: 'fix_g826_ladder_1314132723177_1', sprite: 'ladder_tile_center_01_interior', x: 686, y: -456, w: 97, h: 46, z: 88, r: 0 }),
-  ]),
   // Newcot Close: ladder_1339433558597 -644..-469
   GCRHJHOFQNL1PHP: Object.freeze([
     Object.freeze({ id: 'fix_g826_ladder_1339433558597_0', sprite: 'ladder_tile_center_05_tree', x: 165, y: -469, w: 110, h: 43.8, z: 132, r: 0 }),
@@ -65,24 +34,15 @@ export const LADDER_GAP_FIXES = Object.freeze({
   ]),
   // Mazza'la Gala: ladder_1317947975659 -773..-717
   GDOE67MFL6E2FBR: Object.freeze([
-    Object.freeze({ id: 'fix_g826_ladder_1317947975659_0', sprite: 'ladder_tile_center_01_interior', x: 642, y: -717, w: 97, h: 56, z: 47, r: 0 }),
+    Object.freeze({ id: 'fix_g826_ladder_1317947975659_0', sprite: 'ladder_int_step', x: 642, y: -717, w: 72, h: 56, z: 47, r: 0 }),
   ]),
   // Fort Aban Don: ladder_1351893811062 -600..-573
   GHFH7LJRA8D3QAR: Object.freeze([
     Object.freeze({ id: 'fix_g826_ladder_1351893811062_0', sprite: 'zutto_ladder_tile_center_02_tree', x: 540, y: -573, w: 75.2, h: 27, z: 1, r: 0 }),
   ]),
-  // Corridor Two: ladder_1304660963606 -870..-824
-  GIF1Q3IQM7122SP: Object.freeze([
-    Object.freeze({ id: 'fix_g826_ladder_1304660963606_0', sprite: 'ladder_tile_center_01_interior', x: 1495, y: -824, w: 97, h: 46, z: 11, r: 0 }),
-  ]),
-  // Corridor One: ladder_1304652089135 -939..-836
+  // Corridor One: ladder_1304652089135 -890..-836
   GIF1QBNPP7123J0: Object.freeze([
-    Object.freeze({ id: 'fix_g826_ladder_1304652089135_0', sprite: 'ladder_tile_center_01_interior', x: 1639, y: -836, w: 97, h: 51.5, z: 13, r: 0 }),
-    Object.freeze({ id: 'fix_g826_ladder_1304652089135_1', sprite: 'ladder_tile_center_01_interior', x: 1639, y: -887.5, w: 97, h: 51.5, z: 13, r: 0 }),
-  ]),
-  // Kymi Abyss: ladder_1302024445373 -385..-334
-  GIF4SAD3FGU1NJ4: Object.freeze([
-    Object.freeze({ id: 'fix_g826_ladder_1302024445373_0', sprite: 'ladder_tile_center_01_interior', x: -906, y: -334, w: 97, h: 51, z: 210, r: 0 }),
+    Object.freeze({ id: 'fix_g826_ladder_1304652089135_0', sprite: 'ladder_int_step', x: 1639, y: -836, w: 72, h: 54, z: 13, r: 0 }),
   ]),
   // Kyy Queries: ladder_1303972785906 -583..-457, ladder_1303972785945 -571..-347
   GIF8I91P8J02A85: Object.freeze([
@@ -94,20 +54,8 @@ export const LADDER_GAP_FIXES = Object.freeze({
     Object.freeze({ id: 'fix_g826_ladder_1303972785945_2', sprite: 'ladder_tile_center_06_tree', x: 31, y: -459, w: 110, h: 56, z: 211, r: 0 }),
     Object.freeze({ id: 'fix_g826_ladder_1303972785945_3', sprite: 'ladder_tile_center_06_tree', x: 31, y: -515, w: 110, h: 56, z: 211, r: 0 }),
   ]),
-  // Peatland Moors: ladder_1314204815024 -205..-166, ladder_1314204815029 -475..-427, ladder_1314204815037 -496..-457, ladder_1314204815032 -204..-158
-  GLICF642CTI16R1: Object.freeze([
-    Object.freeze({ id: 'fix_g826_ladder_1314204815024_0', sprite: 'ladder_tile_center_01_bogwood', x: 1471, y: -166, w: 72, h: 39, z: 169, r: 0 }),
-    Object.freeze({ id: 'fix_g826_ladder_1314204815029_0', sprite: 'ladder_tile_center_01_bogwood', x: 1242, y: -427, w: 72, h: 48, z: 172, r: 0 }),
-    Object.freeze({ id: 'fix_g826_ladder_1314204815037_0', sprite: 'ladder_tile_center_01_bogwood', x: 2166, y: -457, w: 72, h: 39, z: 177, r: 0 }),
-    Object.freeze({ id: 'fix_g826_ladder_1314204815032_0', sprite: 'ladder_tile_center_01_bogwood', x: 2405, y: -158, w: 72, h: 46, z: 174, r: 0 }),
-  ]),
   // Nana Null: ladder_1322530380598 -434..-365
   GNV4VAJQKLH20N1: Object.freeze([
     Object.freeze({ id: 'fix_g826_ladder_1322530380598_0', sprite: 'ladder_tile_center_06_tree', x: -801, y: -365, w: 110, h: 69, z: 128, r: 0 }),
-  ]),
-  // Leeteg: ladder_1320862850586 -613..-581, ladder_1320862850582 -202..-162
-  GTJ112E9DIO1BPE: Object.freeze([
-    Object.freeze({ id: 'fix_g826_ladder_1320862850586_0', sprite: 'ladder_tile_center_01_interior', x: 2013, y: -581, w: 97, h: 32, z: 181, r: 0 }),
-    Object.freeze({ id: 'fix_g826_ladder_1320862850582_0', sprite: 'ladder_tile_center_01_interior', x: 1867, y: -162, w: 97, h: 40, z: 185, r: 0 }),
   ]),
 });

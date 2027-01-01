@@ -22,6 +22,11 @@ Sources
   (`corrected`). Kept decos get no 3x file. Small art offsets between the PNG and the SWF stage
   (`shift`, up to a few px) follow the SWF: that is where the client drew the art.
 
+Past the page (I1607): a few drawings run past the edge of their SWF's stage and the client drew all of
+it. BLEEDS (bleeds.json) lists them: they are rendered with a wider page and their files hold the whole
+drawing (`bleed` in the row; size2, size3 and every measure stay the page's), and --write-js writes
+js/deco-bleed-data.js, which js/street-render.js places them by.
+
 Default state: a static render shows every child on the deco's stage, but some decos hide one
 from their code. HIDDEN_BY_DEFAULT names those (the POL houses' For Sale `sign`): they are taken
 off the root timeline before rendering (swfinfo.drop_root_places), the row records `hidden`, and
@@ -76,6 +81,7 @@ MANIFEST = os.path.join(PUBLIC, 'assets', 'decos', 'manifest.json')
 STREETS = os.path.join(PUBLIC, 'assets', 'streets')
 PLAN = os.path.join(HERE, 'plan.json')
 HIRES_JS = os.path.join(PUBLIC, 'js', 'deco-hires-list.js')
+BLEED_JS = os.path.join(PUBLIC, 'js', 'deco-bleed-data.js')
 VERDICTS = os.path.join(SPIKE, 'tools', 'deco-audit', 'verdicts.json')
 JAVA = audit.JAVA
 FFDEC = audit.FFDEC
@@ -160,6 +166,9 @@ OVERLAY_AS_NORMAL = {
 SCRIPT_MASKS = {
     'skyCrack_01_masked': ('masked', 'topmask'),
 }
+
+# Decos whose art runs past their page (I1607): name -> [left, top, right, bottom], px of the 2x file.
+BLEEDS = json.load(open(os.path.join(HERE, 'bleeds.json')))['decos']
 
 SETTINGS = {
     'version': 1,
@@ -481,6 +490,59 @@ def stage_resample(render, stage, zoom, size):
     return render.resize(tuple(size), Image.LANCZOS, box=box)
 
 
+# ---------- art past its page (I1607) ----------
+
+def bleed_pad(n, stage, size2):
+    """Whole stage px to widen deco n's page by on every side (swfinfo.rewrite pads both sides alike):
+    enough for its bleed, (0, 0) for a deco that stays on its page."""
+    l, t, r, b = BLEEDS.get(n, (0, 0, 0, 0))
+    return [math.ceil(max(l, r) * stage[0] / size2[0]), math.ceil(max(t, b) * stage[1] / size2[1])]
+
+
+def wide_page(n, swf, stage, size2, work):
+    """The SWF to render for deco n: a copy with a wider page where the art runs past it."""
+    if n not in BLEEDS:
+        return swf
+    out = os.path.join(work, 'wide-page', n + '.swf')
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    swfinfo.rewrite(swf, out, pad_px=bleed_pad(n, stage, size2))
+    return out
+
+
+def page_render(n, wide, stage, size2, zoom):
+    """The page's part of a wide render: what FFDec gives for the SWF as it is."""
+    px, py = (v * zoom for v in bleed_pad(n, stage, size2))
+    return wide.crop((px, py, px + math.ceil(stage[0] * zoom), py + math.ceil(stage[1] * zoom)))
+
+
+def whole_resample(n, wide, page, stage, size2, zoom, size):
+    """The whole drawing at the density that draws its page at `size`: the page's sealed render `page`
+    (render_sealed) in its place on the wide one, whose own seams are sealed without the PNG (it stops
+    at the page)."""
+    pad = bleed_pad(n, stage, size2)
+    full = seal_seams(wide, None)[0].copy()
+    full.paste(page, (pad[0] * zoom, pad[1] * zoom))
+    l, t, r, b = BLEEDS[n]
+    sx, sy = stage[0] * zoom / size2[0], stage[1] * zoom / size2[1]
+    x, y = pad[0] * zoom, pad[1] * zoom
+    box = (x - l * sx, y - t * sy, min(full.width, x + (size2[0] + r) * sx), min(full.height, y + (size2[1] + b) * sy))
+    k = size[0] / size2[0]
+    return full.resize((round((size2[0] + l + r) * k), round((size2[1] + t + b) * k)), Image.LANCZOS, box=box)
+
+
+def page_part(n, img, size2):
+    """The page's part of a shipped 2x image (the whole image for a deco that stays on its page)."""
+    l, t = BLEEDS.get(n, (0, 0, 0, 0))[:2]
+    return img.crop((l, t, l + size2[0], t + size2[1])) if n in BLEEDS else img
+
+
+def file_size(n, size, size2):
+    """[w, h] of deco n's file whose page is `size` px."""
+    l, t, r, b = BLEEDS.get(n, (0, 0, 0, 0))
+    k = size[0] / size2[0]
+    return [size[0] + round((l + r) * k), size[1] + round((t + b) * k)]
+
+
 # ---------- WebP ----------
 
 def cwebp(src_png, dst, lossless=False, quality=None):
@@ -595,6 +657,7 @@ def inputs_key(name, mode, swf_sha, src_sha, svg_ok=None, hidden=None, script_ma
     parts = [name, mode, swf_sha, src_sha, svg_ok, keep] + ([hidden] if hidden else [])
     parts += [['script_mask', script_mask]] if script_mask else []
     parts += [['overlay', OVERLAY_AS_NORMAL[name]]] if name in OVERLAY_AS_NORMAL else []
+    parts += [['bleed', BLEEDS[name]]] if name in BLEEDS else []
     return hashlib.sha256(json.dumps(parts, sort_keys=True).encode()).hexdigest()[:20]
 
 
@@ -649,6 +712,10 @@ def process(work, d, render_png, plan_row_extra):
     src = load(src_png(n))
     ren = load(render_png)
     z = d['zoom']
+    wide = ren if n in BLEEDS else None
+    if wide:
+        ren = page_render(n, wide, d['stage'], d['size2'], z)
+        d['bleed'] = BLEEDS[n]
     img2 = stage_resample(ren, d['stage'], z, d['size2'])
     c, a = compare(img2, src)
     d['diff'] = [c, a]
@@ -660,6 +727,7 @@ def process(work, d, render_png, plan_row_extra):
         d['reason'] = 'differs: SWF render differs from the PNG (run --svgcheck)'
         d['no_hires'] = 'png'
         d['size3'] = None
+        d.pop('bleed', None)
         return emit_png(work, d, src)
     if not same and n in SWF_WINS and not d.get('svg_ok'):
         d['reason'] = 'corrected: ' + SWF_WINS[n]
@@ -671,13 +739,15 @@ def process(work, d, render_png, plan_row_extra):
     ren = render_sealed(n, d, ren, d['stage'], z)
     img2 = stage_resample(ren, d['stage'], z, d['size2'])
     d['seam'] = seam_gaps(img2, src, d['shift'])
+    at = lambda size, img: whole_resample(n, wide, ren, d['stage'], d['size2'], z, size) if wide else img
+    img2 = at(d['size2'], img2)
     tmp = os.path.join(work, 'enc')
     out2 = os.path.join(OUT, n + '.webp')
     d['bytes2'], d['lossless2'], d['err2'] = encode(img2, out2, tmp)
     d['sha2'] = sha(out2)[:16]
     out3 = os.path.join(OUT, n + '@1.5x.webp')
     if d['size3']:
-        img3 = stage_resample(ren, d['stage'], z, d['size3'])
+        img3 = at(d['size3'], stage_resample(ren, d['stage'], z, d['size3']))
         d['gain'] = gain_3x(img3, img2)
         # A deco that shipped a 3x file keeps it (issue #3, lane smooth2: the MSAA re-render has no
         # seams, so some 3x renders "add" less over the 2x file than the seamed ones did).
@@ -740,6 +810,7 @@ def cmd_build(args):
                 d['script_mask'] = list(SCRIPT_MASKS[n])
             if n in OVERLAY_AS_NORMAL:
                 d['overlay'] = OVERLAY_AS_NORMAL[n]
+            d['_swf_path'] = wide_page(n, d['_swf_path'], d['stage'], d['size2'], work)
         old = plan['decos'].get(n) or {}
         if old.get('hires'):
             d['_had3'] = True  # keeps its 3x file (process): a re-render never drops a file a street loads
@@ -879,8 +950,23 @@ def js_text(plan):
     )
 
 
+def bleed_js_text(plan):
+    rows = [(n, [*plan['decos'][n]['size2'], *BLEEDS[n]]) for n in sorted(BLEEDS) if plan['decos'].get(n, {}).get('bleed')]
+    body = '\n'.join(f'  {n}: [{", ".join(map(str, v))}],' for n, v in rows)
+    return (
+        '// Generated by tools/deco-pipeline/build.py from bleeds.json: never edit by hand.\n'
+        '/**\n'
+        " * I1607: street decos whose art runs past their own page: name -> [page w, page h, left, top, right,\n"
+        " * bottom], px of the 2x file: the page's size and how far the file's art goes past each of its edges.\n"
+        " * A street's w x h is the page's. js/deco-bleed.js reads it.\n"
+        ' */\n'
+        f'export const DECO_BLEEDS = Object.freeze({{\n{body}\n}});\n'
+    )
+
+
 def write_js(plan):
     open(HIRES_JS, 'w').write(js_text(plan))
+    open(BLEED_JS, 'w').write(bleed_js_text(plan))
 
 
 # ---------- check ----------
@@ -889,7 +975,7 @@ def _seam_of(row):
     out2 = os.path.join(OUT, row['name'] + '.webp')
     if not os.path.exists(out2):
         return row['name'], None
-    return row['name'], seam_gaps(decode_webp(out2), load(src_png(row['name'])), row.get('shift'))
+    return row['name'], seam_gaps(page_part(row['name'], decode_webp(out2), row['size2']), load(src_png(row['name'])), row.get('shift'))
 
 
 def seam_problems(rows):
@@ -942,7 +1028,9 @@ def cmd_check(args):
             problems.append(f'{n}: {n}.webp is not the built file')
         else:
             w, h = Image.open(out2).size
-            if [w, h] != r['size2'] or [w, h] != png_size(src):
+            if (r.get('bleed') or [0] * 4) != (BLEEDS.get(n) or [0] * 4):
+                problems.append(f'{n}: built with bleed {r.get("bleed")}, bleeds.json has {BLEEDS.get(n)} (rebuild)')
+            elif [w, h] != file_size(n, r['size2'], r['size2']) or r['size2'] != png_size(src):
                 problems.append(f'{n}: {n}.webp is {w}x{h}, the PNG is {r["size2"]}')
         if r.get('hires'):
             if not os.path.exists(out3):
@@ -967,6 +1055,8 @@ def cmd_check(args):
             problems.append(f'{n}: in plan.json but not in manifest.json')
     if not os.path.exists(HIRES_JS) or open(HIRES_JS).read() != js_text(plan):
         problems.append('js/deco-hires-list.js is stale (build.py --write-js)')
+    if not os.path.exists(BLEED_JS) or open(BLEED_JS).read() != bleed_js_text(plan):
+        problems.append('js/deco-bleed-data.js is stale (build.py --write-js)')
     if not args.work:
         shutil.rmtree(work, ignore_errors=True)
     for p in problems[:60]:

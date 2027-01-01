@@ -2,8 +2,10 @@
 /**
  * Ladder gaps (#381, G826; G615 before it): ladders Tiny Speck drew from loose tile pieces (no
  * <tiling> block in the location XML) where the pieces leave a stretch with no rungs or posts, in
- * the 2012 files exactly as on our streets. Austin 2026-11-09 (G615, Harbinger Heath): add the
- * missing steps. This finds every such gap and writes the mends to public/js/ladder-gap-fixes.js,
+ * the 2012 files exactly as on our streets. Austin 2026-11-09 (G615): add the missing steps.
+ * (I1607: 20 more, Harbinger Heath's among them, needed no mend: two interior pieces are drawn two
+ * steps tall on a page of one, and our files had cut off the second. They ship whole now.) This
+ * finds every such gap and writes the mends to public/js/ladder-gap-fixes.js,
  * which js/street-fixes.js adds to a street's middleground when it loads (the street files stay
  * what the source says).
  *
@@ -21,21 +23,23 @@ import { readFileSync, writeFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
-import { STREET_FIXES } from '../public/js/street-fixes.js?v=8925ce2e';
+import { decoBleed } from '../public/js/deco-bleed.js?v=4b66b688';
+import { STREET_FIXES } from '../public/js/street-fixes.js?v=76d733df';
 
 /** The ladder tile pieces (the loose-piece kind; trunk, rock and vine-rope ladders are single art). */
 export const LADDER_PIECE = /^(zutto_|firebog_|arbito_|groddle_)?ladder_(tile_|int_step$|interior_\dsteps$)/;
 
 /**
  * Each piece's art: [width, height, first opaque row, opaque rows] in the image's own pixels
- * (assets/decos/groddle/<name>.webp; --measure prints it again).
+ * (assets/decos/groddle/<name>.webp; --measure prints it again). Art that runs past its page (I1607,
+ * js/deco-bleed.js) has the page's width and height, and rows over its top (under 0) or past its foot.
  */
 export const LADDER_ART = Object.freeze({
   arbito_ladder_tile_center_01_stone: [142, 100, 0, 100],
   arbito_ladder_tile_center_02_stone: [146, 100, 0, 98],
   arbito_ladder_tile_center_03_stone: [146, 100, 0, 100],
-  firebog_ladder_tile_cap_0_vine: [36, 100, 0, 100],
-  firebog_ladder_tile_cap_1_vine: [36, 100, 0, 100],
+  firebog_ladder_tile_cap_0_vine: [36, 100, -27, 127],
+  firebog_ladder_tile_cap_1_vine: [36, 100, 0, 122],
   firebog_ladder_tile_center_01_vine: [36, 100, 0, 100],
   groddle_ladder_tile_cap_1_basicWood: [120, 100, 0, 100],
   groddle_ladder_tile_center_00_basicWood: [120, 100, 0, 100],
@@ -46,19 +50,19 @@ export const LADDER_ART = Object.freeze({
   ladder_tile_cap_00_cord: [56, 98, 0, 97],
   ladder_tile_cap_0_blue: [150, 100, 0, 100],
   ladder_tile_cap_0_bogwood: [144, 100, 0, 100],
-  ladder_tile_cap_0_interior: [194, 100, 0, 95],
+  ladder_tile_cap_0_interior: [194, 100, -10, 105],
   ladder_tile_cap_0_stone: [140, 100, 0, 100],
   ladder_tile_cap_0_tree: [220, 100, 22, 78],
   ladder_tile_cap_1_blue: [148, 100, 0, 100],
   ladder_tile_cap_1_bogwood: [144, 100, 0, 100],
-  ladder_tile_cap_1_interior: [194, 100, 0, 100],
+  ladder_tile_cap_1_interior: [194, 100, 0, 198],
   ladder_tile_cap_1_metal: [128, 100, 0, 100],
   ladder_tile_cap_1_stone: [150, 100, 0, 100],
   ladder_tile_cap_1_tree: [220, 100, 0, 86],
   ladder_tile_center_01_blue: [100, 100, 0, 100],
   ladder_tile_center_01_bogwood: [144, 100, 0, 100],
   ladder_tile_center_01_icy: [194, 100, 0, 100],
-  ladder_tile_center_01_interior: [194, 100, 0, 100],
+  ladder_tile_center_01_interior: [194, 100, -1, 205],
   ladder_tile_center_01_spine: [63, 100, 0, 100],
   ladder_tile_center_01_stake_left: [180, 100, 31, 49],
   ladder_tile_center_01_tree: [220, 100, 0, 100],
@@ -136,6 +140,8 @@ function pieceKind(sprite) {
   if (/^ladder_(int_step|interior_\dsteps)$/.test(sprite)) return { prefix: '', kind: 'interior' };
   return null;
 }
+/** The piece to stack for one step: the interior ladder's centre piece is two steps tall (I1607), its single step is ladder_int_step. */
+const oneStep = (sprite) => (sprite === 'ladder_tile_center_01_interior' ? 'ladder_int_step' : sprite);
 const isCentre = (sprite) => /ladder_tile_center_/.test(sprite);
 
 /**
@@ -160,7 +166,7 @@ export function fillerFor(street, gap, art = LADDER_ART) {
 
 /** The deco rows that mend one gap (ids `fix_g826_<ladder>_<n>`). */
 export function mendGap(street, gap, n0 = 0, art = LADDER_ART) {
-  const sprite = fillerFor(street, gap, art);
+  const sprite = oneStep(fillerFor(street, gap, art));
   const a = art[sprite];
   const decos = (street.layers || []).flatMap((l) => l.decos || []);
   const like = decos.find((d) => d.sprite === sprite) || null;
@@ -253,7 +259,9 @@ if (isMain) {
       const o = execFileSync('magick', [join(dir, f), '-format', '%w %h %@', 'info:']).toString().trim();
       const [w, h, box] = o.split(' ');
       const [, rows, from] = /^\d+x(\d+)\+\d+\+(\d+)$/.exec(box) || [];
-      console.log(`  ${name}: [${w}, ${h}, ${from}, ${rows}],`);
+      const b = decoBleed(name);
+      const page = b ? [Math.round(w / b.w), Math.round(h / b.h)] : [w, h];
+      console.log(`  ${name}: [${page[0]}, ${page[1]}, ${b ? from - Math.round(b.ay * h - page[1]) : from}, ${rows}],`);
     }
     process.exit(0);
   }

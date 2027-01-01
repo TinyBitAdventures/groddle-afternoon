@@ -14,6 +14,11 @@ Scores (on a copy of both images fitted inside 256 px):
   colour    mean |RGB| difference where both are opaque, 0..1
   trim_iou  IoU after cropping both to their own alpha bounds (high trim_iou with low iou
             means the art is shifted or scaled, not missing)
+  outside   [left, top, right, bottom] stage px: how far the SWF's art runs past its page (I1607).
+            The client never cropped a deco to its page, so every SWF is rendered with a page up to
+            PAST px wider on each side; an edge at PAST or more runs on past that too
+  cut       share of the SWF's coverage that lies outside its page and that no file of ours holds
+            (tools/deco-pipeline/bleeds.json lists the decos shipped whole); counted as missing
   badness   max(missing, extra) + colour / 2, the ranking key
 
 Usage (python3.11 has numpy + Pillow on this machine; run with -I):
@@ -52,6 +57,10 @@ FFDEC = ffdec_tool.FFDEC
 BUNDLES = os.path.join(os.path.dirname(LOCATIONS), 'glitch-location-swfs')
 REPORT = os.path.join(HERE, 'report.json')
 FIT = 256
+# How much wider than its page a SWF is rendered on each side (stage px), to see art that runs past it.
+PAST = 200
+# name -> [left, top, right, bottom], px of the 2x file: decos whose files hold the whole drawing (I1607).
+BLEEDS = json.load(open(os.path.join(SPIKE, 'tools', 'deco-pipeline', 'bleeds.json')))['decos']
 
 
 def ffdec(*args):
@@ -232,6 +241,32 @@ def score(a, b):
             'badness': round(float(badness), 4)}
 
 
+def add_cut(v):
+    """Art cut off outside the page counts as missing."""
+    if v.get('cut'):
+        v['badness'] = round(max(v['missing'], v['extra'], v['cut']) + 0.5 * v['colour'], 4)
+
+
+def past_page(n, wide, stage, zoom, size2):
+    """(the page's own part of a wide render, {outside, cut}): see `outside` and `cut` above."""
+    p = PAST * zoom
+    w, h = math.ceil(stage[0] * zoom), math.ceil(stage[1] * zoom)
+    page = wide.crop((p, p, p + w, p + h))
+    a = np.asarray(wide, dtype=np.float32)[..., 3] / 255
+    ys, xs = np.nonzero(a >= 0.1)
+    if not len(xs):
+        return page, {}
+    # Past the page by more than a pixel of anti-aliasing.
+    far = [p - xs.min(), p - ys.min(), xs.max() + 1 - (p + w), ys.max() + 1 - (p + h)]
+    far = [max(0, round(float(v) / zoom, 1)) if v > 1 else 0 for v in far]
+    if not any(far):
+        return page, {}
+    b = BLEEDS.get(n, (0, 0, 0, 0))
+    l, t, r, d = (math.ceil(v * k * zoom) for v, k in zip(b, [stage[0] / size2[0], stage[1] / size2[1]] * 2))
+    held = a[max(0, p - t):p + h + d, max(0, p - l):p + w + r]
+    return page, {'outside': far, 'cut': round(1 - float(held.sum()) / float(a.sum()), 4)}
+
+
 def checker(w, h, cell=8):
     im = Image.new('RGBA', (w, h), (205, 205, 205, 255))
     d = ImageDraw.Draw(im)
@@ -320,7 +355,12 @@ def cmd_audit(args):
     for i in range(0, len(todo), args.batch):
         chunk = todo[i:i + args.batch]
         t0 = time.time()
-        found, src, out = export_frames(work, 'audit', [(k, s) for k, _, s in chunk], args.zoom)
+        wide = os.path.join(work, 'wide')
+        os.makedirs(wide, exist_ok=True)
+        for key, _, swf in chunk:
+            swfinfo.rewrite(swf, os.path.join(wide, key + '.swf'), pad_px=(PAST, PAST))
+        found, src, out = export_frames(work, 'audit', [(k, os.path.join(wide, k + '.swf')) for k, _, _ in chunk], args.zoom)
+        shutil.rmtree(wide, ignore_errors=True)
         for key, n, swf in chunk:
             e = state.setdefault(n, {'variants': {}})
             cur_path = os.path.join(DECOS, n + '.png')
@@ -330,11 +370,12 @@ def cmd_audit(args):
             v = {'swf': swf_label(swf, work), 'stage': info['stage'], 'root_frames': root,
                  'sprite_frames': longest}
             if key in found:
-                ren = load_rgba(found[key])
+                ren, past = past_page(n, load_rgba(found[key]), info['stage'], args.zoom, cur.size)
                 v['render'] = list(ren.size)
                 a, b = fit_pair(cur, ren)
                 Image.fromarray((b * 255).round().astype(np.uint8), 'RGBA').save(os.path.join(work, 'fit', key + '.png'))
-                v.update(score(a, b))
+                v.update(score(a, b), **past)
+                add_cut(v)
                 pair_thumb(cur, ren).save(os.path.join(work, 'thumbs', key + '.png'))
             else:
                 v['error'] = 'no render'
@@ -344,16 +385,22 @@ def cmd_audit(args):
         shutil.rmtree(out, ignore_errors=True)
         json.dump(state, open(state_path, 'w'))
         print(f'  {min(i + args.batch, len(todo))}/{len(todo)}  {time.time() - t0:.0f}s', flush=True)
-    write_report(state, names if not args.only else None)
+    write_report(state, names if args.only else None)
 
 
-def write_report(state, names=None):
+def write_report(state, only=None):
+    """The report from `state`; with `only`, every other deco keeps the row it has."""
+    kept = {r['name']: r for r in json.load(open(REPORT))['decos']} if only else {}
+    ranks = {n: r['rank'] for n, r in kept.items()}
     index = bundle_index()
     place = placements(index)
     cands = swf_candidates()
-    all_names = sorted(os.path.basename(p)[:-4] for p in glob.glob(os.path.join(DECOS, '*.png')))
+    all_names = sorted({os.path.basename(p)[:-4] for p in glob.glob(os.path.join(DECOS, '*.png'))} | set(kept))
     rows = []
     for n in all_names:
+        if only and n not in only and n in kept:
+            rows.append(kept[n])
+            continue
         e = state.get(n)
         p = place.get(n)
         row = {'name': n, 'placed': p['count'] if p else 0, 'streets': p['streets'] if p else 0,
@@ -393,6 +440,7 @@ def write_report(state, names=None):
                 row.update({k: best[k] for k in ('key', 'swf', 'stage', 'render', 'root_frames', 'sprite_frames', 'iou',
                                                  'missing', 'extra', 'colour', 'trim_iou', 'cov_png', 'cov_swf',
                                                  'swf_blank', 'png_blank', 'badness')})
+                row.update({k: best[k] for k in ('outside', 'cut') if best.get(k)})
                 row['png'] = e['png']
                 row['variants'] = len(e['variants'])
                 row['status'] = 'scored'
@@ -400,6 +448,11 @@ def write_report(state, names=None):
     rows.sort(key=lambda r: (-(r.get('badness') or -1), r['name']))
     for i, r in enumerate(rows):
         r['rank'] = i + 1
+    if only:
+        # A few decos scored again keep their places, so the rest of the file does not move.
+        for r in rows:
+            r['rank'] = ranks.get(r['name'], r['rank'])
+        rows.sort(key=lambda r: (r['rank'], r['name']))
     summary = collections.Counter(r['status'] for r in rows)
     report = {'generated': time.strftime('%Y-%m-%d'),
               'source': 'tinyspeck/glitch-locations (CC0): the deco SWF embedded in the street bundle '
@@ -440,6 +493,7 @@ def cmd_rescore(args):
             fit = load_rgba(fp)
             a, b = fit_pair(cur, fit)
             v.update(score(a, b))
+            add_cut(v)
             pair_thumb(cur, fit).save(os.path.join(work, 'thumbs', key + '.png'))
     json.dump(state, open(state_path, 'w'))
     write_report(state)

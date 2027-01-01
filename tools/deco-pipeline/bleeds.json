@@ -1,0 +1,14 @@
+{
+ "about": "I1607: Tiny Speck's drawings that run past the edge of their own page. Flash scaled a deco by its page (its SWF's stage) and never cropped it (glitch-client DecoRenderer.as 296-299), so the part outside drew too. name -> [left, top, right, bottom]: how far past the page the art goes, in px of the 2x file (even, so the 3x file's are whole too). build.py and sharp.py render these with a wider page and ship them whole, js/deco-bleed-data.js tells the game where the page sits in the file, and tools/deco-audit/audit.py counts art outside the page that is not listed here as missing. Left out because nothing shows: blur_landscape_piece_01, k03_sky and sky_greenGradient (research/video-reviews/u93BSqMeF9E.md: every drawing in the street files was measured).",
+ "decos": {
+  "craggyMountain_background_06": [0, 0, 0, 40],
+  "craggyMountain_mid_02": [0, 0, 6, 630],
+  "firebog_ladder_tile_cap_0_vine": [0, 28, 0, 0],
+  "firebog_ladder_tile_cap_1_vine": [0, 0, 0, 22],
+  "ground_curb_1": [0, 0, 2092, 124],
+  "ladder_tile_cap_0_interior": [0, 10, 0, 0],
+  "ladder_tile_cap_1_interior": [0, 0, 0, 98],
+  "ladder_tile_center_01_interior": [0, 2, 0, 104],
+  "organs_wall_01": [0, 0, 160, 64]
+ }
+}
