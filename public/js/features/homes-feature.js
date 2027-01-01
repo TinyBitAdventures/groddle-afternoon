@@ -295,6 +295,7 @@ import {
   lifespanMultiplier,
   liveItems,
   restoreCultivation,
+  restoreDescription,
   restoreJobId,
   restoreRewardMultiplier,
   usesLeft,
@@ -6488,7 +6489,7 @@ function restoreJob(item) {
     kind: 'restore',
     title: first?.title || rest.label,
     label: cultivationDef(item.protoClass).label,
-    desc: first?.desc || '',
+    desc: restoreDescription(item.protoClass),
     phases: rest.phases,
     // Restorations were sized for a home owner: the source amounts.
     divisor: 1,

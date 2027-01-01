@@ -1337,6 +1337,18 @@ export function restoreJobId(item, state = null) {
   return `home-proto-${isBackYard(state) ? (room ? `lot${room}-` : 'back-') : isBalcony(state) ? `apt${room}-` : isTreeYard(state) ? `tree${room}-` : isBogCellar(state) ? `bog${room}-` : isModelYard(state) ? `model${room}-` : ''}${item.id}-${item.cycle || 1}`;
 }
 
+/**
+ * A restore project's words (I1410): quests/quest.js getDesc 196-211 put this in place of the job's own
+ * "This project is to create a ..." for anything worn out, with the end item's name_single. Every garden's
+ * end item is garden_new, "Garden"; its size and kind stay in the title. The Tower has its own line
+ * ("Create a Tower here!") and never comes here. PURE.
+ */
+export function restoreDescription(protoClass) {
+  const def = cultivationDef(protoClass);
+  const name = def?.kind === 'garden' ? 'Garden' : def?.label || 'thing';
+  return `This ${name} has been depleted! Complete this project to restore it to its youthful state.`;
+}
+
 /** Reward multiplier the restore pays (quest.js: spirit.getMaxWearMultiplier()). */
 export function restoreRewardMultiplier(item) {
   return lifespanMultiplier(item);
