@@ -37,6 +37,8 @@ export const HOUSE_PICKER_TEXT = Object.freeze({
   title: 'Customize your house',
   // ChassisManager.start(): "You are in House Changing Mode".
   mode: 'You are in House Changing Mode',
+  modeHint: 'Press Esc to exit',
+  modeExit: 'Leave House Changing Mode',
   flip: 'Flip',
   flipTip: 'Turn it around',
   random: 'Randomize',
@@ -133,6 +135,14 @@ const CSS = `
 .house-picker .hp-actions{display:flex;flex:none;justify-content:flex-end;gap:var(--sp-3)}
 .house-picker .hp-actions .hp-save{background:var(--accent);border-color:var(--accent);color:var(--text-inverse)}
 .house-picker .hp-actions button:disabled{opacity:.45;cursor:not-allowed}
+/* I1412: the mode's banner wears the home builder's (style.css and css/classic.css .hb-banner), clear of the card on a computer. */
+#game-root .hp-mode{z-index:calc(var(--z-panel) - 1);font-family:var(--font-ui);color:var(--text)}
+#game-root .hp-mode[hidden]{display:none}
+:root:not(.touch-phone):not([data-ui="classic"]) #game-root #house-mode-banner{left:calc(50% + (406px - var(--inset-r,0px))/2);right:auto;max-width:calc(100% - 422px - var(--inset-r,0px));transform:translateX(-50%)}
+@media (max-width:1180px){:root:not(.touch-phone):not([data-ui="classic"]) #game-root #house-mode-banner{left:406px;transform:none}}
+:root.touch-phone[data-ui="modern"] #game-root #house-mode-banner{right:auto;max-width:calc(100% - 16px);padding-left:var(--space-4);border-radius:var(--radius-pill);transform:translateX(-50%)}
+@media (orientation:portrait){:root.touch-phone[data-ui="modern"] #game-root #house-mode-banner{left:50%;top:var(--pr-notice-t,calc(2*var(--hud-h) + var(--space-4) + var(--safe-t,0px)))}}
+@media (orientation:landscape){:root.touch-phone[data-ui="modern"] #game-root #house-mode-banner{left:calc(50% + min(300px,40vw)/2)}}
 @media (max-width:480px){.house-picker .hp-styles{grid-template-columns:repeat(4,1fr)}}
 :root.touch-phone .house-picker{z-index:calc(var(--z-panel) + 2)}
 :root.touch-phone .house-picker .hp-card{gap:var(--sp-2);padding:var(--sp-3);box-shadow:var(--shadow-3)}
@@ -159,6 +169,8 @@ const CSS = `
 
 let panel = null;
 let opts = null;
+/** I1412: ChassisToolbarUI, "You are in House Changing Mode" over the street while the window is open. */
+let banner = null;
 /**
  * houseflash (Austin 2026-12-11): each style's parts as last set while the window is open, by chassis. A style
  * tried and left gives the house its own parts back, never its start parts drawn over them (visitors are sent
@@ -235,6 +247,13 @@ function ensurePanel() {
   window.addEventListener('resize', () => {
     if (panel && !panel.hidden) syncDock();
   });
+  banner = el('header', { class: 'hb-banner hp-mode', id: 'house-mode-banner', hidden: true });
+  const words = el('div', { class: 'hb-banner-text', role: 'status' });
+  words.append(el('h2', { class: 'hb-title' }, HOUSE_PICKER_TEXT.mode), el('p', { class: 'hb-hint' }, HOUSE_PICKER_TEXT.modeHint));
+  const exit = el('button', { type: 'button', class: 'hb-close', 'aria-label': HOUSE_PICKER_TEXT.modeExit, title: HOUSE_PICKER_TEXT.modeExit }, '×');
+  exit.addEventListener('click', () => closeHousePicker());
+  banner.append(words, exit);
+  (document.getElementById('game-root') || document.body).appendChild(banner);
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && panel && !panel.hidden) {
       e.stopPropagation();
@@ -427,6 +446,7 @@ export function openHousePicker(options) {
   lastDock = '';
   styleParts.clear();
   panel.hidden = false;
+  banner.hidden = false;
   render();
   return true;
 }
@@ -435,11 +455,17 @@ export function openHousePicker(options) {
 export function closeHousePicker({ discard = false } = {}) {
   if (!panel || panel.hidden) return;
   panel.hidden = true;
+  banner.hidden = true;
   const done = opts?.onClose;
   if (lastDock) opts?.onDock?.(null);
   lastDock = '';
   opts = null;
   done?.({ discard });
+}
+
+/** The mode's banner while the window is open (the homes feature keeps notices clear of it), else null. */
+export function houseModeBanner() {
+  return housePickerOpen() ? banner : null;
 }
 
 export function housePickerOpen() {

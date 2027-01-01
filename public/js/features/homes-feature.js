@@ -537,7 +537,7 @@ import { PUBLIC_HIDE } from '../public-picture.js?v=1a0b03fa';
 import { HOUSE_ART_DIR, HOUSE_FROM_HOME_STYLE, HOUSE_STYLE_IDS, composeHouse, houseFitViewH, houseLabel, houseLayoutStyle, houseLot, isLotHouse, labQuarterHouseAllowed, labQuarterHouseChoices, lotHouse, normalizeHouse, houseLines, shownHouse } from '../home-house.js?v=3beb44b2';
 import { HOME_PLAQUE_URL, homePlaqueAt, homePlaqueView, ownArchitectPlaque, ownStaffPlaque, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=d47b5bb7';
 import { TESTER_LAB_FRAME_STYLES, testerLabUnlockedTier } from '../tester-lab.js?v=afd2a3bd';
-import { closeHousePicker, housePickerOpen, openHousePicker, refreshHousePicker } from '../ui/house-picker.js?v=b0b01c28';
+import { closeHousePicker, houseModeBanner, housePickerOpen, openHousePicker, refreshHousePicker } from '../ui/house-picker.js?v=b0b01c28';
 import { YARD_WALL_DX } from '../yard-wander.js?v=9ffb0b1e';
 import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=7fa2d5b5';
 import { MAGIC_STICKS, REMOTE_MACHINES } from '../animal-husbandry.js?v=dc678d62';
@@ -5146,6 +5146,7 @@ export function openHouseCustomize(engine, { away = null } = {}) {
       releaseHouseLook();
       houseAway = null;
       engine.setData?.('homeHousePicker', '0');
+      syncHouseMode(engine);
       if (!awayNow) stageAgain();
     },
     // G1178 (#625): on a phone the window docks (a sheet at the bottom upright, a column at the
@@ -5165,10 +5166,22 @@ export function openHouseCustomize(engine, { away = null } = {}) {
     houseTryBase = was;
     engine.setData?.('homeHouseTries', '0');
     engine.setData?.('homeHousePicker', away ? 'lot' : '1');
+    syncHouseMode(engine);
     if (!away) stageAgain();
     lookAtHouse(engine);
   }
   return ok;
+}
+
+/**
+ * I1412: House Changing Mode began or ended. ChassisManager.as start() put the players out of sight while you
+ * try houses, so you stand out of the way of the one you are judging; the window's banner names the mode
+ * (ui/house-picker.js), and the Cultivate / Change Style row steps aside for it.
+ */
+function syncHouseMode(engine) {
+  setAvatarHidden(engine, avatarAway());
+  renderModes(engine);
+  reserveBannerZone(engine, true);
 }
 
 /** HOUSE ZOOM (#1854): the window opened or shut, so the stage is measured again (the scene's `fitZoom`). */
@@ -7583,7 +7596,7 @@ function renderModes(engine) {
   if (!ensureUi(engine)) return;
   const ctx = engine.homeContext?.() || {};
   const atHome = Boolean(ctx.inHome && scene);
-  ui.modes.hidden = !atHome || Boolean(mode) || Boolean(scene.construction);
+  ui.modes.hidden = !atHome || Boolean(mode) || Boolean(scene.construction) || housePickerOpen();
   if (!atHome || scene.construction) return;
   // The Vine Radio nudge: on the home street only, one pulse, then the note until it clears.
   const nudged = Boolean(cultivateNudge.text) && scene.room !== 'interior';
@@ -14904,7 +14917,7 @@ function reserveBannerZone(engine, force = false) {
   const now = Date.now();
   if (!force && now - bannerZoneAt < 500) return;
   bannerZoneAt = now;
-  const banner = mode && ui?.builder && !ui.builder.bar.hidden ? ui.builder.banner : null;
+  const banner = mode && ui?.builder && !ui.builder.bar.hidden ? ui.builder.banner : houseModeBanner();
   const b = banner?.getBoundingClientRect?.();
   // The banner's note hangs under it (report #182): notices keep clear of both.
   const n = b?.height ? banner.querySelector?.('.hb-banner-note')?.getBoundingClientRect?.() : null;
@@ -15479,6 +15492,9 @@ function bindPointer(engine) {
         cancelCarry(engine);
         lastClient = null;
         engine.setData('homeDrag', '');
+      } else if (housePickerOpen() && !typing(e.target)) {
+        // I1412: you are out of sight, so you stand still too; Escape is the window's own (ui/house-picker.js).
+        if (panKey(e.key) || e.key === ' ' || e.key === 'e' || e.key === 'E' || (e.key === 'Enter' && !e.target?.closest?.('button'))) e.stopImmediatePropagation();
       } else if (upgradePickerOpen() && !typing(e.target)) {
         // FurnUpgradeDialog has the keys while it is up: Escape is its Cancel, and the avatar stands still.
         if (e.key === 'Escape') {
@@ -15717,6 +15733,11 @@ function ceilingInHand() {
   return false;
 }
 
+/** Out of sight now: in Decoration Mode (the house) and while you change your house (I1412, ChassisManager.as start()). */
+function avatarAway() {
+  return (mode === 'decorate' && scene?.room === 'interior') || housePickerOpen();
+}
+
 function setAvatarHidden(engine, hide) {
   const p = engine?.player;
   if (!p) return;
@@ -15726,7 +15747,8 @@ function setAvatarHidden(engine, hide) {
   } else if (!hide && hidAvatar) {
     p.visible = true;
     hidAvatar = false;
-  }
+  } else return;
+  engine.setData?.('homeAvatarHidden', hidAvatar ? '1' : '');
 }
 
 /** How much of the view the banner and the tray cover, in world px (measured four times a second). */
@@ -15993,7 +16015,8 @@ export function decorDragTarget({ from = {}, dx = 0, dy = 0, playerX = 0 } = {})
 }
 
 function releaseCameraLook(engine) {
-  setAvatarHidden(engine, false);
+  // Each house tried redraws the street with the window still up: you stay out of sight then (I1412).
+  setAvatarHidden(engine, housePickerOpen());
   decorPan = null;
   decorCamX = null;
   heldPan.clear();
@@ -22117,6 +22140,8 @@ export const homesFeature = {
       leftAt = now;
       packLeftRooms(engine);
     }
+    // I1412: whatever shut the window or the mode, you are never left out of sight.
+    if (hidAvatar && !avatarAway()) setAvatarHidden(engine, false);
     if (!scene) return;
     syncModesAir(engine, now);
     rockImgBubble(engine);
