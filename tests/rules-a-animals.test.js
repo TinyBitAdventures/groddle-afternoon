@@ -69,7 +69,7 @@ describe('handler refusals stay clickable and say the source line', () => {
     const r = runVerb(target, 'milk', { pc: pc(), inv: {}, skills: { learned: [] } });
     assert.equal(r.ok, false);
     // npc_butterfly.js 743-746: the line is in the verb message (buildVerbMessage, sendActivity), after the verb.
-    assert.ok(r.msgs[0].startsWith('You try to milk a Butterfly. What? No warmup? No preamble?'));
+    assert.ok(r.msgs[0].startsWith('You tried to milk a Butterfly. What? No warmup? No preamble?'));
   });
 
   it('a nibble before a pet is clickable (npc_piggy.js 892-900)', () => {

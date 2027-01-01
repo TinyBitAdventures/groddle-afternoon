@@ -1921,6 +1921,13 @@ function growAnimal(engine, classId, x) {
   return row;
 }
 
+/** I1419: piglet.js 256 and 268, one Activity line with its gain; the notice says the same words, so the log has them once. */
+function sayGrown(engine, babyClass, xp) {
+  const line = `You fed a ${itemLabel(babyClass)}. ${BABY_ANIMALS[babyClass].grewMsg}`;
+  engine.pushActivity({ base: line, effects: { xp } });
+  engine.toast(line, 2600);
+}
+
 function feedPackBaby(engine, babyClass, foodClass) {
   const res = feedBaby(babyClass, engine.inv, foodClass);
   if (!res.ok) {
@@ -1933,9 +1940,7 @@ function feedPackBaby(engine, babyClass, foodClass) {
     const x = (engine.player?.x || 200) + 50;
     growAnimal(engine, res.grew, x);
     emit(engine, res.counter);
-    engine.pushActivity({ base: `You fed the ${itemLabel(babyClass)}`, effects: { xp } });
-    engine.pushActivity(res.msg);
-    engine.toast(res.msg, 2600);
+    sayGrown(engine, babyClass, xp);
     lastAction = `grew:${res.grew}`;
   } else {
     engine.pushActivity({ base: `${res.msg.replace(/\.$/, '')} (${res.fed}/${res.need})`, effects: { xp } });
@@ -1973,10 +1978,7 @@ function applyGroundBabyFeed(engine, babyClass, foodClass, fed, need, grew, x) {
     const atX = Number.isFinite(Number(x)) ? Number(x) : (engine.player?.x || 200) + 50;
     growAnimal(engine, baby.growsInto, atX);
     emit(engine, `animals_grown:${babyClass}`);
-    const growMsg = baby.growMsg || `The ${itemLabel(babyClass)} grew up!`;
-    engine.pushActivity({ base: `You fed the ${itemLabel(babyClass)}`, effects: { xp } });
-    engine.pushActivity(growMsg);
-    engine.toast(growMsg, 2600);
+    sayGrown(engine, babyClass, xp);
     lastAction = `grew:${baby.growsInto}`;
   } else {
     const feedMsg = (baby.feedMsg || `You fed the ${itemLabel(babyClass)}`).replace(/\.$/, '');

@@ -1059,7 +1059,7 @@ function finalizeMsgs(msgs, effects) {
       energy: effects.energy,
       mood: effects.mood,
       xp: effects.img || effects.xp,
-      items: ordinaryItems(effects),
+      items: lineItems(effects),
     },
     itemName
   );
@@ -1086,6 +1086,20 @@ export function ordinaryItems(effects) {
   }
   return items;
 }
+
+/** I1419: the items after a verb's line: what it gave, less what its words already count (effects.saidItem: "He gives you 2 meat."). */
+function lineItems(effects) {
+  const items = ordinaryItems(effects);
+  const { id, n } = effects?.saidItem || {};
+  if (id && n === items[id]) delete items[id];
+  return items;
+}
+
+/** "a Bubble Tree", "an Egg Plant". */
+const aTree = (classId) => {
+  const label = TRANT_META[classId]?.label || 'Wood Tree';
+  return `${/^[AEIOU]/i.test(label) ? 'an' : 'a'} ${label}`;
+};
 
 /** Adds a Super Harvest's bonus and its line to a verb's effects (see ordinaryItems). */
 function addSuperHarvest(effects, superItems, line) {
@@ -1212,7 +1226,7 @@ export function runVerb(target, verbId, ctx) {
     const care = performKinship('pet');
     const speech = kinshipSpeech(care, 'pet', false);
     // buildVerbMessage (item.js 26-37): a miss adds its line to the activity (npc_piggy.js 1779).
-    effects._activityBase = care.ok ? 'You pet a Piggy.' : triedLine('You try to pet a Piggy.', care, true);
+    effects._activityBase = care.ok ? 'You petted a Piggy.' : triedLine('You tried to pet a Piggy.', care, true);
     if (!speech && care.ok) msgs.push('♥ oink');
     finalizeMsgs(msgs, effects);
     return {
@@ -1233,7 +1247,10 @@ export function runVerb(target, verbId, ctx) {
       effects.items[itemId] = (effects.items[itemId] || 0) + amount;
     }
     const speech = kinshipSpeech(care, 'nibble', care.superHarvest);
-    effects._activityBase = care.ok ? 'You nibble a Piggy.' : triedLine('You try to nibble a Piggy.', care, true);
+    // I1419: npc_piggy.js 1581 and 1614, the meat counted in the words (a Super Harvest's own line follows).
+    const meat = care.ok && care.itemClassTsid === 'meat' ? (Number(ordinaryItems(effects).meat) || 0) : 0;
+    if (meat) effects.saidItem = { id: 'meat', n: meat };
+    effects._activityBase = care.ok ? `You nibbled a Piggy. Piggy likes that!${meat ? ` He gives you ${meat} meat.` : ''}` : triedLine('You tried to nibble a Piggy.', care, true);
     if (!speech && care.ok) msgs.push('The Piggy looks philosophical about it.');
     finalizeMsgs(msgs, effects);
     return {
@@ -1260,7 +1277,7 @@ export function runVerb(target, verbId, ctx) {
       effects.items[itemId] = (effects.items[itemId] || 0) + amount;
     }
     const speech = kinshipSpeech(care, 'squeeze', care.superHarvest);
-    effects._activityBase = care.ok ? 'You squeeze a Chicken.' : triedLine('You try to squeeze a Chicken.', care);
+    effects._activityBase = care.ok ? 'You squeezed a Chicken.' : triedLine('You tried to squeeze a Chicken.', care);
     if (!speech && care.ok) msgs.push('Buk!');
     else if (missFloat(care, speech)) msgs.push(missFloat(care, speech));
     finalizeMsgs(msgs, effects);
@@ -1304,7 +1321,7 @@ export function runVerb(target, verbId, ctx) {
   if (classId === 'npc_butterfly' && verbId === 'massage') {
     const care = performKinship('massage');
     const speech = kinshipSpeech(care, 'massage', care.bonusTriggered);
-    effects._activityBase = care.ok ? 'You massage a Butterfly.' : triedLine('You try to massage a Butterfly.', care);
+    effects._activityBase = care.ok ? 'You massaged a Butterfly.' : triedLine('You tried to massage a Butterfly.', care);
     if (!speech && care.ok) msgs.push(`${care.bonusTriggered ? 'Expert touch! ' : ''}The Butterfly shimmers appreciatively.`);
     else if (missFloat(care, speech)) msgs.push(missFloat(care, speech));
     finalizeMsgs(msgs, effects);
@@ -1322,7 +1339,7 @@ export function runVerb(target, verbId, ctx) {
   if (classId === 'npc_butterfly' && verbId === 'milk') {
     const care = performKinship('milk');
     const speech = kinshipSpeech(care, 'milk', care.superHarvest);
-    effects._activityBase = care.ok ? 'You milk a Butterfly.' : triedLine('You try to milk a Butterfly.', care);
+    effects._activityBase = care.ok ? 'You milked a Butterfly.' : triedLine('You tried to milk a Butterfly.', care);
     if (!speech && care.ok) msgs.push('The Butterfly offers its most precious essence.');
     else if (missFloat(care, speech)) msgs.push(missFloat(care, speech));
     finalizeMsgs(msgs, effects);
@@ -1397,11 +1414,11 @@ export function runVerb(target, verbId, ctx) {
         ? failedSpeech('pet', TRANT_META[classId]?.label || 'Wood Tree')
         : null;
     effects._activityBase = care.ok
-      ? `You pet a ${TRANT_META[classId]?.label || 'Wood Tree'}.`
+      ? 'Thanks for petting!' // I1419: include/trants.js 149, 308; wood_tree.js 1020
       : speech
         // include/trants.js 94-103: the failure's activity line, the tree's line in the bubble.
         ? care.msg
-        : `You try to pet a ${TRANT_META[classId]?.label || 'Wood Tree'}.`;
+        : `You tried to pet ${aTree(classId)}.`;
     if (!speech) msgs.push(care.msg || 'Could not pet this tree.');
     finalizeMsgs(msgs, effects);
     return {
@@ -1444,11 +1461,11 @@ export function runVerb(target, verbId, ctx) {
         ? failedSpeech('water', TRANT_META[classId]?.label || 'Wood Tree')
         : null;
     effects._activityBase = care.ok
-      ? `You water a ${TRANT_META[classId]?.label || 'Wood Tree'}.`
+      ? 'Thanks for watering!' // I1419: include/trants.js 149, 308; wood_tree.js 1020
       : speech
         // include/trants.js 94-103: the failure's activity line, the tree's line in the bubble.
         ? care.msg
-        : `You try to water a ${TRANT_META[classId]?.label || 'Wood Tree'}.`;
+        : `You tried to water ${aTree(classId)}.`;
     if (!speech) msgs.push(care.msg || 'Could not water this tree.');
     finalizeMsgs(msgs, effects);
     return {
@@ -1517,7 +1534,7 @@ export function runVerb(target, verbId, ctx) {
     } else {
       msgs.push(`${result.remainingOnTree} left on the tree.`);
     }
-    effects._activityBase = `You harvest a ${TRANT_META[classId]?.label || 'tree'}.`;
+    effects._activityBase = 'Harvested!'; // I1419: include/trants.js onHarvestingComplete
     finalizeMsgs(msgs, effects);
     return {
       ok: true,
@@ -1541,7 +1558,7 @@ export function runVerb(target, verbId, ctx) {
     if (!result.ok) return { ok: false, msgs: [result.msg || 'Cannot harvest this Wood Tree.'], effects };
     effects.energy -= result.energyCost;
     effects.items.plank = result.plankYield;
-    effects._activityBase = `You harvest a Wood Tree with your ${result.toolLabel || 'Hatchet'}.`;
+    effects._activityBase = `You harvested a Wood Tree with your ${result.toolLabel || 'Hatchet'}.`;
     msgs.push(result.line);
     msgs.push(`Harvested ${result.plankYield} planks. ${woodTreeStatusLabel(s)}.`);
     finalizeMsgs(msgs, effects);

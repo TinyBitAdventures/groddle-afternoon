@@ -76,7 +76,8 @@ describe('Super Harvest lines (G953)', () => {
     const bonus = r.animalKinship.superBonus;
     assert.ok(bonus > 0);
     assert.equal(inv.meat, r.animalKinship.itemCount);
-    assert.deepEqual(itemsIn(r.effects.activityLine), [r.animalKinship.itemCount - bonus]);
+    assert.match(r.effects.activityLine, new RegExp(`He gives you ${r.animalKinship.itemCount - bonus} meat\\.`));
+    assert.doesNotMatch(r.effects.activityLine, /\+\d+ Meat/, 'counted once');
     assert.equal(r.effects.superLine, superHarvestWords(bonus, 'Meat', 'Meats'));
   });
 

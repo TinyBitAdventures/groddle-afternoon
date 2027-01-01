@@ -2,7 +2,7 @@
  * Austin 2026-11-13 (live v0.37.1, Groddle Meadow): milking a Butterfly with no massage today drew
  * "What? No warmup? No preamble? ..." as one screen-wide float, off both edges. The source puts that
  * line in the verb message and sends it as activity (npc_butterfly.js 743-746 buildVerbMessage,
- * pc.sendActivity), so content.js now writes every refused care verb as "You try to ... <line>"
+ * pc.sendActivity), so content.js now writes every refused care verb as "You tried to ... <line>"
  * (the notice, which wraps, and the log), and game.js never floats a result line longer than
  * RESULT_FLOAT_MAX_CHARS.
  * Run: node --test tests/refusal-line-not-float.test.js
@@ -23,15 +23,15 @@ describe('a refused care verb says why in the activity line, not a float', () =>
   it('milk with no massage (needs_massage)', () => {
     const r = runVerb({ classId: 'npc_butterfly', state: {} }, 'milk', { pc: { energy: 100, mood: 50, level: 1 }, inv: {} });
     assert.equal(r.ok, false);
-    assert.equal(r.msgs[0], `You try to milk a Butterfly. ${NO_WARMUP}`);
+    assert.equal(r.msgs[0], `You tried to milk a Butterfly. ${NO_WARMUP}`);
     assert.equal(r.effects.activityLine, r.msgs[0]);
     assert.equal(r.msgs.length, 1, 'no second line to float');
   });
   it('too tired (energy) on every care verb', () => {
     for (const [classId, verb, tried] of [
-      ['npc_butterfly', 'massage', 'You try to massage a Butterfly.'],
-      ['npc_chicken', 'squeeze', 'You try to squeeze a Chicken.'],
-      ['npc_piggy', 'pet', 'You try to pet a Piggy.'],
+      ['npc_butterfly', 'massage', 'You tried to massage a Butterfly.'],
+      ['npc_chicken', 'squeeze', 'You tried to squeeze a Chicken.'],
+      ['npc_piggy', 'pet', 'You tried to pet a Piggy.'],
     ]) {
       const r = runVerb({ classId, state: {} }, verb, { pc: { energy: 0, mood: 50, level: 1 }, inv: { butterfly_lotion: 1 } });
       assert.equal(r.ok, false, `${classId} ${verb}`);

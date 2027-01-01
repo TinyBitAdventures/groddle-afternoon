@@ -309,7 +309,7 @@ describe('verb and live-client integration', () => {
     assert.equal(nibble.ok, true);
     assert.equal(nibble.animalKinship.itemCount, 2);
     assert.equal(inv.meat, 2);
-    assert.match(nibble.effects.activityLine, /\+2 Meat/);
+    assert.match(nibble.effects.activityLine, /^You nibbled a Piggy\. Piggy likes that! He gives you 2 meat\. /);
   });
 
   it('previews Butterfly rank gates and commits exact massage then milk rewards', () => {

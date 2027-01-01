@@ -113,6 +113,11 @@ describe('growing up', () => {
       assert.ok(grown, 'the grown animal is on the street');
       assert.equal(grown.sprite.alpha, 0, 'and fades in under the puff');
       assert.equal(engine.inv[baby] || 0, 0);
+      // I1419: one Activity line, its gain with it.
+      const said = out.lines.filter((l) => /It grew into a/.test(l.base || l));
+      assert.equal(said.length, 1);
+      assert.match(said[0].base, /^You fed a (Piglet|Chick|Caterpillar)\. It grew into a (Piggy|Chicken|Butterfly)!$/);
+      assert.equal(out.toasts.at(-1), said[0].base);
       feature.onStreetClear(engine);
     });
   }
