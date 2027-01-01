@@ -18,7 +18,7 @@
  *   page(e, P, o)            one entry's <header> and <main> (o.kit: build.mjs's
  *                            band, sub, paras, entryHead, verbList, learnTime)
  *   index(sec, list, o)      optional: its own list page ({ title, description, body };
- *                            o: P, p, entrySearch), when build.mjs's sectionIndex will not do
+ *                            o: P, p), when build.mjs's sectionIndex will not do
  *
  * data.mjs and build.mjs register the list; nothing else names a section here.
  */

@@ -97,7 +97,7 @@ export const listEntry = (l) => ({ s: 'lists', id: l.slug, n: l.title, g: `${l.s
 const many = (n, one, more = `${one}s`) => `${fmt(n)} ${n === 1 ? one : more}`;
 
 /** One list's page body: its streets by region, as plain links (a common thing is on hundreds). */
-export function listPage(l, { info, P, kit, entrySearch, how = '' }) {
+export function listPage(l, { info, P, kit, how = '' }) {
   const nameOf = (k) => info(k)?.name || k;
   const byPlace = new Map();
   for (const r of l.rows) (byPlace.get(r.place) || byPlace.set(r.place, []).get(r.place)).push(r);
@@ -114,7 +114,6 @@ export function listPage(l, { info, P, kit, entrySearch, how = '' }) {
     <div class="wrap">
       <div class="ency-entry-top">
       <p class="kicker"><a href="../../../">Groddle Encyclopedia</a> · <a href="../../">Streets</a> · <a href="../">Streets with…</a></p>
-      ${entrySearch('../../../')}
       </div>
       <h1>${esc(l.title)}</h1>
       <p class="lead">${esc(many(l.rows.length, 'street'))} in ${esc(many(places.length, 'region'))}, as the remake builds them.${about}${counted}</p>${l.live ? `
@@ -132,7 +131,7 @@ export function listPage(l, { info, P, kit, entrySearch, how = '' }) {
 }
 
 /** The page of every list, by kind, each a chip with how many streets it has. */
-export function listsIndex(lists, { P, entrySearch, how = '' }) {
+export function listsIndex(lists, { P, how = '' }) {
   const byKind = LIST_KINDS.map((k) => [k, lists.filter((l) => l.kind === k)]).filter(([, ls]) => ls.length);
   const kindTitle = { Gardens: 'Gardens', Shrines: 'Shrines', Vendors: 'Vendors', Subway: 'The subway' };
   const bands = byKind.map(([k, ls]) => `<section class="ency-group st-lists" aria-label="${esc(kindTitle[k] || k)}"><h2>${esc(kindTitle[k] || k)} <span class="count">${fmt(ls.length)}</span></h2>
@@ -142,7 +141,6 @@ export function listsIndex(lists, { P, entrySearch, how = '' }) {
     <div class="wrap">
       <div class="ency-entry-top">
       <p class="kicker"><a href="../../">Groddle Encyclopedia</a> · <a href="../">Streets</a> · Streets with…</p>
-      ${entrySearch('../../')}
       </div>
       <h1>Streets with…</h1>
       <p class="lead">Every street that has a community garden, a shrine to each Giant, each kind of vendor, a subway station, or each rock, tree, animal and thing to harvest, by region. ${esc(many(lists.length, 'list'))}, made from the same data as the street pages. The number on each is how many streets.</p>

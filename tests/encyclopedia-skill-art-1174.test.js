@@ -27,7 +27,7 @@ test('#1174: every tile on the Skills list is the skill art skillArtFor gives, c
     if (!src || bare(src) !== art(id) || !/class="ency-ic ency-crop ency-crop-(card|brain)"/.test(pic)) wrong.push(`${id}: ${src || 'no picture'}`);
   }
   assert.deepEqual(wrong, [], 'skills drawn with another picture than skillArtFor');
-  assert.doesNotMatch(html, /giant-icons\/icon_/, 'no Giant icon stands in for a skill on the list');
+  assert.doesNotMatch(html.slice(html.indexOf('<main')), /giant-icons\/icon_/, 'no Giant icon stands in for a skill on the list');
 });
 
 test('#1174: a skill page shows its skill art in the header, and keeps its Giants', () => {

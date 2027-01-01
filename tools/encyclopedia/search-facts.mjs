@@ -30,6 +30,7 @@ export const SKIP_LABELS = new Set([
 ]);
 /** Fact-list terms that are numbers and codes, not words a player looks for. */
 export const SKIP_TERMS = new Set(['Region', 'Base price', 'Sells for', 'Vendors pay', 'Stacks to', 'Tags', 'Music', 'Plural', 'Kind', 'Cost', 'In the deck', 'Buy it', 'Learn time',
+  'Energy', 'Mood', 'Eat it for', 'Grows in', 'Needs',
   // A wardrobe article's slot (its search row's group says it, wardrobe.mjs).
   'Slot']);
 /** Bands whose sentences need no label: Tiny Speck's own description of the thing. */

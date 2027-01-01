@@ -457,7 +457,7 @@
  },
  "conch": {
   "lines": [
-   "Play it to hear its tune: 50 iMG the first time, then a little iMG at most once a game day, plus 2 mood for 2 energy.",
+   "Play it to hear its tune: 50 iMG the first time, then a little iMG at most once a game day, plus 2 mood for 2 energy. Everyone on the street sees the cloud and the notes.",
    "After The Last Pilgrimage of Esquibeth, blow it once for 1,000 iMG and 150 favor with Grendaline.",
    "Reminisce with it to replay The Last Pilgrimage of Esquibeth."
   ],
@@ -2619,7 +2619,7 @@
   "lines": [
    "Activate it from your pack to start a random game: one of the seven races, The Great Hog Haul or Grab 'Em Good.",
    "Win for 100 currants and 50 iMG. Played alone, if the game stops before it begins, the ticket comes back still set to the same game.",
-   "In multiplayer it challenges the other players on your street."
+   "In multiplayer it challenges the other players on your street. If the game is called off before GO and that was not your doing, the ticket comes back."
   ],
   "evidence": [
    "public/js/races.js:270-286 pickGenericRace: randInt over 7 races + hogtie_piggy + grab_em_good; GENERIC_RACE_IDS",

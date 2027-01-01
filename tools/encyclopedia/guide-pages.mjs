@@ -77,7 +77,6 @@ export function guidePages(ctx) {
     <div class="wrap">
       <div class="ency-entry-top">
       <p class="kicker"><a href="../../">${KICKER_HOME}</a> · <a href="../">${esc(HOW_TITLE)}</a></p>
-      ${ctx.entrySearch('../../')}
       </div>
       <h1>${esc(g.question)}</h1>
       <p class="lead how-answer">${guideHtml(g.answer, { ...ctx, p })}</p>
@@ -118,7 +117,6 @@ export function guidesIndex(ctx) {
     <div class="wrap">
       <div class="ency-entry-top">
       <p class="kicker"><a href="../">${KICKER_HOME}</a> · ${esc(HOW_TITLE)}</p>
-      ${ctx.entrySearch('../')}
       </div>
       <h1>${esc(HOW_TITLE)}</h1>
       <p class="lead">Short answers to questions players have asked, from the game as it is today. Each guide links the pages, lists and streets it relies on.</p>

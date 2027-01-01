@@ -86,7 +86,7 @@ export function lostStreets(d, regionId) {
 }
 
 /** The page body. `regionHref(hubId)` is a region's Places page from here, or null when it has none. */
-export function lostStreetsPage({ lost, start }, { entrySearch, regionHref, home }) {
+export function lostStreetsPage({ lost, start }, { regionHref, home }) {
   const groups = lost.map((g) => {
     const href = regionHref(g.hubId);
     const region = href ? `<a href="${href}">${esc(g.region)}</a>` : esc(g.region);
@@ -100,7 +100,6 @@ export function lostStreetsPage({ lost, start }, { entrySearch, regionHref, home
     <div class="wrap">
       <div class="ency-entry-top">
       <p class="kicker"><a href="../../">Groddle Encyclopedia</a> · <a href="../">Streets</a> · ${esc(LOST_TEXT.title)}</p>
-      ${entrySearch('../../')}
       </div>
       <h1>${esc(LOST_TEXT.title)}</h1>
       <p class="lead">${esc(LOST_TEXT.lead)}</p>

@@ -64,7 +64,9 @@ describe('item catalog', () => {
       const inv = inventory.get(item.id);
       assert.equal(item.status, shownStatus(item.id, inv.status, whyNot), item.id);
       const html = pages.find((p) => p.id === item.id).html;
-      assert.match(html, new RegExp(`<span class="pill st-${item.status}">${labels[item.status]}</span>`), item.id);
+      // I1633: a plain In the remake goes unsaid.
+      if (item.status === 'source') assert.doesNotMatch(html, /<span class="cat-out">Not in Groddle/, item.id);
+      else assert.match(html, new RegExp(`<span class="pill st-${item.status}">${labels[item.status]}</span>`), item.id);
       // The register row is a developer reference: players never read it (2026-11-03).
       assert.ok(!html.includes('Register row'), `${item.id} shows no register row`);
     }

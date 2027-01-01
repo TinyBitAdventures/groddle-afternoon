@@ -24,10 +24,10 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
   BONUS_CARDS, BONUS_UPGRADE_CHANCE, BONUS_UPGRADE_MAX_CREDITS, FURNITURE_UPGRADES, UPGRADE_TEXT, styleCurrants,
-} from '../../public/js/furniture-upgrades.js?v=42aaecab';
+} from '../../public/js/furniture-upgrades.js?v=c996f0ee';
 import { MADE_CASE, TROPHY_CASE_CLASSES, TROPHY_CASE_STYLES } from '../../public/js/trophy-case-styles.js?v=e411193a';
 import { OLD_CABINET_CLASSES } from '../../public/js/cabinet-styles.js?v=48f7c71c';
-import { furnitureDef } from '../../public/js/home-decor.js?v=62689f0d';
+import { furnitureDef } from '../../public/js/home-decor.js?v=4a327967';
 import { styleLabBadge, stylePrice, stylesOf } from '../catalog/styles.mjs';
 import { loadCosts } from '../catalog/costs.mjs';
 import { andList, esc, fmt, inRemake, orList, statusLabel } from './parts.mjs';
@@ -177,7 +177,7 @@ function stylesHow(x, P, info) {
 }
 
 /** The page's body (p: the path to the site root). */
-export function furniturePage(pieces, { P, p, d, info, entrySearch }) {
+export function furniturePage(pieces, { P, p, d, info }) {
   const total = cardCount(pieces);
   const hereCount = pieces.reduce((n, x) => n + (x.here ? 1 + x.styles.length : 0) + x.variants.filter((v) => inRemake(v.status)).length, 0);
   const styleCount = pieces.reduce((n, x) => n + x.styles.length, 0);
@@ -215,7 +215,6 @@ export function furniturePage(pieces, { P, p, d, info, entrySearch }) {
     <div class="wrap">
       <div class="ency-entry-top">
       <p class="kicker"><a href="../">Groddle Encyclopedia</a> · ${esc(FURNITURE_TEXT.label)}</p>
-      ${entrySearch('../')}
       </div>
       <h1>${esc(FURNITURE_TEXT.title)}</h1>
       <p class="lead">All ${fmt(pieces.length)} pieces of furniture and their ${fmt(styleCount)} styles, grouped by piece. Saw something you liked in someone’s home? Find it here, see which piece it is a style of, how to make or buy that piece, and what the style costs.</p>

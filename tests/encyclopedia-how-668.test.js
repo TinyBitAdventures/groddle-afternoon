@@ -48,24 +48,23 @@ describe('#668 How do I… pages', () => {
     }
   });
 
-  it('the Encyclopedia home links the index and every guide, above the section cards', () => {
+  it('the Encyclopedia home links the index and every guide, under the section cards (I1634)', () => {
     const home = read('encyclopedia/index.html');
     const strip = home.indexOf('<section class="how-strip" id="how"');
-    assert.ok(strip > 0 && strip < home.indexOf('<ul class="ency-cards" id="cards">'));
+    assert.ok(strip > 0 && strip > home.indexOf('<ul class="ency-cards ency-cards-main" id="cards">'));
     assert.ok(home.includes('<a href="how/">How do I…</a>'));
     for (const g of GUIDES) assert.ok(home.includes(`href="how/${g.slug}/"`), g.slug);
   });
 
-  it('the home heads its section cards "Categories", in the same heading as "How do I…", and spaces the more-ways lines off the cards', () => {
+  it('I1634: the home opens on its sections, eight large cards and the rest small, and spaces the more-ways lines off them', () => {
     const home = read('encyclopedia/index.html');
-    const cats = home.indexOf('<section class="ency-cats" id="categories" aria-labelledby="cats-h">');
-    assert.ok(cats > home.indexOf('<section class="how-strip" id="how"'), 'Categories comes after the guides');
-    assert.ok(home.includes('<div class="how-strip-head"><h2 id="cats-h">Categories</h2></div>'), 'the same heading row as How do I…');
-    assert.ok(cats < home.indexOf('<ul class="ency-cards" id="cards">'), 'the cards sit inside the Categories section');
+    const cats = home.indexOf('<section class="ency-cats" id="categories" aria-label="Sections">');
+    assert.ok(cats > 0 && cats < home.indexOf('<section class="how-strip" id="how"'), 'the sections come before the guides');
+    assert.equal((home.match(/class="ency-card ency-card-main"/g) || []).length, 8);
+    assert.ok(home.indexOf('<ul class="ency-cards ency-cards-more">') > cats, 'the other sections follow');
     assert.ok(home.indexOf('<div class="ency-more-ways">') > home.indexOf('</section>', cats), 'the street and subway lines follow the section');
     const css = read('encyclopedia/items/catalog.css');
-    assert.match(css, /\.how-strip h2, \.ency-cats h2 \{/, 'one rule draws both headings');
-    assert.match(css, /\.how-strip \+ \.ency-cats \{ margin-top: 45px; \}/);
+    assert.match(css, /\.ency-cats \+ \.how-strip \{ margin-top: \d+px; \}/);
     assert.match(css, /\.ency-more-ways \{ margin-top: \d+px; \}/);
     // A long title wraps its count below it; the card's text starts at the top, as its neighbours' does.
     assert.match(css, /\.ency-card \{\s*display: flex; align-items: flex-start;/);

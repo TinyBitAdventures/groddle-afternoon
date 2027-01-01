@@ -12,12 +12,12 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { FURNITURE_UPGRADES as CATALOG_UPGRADES } from '../public/js/furniture-upgrades-data.js?v=73f8e49c';
-import { FURNITURE_UPGRADES } from '../public/js/furniture-upgrades.js?v=42aaecab';
+import { FURNITURE_UPGRADES } from '../public/js/furniture-upgrades.js?v=c996f0ee';
 import { FURNITURE_CATALOG } from '../public/js/homes-catalog.js?v=b0793a8f';
 import { SNAP_FRAME_UPGRADES } from '../public/js/snap-frame.js?v=6b274150';
 import { REFRIGERATOR_UPGRADES } from '../public/js/refrigerator.js?v=80989f10';
 import { MADE_CASE, TROPHY_CASE_STYLES, TROPHY_CASE_UPGRADES } from '../public/js/trophy-case-styles.js?v=e411193a';
-import { hiddenCatalogUpgradeTier } from '../public/js/tester-lab.js?v=c52fcb43';
+import { hiddenCatalogUpgradeTier } from '../public/js/tester-lab.js?v=6200c5ef';
 import { styleLabBadge, stylePrice, stylesOf } from '../tools/catalog/styles.mjs';
 
 const root = join(import.meta.dirname, '..');
@@ -137,7 +137,7 @@ describe('I431: every piece of furniture and all its styles', () => {
   });
 
   it('is reached from the Encyclopedia home, its search and each item page with styles', () => {
-    assert.match(read('encyclopedia/index.html'), /<a class="ency-card" href="furniture\/">[\s\S]*?Furniture <span class="count">\d+<\/span>/);
+    assert.match(read('encyclopedia/index.html'), /<a class="ency-card ency-card-main" href="furniture\/">[\s\S]*?Furniture <span class="count">\d+<\/span>/);
     const search = JSON.parse(read('encyclopedia/search.json'));
     const entry = search.entries.find((e) => e.s === 'furniture');
     assert.equal(entry.h, 'encyclopedia/furniture/');

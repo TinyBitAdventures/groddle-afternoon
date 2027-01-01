@@ -26,7 +26,9 @@ describe('sharp region pictures (W535)', () => {
 
   it('a region page draws the sharp one', () => {
     const html = readFileSync(join(pub, 'encyclopedia/places/nottis/index.html'), 'utf8');
-    assert.match(html, /cat-hero-icon" src="[^"]*region-thumbs\/nottis\.webp[^>]*region-thumbs\/nottis@3x\.webp[^>]* 450w/);
+    // I1636: its whole Map painting, twice as wide for a sharp screen.
+    assert.match(html, /region-art" src="[^"]*art\/bg\/nottis\.webp[^>]* 760w, [^>]*art\/bg\/nottis@2x\.webp[^>]* 1520w/);
+    assert.match(readFileSync(join(pub, 'encyclopedia/places/index.html'), 'utf8'), /ency-place-pic" src="[^"]*region-thumbs\/nottis\.webp[^>]*region-thumbs\/nottis@3x\.webp[^>]* 450w/);
     assert.doesNotMatch(html, /maps\/art\/thumbs\/sm_(?!abbasid)/);
   });
 });

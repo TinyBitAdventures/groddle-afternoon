@@ -294,7 +294,7 @@ ${band('wear-h', x.offered ? `Wear it: ${partOf(x.type)} in the game` : 'No long
 }
 
 /** The section's own list: the Wardrobe's slots, then the Vanity's, each a group of cards. */
-function index(sec, list, { P, p, entrySearch }) {
+function index(sec, list, { P, p }) {
   const groups = SLOT_ORDER.map((t) => [t, list.filter((e) => e.wd.type === t)]).filter(([, l]) => l.length);
   const pictures = list.reduce((n, e) => n + e.wd.cells, 0);
   const card = (e) => P.tile(e.key, { pic: e.icon, size: 96, cls: 'wd-tile', sub: e.wd.cells > 1 ? `${fmt(e.wd.cells)} colourways` : e.status === 'reimagined' ? 'Reimagined' : '' })
@@ -307,7 +307,6 @@ function index(sec, list, { P, p, entrySearch }) {
     <div class="wrap">
       <div class="ency-entry-top">
       <p class="kicker"><a href="../">Groddle Encyclopedia</a> · ${esc(sec.label)}</p>
-      ${entrySearch('../')}
       </div>
       <h1>${esc(sec.label)}</h1>
       <p class="lead">${esc(sec.blurb)} Glitch kept its clothes out of its encyclopedia (you browsed them in the Wardrobe), so this section is the remake’s own.</p>

@@ -9,10 +9,10 @@
   <link rel="stylesheet" href="../../../changelog/changelog.css?v=098c7f3a" />
   <link rel="stylesheet" href="../../../site/site-nav.css?v=04c427f2" />
   <!-- Content keys for data and art URLs (js/data-urls.js): before every other script. -->
-  <script src="../../../js/data-versions.js?v=32482948"></script>
+  <script src="../../../js/data-versions.js?v=489988a4"></script>
   <script src="../../../js/data-urls.js?v=679ebe7e"></script>
   <script src="../../../site/theme.js?v=54f24660"></script>
-  <link rel="stylesheet" href="../../../encyclopedia/items/catalog.css?v=6e19aded" />
+  <link rel="stylesheet" href="../../../encyclopedia/items/catalog.css?v=a9b3cb4d" />
   <link rel="stylesheet" href="../../../encyclopedia/planner.css?v=4e66e23a" />
   <link rel="icon" href="../../../favicon.svg?v=41afad3f" type="image/svg+xml" />
   <link rel="icon" href="../../../favicon.ico?v=arch" sizes="32x32" />
@@ -34,33 +34,42 @@
       <button class="site-nav-theme" type="button" aria-label="Colour theme"></button>
     </div>
   </nav>
-
-  <header class="masthead note-head cat-item-head">
-    <div class="wrap">
-      <div class="ency-entry-top">
-      <p class="kicker"><a href="../../">Groddle Encyclopedia</a> · <a href="../">Items</a> · Drinks</p>
-      <form class="ency-jump" action="../../" method="get" role="search">
+<nav class="ency-row" aria-label="Encyclopedia sections">
+  <div class="wrap">
+    <ul><li><a href="../../../encyclopedia/items/" aria-current="true"><img src="../../../assets/sprites/icons/apple@3x.webp?v=41afad3f" alt="" width="28" height="32" /><span>Items</span></a></li><li><a href="../../../encyclopedia/quests/"><img src="../../../assets/ui/quest-book.webp?v=41afad3f" alt="" width="44" height="30" /><span>Quests</span></a></li><li><a href="../../../encyclopedia/skills/"><img src="../../../assets/imagination/cards/art_brain.svg?v=41afad3f" alt="" width="32" height="32" /><span>Skills</span></a></li><li><a href="../../../encyclopedia/animals/"><img src="../../../assets/sprites/encyclopedia/npc_piggy@3x.webp?v=41afad3f" alt="" width="44" height="30" /><span>Animals</span></a></li><li><a href="../../../encyclopedia/people/"><img src="../../../assets/sprites/icons/street_spirit@3x.webp?v=41afad3f" alt="" width="14" height="32" /><span>People</span></a></li><li><a href="../../../encyclopedia/places/"><img src="../../../assets/maps/art/region-thumbs/groddlemeadow@3x.webp?v=b530fb89" alt="" width="44" height="27" /><span>Places</span></a></li><li><a href="../../../encyclopedia/recipes/"><img src="../../../assets/sprites/icons/frying_pan@3x.webp?v=41afad3f" alt="" width="44" height="26" /><span>Recipes</span></a></li><li><a href="../../../encyclopedia/furniture/"><img src="../../../assets/sprites/icons/furniture_armchair@3x.webp?v=41afad3f" alt="" width="42" height="32" /><span>Furniture</span></a></li><li><a href="../../../encyclopedia/giants/"><img src="../../../assets/sprites/giant-icons/icon_alph@3x.webp?v=41afad3f" alt="" width="27" height="32" /><span>Giants</span></a></li><li><a href="../../../encyclopedia/"><i class="ency-row-all"></i><span>All</span></a></li></ul>
+    <form class="ency-jump" action="../../" method="get" role="search">
         <label class="history-search ency-jump-box"><span class="visually-hidden">Search the encyclopedia</span><input type="search" name="q" placeholder="Search the encyclopedia" autocomplete="off" spellcheck="false" enterkeyhint="search" /></label>
       </form>
-      </div>
-      <div class="cat-hero">
-        <div class="cat-hero-frame"><img class="cat-hero-icon cat-from-icon" src="../../../assets/sprites/icons/tooberry_shake@3x.webp?v=41afad3f" srcset="../../../assets/sprites/icons/tooberry_shake.webp?v=41afad3f 21w, ../../../assets/sprites/icons/tooberry_shake@3x.webp?v=41afad3f 63w, ../../../assets/page-art/sprites/icons/tooberry_shake@9x.webp?v=41afad3f 189w" sizes="88px" alt="" width="88" height="189" fetchpriority="high" /></div>
-        <div>
-          <h1>Too-Berry Shake</h1>
-          <p class="cat-plural">Plural: Too-Berry Shakes</p>
-          <p class="cat-status"><span class="pill st-source">In the remake</span></p>
-          <p class="ency-chips cat-stats"><span class="ency-chip"><img class="ency-chip-ic" src="../../../assets/sprites/icons/pile_of_currants.webp?v=41afad3f" srcset="../../../assets/sprites/icons/pile_of_currants.webp?v=41afad3f 34w, ../../../assets/sprites/icons/pile_of_currants@3x.webp?v=41afad3f 102w, ../../../assets/page-art/sprites/icons/pile_of_currants@9x.webp?v=41afad3f 306w" sizes="15px" alt="" width="15" height="18" loading="lazy" decoding="async" /><span>76 currants<span class="ency-sep">,</span></span></span> <span class="ency-chip cat-sell"><span>sells for <b>50</b><span class="ency-sep">,</span></span></span> <span class="ency-chip cat-stack"><span>stacks to <b>24</b><span class="ency-sep">,</span></span></span> <span class="ency-chip"><span>5 energy<span class="ency-sep">,</span></span></span> <span class="ency-chip"><span>5 mood</span></span></p>
-        </div>
-      </div>
-    </div>
-  </header>
+  </div>
+</nav>
 
-  <main>
-    <section class="band cat-remake" aria-labelledby="remake-h">
-      <div class="wrap">
-        <h2 id="remake-h">In the remake</h2>
+  <main class="cat-item">
+    <div class="wrap cat-item-grid">
+  <header class="masthead note-head cat-item-head">
+      <p class="kicker"><a href="../../">Groddle Encyclopedia</a> · <a href="../">Items</a> · Drinks</p>
+      <h1>Too-Berry Shake</h1>
+      <p class="cat-plural">Plural: Too-Berry Shakes</p>
+      
+  </header>
+      <section class="cat-side" aria-label="Facts">
+        <div class="cat-hero-frame"><img class="cat-hero-icon cat-from-icon" src="../../../assets/sprites/icons/tooberry_shake@3x.webp?v=41afad3f" srcset="../../../assets/sprites/icons/tooberry_shake.webp?v=41afad3f 21w, ../../../assets/sprites/icons/tooberry_shake@3x.webp?v=41afad3f 63w, ../../../assets/page-art/sprites/icons/tooberry_shake@9x.webp?v=41afad3f 189w" sizes="88px" alt="" width="88" height="189" fetchpriority="high" /></div>
+        <dl class="cat-facts">
+          <dt>Base price</dt><dd>76 currants</dd>
+          <dt>Vendors pay</dt><dd>50 currants (the Tool Vendor pays 57)</dd>
+          <dt>Stacks to</dt><dd>24</dd>
+          <dt>Energy</dt><dd>5</dd>
+          <dt>Mood</dt><dd>5</dd>
+          <dt>Category</dt><dd>Drinks</dd>
+          <dt>Tags</dt><dd><ul class="note-tags"><li>drink</li></ul></dd>
+        </dl>
+      </section>
+    <section class="cat-remake" aria-labelledby="remake-h">
+      <div>
+        <h2 id="remake-h" class="visually-hidden">In the remake</h2>
         <div class="cat-remake-body">
-          <p class="cat-status-text">This item is in the remake.</p>
+          
+          <div class="cat-answers">
+          <div class="cat-answer cat-answer-wide">
           <h3>How to get it</h3>
           <h4 class="cat-sub-h">Sold by</h4>
           <ul class="ency-vendors ency-vendors-where"><li><a class="ency-vendor" href="../../../encyclopedia/stores/liquor/"><img class="ency-vendor-ic" src="../../../assets/sprites/encyclopedia/npc_jabba2.webp?v=41afad3f" srcset="../../../assets/sprites/encyclopedia/npc_jabba2.webp?v=41afad3f 190w, ../../../assets/sprites/encyclopedia/npc_jabba2@3x.webp?v=41afad3f 569w" sizes="52px" alt="" width="52" height="51" loading="lazy" decoding="async" /><span class="ency-vendor-text"><span class="ency-vendor-name">Helga's Liquor Store<span class="ency-sep">,</span></span> <span class="ency-price"><img class="ency-chip-ic" src="../../../assets/sprites/icons/pile_of_currants.webp?v=41afad3f" srcset="../../../assets/sprites/icons/pile_of_currants.webp?v=41afad3f 34w, ../../../assets/sprites/icons/pile_of_currants@3x.webp?v=41afad3f 102w, ../../../assets/page-art/sprites/icons/pile_of_currants@9x.webp?v=41afad3f 306w" sizes="15px" alt="" width="15" height="18" loading="lazy" decoding="async" /><span>84 currants</span></span><span class="ency-sep">,</span> <span class="ency-sell">sell for 50</span></span></a><p class="ency-vendor-where">On 1 street. Nearest to where new players start: <a href="../../../encyclopedia/streets/west-spice/">West Spice</a> in <a href="../../../encyclopedia/places/ix/">Ix</a>.</p></li></ul>
@@ -69,6 +78,13 @@
           <div class="ency-recipe" id="recipe-tooberry_shake">
             <p class="ency-recipe-name">Too-berry Shake</p><div class="ency-recipe-row"><ul class="ency-tiles ency-ins"><li><a class="ency-tile" href="../../../encyclopedia/items/milk_butterfly/"><span class="ency-tile-pic"><img class="ency-ic" src="../../../assets/sprites/icons/milk_butterfly.webp?v=41afad3f" srcset="../../../assets/sprites/icons/milk_butterfly.webp?v=41afad3f 33w, ../../../assets/sprites/icons/milk_butterfly@3x.webp?v=41afad3f 99w, ../../../assets/page-art/sprites/icons/milk_butterfly@9x.webp?v=41afad3f 297w" sizes="33px" alt="" width="33" height="45" loading="lazy" decoding="async" /></span> <span class="ency-tile-name">Butterfly Milk</span></a></li><li class="ency-plus" aria-hidden="true">+</li><li><a class="ency-tile" href="../../../encyclopedia/items/strawberry/"><span class="ency-tile-pic"><img class="ency-ic" src="../../../assets/sprites/icons/strawberry.webp?v=41afad3f" srcset="../../../assets/sprites/icons/strawberry.webp?v=41afad3f 38w, ../../../assets/sprites/icons/strawberry@3x.webp?v=41afad3f 114w, ../../../assets/page-art/sprites/icons/strawberry@9x.webp?v=41afad3f 342w" sizes="38px" alt="" width="38" height="41" loading="lazy" decoding="async" /><span class="ency-n">×4</span></span> <span class="ency-tile-name">Strawberry</span></a></li><li class="ency-plus" aria-hidden="true">+</li><li><a class="ency-tile" href="../../../encyclopedia/items/whortleberry/"><span class="ency-tile-pic"><img class="ency-ic" src="../../../assets/sprites/icons/whortleberry.webp?v=41afad3f" srcset="../../../assets/sprites/icons/whortleberry.webp?v=41afad3f 23w, ../../../assets/sprites/icons/whortleberry@3x.webp?v=41afad3f 69w, ../../../assets/page-art/sprites/icons/whortleberry@9x.webp?v=41afad3f 207w" sizes="23px" alt="" width="23" height="21" loading="lazy" decoding="async" /><span class="ency-n">×4</span></span> <span class="ency-tile-name">Whortleberry</span></a></li><li class="ency-plus" aria-hidden="true">+</li><li><a class="ency-tile" href="../../../encyclopedia/items/birch_syrup/"><span class="ency-tile-pic"><img class="ency-ic" src="../../../assets/sprites/icons/birch_syrup.webp?v=41afad3f" srcset="../../../assets/sprites/icons/birch_syrup.webp?v=41afad3f 33w, ../../../assets/sprites/icons/birch_syrup@3x.webp?v=41afad3f 99w, ../../../assets/page-art/sprites/icons/birch_syrup@9x.webp?v=41afad3f 297w" sizes="33px" alt="" width="33" height="48" loading="lazy" decoding="async" /></span> <span class="ency-tile-name">Birch Syrup</span></a></li></ul> <span class="ency-arrow" aria-label="makes">→</span> <ul class="ency-tiles ency-outs"><li><a class="ency-tile" href="../../../encyclopedia/items/tooberry_shake/"><span class="ency-tile-pic"><img class="ency-ic" src="../../../assets/sprites/icons/tooberry_shake.webp?v=41afad3f" srcset="../../../assets/sprites/icons/tooberry_shake.webp?v=41afad3f 21w, ../../../assets/sprites/icons/tooberry_shake@3x.webp?v=41afad3f 63w, ../../../assets/page-art/sprites/icons/tooberry_shake@9x.webp?v=41afad3f 189w" sizes="21px" alt="" width="21" height="45" loading="lazy" decoding="async" /></span> <span class="ency-tile-name">Too-Berry Shake</span></a></li></ul></div>
             <p class="ency-chips"><a class="ency-chip" href="../../../encyclopedia/items/blender/"><img class="ency-chip-ic" src="../../../assets/sprites/icons/blender.webp?v=41afad3f" srcset="../../../assets/sprites/icons/blender.webp?v=41afad3f 45w, ../../../assets/sprites/icons/blender@3x.webp?v=41afad3f 135w, ../../../assets/page-art/sprites/icons/blender@7x.webp?v=41afad3f 315w" sizes="15px" alt="" width="15" height="20" loading="lazy" decoding="async" /><span>with a Blender<span class="ency-sep">,</span></span></a> <a class="ency-chip" href="../../../encyclopedia/skills/blending_2/"><span class="ency-chip-ic ency-crop ency-crop-card"><img src="../../../assets/imagination/cards/art_skill_blending.svg?v=41afad3f" alt="" width="32" height="43" loading="lazy" decoding="async" /></span><span>needs Blending II<span class="ency-sep">,</span></span></a> <span class="ency-chip"><span>4 energy each<span class="ency-sep">,</span></span></span> <span class="ency-chip"><span>1 second each</span></span></p>
+          </div>
+          </div>
+          <div class="cat-answer cat-answer-wide"><h3 class="cat-for">What it is for</h3>
+          <ul class="cat-list">
+            <li>Drink it for 5 mood and 5 energy.</li>
+            <li>89 street projects ask for it.</li>
+          </ul></div>
           </div>
           <div class="pl-box" id="plan" data-planner="tooberry_shake" data-base="../../../" data-data="../../../encyclopedia/items/planner.json">
             <h3 class="pl-title">What do I need?</h3>
@@ -94,18 +110,14 @@
 <p class="pl-chips"><span class="pl-chip pl-skill"><a href="../../../encyclopedia/skills/blending_2/">Blending II</a></span></p>
 </div></div>
           </div><!-- /pl-box -->
-          <h3 class="cat-for">What it is for</h3>
-          <ul class="cat-list">
-            <li>Drink it for 5 mood and 5 energy.</li>
-            <li>89 street projects ask for it.</li>
-          </ul>
 
         </div>
       </div>
     </section>
+    </div>
 
     <section class="band band-alt cat-original" aria-labelledby="orig-h">
-      <div class="wrap cat-cols">
+      <div class="wrap">
         <div>
           <h2 id="orig-h">In Tiny Speck’s game</h2>
           <div class="cat-desc"><p>A berry tasty too-berry shake.</p></div>
@@ -121,13 +133,6 @@
           </ul>
           <p class="cat-source">From Tiny Speck’s game code.</p>
         </div>
-        <dl class="cat-facts">
-          <dt>Category</dt><dd>Drinks</dd>
-          <dt>Base price</dt><dd>76 currants</dd>
-          <dt>Vendors pay</dt><dd>50 currants (the Tool Vendor pays 57)</dd>
-          <dt>Stacks to</dt><dd>24</dd>
-          <dt>Tags</dt><dd><ul class="note-tags"><li>drink</li></ul></dd>
-        </dl>
       </div>
     </section>
 

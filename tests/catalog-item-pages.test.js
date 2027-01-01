@@ -6,6 +6,8 @@
  * stack size in the header.
  * Run: node --test tests/catalog-item-pages.test.js
  */
+import { SEED_CATALOG, growHoursToMs } from '../public/js/garden.js?v=e14b05cc';
+import { formatInfoTime } from '../public/js/item-info.js?v=81fa8431';
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
@@ -25,7 +27,7 @@ const costs = await loadCosts(spike);
 const making = await import('../public/js/making.js?v=22d3c370');
 const vendor = await import('../public/js/vendor.js?v=bbd0153d');
 const pack = await import('../public/js/pack-slots.js?v=faee49b7');
-const storage = await import('../public/js/home-storage.js?v=d3661ed9');
+const storage = await import('../public/js/home-storage.js?v=a388d856');
 const unescape = (s) => s.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"');
 /** The "What it is for" list of a page, as plain lines. */
 const forLines = (html) => {
@@ -79,7 +81,7 @@ describe('What it is for', () => {
     // online, against an item with no use at all (the verbs every item has, Find Sellers and the
     // chat link): a lane that adds a use fails here until uses.json says what it is for.
     const inventory = await import('../public/js/inventory.js?v=f2b875a0');
-    const { FEATURES } = await import('../public/js/features/index.js?v=67427669');
+    const { FEATURES } = await import('../public/js/features/index.js?v=9d0211b1');
     const PROBE = 'zz_catalog_use_probe';
     inventory.ensureItem(PROBE, { label: 'Probe', baseCost: 10 });
     const verbsOf = (cls, mode) => {
@@ -160,14 +162,14 @@ describe('recipes: skills, energy and time', () => {
 
 describe('selling', () => {
   it('shows what a vendor pays beside the price, as js/vendor.js works it out', () => {
-    assert.match(page('apple'), /<span>sells for <b>3<\/b>/);
+    assert.match(page('apple'), /<dt>Vendors pay<\/dt><dd>3 currants/);
     assert.equal(vendor.vendorSellValue('apple', 1, { buyMultiplier: 0.66 }).unit, 3);
     // #957: the line says vendors pay it, so it never reads as the Tool Vendor selling it.
     assert.match(page('pick'), /<dt>Vendors pay<\/dt><dd>[\d,]+ currants \(the Tool Vendor pays [\d,]+\)<\/dd>/);
     let cards = 0;
     for (const item of inRemake) {
       const html = page(item.id);
-      const sold = /<span>sells for <b>([\d,]+)<\/b>/.exec(html);
+      const sold = /<dt>Vendors pay<\/dt><dd>([\d,]+) currants?/.exec(html);
       if (sold) assert.equal(Number(sold[1].replace(/,/g, '')), costs.sellPrice(item.id)?.usual, item.id);
       // Each store card adds what that store pays for one (the Sno Cone Vendor and the Fox Ranger buy nothing back).
       for (const v of item.sold) {
@@ -227,29 +229,39 @@ describe('the picture and the header', () => {
     assert.match(page('furniture_bed'), /src="\.\.\/\.\.\/\.\.\/assets\/sprites\/furniture\/furniture_bed@3x\.webp\?v=/);
   });
 
-  it('shows the stack size in the header, and the price', () => {
-    assert.match(page('apple'), /<span class="ency-chip cat-stack"><span>stacks to <b>100<\/b>/);
-    const header = (id) => page(id).slice(0, page(id).indexOf('</header>'));
+  it('I1637: every figure stands in one box beside the picture', () => {
     for (const item of data.items.slice(0, 200)) {
-      const sm = /<dt>Stacks to<\/dt><dd>([\d,]+)<\/dd>/.exec(page(item.id));
-      if (sm && sm[1] !== '1') assert.ok(header(item.id).includes(`stacks to <b>${sm[1]}</b>`), item.id);
+      const side = /<section class="cat-side" aria-label="Facts">[\s\S]*?<\/dl>/.exec(page(item.id))?.[0] || '';
+      assert.match(side, /class="cat-hero-frame"/, item.id);
+      for (const name of ['Base price', 'Category']) assert.ok(side.includes(`<dt>${name}</dt>`), `${item.id}: ${name}`);
+      assert.equal((page(item.id).match(/<dl class="cat-facts">/g) || []).length, 1, item.id);
     }
+    assert.match(page('apple'), /<dt>Stacks to<\/dt><dd>100<\/dd>/);
+  });
+
+  it('I1624: a seed and its crop say how long it grows, as js/garden.js times it', () => {
+    for (const s of Object.values(SEED_CATALOG)) {
+      const want = formatInfoTime(Math.round(growHoursToMs(s.grow1H + s.grow2H) / 1000));
+      for (const id of [s.seedId, s.cropId]) if (inRemake.some((i) => i.id === id)) assert.ok(page(id).includes(`<dt>Grows in</dt><dd>${want}, while watered</dd>`), `${id}: ${want}`);
+    }
+    assert.doesNotMatch(page('apple'), /Grows in/);
   });
 });
 
 describe('report #1125: item pages lead with how to get it', () => {
-  const order = (id) => [...page(id).matchAll(/<section class="band(?: band-alt)? (cat-remake|cat-original)"/g)].map((m) => m[1]);
-  it('puts In the remake right under the header, then Tiny Speck’s words and the facts box', () => {
+  const order = (id) => [...page(id).matchAll(/<section class="(?:band band-alt )?(cat-remake|cat-original)"/g)].map((m) => m[1]);
+  it('puts In the remake right under the header, then Tiny Speck’s words', () => {
     for (const item of inRemake) {
       assert.deepEqual(order(item.id), ['cat-remake', 'cat-original'], item.id);
       const html = page(item.id);
-      assert.ok(html.indexOf('</header>') < html.indexOf('id="remake-h"') && html.indexOf('id="remake-h"') < html.indexOf('class="cat-facts"'), item.id);
+      assert.ok(html.indexOf('</header>') < html.indexOf('id="remake-h"'), item.id);
     }
   });
   it('keeps the bands alternating plain and tinted from the top', () => {
     for (const id of ['lemburger', 'bun']) {
       const bands = [...page(id).matchAll(/<(?:section|nav) class="band( band-alt)?/g)].map((m) => Boolean(m[1]));
-      bands.forEach((alt, i) => assert.equal(alt, i % 2 === 1, `${id} band ${i}`));
+      // The first band is the page's own grid (I1637), so the next one is tinted.
+      bands.forEach((alt, i) => assert.equal(alt, i % 2 === 0, `${id} band ${i}`));
     }
   });
   it('keeps Tiny Speck’s section first for an item not in Groddle, which has little else', () => {

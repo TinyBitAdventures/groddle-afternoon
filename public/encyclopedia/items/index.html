@@ -9,15 +9,15 @@
   <link rel="stylesheet" href="../../changelog/changelog.css?v=098c7f3a" />
   <link rel="stylesheet" href="../../site/site-nav.css?v=04c427f2" />
   <!-- Content keys for data and art URLs (js/data-urls.js): before every other script. -->
-  <script src="../../js/data-versions.js?v=32482948"></script>
+  <script src="../../js/data-versions.js?v=489988a4"></script>
   <script src="../../js/data-urls.js?v=679ebe7e"></script>
   <script src="../../site/theme.js?v=54f24660"></script>
-  <link rel="stylesheet" href="../../encyclopedia/items/catalog.css?v=6e19aded" />
+  <link rel="stylesheet" href="../../encyclopedia/items/catalog.css?v=a9b3cb4d" />
   <link rel="stylesheet" href="../../encyclopedia/items/anim.css?v=34693b0b" />
   <link rel="icon" href="../../favicon.svg?v=41afad3f" type="image/svg+xml" />
   <link rel="icon" href="../../favicon.ico?v=arch" sizes="32x32" />
   <link rel="apple-touch-icon" href="../../apple-touch-icon.png?v=41afad3f" />
-  <script type="module" src="catalog.js?v=fda4fb9a"></script>
+  <script type="module" src="catalog.js?v=c6243f6f"></script>
 </head>
 <body class="notes catalog">
   <nav class="site-nav" aria-label="Site">
@@ -33,31 +33,58 @@
       <button class="site-nav-theme" type="button" aria-label="Colour theme"></button>
     </div>
   </nav>
+<nav class="ency-row" aria-label="Encyclopedia sections">
+  <div class="wrap">
+    <ul><li><a href="../../encyclopedia/items/" aria-current="true"><img src="../../assets/sprites/icons/apple@3x.webp?v=41afad3f" alt="" width="28" height="32" /><span>Items</span></a></li><li><a href="../../encyclopedia/quests/"><img src="../../assets/ui/quest-book.webp?v=41afad3f" alt="" width="44" height="30" /><span>Quests</span></a></li><li><a href="../../encyclopedia/skills/"><img src="../../assets/imagination/cards/art_brain.svg?v=41afad3f" alt="" width="32" height="32" /><span>Skills</span></a></li><li><a href="../../encyclopedia/animals/"><img src="../../assets/sprites/encyclopedia/npc_piggy@3x.webp?v=41afad3f" alt="" width="44" height="30" /><span>Animals</span></a></li><li><a href="../../encyclopedia/people/"><img src="../../assets/sprites/icons/street_spirit@3x.webp?v=41afad3f" alt="" width="14" height="32" /><span>People</span></a></li><li><a href="../../encyclopedia/places/"><img src="../../assets/maps/art/region-thumbs/groddlemeadow@3x.webp?v=b530fb89" alt="" width="44" height="27" /><span>Places</span></a></li><li><a href="../../encyclopedia/recipes/"><img src="../../assets/sprites/icons/frying_pan@3x.webp?v=41afad3f" alt="" width="44" height="26" /><span>Recipes</span></a></li><li><a href="../../encyclopedia/furniture/"><img src="../../assets/sprites/icons/furniture_armchair@3x.webp?v=41afad3f" alt="" width="42" height="32" /><span>Furniture</span></a></li><li><a href="../../encyclopedia/giants/"><img src="../../assets/sprites/giant-icons/icon_alph@3x.webp?v=41afad3f" alt="" width="27" height="32" /><span>Giants</span></a></li><li><a href="../../encyclopedia/"><i class="ency-row-all"></i><span>All</span></a></li></ul>
+    <form class="ency-jump" action="../" method="get" role="search">
+        <label class="history-search ency-jump-box"><span class="visually-hidden">Search the encyclopedia</span><input type="search" name="q" placeholder="Search the encyclopedia" autocomplete="off" spellcheck="false" enterkeyhint="search" /></label>
+      </form>
+  </div>
+</nav>
 
   <header class="masthead note-head cat-head">
     <div class="wrap">
       <p class="kicker"><a href="../">Groddle Encyclopedia</a> · Items</p>
       <h1>Item catalog</h1>
-      <p class="lead">Every item in Tiny Speck’s Glitch, from the game’s own code, and whether you can get it in the remake yet.</p>
-      <p class="cat-score"><strong>859</strong> of 1,040 items are in the remake, 8 of them in multiplayer. The other 181 are not in Groddle, and each page says why: 2 are not in yet, 104 were never finished by Tiny Speck, 66 were retired before Glitch closed, 7 were tools for Tiny Speck’s staff, 1 was a gift the staff handed out and 1 is lost.</p>
-      <p class="cat-score ency-more">New in Groddle: <a href="new-in-the-remake/">15 items</a> that Tiny Speck’s game never had.</p>
-      <p class="cat-score ency-more">Stuck on a quest? The rest of the <a href="../">Groddle Encyclopedia</a> has every quest step by step, the animals and people, skills, places and achievements, linked to these items.</p>
-      <p class="cat-note">60 more files in the item folder are not items at all (the game’s own lists, shared code, test items, spawners and markers) and are left out.</p>
+      <p class="lead">Every item, how to get it and what it is for.</p>
     </div>
   </header>
 
   <main class="band cat-main">
     <div class="wrap">
       <div class="cat-tools">
-        <label class="history-search cat-search" for="q">
-          <span class="visually-hidden">Search items</span>
-          <input id="q" type="search" placeholder="Search, e.g. apple, pick, piggy" autocomplete="off" spellcheck="false" />
-        </label>
-        <div class="cat-selects">
-          <label><span>Category</span>
-            <select id="cat">
-              <option value="">All categories</option>
-              <option value="Musicblocks" data-icon="../../assets/sprites/icons/musicblock_b_brown_01.webp">Musicblocks (28)</option>
+        <div class="cat-first">
+          <label class="history-search cat-search" for="q">
+            <span class="visually-hidden">Search items</span>
+            <input id="q" type="search" placeholder="Search, e.g. apple, pick, piggy" autocomplete="off" spellcheck="false" />
+          </label>
+          <div class="chips" role="group" aria-label="In Groddle">
+            <button type="button" class="chip" data-here="yes" aria-pressed="true">In Groddle <span class="count">859</span></button>
+            <button type="button" class="chip" data-here="no" aria-pressed="false">Not in Groddle <span class="count">181</span></button>
+            <button type="button" class="chip" data-here="" aria-pressed="false">Everything <span class="count">1,040</span></button>
+          </div>
+        </div>
+        <div class="cat-kinds" role="group" aria-label="Kind of item">
+          <button type="button" class="cat-kind" data-kind="" aria-pressed="true">All kinds</button>
+          <button type="button" class="cat-kind" data-kind="Food" aria-pressed="false"><img src="../../assets/sprites/icons/simple_slaw@3x.webp?v=41afad3f" alt="" width="30" height="30" />Food</button>
+          <button type="button" class="cat-kind" data-kind="Drinks" aria-pressed="false"><img src="../../assets/sprites/icons/cloud_11_smoothie@3x.webp?v=41afad3f" alt="" width="30" height="30" />Drinks</button>
+          <button type="button" class="cat-kind" data-kind="Garden" aria-pressed="false"><img src="../../assets/sprites/icons/seed_corn@3x.webp?v=41afad3f" alt="" width="30" height="30" />Garden</button>
+          <button type="button" class="cat-kind" data-kind="Resources" aria-pressed="false"><img src="../../assets/sprites/icons/plank@3x.webp?v=41afad3f" alt="" width="30" height="30" />Resources</button>
+          <button type="button" class="cat-kind" data-kind="Tools" aria-pressed="false"><img src="../../assets/sprites/icons/hatchet@3x.webp?v=41afad3f" alt="" width="30" height="30" />Tools</button>
+          <button type="button" class="cat-kind" data-kind="Potions and powders" aria-pressed="false"><img src="../../assets/sprites/icons/sparkle_powder@3x.webp?v=41afad3f" alt="" width="30" height="30" />Potions</button>
+          <button type="button" class="cat-kind" data-kind="Bags" aria-pressed="false"><img src="../../assets/sprites/icons/bag_bigger_green@3x.webp?v=41afad3f" alt="" width="30" height="30" />Bags</button>
+          <button type="button" class="cat-kind" data-kind="Furniture and home" aria-pressed="false"><img src="../../assets/sprites/icons/furniture_armchair@3x.webp?v=41afad3f" alt="" width="30" height="30" />Home</button>
+          <button type="button" class="cat-kind" data-kind="Toys and games" aria-pressed="false"><img src="../../assets/sprites/icons/npc_cubimal_piggy@3x.webp?v=41afad3f" alt="" width="30" height="30" />Toys</button>
+          <button type="button" class="cat-kind" data-kind="Musicblocks" aria-pressed="false"><img src="../../assets/sprites/icons/musicblock_d_green_01@3x.webp?v=41afad3f" alt="" width="30" height="30" />Musicblocks</button>
+        </div>
+        <details class="cat-more" id="more">
+          <summary>More filters<span class="cat-more-n" id="more-n" hidden></span></summary>
+          <div class="cat-more-body">
+            <div class="cat-selects">
+              <label><span>Category</span>
+                <select id="cat">
+                  <option value="">All categories</option>
+                  <option value="Musicblocks" data-icon="../../assets/sprites/icons/musicblock_b_brown_01.webp">Musicblocks (28)</option>
               <option value="Drinks" data-icon="../../assets/sprites/icons/beer.webp">Drinks (29)</option>
               <option value="Food" data-icon="../../assets/sprites/icons/abbasid_ribs.webp">Food (201)</option>
               <option value="Tools" data-icon="../../assets/sprites/icons/ace_of_spades.webp">Tools (79)</option>
@@ -79,12 +106,12 @@
               <option value="Mental items" data-icon="../../assets/sprites/icons/mental_abstraction.webp">Mental items (26)</option>
               <option value="Street objects" data-icon="../../assets/sprites/icons/subway_gate.webp">Street objects (81)</option>
               <option value="Other" data-icon="../../assets/sprites/icons/admin_widget.webp">Other (57)</option>
-            </select>
-          </label>
-          <label><span>Sold by</span>
-            <select id="sold">
-              <option value="">Any vendor</option>
-              <option value="produce" data-icon="../../assets/sprites/icons/carrot.webp">Produce Vendor (15)</option>
+                </select>
+              </label>
+              <label><span>Sold by</span>
+                <select id="sold">
+                  <option value="">Any vendor</option>
+                  <option value="produce" data-icon="../../assets/sprites/icons/carrot.webp">Produce Vendor (15)</option>
               <option value="hardware" data-icon="../../assets/sprites/icons/hatchet.webp">Hardware Vendor (47)</option>
               <option value="sno_cone" data-icon="../../assets/sprites/encyclopedia/npc_sno_cone_vending_machine.webp">Sno Cone Vendor (5)</option>
               <option value="gardening" data-icon="../../assets/sprites/icons/watering_can.webp">Gardening Goods Vendor (18)</option>
@@ -105,17 +132,18 @@
               <option value="race_ticket_dispenser">Race Ticket Dispenser (10)</option>
               <option value="furniture">Furniture Store (6)</option>
               <option value="rare_item_vendor" data-icon="../../assets/sprites/encyclopedia/npc_rare_item_vendor.webp">Extremely Rare Items Vendor (5)</option>
-            </select>
-          </label>
-        </div>
-        <div class="chips" role="group" aria-label="In Groddle">
-          <button type="button" class="chip" data-here="" aria-pressed="true">All <span class="count">1,040</span></button>
-          <button type="button" class="chip" data-here="yes" aria-pressed="false">In Groddle <span class="count">859</span></button>
-          <button type="button" class="chip" data-here="no" aria-pressed="false">Not in Groddle <span class="count">181</span></button>
-        </div>
-        <div class="chips" role="group" aria-label="Status">
-          <button type="button" class="chip" data-status="" aria-pressed="true">All <span class="count">1,040</span></button>
-          <button type="button" class="chip" data-status="source" aria-pressed="false"><span class="dot st-source" aria-hidden="true"></span>In the remake <span class="count">851</span></button>
+                </select>
+              </label>
+              <label><span>Order</span>
+                <select id="order">
+                  <option value="">Most used first</option>
+                  <option value="az">A to Z</option>
+                </select>
+              </label>
+            </div>
+            <div class="chips" role="group" aria-label="Status">
+              <button type="button" class="chip" data-status="" aria-pressed="true">All <span class="count">1,040</span></button>
+              <button type="button" class="chip" data-status="source" aria-pressed="false"><span class="dot st-source" aria-hidden="true"></span>In the remake <span class="count">851</span></button>
           <button type="button" class="chip" data-status="missing" aria-pressed="false"><span class="dot st-missing" aria-hidden="true"></span>Not yet <span class="count">2</span></button>
           <button type="button" class="chip" data-status="multiplayer" aria-pressed="false"><span class="dot st-multiplayer" aria-hidden="true"></span>In multiplayer <span class="count">8</span></button>
           <button type="button" class="chip" data-status="lost" aria-pressed="false"><span class="dot st-lost" aria-hidden="true"></span>Lost <span class="count">1</span></button>
@@ -123,23 +151,33 @@
           <button type="button" class="chip" data-status="retired_original" aria-pressed="false"><span class="dot st-retired_original" aria-hidden="true"></span>Retired <span class="count">66</span></button>
           <button type="button" class="chip" data-status="staff_gift" aria-pressed="false"><span class="dot st-staff_gift" aria-hidden="true"></span>Staff gift <span class="count">1</span></button>
           <button type="button" class="chip" data-status="staff_only" aria-pressed="false"><span class="dot st-staff_only" aria-hidden="true"></span>Staff only <span class="count">7</span></button>
-        </div>
-        <div class="chips" role="group" aria-label="Can get it now">
-          <span class="cat-chips-label">Get it now:</span>
-          <button type="button" class="chip" data-get="sold" aria-pressed="false">Sold by a vendor <span class="count">192</span></button>
+            </div>
+            <div class="chips" role="group" aria-label="Can get it now">
+              <span class="cat-chips-label">Get it now:</span>
+              <button type="button" class="chip" data-get="sold" aria-pressed="false">Sold by a vendor <span class="count">192</span></button>
           <button type="button" class="chip" data-get="made" aria-pressed="false">Made <span class="count">421</span></button>
           <button type="button" class="chip" data-get="harvest" aria-pressed="false">Harvested <span class="count">159</span></button>
           <button type="button" class="chip" data-get="other" aria-pressed="false">Found or given <span class="count">290</span></button>
-        </div>
-        <div class="chips" role="group" aria-label="Animated">
-          <button type="button" class="chip" data-anim="1" aria-pressed="false">Animated <span class="count">49</span></button>
-          <span class="cat-chips-label">its page plays how it moves in Glitch</span>
-        </div>
+            </div>
+            <div class="chips" role="group" aria-label="Animated">
+              <button type="button" class="chip" data-anim="1" aria-pressed="false">Animated <span class="count">49</span></button>
+              <span class="cat-chips-label">its page plays how it moves in Glitch</span>
+            </div>
+          </div>
+        </details>
       </div>
-      <p class="cat-count" id="count" aria-live="polite">1,040 items</p>
+      <p class="cat-count" id="count" aria-live="polite">859 items</p>
       <ul class="cat-grid" id="grid"></ul>
-      <p class="cat-empty" id="empty" hidden>No items match. Try fewer filters.</p>
+      <p class="cat-empty" id="empty" hidden><span id="empty-text">No items match. Try fewer filters.</span> <button type="button" class="cat-show-all" id="show-all" hidden></button></p>
       <noscript><p class="cat-empty">The catalog list needs JavaScript. Every item also has its own page, starting with <a href="dice_12sided/">12-sided Die</a>; each page links to the next.</p></noscript>
+      <section class="cat-about" aria-labelledby="about-h">
+        <h2 id="about-h">About this catalog</h2>
+        <p>Every item in Tiny Speck’s Glitch, from the game’s own code, and whether you can get it in the remake yet.</p>
+        <p class="cat-score"><strong>859</strong> of 1,040 items are in the remake, 8 of them in multiplayer. The other 181 are not in Groddle, and each page says why: 2 are not in yet, 104 were never finished by Tiny Speck, 66 were retired before Glitch closed, 7 were tools for Tiny Speck’s staff, 1 was a gift the staff handed out and 1 is lost.</p>
+      <p class="cat-score ency-more">New in Groddle: <a href="new-in-the-remake/">15 items</a> that Tiny Speck’s game never had.</p>
+      <p class="cat-score ency-more">Stuck on a quest? The rest of the <a href="../">Groddle Encyclopedia</a> has every quest step by step, the animals and people, skills, places and achievements, linked to these items.</p>
+        <p class="cat-note">60 more files in the item folder are not items at all (the game’s own lists, shared code, test items, spawners and markers) and are left out.</p>
+      </section>
     </div>
   </main>
 

@@ -169,11 +169,12 @@ describe('encyclopedia streets', () => {
     // Encyclopedia review 12-10: badge tiles list their 48 and 96 px thumbnails in the srcset (about 140 bytes
     // a badge), so a tile loads a 2-5 KB file instead of the 180 px badge.
     // Content-addressed data URLs (js/data-versions.js and js/data-urls.js): two script tags (~210 bytes on every page).
-    assert.ok(avg < 12000, `average street page ${Math.round(avg)} bytes`);
+    // I1633: the section row with its search, on every page (about 2.3 KB before the page is packed for sending).
+    assert.ok(avg < 14500, `average street page ${Math.round(avg)} bytes`);
     // Chat 12-04: each street's project phases, linked to their pages (about 270 bytes on 690 pages).
     // I400: each street's On the map link, to its spot on its region's map (about 80 bytes on every page).
     // 2026-12-31: six more streets (the winter model houses, Gregarious Towers' floor 4), about 11 KB each.
-    assert.ok(total < 16.95e6, `street pages ${total} bytes`);
+    assert.ok(total < 20.5e6, `street pages ${total} bytes`);
     assert.ok(statSync(join(pub, 'encyclopedia/streets/index.html')).size < 200e3);
   });
 });

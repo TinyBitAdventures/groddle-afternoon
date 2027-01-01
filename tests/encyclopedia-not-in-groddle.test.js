@@ -65,7 +65,7 @@ describe('items not in Groddle', () => {
       assert.equal(entry?.status, 'source', `${id} is in the remake`);
       const html = page(id);
       assert.ok(!html.includes('<span class="cat-out">Not in Groddle</span>'), `${id} is not marked Not in Groddle`);
-      assert.match(html, /<span class="pill st-source">In the remake<\/span>/, `${id} shows In the remake pill`);
+      assert.match(html, /<h2 id="remake-h" class="visually-hidden">In the remake<\/h2>/, `${id} is shown as in the remake`);
       assert.match(html, /Claimed online from the Tester Keepsakes Shelf in The Testers(?:'|&#39;) Lab/, `${id} explains how to claim it`);
       assert.match(html, tierRe, `${id} names its tier and point threshold`);
     }
@@ -110,14 +110,14 @@ describe('items not in Groddle', () => {
       assert.ok(!html.includes('In the remake'), `${item.id} (${item.status}) says In the remake`);
       assert.match(html, /<h2 id="remake-h">In Groddle<\/h2>/, item.id);
     }
-    for (const item of data.items.filter((i) => i.status === 'source').slice(0, 50)) assert.match(page(item.id), /<span class="pill st-source">In the remake<\/span>/, item.id);
+    for (const item of data.items.filter((i) => i.status === 'source').slice(0, 50)) assert.match(page(item.id), /<h2 id="remake-h" class="visually-hidden">In the remake<\/h2>/, item.id);
   });
 
   it('lets the list and the search tell what is in Groddle from what is not', () => {
     const index = readFileSync(join(items, 'index.html'), 'utf8');
     const out = data.items.filter((i) => !inRemake(i.status)).length;
     assert.match(index, new RegExp(`data-here="no" aria-pressed="false">Not in Groddle <span class="count">${out.toLocaleString('en-US')}</span>`));
-    assert.match(index, /data-here="yes" aria-pressed="false">In Groddle <span class="count">/);
+    assert.match(index, /data-here="yes" aria-pressed="true">In Groddle <span class="count">/);
     for (const key of ['retired_original', 'staff_only', 'staff_gift']) assert.match(index, new RegExp(`data-status="${key}"`), key);
     const js = readFileSync(join(items, 'catalog.js'), 'utf8');
     assert.match(js, /state\.here = \['yes', 'no'\]\.includes\(p\.get\('here'\)\)/);

@@ -20,16 +20,16 @@ describe('#379 a search box on every encyclopedia entry page', () => {
     assert.match(html, /<form class="ency-jump" action="\.\.\/\.\.\/" method="get" role="search">/);
     assert.match(html, /<input type="search" name="q" placeholder="Search the encyclopedia"/);
   });
-  it('sits in the header of an item, an animal, a quest and a street page', () => {
+  it('sits in the section row (I1633) of an item, an animal, a quest and a street page', () => {
     for (const p of ['items/apple', 'animals/npc_piggy', 'quests/animalkinship_nibble_meat', 'streets/hechey-track']) {
       const html = page(p);
-      const head = html.slice(html.indexOf('<header class="masthead note-head cat-item-head">'), html.indexOf('</header>', html.indexOf('cat-item-head')));
+      const head = html.slice(html.indexOf('<nav class="ency-row"'), html.indexOf('</nav>', html.indexOf('<nav class="ency-row"')));
       assert.match(head, /<form class="ency-jump" action="\.\.\/\.\.\/"/, p);
     }
   });
   it('the home reads ?q= into its search', () => {
     const js = readFileSync(join(ROOT, 'public/encyclopedia/encyclopedia.js'), 'utf8');
     assert.match(js, /input\.value = params\.get\('q'\) \|\| '';/);
-    assert.match(readFileSync(join(ROOT, 'public/encyclopedia/items/catalog.css'), 'utf8'), /\.ency-entry-top \{/);
+    assert.match(readFileSync(join(ROOT, 'public/encyclopedia/items/catalog.css'), 'utf8'), /\.ency-row \.ency-jump \{/);
   });
 });

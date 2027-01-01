@@ -26,6 +26,8 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, wri
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { siteNav } from '../changelog/build.mjs';
+import { ROW_MARK, withRow } from './section-row.mjs';
+import { regionPainting } from './region-thumbs.mjs';
 import { committedMap, keyAssetUrls, mapTags } from '../data-versions/build.mjs';
 import { keyOf as moduleKeyOf, sharedLink } from '../module-keys/build.mjs';
 import { EMAIL } from '../contribute/to-minn.mjs';
@@ -36,7 +38,7 @@ import { neverReleased, neverReleasedNote, neverReleasedTag } from './never-rele
 import { CAMERA_LINE, REMAKE_QUESTS, unshippedChip, withRemakeQuests } from './unshipped-quests.mjs';
 import { QUEST_SCHEDULE } from '../../public/js/quest-schedule.js?v=91b002a5';
 import { tablesForSkill, timeLead, timeTableHtml } from './skill-times.mjs';
-import { STATUS, andList, article, badge, cropVars, entrySearch, esc, escInline, fillTooltip, fmt, inRemake, makeParts, pathOf, plainText, sep, statusLabel, tsHtml, verbRow } from './parts.mjs';
+import { STATUS, andList, article, badge, cropVars, esc, escInline, fillTooltip, fmt, inRemake, makeParts, pathOf, plainText, sep, statusLabel, tsHtml, verbRow } from './parts.mjs';
 import { regionMoreStreets, regionStreetName, streetPage, streetRowsHtml, streetsIndex, streetsWithIt } from './streets.mjs';
 import { storePage } from './stores.mjs';
 import { convWords, madeFromChain } from './made-from.mjs';
@@ -59,7 +61,7 @@ import { ALL_PATH, PLANNER_PATH, allPage, planHref, plannerPage, recipeRows, rec
 import { FURNITURE_PATH, FURNITURE_TEXT, cardCount, furniturePage, furniturePieces, furnitureSearch } from './furniture.mjs';
 import { FOODS_PATH, FOODS_TEXT, foodRows, foodsPage, foodsSearch } from './foods.mjs';
 import { herdLinesHtml } from './herd-lines.mjs';
-import { CUBIMAL_LIKENESS, CUBIMAL_QUEST } from '../../public/js/features/quest-verbs-feature.js?v=689d916c';
+import { CUBIMAL_LIKENESS, CUBIMAL_QUEST } from '../../public/js/features/quest-verbs-feature.js?v=9b65e688';
 import { CRAB_MAX_BLOCKS, MAKE_A_CRAB_HAPPY } from '../../public/js/crabs.js?v=b830ce0f';
 import { CAT_FETCH, GOOD_FETCH } from '../../public/js/cat-fetch.js?v=0bd67d82';
 
@@ -179,6 +181,7 @@ ${css ? `  <link rel="stylesheet" href="${p}${cssLink(css)}" />\n` : ''}  <link 
 ${script ? `  <script type="module" src="${p}encyclopedia/encyclopedia.js?v=${moduleKeyOf('encyclopedia/encyclopedia.js', root)}"></script>\n` : ''}${module ? `  <script type="module" src="${p}${module}?v=${moduleKeyOf(module, root)}"></script>\n` : ''}</head>
 <body class="notes catalog ency">
 ${siteNav(p, 'items')}
+${ROW_MARK}
 ${body}
 ${FOOT(p)}
 </body>
@@ -214,7 +217,6 @@ function entryHead(e, P, { kickerExtra = '', subline = '', hero = '', frame = ''
     <div class="wrap">
       <div class="ency-entry-top">
       <p class="kicker"><a href="../../">Groddle Encyclopedia</a> · <a href="../">${esc(sec.label)}</a>${e.group && e.group !== sec.label && e.group !== `${sec.label} of Ur` ? ` · ${esc(e.group)}` : ''}${kickerExtra}</p>
-      ${entrySearch('../../')}
       </div>
       <div class="cat-hero">
         <div class="cat-hero-frame${frame ? ` ${frame}` : ''}">${pic}</div>
@@ -294,7 +296,7 @@ export async function buildEncyclopedia(data = null) {
   const uniqBy = (list, f) => list.filter((x, i, a) => a.findIndex((y) => f(y) === f(x)) === i);
 
   const files = {};
-  const put = (path, html) => { files[path] = html; };
+  const put = (path, html) => { files[path] = withRow(path, html); };
 
   // #668: the "How do I…" guides check their facts against the game first: a guide that drifted is not written.
   const drift = checkGuides(d);
@@ -335,8 +337,8 @@ export async function buildEncyclopedia(data = null) {
     else if (MORE_INDEXES[sec.key]) {
       // A section that draws its own list (sections.mjs index: the Wardrobe and Vanity's slots).
       const p = '../../';
-      put(`${OUT}/${sec.key}/index.html`, shell({ p, ...MORE_INDEXES[sec.key](sec, list, { P: makeParts(p, info, d.nameOf), p, entrySearch }), script: true, css: sec.css }));
-    } else put(`${OUT}/${sec.key}/index.html`, sectionIndex(sec, list, info, d.nameOf));
+      put(`${OUT}/${sec.key}/index.html`, shell({ p, ...MORE_INDEXES[sec.key](sec, list, { P: makeParts(p, info, d.nameOf), p }), script: true, css: sec.css }));
+    } else put(`${OUT}/${sec.key}/index.html`, sectionIndex(sec, list, info, d));
   }
 
   // Players in Global (12-08, 12-09): every recipe A to Z by what it makes, and "What do I need?" (recipes-all.mjs).
@@ -354,7 +356,7 @@ export async function buildEncyclopedia(data = null) {
   const furnitureIcon = info('item:furniture_armchair')?.icon || null;
   {
     const p = '../../';
-    put(`${FURNITURE_PATH.replace(/^encyclopedia/, OUT)}index.html`, shell({ p, title: `${FURNITURE_TEXT.title} · Groddle Encyclopedia`, description: `${FURNITURE_TEXT.blurb} ${furniture.length} pieces of the Groddle Afternoon remake.`, body: furniturePage(furniture, { P: makeParts(p, info, d.nameOf), p, d, info, entrySearch }), script: true, css: `encyclopedia/sections.css?v=${moduleKeyOf('encyclopedia/sections.css', root)}` }));
+    put(`${FURNITURE_PATH.replace(/^encyclopedia/, OUT)}index.html`, shell({ p, title: `${FURNITURE_TEXT.title} · Groddle Encyclopedia`, description: `${FURNITURE_TEXT.blurb} ${furniture.length} pieces of the Groddle Afternoon remake.`, body: furniturePage(furniture, { P: makeParts(p, info, d.nameOf), p, d, info }), script: true, css: `encyclopedia/sections.css?v=${moduleKeyOf('encyclopedia/sections.css', root)}` }));
   }
 
   // I607: every food and energy drink ordered by energy restored (foods.mjs).
@@ -362,7 +364,7 @@ export async function buildEncyclopedia(data = null) {
   const foodsIcon = info('item:potians_feast')?.icon || info('item:lemburger')?.icon || info('item:apple')?.icon || null;
   {
     const p = '../../';
-    put(`${FOODS_PATH.replace(/^encyclopedia/, OUT)}index.html`, shell({ p, title: `${FOODS_TEXT.title} · Groddle Encyclopedia`, description: `${FOODS_TEXT.blurb} ${foods.length} foods and energy drinks in the Groddle Afternoon remake.`, body: foodsPage(foods, { P: makeParts(p, info, d.nameOf), p, d, info, entrySearch }), css: 'encyclopedia/foods.css', module: 'encyclopedia/foods.js' }));
+    put(`${FOODS_PATH.replace(/^encyclopedia/, OUT)}index.html`, shell({ p, title: `${FOODS_TEXT.title} · Groddle Encyclopedia`, description: `${FOODS_TEXT.blurb} ${foods.length} foods and energy drinks in the Groddle Afternoon remake.`, body: foodsPage(foods, { P: makeParts(p, info, d.nameOf), p, d, info }), css: 'encyclopedia/foods.css', module: 'encyclopedia/foods.js' }));
   }
 
   // G917 (#445): the Subway System map (subway.mjs), drawn here as the game draws it.
@@ -370,16 +372,16 @@ export async function buildEncyclopedia(data = null) {
   put(`${OUT}/subway/index.html`, shell({ p: '../../', title: subway.title, description: subway.description, body: subway.body, css: 'encyclopedia/streets.css' }));
 
   // I400: the World map and each region's map (map.mjs), drawn here as the game's Map draws them.
-  const worldMap = await mapPages({ d, info, shell, entrySearch });
+  const worldMap = await mapPages({ d, info, shell });
   for (const [path, text] of Object.entries(worldMap.files)) put(path.replace(/^encyclopedia/, OUT), text);
 
   // #668: the "Streets with…" lists and the page of them all.
   {
     const p = '../../../../';
     const P = makeParts(p, info, d.nameOf);
-    for (const l of lists) put(`${OUT}/streets/with/${l.slug}/index.html`, shell({ p, title: `${l.title} · Groddle Encyclopedia`, description: `${l.title}: ${l.rows.length} streets of the Groddle Afternoon remake, by region.`, body: listPage(l, { info, P, entrySearch, how: howLinks(`list:${l.slug}`, d, p) }), css: 'encyclopedia/streets.css', module: l.live ? 'encyclopedia/street-live.js' : null }));
+    for (const l of lists) put(`${OUT}/streets/with/${l.slug}/index.html`, shell({ p, title: `${l.title} · Groddle Encyclopedia`, description: `${l.title}: ${l.rows.length} streets of the Groddle Afternoon remake, by region.`, body: listPage(l, { info, P, how: howLinks(`list:${l.slug}`, d, p) }), css: 'encyclopedia/streets.css', module: l.live ? 'encyclopedia/street-live.js' : null }));
     const p3 = '../../../';
-    put(`${OUT}/streets/with/index.html`, shell({ p: p3, title: 'Streets with… · Groddle Encyclopedia', description: 'Every street with a community garden, a shrine, a vendor, a subway station, or a rock, tree, animal or thing to harvest, by region.', body: listsIndex(lists, { P: makeParts(p3, info, d.nameOf), entrySearch, how: howLinks(`page:${LISTS_PATH}`, d, p3) }), css: 'encyclopedia/streets.css' }));
+    put(`${OUT}/streets/with/index.html`, shell({ p: p3, title: 'Streets with… · Groddle Encyclopedia', description: 'Every street with a community garden, a shrine, a vendor, a subway station, or a rock, tree, animal or thing to harvest, by region.', body: listsIndex(lists, { P: makeParts(p3, info, d.nameOf), how: howLinks(`page:${LISTS_PATH}`, d, p3) }), css: 'encyclopedia/streets.css' }));
   }
 
   // #1153: the Lost streets page (lost-streets.mjs). A lost or Start street's old page, and the Places page
@@ -394,7 +396,7 @@ export async function buildEncyclopedia(data = null) {
     const homeKey = d.streetKeyOf(d.streetHome);
     const home = homeKey ? `<a href="${P.href(homeKey)}">${esc(info(homeKey).name)}</a>` : esc(d.streetLabel(d.streetHome));
     const regionHref = (hubId) => (placeOfHub.has(hubId) ? P.href(placeOfHub.get(hubId).key) : null);
-    put(`${OUT}/streets/lost/index.html`, shell({ p, title: `${LOST_TEXT.title} · Groddle Encyclopedia`, description: `${lost.count} streets of Tiny Speck’s world that nothing in the Groddle Afternoon remake leads to, by region.`, body: lostStreetsPage(lost, { entrySearch, regionHref, home }), css: 'encyclopedia/streets.css' }));
+    put(`${OUT}/streets/lost/index.html`, shell({ p, title: `${LOST_TEXT.title} · Groddle Encyclopedia`, description: `${lost.count} streets of Tiny Speck’s world that nothing in the Groddle Afternoon remake leads to, by region.`, body: lostStreetsPage(lost, { regionHref, home }), css: 'encyclopedia/streets.css' }));
     for (const x of d.streetsLeftOut) if (x.slug && (x.why === 'no-way-in' || x.why === 'start')) lostMoves.push([`streets:${x.slug}`, lostAnchor(x)]);
     for (const x of d.lostPlaces || []) lostMoves.push([`places:${x.id}`, x.id], [`map:${x.id}`, x.id]);
     for (const [key, anchor] of lostMoves) put(`${OUT}/${key.replace(':', '/')}/index.html`, movedPage(LOST_TEXT.title, `../${key.startsWith('streets:') ? '' : '../streets/'}lost/#${anchor}`));
@@ -403,7 +405,7 @@ export async function buildEncyclopedia(data = null) {
   // #668: the "How do I…" guides (guides.mjs) and their index.
   const listsBySlug = new Map(lists.map((l) => [l.slug, l]));
   {
-    const ctx = { info, lists: listsBySlug, d, entrySearch, makeParts };
+    const ctx = { info, lists: listsBySlug, d, makeParts };
     const index = guidesIndex(ctx);
     put(`${HOW_PATH.replace(/^encyclopedia/, OUT)}index.html`, shell({ p: '../../', ...index }));
     for (const [slug, page] of guidePages(ctx)) put(`${HOW_PATH.replace(/^encyclopedia/, OUT)}${slug}/index.html`, shell({ p: '../../../', ...page }));
@@ -855,6 +857,39 @@ ${remakeBand(e, (SKILL_REMAKE_EXTRA[e.id] ? `<p>${esc(SKILL_REMAKE_EXTRA[e.id])}
 
 /* -- Places ------------------------------------------------ */
 
+/**
+ * I1636: a region's page opens with its Map painting (region-thumbs.mjs regionPainting), its name on it, the way to
+ * its map and what it has, counted from its streets as the lists below are. '' for a region with no painting.
+ */
+function regionHead(e, P, inCount, lives) {
+  const art = regionPainting(e.id, e.icon);
+  if (!art) return '';
+  const p = '../../../';
+  const one = (n, name, many) => (n ? `<li><b>${fmt(n)}</b> ${n === 1 ? name : many}</li>` : '');
+  const count = (f) => new Set(e.streets.map(f).filter(Boolean)).size;
+  const facts = [
+    one(e.streets.length, 'street', 'streets'),
+    one(count((st) => st.store), 'kind of vendor', 'kinds of vendor'),
+    one(count((st) => st.shrine), 'Giant with a shrine', 'Giants with a shrine'),
+    one(lives.filter((r) => r.to.startsWith('animals:')).length, 'kind of animal', 'kinds of animal'),
+    one(e.streets.filter((st) => st.subway).length, 'subway station', 'subway stations'),
+  ].filter(Boolean);
+  const caption = e.iconCaption && !/^Glitch had no/.test(e.iconCaption) ? e.iconCaption : 'Painted for the remake’s Map; Glitch drew no picture of this region.';
+  return `
+  <header class="masthead note-head cat-item-head region-head">
+    <div class="wrap">
+      <p class="kicker"><a href="../../">Groddle Encyclopedia</a> · <a href="../">Places</a> · ${esc(e.group)}</p>
+      <div class="region-banner">
+        <img class="region-art" src="${p}${esc(art.x1)}" srcset="${p}${esc(art.x1)} 760w, ${p}${esc(art.x2)} 1520w" sizes="(max-width: 1180px) 100vw, 1120px" alt="" width="760" height="460" fetchpriority="high" />
+        <div class="region-words"><h1>${esc(e.name)}</h1><p>Region on the map${inCount < e.streets.length ? ` · ${fmt(inCount)} of ${fmt(e.streets.length)} streets in the remake` : ''}</p></div>
+        <a class="region-go" href="${regionMapFromEntry(e.id)}">See it on the map</a>
+      </div>
+      <ul class="region-facts">${facts.join('')}</ul>
+      <p class="region-note">${inRemake(e.status) && e.status === 'source' ? '' : `${badge(e.status)} `}${esc(caption)}</p>
+    </div>
+  </header>`;
+}
+
 function placePage(e, P, { info, d, backOf, uniqBy }) {
   const lives = e.refs.filter((r) => r.rel === 'lives').sort((a, b) => b.streets - a.streets || b.n - a.n);
   const who = lives.filter((r) => !r.to.startsWith('item:')).map((r) => P.tile(r.to, { sub: `on ${fmt(r.streets)} street${r.streets === 1 ? '' : 's'}` }));
@@ -878,7 +913,8 @@ function placePage(e, P, { info, d, backOf, uniqBy }) {
     return `<li id="${esc(st.tsid)}" class="ency-street"><p class="ency-street-name"><span class="dot st-${st.inRemake ? 'source' : 'missing'}" aria-hidden="true"></span>${regionStreetName(st, P, d)}${st.inRemake ? '' : ' <span class="cat-muted">(not in the remake yet)</span>'}${onMap}</p>${P.chips(chips)}</li>`;
   });
   const inCount = e.streets.filter((x) => x.inRemake).length;
-  return `${entryHead(e, P, { subline: esc(`Region on the map · ${fmt(e.streets.length)} streets, ${fmt(inCount)} in the remake`) })}
+  const head = regionHead(e, P, inCount, lives) || entryHead(e, P, { subline: esc(`Region on the map · ${fmt(e.streets.length)} streets, ${fmt(inCount)} in the remake`) });
+  return `${head}
   <main>
 ${band('who-h', 'Who and what lives here', [P.tiles(who), sub('Trees, rocks and more', P.tiles(things))].filter(Boolean).join('\n        '), { lead: 'Counts from the streets’ own files.' })}
 ${band('streets-h', 'Streets', `<ul class="ency-streets">${streets.join('\n          ')}</ul>${regionMoreStreets(e, P, d)}`, { alt: true, lead: `As the 2012 map named them, with each street’s vendor, shrine, animals, trees, rocks and music of its own. A street’s name opens its own page. <a class="ency-on-map" href="${regionMapFromEntry(e.id)}">The map of ${esc(e.name)}</a> draws them all.` })}
@@ -1189,6 +1225,44 @@ function questStatusParts(list) {
   return { chips, section };
 }
 
+/** A list card's status line: nothing for a plain In the remake, which was on nearly every card (I1633). */
+const statusLine = (e) => `${e.cantEarn ? `<span class="cat-st st-missing">${esc(CANT_EARN_PILL)}</span>` : e.status === 'source' ? '' : `<span class="cat-st st-${esc(e.status)}">${esc(statusLabel(e.status))}</span>`}${neverReleased(e.key) ? ` ${neverReleasedTag()}` : ''}`.trim();
+
+/**
+ * I1639: a quest's row says what it is before you open it: the picture of what brings it (the skill, else the person,
+ * the badge or the quest before it, else the first thing it asks for, else the book), how you get it and its iMG.
+ */
+function questRow(e, P, info, d) {
+  const q = e.quest;
+  const named = (key) => info(key) || null;
+  let pic = null;
+  const how = [];
+  const say = (verb, key) => { const it = named(key); how.push(`${verb} ${it?.name || d.nameOf(key) || ''}`.trim()); pic ||= it?.icon || null; };
+  const quest = (id) => { how.push(`After ${named(`quests:${id}`)?.name || d.nameOf(`quests:${id}`) || 'another quest'}`); };
+  for (const t of q.offerTriggers) {
+    if (t.type === 'skill') say('Learn', `skills:${t.skill}`);
+    else if (t.type === 'npc') { const k = d.keyOf(t.npc) || d.stubKey(t.npc); if (k) say('From', k); }
+    else if (t.type === 'quest') quest(t.quest);
+    else if (t.type === 'achievement') say('Earn', `achievements:${t.achievement}`);
+    else if (t.type === 'level') how.push(`Reach level ${fmt(t.level)}`);
+    else if (t.type === 'region') how.push(`In ${t.region}`);
+    else if (t.type === 'inferred' && t.quests?.length) quest(t.quests[0]);
+    else if (t.type === 'inferred' && t.level) how.push(`Reach level ${fmt(t.level)}`);
+  }
+  const gave = REMAKE_QUESTS[e.id]?.gave || '';
+  const giver = /\{(people:[a-z0-9_]+)\}/.exec(gave)?.[1];
+  if (!how.length && giver) say('From', giver);
+  if (!how.length && q.prereqQuests.length) quest(q.prereqQuests[0]);
+  pic ||= e.refs.filter((r) => !r.to.startsWith('quests:')).map((r) => named(r.to)?.icon).find(Boolean) || e.icon;
+  const img = q.rewards?.xp ? `${fmt(q.rewards.xp)} iMG` : '';
+  const line = [inRemake(e.status) ? how[0] || 'Comes as you play' : '', img].filter(Boolean).map(esc).join(' · ');
+  const st = statusLine(e);
+  return `<li><a class="ency-tile ency-quest${inRemake(e.status) ? '' : ' ency-tile-out'}" href="${P.href(e.key)}"><span class="ency-tile-pic">${P.img(pic, 'ency-quest-ic', 54)}</span> <span class="ency-quest-text"><span class="ency-tile-name">${esc(e.name)}${sep()}</span> <span class="ency-tile-sub">${[line, st].filter(Boolean).join(' ')}</span></span></a></li>`;
+}
+
+/** I1635: a region's card, its painting across the top and how many streets it has. */
+const placeTile = (e, P) => `<li><a class="ency-tile ency-place-card${inRemake(e.status) ? '' : ' ency-tile-out'}" href="${P.href(e.key)}"><span class="ency-tile-pic">${P.img(e.icon, 'ency-place-pic', 280).replace(/sizes="[^"]*"/, 'sizes="(max-width: 520px) 46vw, 290px"')}</span> <span class="ency-tile-name">${esc(e.name)}${sep()}</span> <span class="ency-tile-sub">${[`${fmt(e.streets.length)} ${e.streets.length === 1 ? 'street' : 'streets'}`, statusLine(e)].filter(Boolean).join(' ')}</span></a></li>`;
+
 /**
  * #1172: a section's Status filter beside its Kind (sec.statusFilter): All, In Groddle and Not in Groddle with
  * their counts, the items catalog's words, each option wearing its pill's colour (combobox.js data-dot). Like Kind
@@ -1204,7 +1278,8 @@ const statusSelect = (list, inCount) => `          <label><span>Status</span>
           </label>
 `;
 
-function sectionIndex(sec, list, info, nameOf) {
+function sectionIndex(sec, list, info, d) {
+  const { nameOf } = d;
   const p = '../../';
   const P = makeParts(p, info, nameOf);
   const groups = [...new Set(list.map((e) => e.group))];
@@ -1213,8 +1288,9 @@ function sectionIndex(sec, list, info, nameOf) {
   const here = Boolean(sec.statusFilter);
   const groupHtml = groups.map((g) => {
     // A section's tilePic draws its cards with another picture than the entry's icon (the Giants' portraits).
-    const rows = list.filter((e) => e.group === g).map((e) => P.tile(e.key, { sub: `${e.cantEarn ? `<span class="cat-st st-missing">${esc(CANT_EARN_PILL)}</span>` : `<span class="cat-st st-${esc(e.status)}">${esc(statusLabel(e.status))}</span>`}${neverReleased(e.key) ? ` ${neverReleasedTag()}` : ''}`, ...(sec.tilePic?.(e) || {}) }).replace('<li>', `<li data-name="${esc(e.name.toLowerCase())}"${byStatus ? ` data-status="${esc(e.status)}"` : ''}${here ? ` data-here="${hereOf(e)}"` : ''}>`));
-    return `<section class="ency-group" aria-label="${esc(g)}" data-group="${esc(g)}"><h2>${esc(g)} <span class="count">${fmt(rows.length)}</span></h2>${P.tiles(rows, 'ency-grid')}</section>`;
+    const draw = sec.key === 'quests' ? (e) => questRow(e, P, info, d) : sec.key === 'places' ? (e) => placeTile(e, P) : (e) => P.tile(e.key, { sub: statusLine(e), ...(sec.tilePic?.(e) || {}) });
+    const rows = list.filter((e) => e.group === g).map((e) => draw(e).replace('<li>', `<li data-name="${esc(e.name.toLowerCase())}"${byStatus ? ` data-status="${esc(e.status)}"` : ''}${here ? ` data-here="${hereOf(e)}"` : ''}>`));
+    return `<section class="ency-group" aria-label="${esc(g)}" data-group="${esc(g)}"><h2>${esc(g)} <span class="count">${fmt(rows.length)}</span></h2>${P.tiles(rows, sec.key === 'quests' ? 'ency-grid ency-quests' : sec.key === 'places' ? 'ency-grid ency-places' : 'ency-grid')}</section>`;
   }).join('\n      ');
   const body = `
   <header class="masthead note-head cat-head">
@@ -1260,7 +1336,9 @@ function homePage(bySection, items, info, nameOf, stations = 0, regions = 0, fur
     const c = soundCounts(bySection.sounds);
     return `${s.blurb} ${fmt(c.original)} of ${fmt(c.total)} play Tiny Speck’s own recording.`;
   };
-  const card = (href, label, n, blurb, pic) => `<li><a class="ency-card" href="${href}">${P.img(pic, 'ency-card-ic', 64)}<span class="ency-card-text"><span class="ency-card-name">${esc(label)} <span class="count">${typeof n === 'string' ? esc(n) : fmt(n)}</span>${sep('.')}</span> <span class="ency-card-blurb">${esc(blurb)}</span></span></a></li>`;
+  // I1634: the eight sections people come for are large cards with their own line; the others are small ones under them.
+  const MAIN = ['items/', 'quests/', 'skills/', 'animals/', 'people/', 'places/', 'recipes/', 'furniture/'];
+  const card = (href, label, n, blurb, pic) => `<li><a class="ency-card${MAIN.includes(href) ? ' ency-card-main' : ''}" href="${href}">${P.img(pic, 'ency-card-ic', 64)}<span class="ency-card-text"><span class="ency-card-name">${esc(label)} <span class="count">${typeof n === 'string' ? esc(n) : fmt(n)}</span>${sep('.')}</span> <span class="ency-card-blurb">${esc(blurb)}</span></span></a></li>`;
   const cards = [
     card('items/', 'Items', items.size, `Every item, how to get it and what it is for. ${fmt(itemsIn)} are in the remake.`, info('item:apple')?.icon),
     // I431: every piece of furniture and its styles (furniture.mjs).
@@ -1270,16 +1348,20 @@ function homePage(bySection, items, info, nameOf, stations = 0, regions = 0, fur
     // The Wardrobe and Vanity (wardrobe.mjs) sits with the things, after Furniture.
     ...[...SECTIONS].sort((a, b) => (b.key === 'wardrobe') - (a.key === 'wardrobe')).map((s) => card(`${s.key}/`, s.label, s.cardCount ? s.cardCount(bySection[s.key]) : bySection[s.key].length, blurbOf(s), info(sample[s.key] || s.sample)?.icon || bySection[s.key][0]?.icon)),
   ];
+  const hrefOf = (c) => /href="([^"]+)"/.exec(c)[1];
+  const main = MAIN.map((h) => cards.find((c) => hrefOf(c) === h));
+  const rest = cards.filter((c) => !MAIN.includes(hrefOf(c)));
+  const tries = ['rasher', 'piggy', 'alchemy', 'Groddle Meadow'].map((q) => `<a href="?q=${encodeURIComponent(q)}">${q}</a>`).join(' ');
   const body = `
-  <header class="masthead note-head cat-head">
+  <header class="masthead note-head cat-head ency-home-head">
     <div class="wrap">
-      <p class="kicker">Groddle Field Notes · Encyclopedia</p>
       <h1>Groddle Encyclopedia</h1>
-      <p class="lead">Stuck on a quest? Look up the quest, the creature, the person or the place: how to get it, every step, and where to go. Everything here comes from Tiny Speck’s own game code, with what the remake has today, down to every tune and sound, every recipe, buff and Imagination card, the Feats, street projects and the Giants.</p>
+      <p class="lead">Every quest, item, creature and place: how to get it, what it needs and where to go.</p>
       <label class="history-search cat-search ency-search" for="q">
         <span class="visually-hidden">Search the encyclopedia</span>
-        <input id="q" type="search" placeholder="Search, e.g. rasher, piggy, alchemy, Groddle Meadow" autocomplete="off" spellcheck="false" data-search="search.json" />
+        <input id="q" type="search" placeholder="What are you looking for?" autocomplete="off" spellcheck="false" data-search="search.json" />
       </label>
+      <p class="ency-tries">Try ${tries}</p>
       <div class="chips ency-filter" role="group" aria-label="Section" id="sections" hidden></div>
     </div>
   </header>
@@ -1288,19 +1370,22 @@ function homePage(bySection, items, info, nameOf, stations = 0, regions = 0, fur
     <div class="wrap">
       <p class="cat-count" id="count" aria-live="polite"></p>
       <div id="results"></div>
-      ${howStrip((key) => P.img(info(key)?.icon, 'how-tile-ic', 56))}
-      <section class="ency-cats" id="categories" aria-labelledby="cats-h">
-        <div class="how-strip-head"><h2 id="cats-h">Categories</h2></div>
-        <ul class="ency-cards" id="cards">
-          ${cards.join('\n          ')}
+      <section class="ency-cats" id="categories" aria-label="Sections">
+        <ul class="ency-cards ency-cards-main" id="cards">
+          ${main.join('\n          ')}
+        </ul>
+        <ul class="ency-cards ency-cards-more">
+          ${rest.join('\n          ')}
         </ul>
       </section>
+      ${howStrip((key) => P.img(info(key)?.icon, 'how-tile-ic', 56))}
       <div class="ency-more-ways">
         <p class="ency-lead-small ency-subway-link ency-map-link">Where is it? <a href="map/">The world map</a> shows Tiny Speck’s painted chart of Ur and all ${fmt(regions)} regions the remake has, with every street on its region’s map.</p>
         <p class="ency-lead-small ency-subway-link">Looking for a street? <a href="streets/with/">Streets with…</a> lists every street with a community garden, a shrine, each kind of vendor, a subway station, or each rock, tree and animal.</p>
         <p class="ency-lead-small ency-subway-link">Riding the subway? <a href="subway/">The subway map</a> shows its ${fmt(stations)} stations, both lines and the street each one comes up on.</p>
         <p class="ency-lead-small ency-subway-link">Building a Tower? <a href="how/tower-costs/#calculator">The Tower cost calculator</a> adds up materials, tool work and energy for any floor range, with one-click planner links.</p>
         <p class="ency-lead-small ency-subway-link">Matching your energy tank? <a href="foods/">Foods by energy</a> ranks all ${fmt(foods.count)} foods and energy drinks from highest energy to lowest.</p>
+        <p class="ency-lead-small ency-subway-link">Everything here comes from Tiny Speck’s own game code, with what the remake has today.</p>
       </div>
     </div>
   </main>

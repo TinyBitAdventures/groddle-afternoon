@@ -34,8 +34,8 @@ import { andList, esc, fmt, pathOf } from './parts.mjs';
 import { subwayMapLink } from './subway.mjs';
 import { regionMapFromEntry } from './map.mjs';
 import { LOST_TEXT } from './lost-streets.mjs';
-import { hallUnlisted, HALL_STREETS } from '../../public/js/group-hall-lot.js?v=69600f67';
-import { hallStreetJob } from '../../public/js/group-hall-street.js?v=22ed396c';
+import { hallUnlisted, HALL_STREETS } from '../../public/js/group-hall-lot.js?v=12bd1d08';
+import { hallStreetJob } from '../../public/js/group-hall-street.js?v=e3313d1f';
 import { CAT_FETCH, CAT_FETCH_MOOD, CAT_FETCH_STREET, GOOD_FETCH } from '../../public/js/cat-fetch.js?v=0bd67d82';
 import { BALL_NANDU_NOTE, BALL_NANDU_OURS } from '../../public/js/small-items.js?v=55744f88';
 

@@ -122,6 +122,6 @@ describe('encyclopedia text', () => {
     const ency = readFileSync(join(dir, 'search-results.js'), 'utf8');
     assert.match(ency, /<\/span> <span class="ency-tile-name">\$\{esc\(e\.n\)\}<span class="ency-sep">,<\/span><\/span> <span class="ency-tile-sub">/);
     const grid = readFileSync(join(dir, 'items/catalog.js'), 'utf8');
-    assert.match(grid, /<span class="cat-name">\$\{esc\(item\.name\)\}<span class="ency-sep">,<\/span><\/span> <span class="cat-st/);
+    assert.match(grid, /<span class="cat-name">\$\{esc\(item\.name\)\}<span class="ency-sep">,<\/span><\/span>\$\{item\.status === 'source' \? '' : ` <span class="cat-st/);
   });
 });

@@ -9,10 +9,10 @@
   <link rel="stylesheet" href="../../../changelog/changelog.css?v=098c7f3a" />
   <link rel="stylesheet" href="../../../site/site-nav.css?v=04c427f2" />
   <!-- Content keys for data and art URLs (js/data-urls.js): before every other script. -->
-  <script src="../../../js/data-versions.js?v=32482948"></script>
+  <script src="../../../js/data-versions.js?v=489988a4"></script>
   <script src="../../../js/data-urls.js?v=679ebe7e"></script>
   <script src="../../../site/theme.js?v=54f24660"></script>
-  <link rel="stylesheet" href="../../../encyclopedia/items/catalog.css?v=6e19aded" />
+  <link rel="stylesheet" href="../../../encyclopedia/items/catalog.css?v=a9b3cb4d" />
   <link rel="stylesheet" href="../../../encyclopedia/planner.css?v=4e66e23a" />
   <link rel="icon" href="../../../favicon.svg?v=41afad3f" type="image/svg+xml" />
   <link rel="icon" href="../../../favicon.ico?v=arch" sizes="32x32" />
@@ -34,33 +34,42 @@
       <button class="site-nav-theme" type="button" aria-label="Colour theme"></button>
     </div>
   </nav>
-
-  <header class="masthead note-head cat-item-head">
-    <div class="wrap">
-      <div class="ency-entry-top">
-      <p class="kicker"><a href="../../">Groddle Encyclopedia</a> · <a href="../">Items</a> · Drinks</p>
-      <form class="ency-jump" action="../../" method="get" role="search">
+<nav class="ency-row" aria-label="Encyclopedia sections">
+  <div class="wrap">
+    <ul><li><a href="../../../encyclopedia/items/" aria-current="true"><img src="../../../assets/sprites/icons/apple@3x.webp?v=41afad3f" alt="" width="28" height="32" /><span>Items</span></a></li><li><a href="../../../encyclopedia/quests/"><img src="../../../assets/ui/quest-book.webp?v=41afad3f" alt="" width="44" height="30" /><span>Quests</span></a></li><li><a href="../../../encyclopedia/skills/"><img src="../../../assets/imagination/cards/art_brain.svg?v=41afad3f" alt="" width="32" height="32" /><span>Skills</span></a></li><li><a href="../../../encyclopedia/animals/"><img src="../../../assets/sprites/encyclopedia/npc_piggy@3x.webp?v=41afad3f" alt="" width="44" height="30" /><span>Animals</span></a></li><li><a href="../../../encyclopedia/people/"><img src="../../../assets/sprites/icons/street_spirit@3x.webp?v=41afad3f" alt="" width="14" height="32" /><span>People</span></a></li><li><a href="../../../encyclopedia/places/"><img src="../../../assets/maps/art/region-thumbs/groddlemeadow@3x.webp?v=b530fb89" alt="" width="44" height="27" /><span>Places</span></a></li><li><a href="../../../encyclopedia/recipes/"><img src="../../../assets/sprites/icons/frying_pan@3x.webp?v=41afad3f" alt="" width="44" height="26" /><span>Recipes</span></a></li><li><a href="../../../encyclopedia/furniture/"><img src="../../../assets/sprites/icons/furniture_armchair@3x.webp?v=41afad3f" alt="" width="42" height="32" /><span>Furniture</span></a></li><li><a href="../../../encyclopedia/giants/"><img src="../../../assets/sprites/giant-icons/icon_alph@3x.webp?v=41afad3f" alt="" width="27" height="32" /><span>Giants</span></a></li><li><a href="../../../encyclopedia/"><i class="ency-row-all"></i><span>All</span></a></li></ul>
+    <form class="ency-jump" action="../../" method="get" role="search">
         <label class="history-search ency-jump-box"><span class="visually-hidden">Search the encyclopedia</span><input type="search" name="q" placeholder="Search the encyclopedia" autocomplete="off" spellcheck="false" enterkeyhint="search" /></label>
       </form>
-      </div>
-      <div class="cat-hero">
-        <div class="cat-hero-frame"><img class="cat-hero-icon cat-from-icon" src="../../../assets/sprites/icons/lemon_juice@3x.webp?v=41afad3f" srcset="../../../assets/sprites/icons/lemon_juice.webp?v=41afad3f 30w, ../../../assets/sprites/icons/lemon_juice@3x.webp?v=41afad3f 90w, ../../../assets/page-art/sprites/icons/lemon_juice@9x.webp?v=41afad3f 270w" sizes="126px" alt="" width="126" height="206" fetchpriority="high" /></div>
-        <div>
-          <h1>Lemon Juice</h1>
-          <p class="cat-plural">Plural: Lemon Juices</p>
-          <p class="cat-status"><span class="pill st-source">In the remake</span></p>
-          <p class="ency-chips cat-stats"><span class="ency-chip"><img class="ency-chip-ic" src="../../../assets/sprites/icons/pile_of_currants.webp?v=41afad3f" srcset="../../../assets/sprites/icons/pile_of_currants.webp?v=41afad3f 34w, ../../../assets/sprites/icons/pile_of_currants@3x.webp?v=41afad3f 102w, ../../../assets/page-art/sprites/icons/pile_of_currants@9x.webp?v=41afad3f 306w" sizes="15px" alt="" width="15" height="18" loading="lazy" decoding="async" /><span>39 currants<span class="ency-sep">,</span></span></span> <span class="ency-chip cat-sell"><span>sells for <b>26</b><span class="ency-sep">,</span></span></span> <span class="ency-chip cat-stack"><span>stacks to <b>24</b><span class="ency-sep">,</span></span></span> <span class="ency-chip"><span>10 energy<span class="ency-sep">,</span></span></span> <span class="ency-chip"><span>-5 mood</span></span></p>
-        </div>
-      </div>
-    </div>
-  </header>
+  </div>
+</nav>
 
-  <main>
-    <section class="band cat-remake" aria-labelledby="remake-h">
-      <div class="wrap">
-        <h2 id="remake-h">In the remake</h2>
+  <main class="cat-item">
+    <div class="wrap cat-item-grid">
+  <header class="masthead note-head cat-item-head">
+      <p class="kicker"><a href="../../">Groddle Encyclopedia</a> · <a href="../">Items</a> · Drinks</p>
+      <h1>Lemon Juice</h1>
+      <p class="cat-plural">Plural: Lemon Juices</p>
+      
+  </header>
+      <section class="cat-side" aria-label="Facts">
+        <div class="cat-hero-frame"><img class="cat-hero-icon cat-from-icon" src="../../../assets/sprites/icons/lemon_juice@3x.webp?v=41afad3f" srcset="../../../assets/sprites/icons/lemon_juice.webp?v=41afad3f 30w, ../../../assets/sprites/icons/lemon_juice@3x.webp?v=41afad3f 90w, ../../../assets/page-art/sprites/icons/lemon_juice@9x.webp?v=41afad3f 270w" sizes="126px" alt="" width="126" height="206" fetchpriority="high" /></div>
+        <dl class="cat-facts">
+          <dt>Base price</dt><dd>39 currants</dd>
+          <dt>Vendors pay</dt><dd>26 currants (the Tool Vendor pays 29)</dd>
+          <dt>Stacks to</dt><dd>24</dd>
+          <dt>Energy</dt><dd>10</dd>
+          <dt>Mood</dt><dd>-5</dd>
+          <dt>Category</dt><dd>Drinks</dd>
+          <dt>Tags</dt><dd><ul class="note-tags"><li>drink</li></ul></dd>
+        </dl>
+      </section>
+    <section class="cat-remake" aria-labelledby="remake-h">
+      <div>
+        <h2 id="remake-h" class="visually-hidden">In the remake</h2>
         <div class="cat-remake-body">
-          <p class="cat-status-text">This item is in the remake.</p>
+          
+          <div class="cat-answers">
+          <div class="cat-answer cat-answer-wide">
           <h3>How to get it</h3>
           <div class="ency-auctions" data-auctions="lemon_juice" data-auctions-url="../../../wp-json/groddle/v1/auctions/now" hidden><h4 class="cat-sub-h">On auction now</h4><div class="ency-auctions-card"><div><p><b><span data-auctions-n></span> <img class="ency-chip-ic" src="../../../assets/sprites/icons/pile_of_currants.webp?v=41afad3f" srcset="../../../assets/sprites/icons/pile_of_currants.webp?v=41afad3f 34w, ../../../assets/sprites/icons/pile_of_currants@3x.webp?v=41afad3f 102w, ../../../assets/page-art/sprites/icons/pile_of_currants@9x.webp?v=41afad3f 306w" sizes="15px" alt="" width="15" height="18" loading="lazy" decoding="async" /> <span data-auctions-each></span></b></p><p class="ency-auctions-when" aria-live="polite"></p></div><a class="ency-auctions-go" href="../../../play/online/#auctions=lemon_juice">See them in the game</a></div></div>
           <div class="ency-recipe" id="recipe-lemon_juice">
@@ -70,6 +79,12 @@
           <ul class="cat-list">
             <li>Lying in the Double Rainbow Party Space while a party is on.</li>
           </ul>
+          </div>
+          <div class="cat-answer cat-answer-wide"><h3 class="cat-for">What it is for</h3>
+          <ul class="cat-list">
+            <li>Drink it for -5 mood, 10 energy and 10 iMG.</li>
+          </ul></div>
+          </div>
           <div class="pl-box" id="plan" data-planner="lemon_juice" data-base="../../../" data-data="../../../encyclopedia/items/planner.json">
             <h3 class="pl-title">What do I need?</h3>
             <p class="pl-lead">Everything a Lemon Juice takes, step by step, down to what you buy or gather. <a class="pl-open" href="../../../encyclopedia/recipes/planner/?make=lemon_juice&amp;n=1">Plan more than one</a></p>
@@ -90,19 +105,16 @@
 <p class="pl-chips"><span class="pl-chip pl-skill"><a href="../../../encyclopedia/skills/blending_1/">Blending I</a></span></p>
 </div></div>
           </div><!-- /pl-box -->
-          <h3 class="cat-for">What it is for</h3>
-          <ul class="cat-list">
-            <li>Drink it for -5 mood, 10 energy and 10 iMG.</li>
-          </ul>
           <h3>An ingredient in one recipe</h3>
           <ul class="ency-tiles"><li><a class="ency-tile" href="../../../encyclopedia/items/cosmapolitan/#recipe-cosmapolitan"><span class="ency-tile-pic"><img class="ency-ic" src="../../../assets/sprites/icons/cosmapolitan.webp?v=41afad3f" srcset="../../../assets/sprites/icons/cosmapolitan.webp?v=41afad3f 38w, ../../../assets/sprites/icons/cosmapolitan@3x.webp?v=41afad3f 114w, ../../../assets/page-art/sprites/icons/cosmapolitan@9x.webp?v=41afad3f 342w" sizes="38px" alt="" width="38" height="43" loading="lazy" decoding="async" /></span> <span class="ency-tile-name">Cosma-politan<span class="ency-sep">,</span></span> <span class="ency-tile-sub">with Cocktail Shaker, Cocktail Crafting II, 7 energy, 1 s each</span></a></li></ul>
 
         </div>
       </div>
     </section>
+    </div>
 
     <section class="band band-alt cat-original" aria-labelledby="orig-h">
-      <div class="wrap cat-cols">
+      <div class="wrap">
         <div>
           <h2 id="orig-h">In Tiny Speck’s game</h2>
           <div class="cat-desc"><p>A tall glass of exquisitely sour lemon juice.</p></div>
@@ -112,13 +124,6 @@
           </ul>
           <p class="cat-source">From Tiny Speck’s game code.</p>
         </div>
-        <dl class="cat-facts">
-          <dt>Category</dt><dd>Drinks</dd>
-          <dt>Base price</dt><dd>39 currants</dd>
-          <dt>Vendors pay</dt><dd>26 currants (the Tool Vendor pays 29)</dd>
-          <dt>Stacks to</dt><dd>24</dd>
-          <dt>Tags</dt><dd><ul class="note-tags"><li>drink</li></ul></dd>
-        </dl>
       </div>
     </section>
 

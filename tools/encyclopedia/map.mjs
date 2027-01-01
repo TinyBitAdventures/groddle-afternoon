@@ -124,9 +124,9 @@ const quadPoints = (quad) => quad.map((pt) => pt.join(',')).join(' ');
 
 /**
  * Everything under /encyclopedia/map/: { files: { path: html or json }, regions } (build.mjs keys and
- * writes them). `shell` is build.mjs's page frame, `entrySearch` the encyclopedia's jump-to-search form.
+ * writes them). `shell` is build.mjs's page frame.
  */
-export async function mapPages({ d, info, shell, entrySearch }) {
+export async function mapPages({ d, info, shell }) {
   const [{ WORLD_MAP }, { buildHubMapView, renderHubMapSvg }, { HUB_MAP_BACKGROUNDS }] = await Promise.all([mod('map-views-data.js'), mod('map-graph.js'), mod('hub-map-backgrounds.js')]);
   const index = json('assets/streets/index.json');
   const places = [...d.entries.values()].filter((e) => e.section === 'places')
@@ -173,7 +173,6 @@ export async function mapPages({ d, info, shell, entrySearch }) {
     <div class="wrap">
       <div class="ency-entry-top">
       <p class="kicker"><a href="../../">Groddle Encyclopedia</a> · <a href="../">${esc(MAP_TEXT.worldLink)}</a> · ${esc(pl.name)}</p>
-      ${entrySearch('../../')}
       </div>
       <h1>${esc(pl.name)}</h1>
       <p class="lead">${esc(MAP_TEXT.regionLead(list.length, pl.name))}</p>
@@ -236,7 +235,6 @@ export async function mapPages({ d, info, shell, entrySearch }) {
     <div class="wrap">
       <div class="ency-entry-top">
       <p class="kicker"><a href="../">Groddle Encyclopedia</a> · ${esc(MAP_TEXT.kicker)}</p>
-      ${entrySearch('../')}
       </div>
       <h1>${esc(MAP_TEXT.title)}</h1>
       <p class="lead">${esc(MAP_TEXT.lead(regions.length, total))}</p>

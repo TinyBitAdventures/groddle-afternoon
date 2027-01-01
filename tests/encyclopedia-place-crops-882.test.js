@@ -41,15 +41,16 @@ describe('#882 place pictures cropped from their streets', () => {
     const index = read('encyclopedia/places/index.html');
     assert.doesNotMatch(index, /ency-tile-pic"><span class="ency-ic cat-ph"/);
     for (const row of Object.values(PLACE_CROPS.regions)) {
-      assert.match(index, new RegExp(`href="\\.\\./\\.\\./encyclopedia/places/${row.slug}/"><span class="ency-tile-pic"><img class="ency-ic" src="\\.\\./\\.\\./${regionThumb(row.slug)}`), row.region);
+      assert.match(index, new RegExp(`href="\\.\\./\\.\\./encyclopedia/places/${row.slug}/"><span class="ency-tile-pic"><img class="ency-place-pic" src="\\.\\./\\.\\./${regionThumb(row.slug)}`), row.region);
     }
   });
 
-  it('says on each region page that the picture is ours, cropped from its street', () => {
+  it('says on each region page that the picture is ours', () => {
     for (const row of Object.values(PLACE_CROPS.regions)) {
       const page = read(`encyclopedia/places/${row.slug}/index.html`);
-      assert.match(page, new RegExp(`<img class="cat-hero-icon" src="\\.\\./\\.\\./\\.\\./${regionThumb(row.slug)}`), row.region);
-      assert.ok(page.includes(`Glitch had no picture of this region; this one is cropped from ${row.streetName}`), row.region);
+      // I1636: its Map painting as the banner, or the small picture where there is none.
+      assert.match(page, new RegExp(`<img class="(?:region-art" src="\\.\\./\\.\\./\\.\\./assets/maps/art/bg/|cat-hero-icon" src="\\.\\./\\.\\./\\.\\./${regionThumb(row.slug)})`), row.region);
+      assert.match(page, /Painted for the remake’s Map; Glitch drew no picture of this region\.|Glitch had no picture of this region; this one is cropped from /, row.region);
     }
   });
 

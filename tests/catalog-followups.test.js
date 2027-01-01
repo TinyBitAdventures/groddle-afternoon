@@ -115,7 +115,8 @@ describe('G174 catalog follow-ups', () => {
     for (const id of ['esquibeth_note_1', 'esquibeth_note_2', 'esquibeth_note_3', 'esquibeth_note_4', 'esquibeth_note_5', 'newxp_chain']) {
       assert.equal(overrides[`item:${id}`]?.status, 'source', id);
       assert.equal(data.items.find((i) => i.id === id)?.status, 'source', id);
-      assert.match(page(id), /<span class="pill st-source">In the remake<\/span>/, id);
+      assert.doesNotMatch(page(id), /Not in Groddle|class="pill st-/, id); // I1633: a plain In the remake goes unsaid.
+      assert.match(page(id), /<h2 id="remake-h" class="visually-hidden">In the remake<\/h2>/, id);
     }
     assert.match(readFileSync(join(pub, 'js/quest-rooms/esquibeth.js'), 'utf8'), /function collectNote\(/, 'the room still collects its notes');
     for (let n = 1; n <= 5; n++) assert.match(page(`esquibeth_note_${n}`), /Found in Esquibeth's grottos on the quest The Last Pilgrimage of Esquibeth/);

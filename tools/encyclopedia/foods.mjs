@@ -171,7 +171,7 @@ function sourceCell(row, P, p, info) {
 }
 
 /** The /encyclopedia/foods/ page body. */
-export function foodsPage(rows, { P, p, info, entrySearch }) {
+export function foodsPage(rows, { P, p, info }) {
   const foodCount = rows.filter((r) => r.useKind === 'food').length;
   const drinkCount = rows.filter((r) => r.useKind === 'drink').length;
   const bonusCount = rows.filter((r) => r.foodBonus).length;
@@ -223,7 +223,6 @@ export function foodsPage(rows, { P, p, info, entrySearch }) {
     <div class="wrap">
       <div class="ency-entry-top">
       <p class="kicker"><a href="../">Groddle Encyclopedia</a> · ${esc(FOODS_TEXT.label)}</p>
-      ${entrySearch('../')}
       </div>
       <h1>${esc(FOODS_TEXT.title)}</h1>
       <p class="lead">All ${fmt(foodCount)} foods and ${fmt(drinkCount)} energy drinks ordered from highest energy (${fmt(maxEnergy)}) to lowest, so you can pick meals matching your energy tank. ${fmt(bonusCount)} meals also earn the Food Variety Bonus.</p>

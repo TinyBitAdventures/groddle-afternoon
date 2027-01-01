@@ -18,7 +18,8 @@ const page = readFileSync(join(root, 'public/encyclopedia/imagination/index.html
 const feature = readFileSync(join(root, 'public/js/features/imagination-feature.js'), 'utf8');
 
 describe('#1172: the Encyclopedia\'s Imagination list filters by status', () => {
-  const tiles = [...page.matchAll(/<li data-name="[^"]*"([^>]*)>.*?<span class="cat-st st-([a-z_]+)">/g)].map((m) => ({ attrs: m[1], status: m[2] }));
+  // A card says its status only when it is not simply In the remake (I1633), which is 'source'.
+  const tiles = [...page.matchAll(/<li data-name="[^"]*"([^>]*)>(.*?)<\/a><\/li>/g)].map((m) => ({ attrs: m[1], status: /<span class="cat-st st-([a-z_]+)">/.exec(m[2])?.[1] || 'source' }));
   const select = /<label><span>Status<\/span>\s*<select id="here" data-here>([\s\S]*?)<\/select>/.exec(page)?.[1] || '';
   const option = (value) => new RegExp(`<option value="${value}"[^>]*>([^<]*)</option>`).exec(select)?.[1];
 

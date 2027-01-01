@@ -46,6 +46,14 @@ export function regionThumb(from) {
   return name && existsSync(join(PUB, file)) ? file : '';
 }
 
+/** I1636: a region's whole Map painting, { x1, x2 } (760 and 1520 px wide), by its picture, or null when it has none. */
+export function regionPainting(slug, icon) {
+  const name = /region-thumbs\/([^/]+)\.webp$/.exec(icon?.src || '')?.[1] || slug;
+  const bare = (x) => x.replace(/[^a-z0-9]/g, '');
+  const bg = Object.values(HUB_MAP_BACKGROUNDS).find((b) => b.x2 && bare(/([^/]+)@2x\.webp$/.exec(b.x2)?.[1] || '') === bare(name));
+  return bg && existsSync(join(PUB, bg.x2)) ? { x1: bg.x1, x2: bg.x2 } : null;
+}
+
 const files = (name) => SIZES.map(([at]) => `${REGION_THUMBS_DIR}/${name}${at}.webp`);
 const readList = () => (existsSync(LIST) ? JSON.parse(readFileSync(LIST, 'utf8')) : {});
 

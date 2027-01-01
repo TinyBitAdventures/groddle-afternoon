@@ -10,7 +10,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { HOG_HAUL_GAME_ID, HOG_HAUL_TICKET, RACES, RACE_DISPENSER_STREETS, RACE_LOSS_REWARD, RACE_STORE_ITEMS, RACE_TICKET_PRICE, RACE_TICKET_STACK, RACE_WIN_REWARD, pickGenericRace, ticketPlayers } from '../../public/js/races.js?v=060fe935';
+import { HOG_HAUL_GAME_ID, HOG_HAUL_TICKET, RACES, RACE_DISPENSER_STREETS, RACE_LOSS_REWARD, RACE_STORE_ITEMS, RACE_TICKET_PRICE, RACE_TICKET_STACK, RACE_WIN_REWARD, pickGenericRace, ticketPlayers } from '../../public/js/races.js?v=9f77d5be';
 import { HOG_HAUL_GOAL, HOG_HAUL_WIN_REWARD } from '../../public/js/hog-haul.js?v=50d2e072';
 import { CROWNS_TICKET, CROWNS_TITLE, CROWNS_WIN_MS, CROWNS_WIN_REWARD } from '../../public/js/game-of-crowns.js?v=44ed32e6';
 import { RACE_CALLS_LABEL, RACE_CALL_TEXT } from '../../public/js/race-calls.js?v=00d6206a';
@@ -68,6 +68,7 @@ export function raceGuide() {
         `Tick Ask everybody online first if you want players on other streets too: they get a line in Global Chat with a Join link. You can ask once every ${CALL_MINUTES} minutes. Game of Crowns asks your own street only.`,
         'Wait up to 60 seconds for someone to accept, and stay on the street. If nobody does, the ticket comes back to you.',
         'Everyone in the race is taken to the course. Press Click to Start there: the race begins once everyone has.',
+        'If it is called off before GO and that was not your doing, your ticket comes back too.',
         'Afterwards you are taken back to where you were.',
         'To stop seeing those lines in Global Chat, turn off Race calls in Global Chat in Settings, under Controls.',
       ] },
@@ -94,6 +95,7 @@ export function raceGuide() {
       { say: 'Wait up to 60 seconds', ok: () => server('races.go', 'raceInviteTimeout = 60 * time.Second') },
       { say: 'Press Click to Start', ok: () => says('js/features/races-feature.js', 'data-race-ready-btn>Click to Start</button>') },
       { say: 'the ticket comes back to you', ok: () => server('races.go', "refundTicket gives a challenge's ticket back to the challenger's ledger") },
+      { say: 'called off before GO', ok: () => server('races.go', 'func (m *races) ticketBack(') && server('crowns.go', 'func (m *crowns) ticketBack(') },
       { say: 'stay on the street', ok: () => server('races.go', 'street or going offline withdraws it, and the ticket comes back') },
       { say: `${RACE_WIN_REWARD.currants} currants and ${RACE_WIN_REWARD.xp} iMG`, ok: () => HOG_HAUL_WIN_REWARD.currants === RACE_WIN_REWARD.currants && HOG_HAUL_WIN_REWARD.xp === RACE_WIN_REWARD.xp && server('races.go', 'the winner gets +50 iMG and +100 currants') },
       { say: `${CROWNS_WIN_REWARD.currants} currants and ${CROWNS_WIN_REWARD.xp} iMG`, ok: () => server('crowns.go', 'reaching 60 s total wins +200 iMG +50 currants') },
