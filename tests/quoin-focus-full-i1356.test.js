@@ -6,7 +6,7 @@
 import assert from 'node:assert/strict';
 import { afterEach, describe, it } from 'node:test';
 import * as QF from '../public/js/quoin-focus.js?v=bbaa46fd';
-import { quoinFocusFeature as feature } from '../public/js/features/quoin-focus-feature.js?v=6fcbf126';
+import { quoinFocusFeature as feature } from '../public/js/features/quoin-focus-feature.js?v=ab778d45';
 
 const none = QF.normalizeQuoinFocus();
 const on = QF.setLeaveFull(none, true);

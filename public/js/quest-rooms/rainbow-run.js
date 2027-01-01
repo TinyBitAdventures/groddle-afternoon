@@ -21,11 +21,11 @@
  */
 
 import { runOutcome } from '../autoplay-log.js?v=55bb4823';
-import { rainbowSound, showRainbow } from '../overlays.js?v=40d97713';
+import { rainbowSound, showRainbow } from '../overlays.js?v=2689b768';
 import { measuredView } from '../measured-room.js?v=7f9b2b6e';
 import { LAYOUT } from './rainbow-run-layout.js?v=750848bd';
-import { H, SPAWN, W, rainbowCoins, rainbowLadders, rainbowPlatforms } from './rainbow-run-scene.js?v=c5450b50';
-import { touchesQuoin } from './kit.js?v=65a70e7f';
+import { H, SPAWN, W, rainbowCoins, rainbowLadders, rainbowPlatforms } from './rainbow-run-scene.js?v=74251c80';
+import { touchesQuoin } from './kit.js?v=81079b39';
 
 export { rainbowCoins, rainbowPlatforms };
 export const RUN_MS = 30_000;

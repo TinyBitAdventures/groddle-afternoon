@@ -13,7 +13,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { capHeld, createOwed, oweReport } from '../public/js/feat-owed.js?v=264f574e';
-import { homeAnimalBoundsFor } from '../public/js/features/homes-feature.js?v=5bb76b20';
+import { homeAnimalBoundsFor } from '../public/js/features/homes-feature.js?v=552e7b71';
 import { relabelOpenDig } from '../public/js/features/help-mine-feature.js?v=d90b79ce';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

@@ -56,7 +56,7 @@
  * (the tower's own jethimadh_int set) and the spotlight sizes.
  */
 
-import { DOOR, barriersFor, flat, plaque } from './tower-challenge-rooms.js?v=5c0a53a8';
+import { DOOR, barriersFor, flat, plaque } from './tower-challenge-rooms.js?v=ed190f2e';
 import { HALL_ART, HALL_ART_ROOT } from './hall-concepts-art.js?v=399eb84f';
 
 export const HALL_TSID = 'GA9L33D5CNE3I0J';

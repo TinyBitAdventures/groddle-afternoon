@@ -233,7 +233,7 @@ describe('the site: one slot a tester', { skip }, () => {
 
 test('a player who was given a set is told so when they sign in, tester or not', async () => {
   const { createMinnAccount } = await import('../public/js/minn-account.js?v=d29d2312');
-  const { bootDataFrom } = await import('../public/js/online-boot.js?v=4b3eb208');
+  const { bootDataFrom } = await import('../public/js/online-boot.js?v=52a2cee6');
   const answers = (madeForYou) => async (url) => {
     const u = String(url);
     const body = u.includes('rest-nonce') ? 'abcdef0123' : JSON.stringify(u.includes('/me') ? { signedIn: true, player: { id: 11, name: 'Cy' }, madeForYou } : { success: false });

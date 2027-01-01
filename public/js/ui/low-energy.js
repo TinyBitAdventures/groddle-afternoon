@@ -14,7 +14,7 @@
  *
  * QA: canvas data lowEnergy ('', 'low', 'critical', 'away').
  */
-import { vitalLevel } from '../vitals.js?v=dc361acf';
+import { vitalLevel } from '../vitals.js?v=5f95ff2b';
 
 export const LOW_ENERGY_TEXT = Object.freeze({ low: 'Low energy', critical: 'Very low energy', eat: 'Eat', key: 'F', away: 'Hide until it drops further' });
 

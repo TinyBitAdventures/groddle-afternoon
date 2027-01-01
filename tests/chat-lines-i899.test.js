@@ -9,8 +9,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CHAT_MAX_LINES, chatLines, commandLine, lineCount, oneLine } from '../public/js/chat-lines.js?v=1b7abda1';
-import { bindChatInput, chatBubbleText, newLineButton, roomForLine, rowsThatFit } from '../public/js/ui/chat-input.js?v=d0290b56';
-import { cleanEditText } from '../public/js/chat-edit.js?v=39f55233';
+import { bindChatInput, chatBubbleText, newLineButton, roomForLine, rowsThatFit } from '../public/js/ui/chat-input.js?v=7f450e87';
+import { cleanEditText } from '../public/js/chat-edit.js?v=c98e2803';
 import { createNotifier } from '../public/js/notify.js?v=ad1a1b27';
 import { partyCommand } from '../public/js/party.js?v=99127950';
 import { FakeEl } from './social-fake-dom.js';
@@ -131,7 +131,7 @@ describe('on its way out, and the bubble', () => {
 describe('paragraphs (Austin 2026-12-30)', () => {
   it('a bubble leaves the empty line out, and a list keeps no gap of its own', async () => {
     const { firstLines } = await import('../public/js/chat-lines.js?v=1b7abda1');
-    const { chatBlocks } = await import('../public/js/chat-style.js?v=ca497465');
+    const { chatBlocks } = await import('../public/js/chat-style.js?v=c40a8c13');
     assert.deepEqual(firstLines('one\n\ntwo'), { text: 'one\ntwo', more: false });
     assert.equal(chatBlocks('one\n\ntwo'), null, 'plain paragraphs are drawn as typed');
     const kinds = (s) => chatBlocks(s).map((b) => `${b.kind}${b.lines.length}`).join(' ');

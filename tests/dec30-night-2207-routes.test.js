@@ -17,8 +17,8 @@ import { join } from 'node:path';
 
 import { applyStreetIndex } from '../public/js/street-loader.js?v=59ab0eb2';
 import { SUBWAY_STREETS } from '../public/js/street-jobs.js?v=a45bfb57';
-import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=cc8f8dbb';
-import { mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=4a58db4b';
+import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=8d176f64';
+import { mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=a086cc97';
 import { createToolConditionState } from '../public/js/tools.js?v=4c56dd02';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 

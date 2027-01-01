@@ -27,11 +27,11 @@
 import { normalizeButlerRounds } from './butler-rounds.js?v=cf36217e';
 import { SEED_CATALOG, applyFertilizer, sowPlot, wetPlot } from './garden.js?v=61c570c5';
 import { normalizeParcelBox, stackCopy } from './butler.js?v=ec3aad02';
-import { normalizeVisitGnomes } from './garden-gnome.js?v=d609cebf';
-import { normalizeVisitIcons } from './giant-icons.js?v=311bfb9d';
+import { normalizeVisitGnomes } from './garden-gnome.js?v=e354a87d';
+import { normalizeVisitIcons } from './giant-icons.js?v=587edd46';
 import { GIFT_WRAPPED } from './gifts.js?v=b0463387';
 import { DROP_TEXT, homePlaceOf } from './drops-mp.js?v=d721ef72';
-import { housePlace, isHousePlace } from './home-floors.js?v=a38dc341';
+import { housePlace, isHousePlace } from './home-floors.js?v=cb438b56';
 import { placeName, readPlaceName, readRoomStreet, readRoomVisit, readRoomYard, roomStreet, roomVisitScene } from './home-rooms.js?v=6bb87bd6';
 import { HOME_KINDS, HOME_KIND_NAMES, ROOM_KINDS, placeOf } from './home-kinds.js?v=c82a73fb';
 import { blockOf, lotHouseOf } from './quarter.js?v=8c1ffb3d';

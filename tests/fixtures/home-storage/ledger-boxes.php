@@ -170,6 +170,8 @@ try {
     $out['moreThanStock'] = $run(fn () => LedgerBoxes::buy($db, $ledger, op('sdb'), RICH, OWNER, 4, 50, 12, $now));
     $out['soldOut'] = $run(fn () => LedgerBoxes::buy($db, $ledger, op('sdb'), RICH, OWNER, 4, 1, 12, $now));
     $out['afterSoldOut'] = $peek();
+    // I1217: what whoever comes in is shown, the owner's save not having heard yet.
+    $out['shownSoldOut'] = LedgerBoxes::shown($db, OWNER, Groddle\Minn\Neighbours::state($db, OWNER));
     $out['mine'] = LedgerBoxes::mine($db, OWNER);
 
     // Atomic: a purchase whose transaction fails part way leaves nothing behind.
@@ -209,12 +211,14 @@ try {
     $boxes = [];
     foreach ($state['systems']['features']['homes']['decor']['placed'] as $row) {
         $boxes[$row['id']] = $row['display'] ?? null;
+        $out['remembers'][$row['id']] = $row['soldOut'] ?? null;
     }
     $out['caughtUp'] = ['changed' => $caught['changed'], 'boxes' => $boxes, 'applied' => $state['systems']['features']['trade']['applied'] ?? []];
     $db->execute('UPDATE ' . $db->table('groddle_mp_saves') . ' SET data = ? WHERE user_id = ?', [$saveOf($state), OWNER]);
     $write = $run(fn () => $ledger->write(OWNER, $caught['entries'], $now));
     $out['ownerWrite'] = ['clamped' => $write['clamped'], 'pendingAfter' => LedgerBoxes::pending($db, OWNER)];
     $out['holdings'] = LedgerMath::holdings($caught['entries'], Economy::shared());
+    $out['shownCaughtUp'] = LedgerBoxes::shown($db, OWNER, Groddle\Minn\Neighbours::state($db, OWNER));
 
     // —— Collecting (collect_currants), once per collection ——
     $c1 = op('sdbc');

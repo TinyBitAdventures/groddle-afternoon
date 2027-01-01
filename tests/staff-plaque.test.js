@@ -31,11 +31,11 @@ import { STAFF_PLAQUE, hasStaffPlaque, homePlaqueAt, ownStaffPlaque, ownerIsStaf
 import { ALAKOL_HOUSES, MEADOW_HOUSES, lotHouseArt } from '../public/js/lot-houses.js?v=27435189';
 import { normalizeLots } from '../public/js/quarter.js?v=8c1ffb3d';
 import { apartmentPlateWords } from '../public/js/apartment-name-plate.js?v=aefc23d4';
-import { normalizeHomeView } from '../public/js/neighbours-mp.js?v=65a7165f';
-import { bootDataFrom } from '../public/js/online-boot.js?v=4b3eb208';
+import { normalizeHomeView } from '../public/js/neighbours-mp.js?v=07b1f029';
+import { bootDataFrom } from '../public/js/online-boot.js?v=52a2cee6';
 import { HOUSE_STYLE_IDS, composeHouse, houseBounds, lotHouse, randomHouseConfig } from '../public/js/home-house.js?v=836c4cca';
-import { houseContainer, visitorHomeState } from '../public/js/features/homes-feature.js?v=5bb76b20';
-import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=af92fe79';
+import { houseContainer, visitorHomeState } from '../public/js/features/homes-feature.js?v=552e7b71';
+import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=4d4e78b6';
 
 const root = join(import.meta.dirname, '..');
 const TSID = 'GQRMM1200BLOCK1'; // Marylpole Mount Quarter, 1200 block (Austin's lot 1205: door_asset_house_large_01)

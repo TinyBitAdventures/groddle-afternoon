@@ -6,11 +6,11 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 
 import { createMinnAccount, minnUrls } from '../public/js/minn-account.js?v=d29d2312';
-import { bootDataFrom } from '../public/js/online-boot.js?v=4b3eb208';
+import { bootDataFrom } from '../public/js/online-boot.js?v=52a2cee6';
 import { createMultiplayerSaveStore } from '../public/js/save-store.js?v=26cb01ad';
 import { joinableStreet, publicStreet, sharedStreet } from '../public/js/shared-street.js?v=db8ffbbe';
-import { hellFeature } from '../public/js/features/hell-feature.js?v=6268909e';
-import { imaginationFeature } from '../public/js/features/imagination-feature.js?v=eab0d216';
+import { hellFeature } from '../public/js/features/hell-feature.js?v=dccab764';
+import { imaginationFeature } from '../public/js/features/imagination-feature.js?v=b525e7f0';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { PHP } from './php.js';
 

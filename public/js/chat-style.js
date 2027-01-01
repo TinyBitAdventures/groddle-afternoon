@@ -1,7 +1,8 @@
 /**
  * Bold and italic words in chat (I1291). Glitch let players type the web's b and i tags in every chat and turned
  * all other tags into plain words; here it is stars round the words, as the site's boards do (CommunityText.php):
- * *word* italic, **word** bold, _word_ italic. The marks go, the words are drawn as <em> and <strong>.
+ * *word* or _word_ italic, **word** or __word__ bold, ***word*** both, and marks may stand inside each other
+ * (_**word**_, **all of *this***; W516, montuos 2027-01-01). The marks go, the words are drawn as <em> and <strong>.
  * I1336 (Austin 2026-12-30): the rest of what the boards take. ~~word~~ struck, `word` code, and whole lines: two
  * or more in a row that start "- " or "1. " a list, "> " a quote, lines between ``` and ``` a code block
  * (chatBlocks). One such list line alone stays as typed: "- Mab" signs a message, "1. yes" answers one.
@@ -142,25 +143,61 @@ function codesOf(s) {
   return out;
 }
 
+/** One run of marks: stars, underscores and waves, each kind once, in any order ("***", "_**", "~~*"). */
+const MARK_RUN = /^(?!.*\*[^*]+\*)(?!.*_[^_]+_)(?!.*~[^~]+~)(?:\*{1,3}|_{1,3}|~~)+$/;
+/** What may stand between an underscore and its words: a sentence's end inside it ("_Really?_"), a quote's start. */
+const ENDS = /[.,!?;:)"'\u2019\u201D\u2026%]/;
+const STARTS = /["'(\u2018\u201C:\u00BF\u00A1]/;
+
+/** What a run of marks makes of its words. */
+const styleOf = (mark) => {
+  const stars = mark.split('*').length - 1;
+  const lines = mark.split('_').length - 1;
+  return { bold: stars > 1 || lines > 1, italic: stars % 2 === 1 || lines % 2 === 1, struck: mark.includes('~') };
+};
+const mirror = (mark) => [...mark].reverse().join('');
+
+/** Whether underscores at [a, b) touch words inside (faces are drawn with them: "^_^", "-_-", "(._.)"). */
+function underscoreTouches(s, a, b, out) {
+  const step = out < 0 ? 1 : -1;
+  let i = out < 0 ? b : a;
+  const at = () => (step > 0 ? charAfter(s, i) : charBefore(s, i));
+  while (at() && (step > 0 ? STARTS : ENDS).test(at())) i += step;
+  return SOMETHING.test(at());
+}
+
 /** The marks of one line: { a, b, mark, open, close }. */
 function marksOf(s) {
-  const own = new Set();
-  for (const m of s.matchAll(GRAWLIX_STAR)) own.add(m.index + 6);
+  const own = [];
+  for (const m of s.matchAll(GRAWLIX_STAR)) own.push(m.index + 6);
   const out = [];
-  for (const m of s.matchAll(/\*+|_+|~+/g)) {
+  for (const m of s.matchAll(/[*_~]+/g)) {
     const a = m.index;
     const b = a + m[0].length;
-    if (m[0][0] === '~' ? m[0].length !== 2 : m[0].length > (m[0][0] === '*' ? 2 : 1) || own.has(a)) continue;
+    if (!MARK_RUN.test(m[0]) || own.some((i) => i >= a && i < b)) continue;
     const before = charBefore(s, a);
     const after = charAfter(s, b);
-    const free = (c) => !c || !(WORD.test(c) || c === '*' || c === '_' || c === '~');
-    // An underscore touches a letter or a digit inside (faces are drawn with them); a star anything but a space.
-    const touches = (c) => (m[0] === '_' ? WORD.test(c) || c === OPAQUE : c !== '' && !/[\s*~]/.test(c));
-    const open = free(before) && touches(after) && !joinsWords(s, a, b, -1);
-    const close = free(after) && touches(before) && !joinsWords(s, a, b, 1);
+    const free = (c) => !c || !WORD.test(c);
+    const touches = (c, way) => (/^_+$/.test(m[0]) ? underscoreTouches(s, a, b, way) : c !== '' && !/\s/.test(c));
+    const open = free(before) && touches(after, -1) && !joinsWords(s, a, b, -1);
+    const close = free(after) && touches(before, 1) && !joinsWords(s, a, b, 1);
     if (open || close) out.push({ a, b, mark: m[0], open, close });
   }
   return out;
+}
+
+/** The marks a closing run ends together, the innermost first ("**all of *this***"), or null. */
+function closesTogether(open, m) {
+  const pairs = [];
+  let left = m.mark;
+  for (let i = open.length - 1; left && i >= 0; i -= 1) {
+    const mark = mirror(open[i].mark);
+    if (!left.startsWith(mark)) return null;
+    const a = m.b - left.length;
+    pairs.push({ open: open[i], close: { a, b: a + mark.length, mark }, keep: false });
+    left = left.slice(mark.length);
+  }
+  return left ? null : pairs;
 }
 
 /** The styled runs of one line: { open, close (marks), keep (the marks are drawn too) }, no two crossing. */
@@ -172,15 +209,21 @@ function runsOf(line) {
   let open = [];
   for (const m of marksOf(s)) {
     if (m.close) {
-      const at = open.findLastIndex((o) => o.mark === m.mark);
+      const at = open.findLastIndex((o) => mirror(o.mark) === m.mark);
       if (at >= 0) {
         const o = open[at];
         const words = s.slice(o.b, m.a);
-        if (SOMETHING.test(words) && !(m.mark === '_' && words.includes('_'))) {
+        if (SOMETHING.test(words) && !(m.mark === '_' && /(?<![*_~])_(?![*_~])/.test(words))) {
           pairs.push({ open: o, close: m, keep: false });
           // A mark left open before this one stays as typed ("*first, it was *much* better*").
-          open = open.slice(0, at).filter((x) => x.mark !== m.mark);
+          open = open.slice(0, at).filter((x) => x.mark !== o.mark);
         }
+        continue;
+      }
+      const ends = closesTogether(open, m);
+      if (ends && ends.every((p) => SOMETHING.test(s.slice(p.open.b, m.a)))) {
+        pairs.push(...ends);
+        open = open.slice(0, -ends.length);
         continue;
       }
     }
@@ -212,7 +255,8 @@ export function styleRanges(text) {
         skip.add(close.a);
       }
       const [from, to] = keep ? [open.a, close.b] : [open.b, close.a];
-      spans.push({ from, to, as: open.mark === '**' ? 'bold' : open.mark === '~~' ? 'struck' : 'italic' });
+      const style = styleOf(open.mark);
+      for (const as of ['bold', 'italic', 'struck']) if (style[as]) spans.push({ from, to, as });
       for (const x of keep ? [from, to] : [open.a, open.b, close.a, close.b]) cuts.add(x);
     }
     for (const { a, b } of codesOf(line)) {
@@ -305,9 +349,9 @@ export function chatBlocks(text) {
  */
 export function withoutBoldMarks(text) {
   const s = coverSpoilers(withoutQuotes(text));
-  if (!s.includes('**')) return s;
+  if (!/\*\*|__/.test(s)) return s;
   return s.split('\n').map((line) => {
-    const gone = runsOf(line).filter((r) => r.open.mark === '**').flatMap((r) => [r.open, r.close]).sort((x, y) => x.a - y.a);
+    const gone = runsOf(line).filter((r) => styleOf(r.open.mark).bold).flatMap((r) => [r.open, r.close]).sort((x, y) => x.a - y.a);
     let out = '';
     let at = 0;
     for (const m of gone) {

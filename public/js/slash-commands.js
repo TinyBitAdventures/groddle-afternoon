@@ -234,6 +234,25 @@ export function commandHelp() {
   return hallFeatures() ? COMMAND_HELP : COMMAND_HELP.filter(([cmd]) => cmd !== '/hall');
 }
 
+/**
+ * W521 (Austin 2027-01-01: "add admin commands to the `/` dropdown ... only be listed if you're an admin and have
+ * ability to use them"): the commands not everybody has, and who does, by the site's word in the boot data. Only the
+ * "/" list over the chat box shows them (js/ui/command-list.js), to the ones who can use them: never /help, the
+ * hold-? sheet, the Encyclopedia or a slip's hint, which everyone sees. Listing one grants nothing: the site checks
+ * /tp and /fireworks again each time, and js/code-mode.js codeAllowed decides /code.
+ */
+export const STAFF_COMMAND_HELP = Object.freeze([
+  Object.freeze(['/tp', 'Go to a street, move a player, or bring one here', 'admin']),
+  Object.freeze(['/fireworks', 'Fireworks for this street (add all for everyone online)', 'admin']),
+  Object.freeze(['/code', 'Sit down with a laptop and code (again to stop)', 'team']),
+]);
+
+/** PURE: the rows of STAFF_COMMAND_HELP this player can use, each [cmd, what, who]; none in solo, which has no boot data. */
+export function staffCommandHelp(boot = globalThis.GRODDLE_MP_BOOT) {
+  const may = { admin: boot?.admin === true, team: boot?.admin === true || boot?.team === true || boot?.testerLab === true };
+  return STAFF_COMMAND_HELP.filter(([, , who]) => may[who]);
+}
+
 /** Player commands the list leaves out, with why (they still work when typed). */
 export const COMMAND_HELP_LEFT_OUT = Object.freeze({
   '/makegod': "a joke: it only answers main.js:1855's line and does nothing",

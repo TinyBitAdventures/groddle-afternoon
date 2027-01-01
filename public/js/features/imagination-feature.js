@@ -67,7 +67,7 @@ import { brainCapacityRescale, skillTimeFactor } from '../imagination-effects.js
 import { betterLearningDiscount } from '../better-learning.js?v=044ff9ff';
 import { rescaleStudiesForLearningModifier } from '../skills.js?v=7b8b068f';
 import { isOfferedInRemake, isOfferedOnline, remakeStatus } from '../imagination-remake.js?v=6355d529';
-import { hellFeature } from './hell-feature.js?v=6268909e';
+import { hellFeature } from './hell-feature.js?v=dccab764';
 import { CARD_ZOOM_MS, createImgReveal, createLabelPicker, measureArt, playAreaRect, revealContent } from '../img-reveal.js?v=72b4f344';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
 import { cardBadgeLine, cardQuestLine, lockedBadgeCards, lockedQuestCards } from '../upgrade-badge-locks.js?v=2cb29c9f';
@@ -425,15 +425,11 @@ const PANEL_CSS = `
 .img-tabs button[aria-selected="true"]{background:var(--surface-bright);color:var(--c-violet-30)}
 .img-hand{position:relative;display:flex;justify-content:center;gap:var(--sp-9);padding:var(--sp-8) 0 var(--sp-3);perspective:1100px;flex-wrap:wrap}
 .img-card{--w:207px;--h:279px;position:relative;width:var(--w);height:var(--h);border:0;padding:0;background:none;cursor:pointer;
-  transform-style:preserve-3d;transition:transform .5s cubic-bezier(.2,.7,.2,1);border-radius:var(--radius-md);outline-offset:2px;
-  /* W206: a turned card grows from its foot, up into the hand's own room, never down over its Pin. */
-  transform-origin:50% 100%}
-.img-card.bought,.img-card.dealing:not(.flipped){transform-origin:50% 50%}
+  transform-style:preserve-3d;transition:transform .5s cubic-bezier(.2,.7,.2,1);border-radius:var(--radius-md);outline-offset:2px}
 .img-card.dealing{animation:img-deal .55s cubic-bezier(.2,.8,.25,1) both}
 .img-card.dealing:nth-child(2){animation-delay:.09s}.img-card.dealing:nth-child(3){animation-delay:.18s}
 @keyframes img-deal{from{transform:translateY(-90px) rotate(-8deg) scale(.7);opacity:0}to{transform:none;opacity:1}}
-.img-card:hover:not(.flipped){transform:translateY(-6px)}
-.img-card.flipped{transform:rotateY(180deg) scale(1.05);animation:none}
+.img-card.flipped{transform:rotateY(180deg);animation:none}
 /* ImaginationHandUI.as showPurchase 339-347: the bought card zooms off (rotation 20, scale 4, fading, .3 s easeInExpo). */
 .img-card.bought{animation:img-bought ${CARD_ZOOM_MS}ms cubic-bezier(.95,.05,.795,.035) forwards;pointer-events:none;z-index:var(--z-raised)}
 @keyframes img-bought{from{transform:none;opacity:1}to{transform:rotate(20deg) scale(4);opacity:0}}
@@ -503,9 +499,12 @@ const PANEL_CSS = `
 .img-mini b{display:block;color:var(--text-inverse)}
 .img-mini .img-tag{display:inline-block;margin-top:var(--sp-1);padding:1px var(--sp-3);border-radius:var(--radius-pill);background:color-mix(in srgb, var(--surface-bright) 14%, transparent);font-size:var(--fs-2xs);color:var(--c-violet-88)}
 .img-mini .img-count{position:absolute;top:2px;right:calc(50% - 50px);background:var(--c-gold-89);color:var(--c-umber-30);font-weight:800;border-radius:var(--radius-pill);padding:0 var(--sp-3);font-size:var(--fs-xs)}
-.img-sparkle{position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(circle,color-mix(in srgb, var(--surface-bright) 95%, transparent) 0 1.4px,transparent 2px);
-  background-size:38px 46px;opacity:.0;animation:img-sparkle 2.4s linear infinite}
-@keyframes img-sparkle{0%{opacity:0;background-position:0 0}50%{opacity:.55}100%{opacity:0;background-position:19px 23px}}
+.img-sparkle{position:absolute;inset:0;pointer-events:none}
+.img-card.flipped .img-sparkle{visibility:hidden}
+/* Glitch's gold cards twinkled: small stars lit one by one on the card and just past its edge (ImgCardUI.as 411-422, sparkle.svg). */
+.img-star{position:absolute;width:13px;height:13px;margin:-6.5px 0 0 -6.5px;opacity:0;animation:img-sparkle 3.2s ease-in-out infinite;background:var(--c-white);
+  clip-path:polygon(50% 0,58% 42%,100% 50%,58% 58%,50% 100%,42% 58%,0 50%,42% 42%)}
+@keyframes img-sparkle{0%,34%,100%{opacity:0;transform:scale(.3) rotate(0)}14%{opacity:1;transform:scale(1) rotate(25deg)}}
 .meta-stat.img-stat-link{cursor:pointer}
 .meta-stat.img-stat-link:hover{filter:brightness(1.08)}
 @media (max-width:640px){.img-card{--w:150px;--h:202px}.img-front .img-title{font-size:var(--fs-sm);padding:7px var(--sp-4)}.img-front .img-cost{font-size:var(--fs-base)}
@@ -525,19 +524,39 @@ const PANEL_CSS = `
   .img-back .img-buy{padding:var(--sp-2) var(--sp-1);font-size:var(--fs-xs);box-shadow:0 2px 0 var(--c-green-52)}
   .img-back .img-buy:disabled{box-shadow:0 2px 0 var(--c-slate-74b)}
   .img-back .img-back-cost{margin-top:var(--sp-1);font-size:var(--fs-xs)}}
-/* I503: Pin 1 card controls. */
-.img-slot{display:flex;flex-direction:column;align-items:center;gap:var(--sp-4)}
+/* I1418: the hand lies fanned, as Glitch's did (ImaginationHandUI.as 38-40, 578-625: the outer cards lean 10 degrees and sit
+   20 px lower; the open card stands straight and the others fade to half, in .3 s). Ours lean a little less, so a phone's
+   three narrow cards keep apart. The slot leans, so the card's own flip and deal stay as they were. */
+.img-slot{--lean:0deg;--drop:0px;--up:0px;position:relative;transform:translateY(calc(var(--drop) - var(--up))) rotate(var(--lean));transform-origin:50% 100%;
+  transition:transform .3s cubic-bezier(.2,.7,.2,1),opacity .3s linear}
+.img-slot:first-child:not(:last-child){--lean:-7deg;--drop:14px}
+.img-slot:last-child:not(:first-child){--lean:7deg;--drop:14px}
+.img-slot:has(.img-card:hover),.img-slot:has(.img-card:focus-visible){--up:8px;z-index:var(--z-raised)}
+.img-slot.is-open{--lean:0deg;--drop:0px;--up:0px;z-index:calc(var(--z-raised) + 1);transform:scale(1.05)}
+.img-hand:has(.img-slot.is-open) .img-slot:not(.is-open){opacity:.5}
+.img-hand:has(.img-slot.is-open) .img-slot:not(.is-open):is(:hover,:focus-within){opacity:.85}
+.img-slot:has(.img-card.bought){z-index:calc(var(--z-raised) + 2)}
+.img-hand{padding-bottom:var(--sp-9)}
+/* The push pin on each card: loose and grey, red under the mouse, and pressed in flat on the card a re-deal leaves alone. */
+.img-pin{position:absolute;z-index:calc(var(--z-raised) + 1);top:-20px;left:50%;width:44px;height:44px;margin-left:-22px;padding:0;border:0;background:none;border-radius:var(--radius-round);cursor:pointer}
+.img-pin img{position:absolute;left:2px;top:0;width:40px;height:40px;pointer-events:none;transition:transform .15s ease-out}
+.img-pin .pin-over,.img-pin .pin-in,.img-pin[aria-pressed="true"] .pin-loose,.img-pin:not([aria-pressed="true"]):is(:hover,:focus-visible) .pin-loose{visibility:hidden}
+.img-pin:not([aria-pressed="true"]):is(:hover,:focus-visible) .pin-over,.img-pin[aria-pressed="true"] .pin-in{visibility:visible}
+.img-pin:not([aria-pressed="true"]):is(:hover,:focus-visible) img{transform:translate(2px,-4px)}
+.img-pin:not([aria-pressed="true"]):active img{transform:translate(-1px,2px)}
+.img-pin[aria-pressed="true"] img{width:34px;height:34px;left:5px;top:5px}
+.img-pin:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.img-slot:has(.img-card.dealing) .img-pin{animation:img-pin-in .2s .5s linear both}
+.img-slot:has(.img-card.bought) .img-pin{visibility:hidden}
+@keyframes img-pin-in{from{opacity:0}to{opacity:1}}
 .img-card.pinned .img-face{box-shadow:0 0 0 2.5px var(--c-gold-89),0 8px 20px color-mix(in srgb, var(--c-black) 48%, transparent)}
-.img-front .img-pin-badge{position:absolute;top:9px;left:10px;padding:2px var(--sp-3);border-radius:var(--radius-pill);background:var(--c-gold-89);color:var(--c-umber-30);
-  font-weight:800;font-size:var(--fs-2xs);letter-spacing:.04em;text-transform:uppercase;box-shadow:0 1px 4px color-mix(in srgb, var(--c-black) 35%, transparent)}
-.img-card-action:disabled{opacity:.45;cursor:not-allowed}
-.img-card-actions{display:flex;justify-content:center;gap:var(--sp-2);width:100%}
-.img-card-action{font:inherit;font-size:var(--fs-xs);font-weight:700;padding:4px var(--sp-4);border-radius:var(--radius-pill);cursor:pointer;
-  color:var(--c-violet-88);background:color-mix(in srgb, var(--surface-bright) 10%, transparent);border:1px solid color-mix(in srgb, var(--c-white) 18%, transparent)}
-.img-card-action:hover{background:color-mix(in srgb, var(--surface-bright) 20%, transparent);color:var(--text-inverse)}
-.img-card-action[aria-pressed="true"]{background:var(--c-gold-89);color:var(--c-umber-30);border-color:var(--c-gold-89)}
-@media (max-width:480px){.img-slot{flex:1 1 0;min-width:0;max-width:132px;gap:var(--sp-2)}.img-slot>.img-card{--w:100%}
-  .img-card-actions{gap:var(--sp-1)}.img-card-action{padding:2px var(--sp-2);font-size:var(--fs-2xs)}}
+/* The pin's head hangs over the back's first line. */
+.img-back .img-back-text{padding-top:26px}
+@media (max-width:480px){.img-slot{flex:1 1 0;min-width:0;max-width:132px}.img-slot>.img-card{--w:100%}
+  .img-slot:first-child:not(:last-child){--lean:-4deg;--drop:7px}.img-slot:last-child:not(:first-child){--lean:4deg;--drop:7px}
+  .img-hand{padding-top:var(--sp-10)}.img-pin img{width:32px;height:32px;left:6px;top:5px}.img-pin[aria-pressed="true"] img{width:28px;height:28px;left:8px;top:8px}
+  .img-back .img-back-text{padding-top:18px}}
+@media (prefers-reduced-motion:reduce){.img-slot,.img-pin img{transition:none}.img-star{animation:none;opacity:.8}}
 `;
 
 function el(tag, attrs = {}, text = '') {
@@ -568,6 +587,9 @@ function formatCost(n) {
   return `${statAmount(Math.round(n))}i`;
 }
 
+/** Where a gold card's stars light, in turn (% of the card; some just past its edge). */
+const GOLD_STARS = [[18, 22], [84, 12], [101, 46], [62, 31], [9, 68], [79, 78], [-1, 40], [38, 97]];
+
 function buildCard(card, slot, ctx, { dealing = false, pinned = false } = {}) {
   const text = cardText(card, ctx);
   const affordable = (Number(engineRef?.pc?.imagination) || 0) >= card.cost;
@@ -582,8 +604,6 @@ function buildCard(card, slot, ctx, { dealing = false, pinned = false } = {}) {
   if (dealing) btn.addEventListener('animationend', () => btn.classList.remove('dealing'), { once: true });
   const front = el('div', { class: `img-face img-front${text.keepable ? ' keepable' : ''}` });
   front.append(...frontLayers(text.config));
-  if (text.config.bg === 'gold') front.append(el('div', { class: 'img-sparkle' }));
-  if (pinned) front.append(el('span', { class: 'img-pin-badge' }, 'Pinned'));
   if (!text.config.hide_front_name) front.append(el('div', { class: 'img-title' }, text.name));
   if (!text.keepable || card.cost) front.append(el('div', { class: 'img-cost' }, formatCost(card.cost)));
   const back = el('div', { class: 'img-face img-back' });
@@ -602,7 +622,20 @@ function buildCard(card, slot, ctx, { dealing = false, pinned = false } = {}) {
   bt.append(buy, el('div', { class: 'img-back-cost' }, formatCost(card.cost)));
   back.append(bt);
   btn.append(front, back);
+  if (text.config.bg === 'gold') {
+    const stars = el('span', { class: 'img-sparkle', 'aria-hidden': 'true' });
+    GOLD_STARS.forEach(([x, y], i) => stars.append(el('i', { class: 'img-star', style: `left:${x}%;top:${y}%;animation-delay:${(i * 0.4).toFixed(1)}s` })));
+    btn.append(stars);
+  }
   return btn;
+}
+
+/** I1418: the push pin on a card (drawn for Groddle): loose, under the mouse, and pressed in. */
+function pinButton(slot, pinned, name) {
+  const words = pinned ? 'Unpin this card' : 'Pin: keep this card when you re-deal';
+  const b = el('button', { type: 'button', class: 'img-pin', dataset: { imgPin: String(slot) }, 'aria-pressed': String(pinned), 'aria-label': pinned ? `Pinned: ${name}` : `Pin ${name}`, title: words });
+  for (const look of ['loose', 'over', 'in']) b.append(el('img', { class: `pin-${look}`, src: `${UI}pin-${look}.svg`, alt: '', draggable: 'false' }));
+  return b;
 }
 
 function ensurePanel() {
@@ -678,6 +711,7 @@ function onPanelClick(e) {
     play(flipped === slot ? 'FLIP_OVER' : 'FLIP_BACK');
     for (const node of panel.querySelectorAll('.img-hand .img-card')) {
       node.classList.toggle('flipped', Number(node.dataset.slot) === flipped);
+      node.closest('.img-slot')?.classList.toggle('is-open', Number(node.dataset.slot) === flipped);
     }
   }
 }
@@ -820,19 +854,8 @@ function render(dealing = false) {
     // ImaginationHandUI.as 485-493: each card's tween starts CARD_ANI_TIME*i after the
     // first and plays CARD_DEAL<slot+1> as it starts; here at the CSS deal delays (.09 s).
     if (dealing && !isPinned) dealSound(slot, hand.children.length);
-    const wrap = el('div', { class: 'img-slot', dataset: { slot: String(slot), upgrade: card.class_tsid } });
-    wrap.append(buildCard(card, slot, ctx, { dealing: dealing && !isPinned, pinned: isPinned }));
-    const actions = el('div', { class: 'img-card-actions' });
-    actions.append(
-      el('button', {
-        type: 'button',
-        class: 'img-card-action',
-        dataset: { imgPin: String(slot) },
-        'aria-pressed': String(isPinned),
-        title: isPinned ? 'Unpin this card' : 'Keep this card in place when you re-deal',
-      }, isPinned ? 'Pinned' : 'Pin'),
-    );
-    wrap.append(actions);
+    const wrap = el('div', { class: `img-slot${flipped === slot ? ' is-open' : ''}`, dataset: { slot: String(slot), upgrade: card.class_tsid } });
+    wrap.append(buildCard(card, slot, ctx, { dealing: dealing && !isPinned, pinned: isPinned }), pinButton(slot, isPinned, cardText(card, ctx).name));
     hand.append(wrap);
   });
   if (!hand.children.length) {

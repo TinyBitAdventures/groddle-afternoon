@@ -32,7 +32,7 @@ describe('the instruction keeps clear of the avatar', () => {
     assert.equal(instructionClearTop({ top: 398, left: 83, width: 236, height: 0 }, avatar), 398, 'not laid out yet');
   });
   it('positionBubbles asks it with the avatar\'s drawn box, not while the avatar waits hidden at the chain', () => {
-    assert.match(feature, /const avatar = p && !rooted \?/);
+    assert.match(feature, /const avatar = rooted \? null : avatarBox\(\);/);
     assert.match(feature, /instrTop = instructionClearTop\(\{ top: instrTop, left: r\.left \+ r\.width \/ 2 - w \/ 2, width: w, height: ui\.instr\.offsetHeight \}, avatar, \{ minTop: r\.top \+ 56 \}\);/);
   });
 });

@@ -59,7 +59,7 @@ after(() => {
   }
 });
 
-const art = () => import('../public/js/overlay-art.js?v=4f5a2658');
+const art = () => import('../public/js/overlay-art.js?v=1b604155');
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 describe('G309 cancelAllOverlays', () => {
@@ -162,7 +162,7 @@ describe('G311 players outside overlay-art', () => {
 
   it('a firework under the fx layer stops when the street changes and resolves null', async () => {
     const { cancelAllOverlays, liveOverlayCount } = await art();
-    const { fireworksUnder } = await import('../public/js/features/spirit-loneliness-feature.js?v=6f27a99d');
+    const { fireworksUnder } = await import('../public/js/features/spirit-loneliness-feature.js?v=9182af02');
     cancelAllOverlays();
     const sprites = [];
     const PIXI = {
@@ -188,6 +188,29 @@ describe('G311 players outside overlay-art', () => {
     assert.match(lonely, /function lonelinessEndPartyOverlay\(stage\) \{\s*switch\(stage\) \{\s*case 0:\s*this\.container\.apiSendAnnouncement\(\{\s*type: 'vp_overlay',/);
   });
 
+  it('a firework is drawn over the whole canvas, its centre in the part clear of the drawer and the pack (W519)', async () => {
+    const { cancelAllOverlays } = await art();
+    const { fireworksUnder } = await import('../public/js/features/spirit-loneliness-feature.js?v=9182af02');
+    cancelAllOverlays();
+    const canvases = [];
+    const sprites = [];
+    const PIXI = {
+      Texture: { from: (c) => { canvases.push(c); return { destroy() {}, source: { update() {} } }; } },
+      Sprite: class { constructor() { this.destroyed = false; sprites.push(this); } destroy() { this.destroyed = true; } },
+    };
+    const engine = { PIXI, fxLayer: { destroyed: false, addChildAt() {} }, camera: { x: 0, y: 0 } };
+    // 1920 wide with the Social drawer over its right 330 px and the pack over its last 88.
+    const p = fireworksUnder(engine, { key: 'test_vector', x: 0.7, y: 0.3 }, { width: 1590, height: 820, scale: 1, full: { width: 1920, height: 908 } }, 60000);
+    for (let i = 0; i < 50 && !sprites.length; i += 1) await wait(5);
+    assert.deepEqual([sprites[0].width, sprites[0].height], [1920, 908]);
+    assert.ok(canvases[0].width >= 1920 && canvases[0].height >= 908);
+    cancelAllOverlays();
+    await p;
+    const src = readFileSync(join(root, 'public/js/features/spirit-loneliness-feature.js'), 'utf8');
+    assert.match(src, /overlayPlacement\(meta, \(vp\.width \/ vp\.scale\) \* at\.x, \(vp\.height \/ vp\.scale\) \* at\.y, 1\)/);
+    assert.match(src, /full: \{ width: c\.width, height: c\.height \}/);
+  });
+
   it('funpickle and swf register their own loops; the splash stays out (a view, not an overlay)', () => {
     const funpickle = readFileSync(join(root, 'public/js/features/funpickle-feature.js'), 'utf8');
     assert.match(funpickle, /mine\.release = trackOverlay\(/);
@@ -209,7 +232,7 @@ describe('G311 players outside overlay-art', () => {
     const games = readFileSync(join(GS, 'players/inc_games.js'), 'utf8');
     const tips = [...games.matchAll(/uid: "it_game_tip",\s*type: "vp_overlay",\s*duration: (\d+),/g)].map((m) => Number(m[1]));
     assert.ok(tips.length >= 4);
-    const { CROWNS_TIP_MS } = await import('../public/js/features/crowns-feature.js?v=c5ebc2ab');
+    const { CROWNS_TIP_MS } = await import('../public/js/features/crowns-feature.js?v=2ddaa8b4');
     assert.ok(tips.every((ms) => ms === CROWNS_TIP_MS));
     assert.match(games, /function games_end_it_game\(\)\{[\s\S]*?this\.games_it_dismiss_overlays\(\);/);
     const crowns = readFileSync(join(root, 'public/js/features/crowns-feature.js'), 'utf8');

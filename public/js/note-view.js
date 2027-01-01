@@ -20,7 +20,9 @@ const STYLE_ID = 'note-view-style';
 const CSS = `
 .note-view .note-card { background: var(--surface-card); border: 1px solid var(--c-gold-87b); border-radius: var(--radius-sm); box-shadow: var(--shadow-4), inset 0 0 0 6px var(--c-cream-99); width: min(440px, 92vw); max-height: min(76vh, 620px); overflow: auto; padding: var(--sp-8) var(--sp-9) var(--sp-7); position: relative; }
 .note-view .note-frame { position: relative; transform: rotate(-0.6deg); }
-.note-view .note-frame::before { content: ''; position: absolute; z-index: var(--z-raised); top: -9px; left: 50%; width: 18px; height: 18px; margin-left: -9px; border-radius: var(--radius-round); background: radial-gradient(circle at 35% 35%, var(--c-red-76b), var(--c-red-56) 70%); box-shadow: 0 2px 3px color-mix(in srgb, var(--c-black) 30%, transparent); }
+.note-view .note-frame::before { content: ''; position: absolute; z-index: var(--z-raised); top: -7px; left: calc(50% - 9px); width: 18px; height: 18px; background: url('assets/ui/notice-board/pin-red.webp') center / contain no-repeat; }
+/* I1111: a note is the board's own paper (Tiny Speck's NoticeBoardDialog art, CC0). */
+.note-view .note-card[data-note-paper] { background: var(--c-white) url('assets/ui/notice-board/paper.webp') center top / 300px 211px; border-color: var(--c-grey-84); border-radius: var(--radius-xs); box-shadow: var(--shadow-4); }
 .note-view .note-kicker { font-size: var(--fs-sm); letter-spacing: 0.08em; text-transform: uppercase; color: var(--c-gold-63); }
 .note-view h2 { margin: var(--sp-1) 0 var(--sp-4); font-size: var(--fs-2xl); color: var(--c-sand-33); overflow-wrap: anywhere; }
 .note-view .note-body { white-space: pre-wrap; overflow-wrap: anywhere; font-size: var(--fs-lg); line-height: var(--lh-loose); color: var(--c-sand-33); min-height: 3.2rem; background-image: repeating-linear-gradient(transparent, transparent 1.45rem, var(--c-cream-91) 1.45rem, var(--c-cream-91) 1.5rem); padding-bottom: 0.3rem; }
@@ -60,13 +62,29 @@ const CSS = `
 .note-view .note-snap-card[data-snap-state="gone"] { border-style: dashed; background: color-mix(in srgb, var(--surface-card) 65%, transparent); cursor: default; }
 .note-view .note-snap-card[data-snap-state="gone"]:hover { border-color: var(--c-gold-87b); }
 .note-view .note-snap-card[data-snap-state="gone"] .chat-snap-card-caption { font-weight: 400; color: var(--c-gold-59); font-style: italic; }
-.note-view .board-card { background: var(--c-gold-73b) url('assets/sprites/street-furniture/notice-board-m0.webp') center / cover; border: 10px solid var(--c-gold-80); border-radius: var(--radius-sm); box-shadow: var(--shadow-4); width: min(600px, 94vw); max-height: min(78vh, 640px); overflow: auto; padding: 0.8rem; }
-.note-view .board-head { display: flex; justify-content: space-between; align-items: center; gap: var(--sp-4); background: color-mix(in srgb, var(--surface-card) 92%, transparent); border-radius: var(--radius-sm); padding: 0.45rem 0.7rem; margin-bottom: var(--sp-5); }
+.note-view .board-card { position: relative; width: min(600px, 94vw); max-height: min(78vh, 640px); box-sizing: border-box; padding: 22px; display: flex; border-radius: var(--radius-xs); box-shadow: var(--shadow-4);
+  background: url('assets/ui/notice-board/frame.webp') 0 0 / 507px 22px repeat-x, url('assets/ui/notice-board/frame.webp') 0 100% / 507px 22px repeat-x, url('assets/ui/notice-board/frame-side.webp') 0 0 / 22px 507px repeat-y, url('assets/ui/notice-board/frame-side.webp') 100% 0 / 22px 507px repeat-y, url('assets/ui/notice-board/cork.webp') 0 0 / 178px 178px; }
+/* The cork scrolls inside the frame, which stays round it. */
+.note-view .board-cork { flex: 1; min-width: 0; overflow: auto; padding: 0 14px 14px; box-shadow: inset 0 2px 8px color-mix(in srgb, var(--c-black) 35%, transparent); }
+.note-view .board-head { display: flex; justify-content: space-between; align-items: center; gap: var(--sp-4); margin: 0 -4px var(--sp-4); padding: 15px 24px 16px; background: url('assets/ui/notice-board/title.webp') center / 100% 100% no-repeat; }
 .note-view .board-head h2 { margin: 0; font-size: var(--fs-lg); }
+.note-view .note-card[data-note-paper] > .note-actions:last-child, .note-view .note-card[data-note-paper] > form:last-child > .note-actions:last-child { background: var(--c-white); }
+.note-view .note-card[data-note-paper] > .note-actions:last-child::before, .note-view .note-card[data-note-paper] > form:last-child > .note-actions:last-child::before { background: linear-gradient(transparent, var(--c-white)); }
 /* #1589: the board's head (Add a note, Close) stays at the top of a long board. */
-.note-view .board-head { position: sticky; top: -0.8rem; z-index: var(--z-raised); background: var(--surface-card); }
+.note-view .board-head { position: sticky; top: 0; z-index: var(--z-raised); }
+@media (max-width: 480px) {
+  .note-view .board-cork { padding: 0 8px 10px; }
+  .note-view .board-head { padding: 12px 14px 13px; gap: var(--sp-2); }
+  .note-view .board-head h2 { font-size: var(--fs-base); }
+  .note-view .board-head .note-actions { flex-wrap: nowrap; gap: var(--sp-2); }
+  .note-view .board-head .note-actions button { padding: var(--sp-2) var(--sp-4); font-size: var(--fs-sm); white-space: nowrap; }
+}
 .note-view .board-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--sp-5); }
-.note-view .board-pin { background: var(--surface-card); border-radius: var(--radius-xs); box-shadow: 0 4px 10px color-mix(in srgb, var(--c-black) 25%, transparent); padding: 0.55rem var(--sp-5) var(--sp-4); display: flex; flex-direction: column; gap: 0.3rem; min-height: 120px; }
+.note-view .board-pin { position: relative; background: var(--c-white) url('assets/ui/notice-board/paper.webp') center / 300px 211px; box-shadow: 0 4px 10px color-mix(in srgb, var(--c-black) 25%, transparent); padding: 26px var(--sp-5) var(--sp-4); display: flex; flex-direction: column; gap: 0.3rem; min-height: 120px; }
+.note-view .board-pin::before { content: ''; position: absolute; top: 4px; left: calc(50% - 9px); width: 18px; height: 19px; background: url('assets/ui/notice-board/pin-red.webp') center / contain no-repeat; }
+.note-view .board-pin:nth-child(4n+2)::before { background-image: url('assets/ui/notice-board/pin-green.webp'); }
+.note-view .board-pin:nth-child(4n+3)::before { background-image: url('assets/ui/notice-board/pin-blue.webp'); }
+.note-view .board-pin:nth-child(4n)::before { background-image: url('assets/ui/notice-board/pin-yellow.webp'); }
 .note-view .board-pin:nth-child(odd) { transform: rotate(-1.4deg); }
 .note-view .board-pin:nth-child(even) { transform: rotate(1.1deg); }
 .note-view .board-pin strong { font-size: var(--fs-base); color: var(--c-sand-33); overflow-wrap: anywhere; }
@@ -193,7 +211,7 @@ export function closeNoteView({ silent = false } = {}) {
  */
 export function openNoteView(opts = {}) {
   if (typeof document === 'undefined') return null;
-  const card = el('div', { className: 'note-card' });
+  const card = el('div', { className: 'note-card', 'data-note-paper': '' });
   const render = (editing) => {
     card.innerHTML = '';
     card.appendChild(el('div', { className: 'note-kicker' }, opts.kicker || 'Note'));
@@ -276,16 +294,18 @@ export function openBoardView(opts = {}) {
   headActions.appendChild(button(opts.addLabel || 'Add a note', () => opts.onAdd?.(), { primary: true, disabled: !opts.addEnabled, title: opts.addReason || '' }));
   headActions.appendChild(button('Close', () => closeNoteView()));
   head.appendChild(headActions);
-  card.appendChild(head);
+  const cork = el('div', { className: 'board-cork' });
+  card.appendChild(cork);
+  cork.appendChild(head);
   if (!opts.addEnabled && opts.addReason) {
     const why = el('div', { className: 'board-empty' }, opts.addReason);
     why.style.marginBottom = '0.6rem';
     why.style.padding = '0.45rem 0.7rem';
-    card.appendChild(why);
+    cork.appendChild(why);
   }
   const pins = opts.pins || [];
   if (!pins.length) {
-    card.appendChild(el('div', { className: 'board-empty' }, 'Nothing pinned here yet. A good board is a hungry board.'));
+    cork.appendChild(el('div', { className: 'board-empty' }, 'Nothing pinned here yet. A good board is a hungry board.'));
   } else {
     const grid = el('div', { className: 'board-grid' });
     for (const pin of pins) {
@@ -300,7 +320,7 @@ export function openBoardView(opts = {}) {
       box.appendChild(actions);
       grid.appendChild(box);
     }
-    card.appendChild(grid);
+    cork.appendChild(grid);
   }
   mount(card, { label: opts.title || 'Notice Board', onClose: opts.onClose });
   return wrap;

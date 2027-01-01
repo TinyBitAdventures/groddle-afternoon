@@ -63,12 +63,11 @@ import { packPickupFull, packPickupRefused } from '../pickup-room.js?v=1acc430c'
 import { NOTE_CLASS } from '../street-furniture.js?v=5276c1a4';
 import { itemName } from '../item-names.js?v=02574403';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
-import { priceText } from '../price.js?v=35cd2331';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=f2b875a0';
 import { RECIPE_CATALOG, isRecipeCatalogReady, setRecipeCatalog } from '../making.js?v=909c6639';
-import { PLAT_DEPTH, floorBandOfY, furnitureDef, furnitureScale, furnitureSize, pieceArt } from '../home-decor.js?v=dde7b7b5';
-import { isStorageClass, storageHasContents } from '../home-storage.js?v=2365e9e0';
+import { PLAT_DEPTH, floorBandOfY, furnitureDef, furnitureScale, furnitureSize, pieceArt } from '../home-decor.js?v=b57e5f7a';
+import { isStorageClass, storageHasContents } from '../home-storage.js?v=d3661ed9';
 import { pieceLabel } from '../furniture-upgrades.js?v=870f4ca0';
 import { BOG_CELLAR_BED, balconySpotDepth, balconySpotY, cultivationDef, homeStreetLayout, restoreDescription } from '../home-cultivation.js?v=422d45e7';
 import { treehouseYard } from '../treehouse.js?v=5680daab';
@@ -78,18 +77,20 @@ import { signpostX as fixtureSignpostX } from '../home-street-fixtures.js?v=db14
 import { PROTO_DEPLETED_ART } from '../home-proto-art.js?v=aece4221';
 import { NOTE_POLE_CONTAINERS, NOTE_POLE_PARTS, NOTE_POLE_SIGN_Y } from '../note-pole-art.js?v=2689e40e';
 import { textureFromUrl } from '../textures.js?v=fd83a729';
-import { addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=648e0b23';
-import { addQuarterArm } from './quarter-feature.js?v=af92fe79';
+import { addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=a6853cf3';
+import { addQuarterArm } from './quarter-feature.js?v=4d4e78b6';
 import { APARTMENT_TEXT, QUARTER_TEXT, friendApartment, normalizeHeld } from '../quarter.js?v=8c1ffb3d';
 import { houseLot } from '../home-house.js?v=836c4cca';
 import { towerMark } from '../apartment-tower-look.js?v=3f16e591';
-import { openNotePicker, openNoteView } from '../note-view.js?v=8406cba4';
-import { homeStreetName, insideQuery, possessive, readVisitScene, visitedTowerName } from '../neighbours-mp.js?v=65a7165f';
-import { BACK_YARD_GROUND_Y, SIGN_PROMPT_LIFT, STREET_GROUND_Y, homesFeature, visitorHomeState } from './homes-feature.js?v=5bb76b20';
-import { BENCH_ART, towerApi } from './home-tower-feature.js?v=97412855';
+import { openNotePicker, openNoteView } from '../note-view.js?v=2c43f4c5';
+import { homeStreetName, insideQuery, possessive, readVisitScene, visitedTowerName } from '../neighbours-mp.js?v=07b1f029';
+import { BACK_YARD_GROUND_Y, SIGN_PROMPT_LIFT, STREET_GROUND_Y, homesFeature, visitorHomeState } from './homes-feature.js?v=552e7b71';
+import { BENCH_ART, towerApi } from './home-tower-feature.js?v=d9bbf7f2';
 import { readTowerFloorWire, towerFloorProject, towerFloorWire } from '../home-tower.js?v=435573f9';
-import { projectApi } from './street-jobs-feature.js?v=cc8f8dbb';
-import { giveCarriedNote, noteWriteWhy, readNoteWords, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=a8a3de02';
+import { projectApi } from './street-jobs-feature.js?v=8d176f64';
+import { createRepairBubbles } from '../repair-bubbles.js?v=2566caba';
+import { reducedMotion } from '../furniture-anim-core.js?v=940ad4a7';
+import { giveCarriedNote, noteWriteWhy, readNoteWords, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=83966956';
 import { saveStore, savedThrough } from '../save-store.js?v=26cb01ad';
 import {
   GOOD_NEIGHBOUR_AT,
@@ -139,11 +140,11 @@ import {
   signpostArms,
   signpostCandidates,
   signpostFaces,
-} from '../home-street-mp.js?v=8f8feb93';
+} from '../home-street-mp.js?v=87471524';
 import { FRIENDS_SIGNPOST_STYLE, friendsSignpost } from '../ui/friends-signpost.js?v=ae2ce379';
 import { standOnFeet } from '../sprite-feet.js?v=71ae6b18';
 import { SNAP_FRAME_CLASS } from '../snap-frame.js?v=6b274150';
-import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
+import { createShopSign } from '../shop-signs.js?v=1d269fc8';
 import { drawEditPencil, EDIT_PENCIL } from '../edit-pencil.js?v=a981c202';
 import { askHome } from '../home-route.js?v=c847a705';
 import { redrawnTarget } from '../redrawn-target.js?v=73ac5b9f';
@@ -474,11 +475,14 @@ function createSession(engine, client) {
    * target (js/redrawn-target.js), so the row picked next still runs.
    */
   const goneTargets = new Map();
+  /** I1073: the project bubble over each worn-out thing I may help with at a friend's (js/repair-bubbles.js). */
+  const repairBubbles = createRepairBubbles({ api: projectApi, open: (eng, job) => projectApi.open(eng, job), still: reducedMotion });
   const targetKey = (t) => `${t.classId}:${JSON.stringify(t.state || null)}`;
 
   /** Takes away everything drawn (a scene that went already took its sprites: unregistering again is harmless). */
   function clearDrawn() {
     goneTargets.clear();
+    repairBubbles.clear();
     drop(drawn.signpost);
     drop(drawn.aptMark);
     for (const m of [drawn.poles, drawn.sales, drawn.piles, drawn.protos]) for (const e of m.values()) drop(e);
@@ -729,19 +733,11 @@ function createSession(engine, client) {
     }
   }
 
-  /** furn_price_tag (furniture_base getExtraConfig): the price over a piece on sale. */
+  /** furn_price_tag (furniture_base getExtraConfig): the price over a piece on sale, on a white tag with a hole (I1217). */
   function priceTag(price) {
-    const { PIXI } = engine;
-    const tag = new PIXI.Container();
-    const text = new PIXI.Text({ text: priceText(price), style: { fontFamily: WORLD_FONT_FAMILY, fontSize: 13, fontWeight: '700', fill: 0x3a2a12, padding: 2 } });
-    text.resolution = 3;
-    text.anchor.set(0.5);
-    const w = Math.ceil(text.width) + 14;
-    const bg = new PIXI.Graphics();
-    bg.roundRect(-w / 2, -11, w, 22, 6).fill({ color: 0xfff2b8 }).stroke({ width: 2, color: 0x9a7a2a });
-    bg.circle(-w / 2 + 6, 0, 2.2).fill({ color: 0x9a7a2a });
-    tag.addChild(bg, text);
+    const tag = createShopSign(engine.PIXI, price, 'tag');
     tag.zIndex = 40;
+    tag.label = 'furn-price-tag';
     return tag;
   }
 
@@ -777,7 +773,7 @@ function createSession(engine, client) {
       if (listing) {
         tag = priceTag(listing.price);
         tag.x = Math.round(row.x);
-        tag.y = ceiling ? Math.round(row.y) + h + 14 : Math.round(row.y) - h - 12;
+        tag.y = ceiling ? Math.round(row.y) + h + 25 : Math.round(row.y) - h - 2;
         engine.entityLayer.addChild(tag);
       }
       const label = pieceLabel(row, def.label) || itemName(row.classTsid);
@@ -1283,9 +1279,11 @@ function createSession(engine, client) {
   function drawProtosFor({ data, room, floor = 0, name = 'Someone', cult = null, houseX = 0, groundY = STREET_GROUND_Y }) {
     for (const e of drawn.protos.values()) drop(e);
     drawn.protos = new Map();
+    repairBubbles.clear();
     const restores = normalizeRestores(data?.restores).filter((r) => restoreYardMatchesPlace(r.yard, room, floor));
     if (!restores.length || !engine.PIXI) return;
     const { PIXI } = engine;
+    const bubbles = [];
     for (const r of restores) {
       const vp = findDrawnProto(r.item, r.proto);
       let x;
@@ -1319,7 +1317,9 @@ function createSession(engine, client) {
       const chooserIcon = art ? `assets/sprites/cultivation/proto/${art[0]}` : null;
       const target = addTarget({ classId: CLASS_PROTO, label, subtitle: T.wornOut, sprite: box, chooserIcon, state: { wire: r.job } });
       drawn.protos.set(r.job, { target, wire: r.job });
+      bubbles.push({ job: r.job, x: box.x, top: box.y - oy });
     }
+    repairBubbles.show(engine, bubbles);
     sendTokens(restores);
   }
 
@@ -2142,6 +2142,7 @@ function createSession(engine, client) {
         drawn.protos = new Map();
         roomVisit = null;
       }
+      repairBubbles.clear();
     },
     restoreWire(item, yard) {
       return restoreWireId(me(), item, yard) || null;
@@ -2201,6 +2202,7 @@ function createSession(engine, client) {
     openSignpost: () => openSignpost(),
     tick(now) {
       coverSales();
+      repairBubbles.tick();
       const w = where();
       const st = homesFeature._state?.();
       const key = w === 'visit' ? '' : `${w}:${w === 'tower' ? ownTowerFloor() : ownUpperFloor() || ''}:${engine.streetTsid}`;
@@ -2218,6 +2220,7 @@ function createSession(engine, client) {
       } else if (roomVisit) {
         for (const e of drawn.protos.values()) drop(e);
         drawn.protos = new Map();
+        repairBubbles.clear();
         roomVisit = null;
       }
       if (w === 'street' || w === 'house') ensureRestoreTokens(now);

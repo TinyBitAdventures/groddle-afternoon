@@ -19,7 +19,7 @@ import {
   snapToDevice,
 } from '../public/js/camera-feel.js?v=b4da5b89';
 import { dampingAlpha } from '../public/js/movement.js?v=701da055';
-import { parallaxLayerOffset } from '../public/js/street-render.js?v=648e0b23';
+import { parallaxLayerOffset } from '../public/js/street-render.js?v=a6853cf3';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const game = readFileSync(join(root, 'public/game.js'), 'utf8');

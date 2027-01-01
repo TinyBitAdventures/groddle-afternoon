@@ -7,10 +7,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { racesFeature } from '../public/js/features/races-feature.js?v=ca538589';
+import { racesFeature } from '../public/js/features/races-feature.js?v=50ad8c0f';
 import { RACE_CALL_TEXT, createRaceCalls, farJoinBlock, raceCallLine, raceCalls } from '../public/js/race-calls.js?v=280f679d';
 import { gameLinkSegments } from '../public/js/chat-game-links.js?v=458cf8ed';
-import { SYNCED_PREF_KEYS } from '../public/js/synced-prefs.js?v=eb00fe3b';
+import { SYNCED_PREF_KEYS } from '../public/js/synced-prefs.js?v=6c3ac79c';
 
 const TICKET = 'race_ticket_canyon_run';
 function client(raceAll) {

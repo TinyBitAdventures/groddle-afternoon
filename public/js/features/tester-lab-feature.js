@@ -18,7 +18,7 @@
 import { LEDGER_TEXT, currantsLedgerChoice } from '../currants-ledger.js?v=e2f78e52';
 import { ENCUMBERED_TEXT, encumberedChoice } from '../encumbered.js?v=091a2f85';
 import { HOME_SWAP_TEXT, homeSwapChoice } from '../home-swap.js?v=1c7dca49';
-import { PLACES_SIGN_TEXT, placesSignChoice } from '../places-signpost.js?v=b9f8e5f2';
+import { PLACES_SIGN_TEXT, placesSignChoice } from '../places-signpost.js?v=b11b89b1';
 import { madeChoice } from '../made-for-you.js?v=e58aa93b';
 import { LAB_COATS, LAB_COAT_RAIL } from '../lab-coats.js?v=96930e6d';
 import { MADE_TEXT } from './made-for-you-feature.js?v=985a78cc';
@@ -32,7 +32,7 @@ import { STREET_INDEX } from '../street-loader.js?v=59ab0eb2';
 import { createMinnAccount } from '../minn-account.js?v=d29d2312';
 import { textureFromUrl } from '../textures.js?v=fd83a729';
 import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=71ae6b18';
-import { sceneAnim } from '../deco-anim.js?v=97818b77';
+import { sceneAnim } from '../deco-anim.js?v=7d0be7de';
 import { getAmbientMusicConfig } from '../ambient-music.js?v=e3e11f77';
 import { radioPlaylist } from '../vine-radio.js?v=73986513';
 import { FURNITURE_UPGRADES, TESTER_LAB_EXTRA_UPGRADES } from '../furniture-upgrades.js?v=870f4ca0';
@@ -43,10 +43,10 @@ import { HALL_TEXTURES, LIBRARY_TEXTURES, hallSwatchUrl } from '../group-hall-st
 import { labQuarterHouseChoices } from '../home-house.js?v=836c4cca';
 import { lotHouseArt } from '../lot-houses.js?v=27435189';
 import { ownStaffPlaque } from '../staff-plaque.js?v=51cd9afd';
-import { enterEventRoom, openGuestInviteCard, openHostEventPlan } from './host-event-feature.js?v=ae55d2a8';
+import { enterEventRoom, openGuestInviteCard, openHostEventPlan } from './host-event-feature.js?v=84f5602e';
 import { hallStreetJob } from '../group-hall-street.js?v=22ed396c';
-import { hallRoomJob as hallClubJob } from '../group-hall-social.js?v=8e7e94a0';
-import { libraryJob } from '../group-hall-library.js?v=5331aee6';
+import { hallRoomJob as hallClubJob } from '../group-hall-social.js?v=6f3ccb8e';
+import { libraryJob } from '../group-hall-library.js?v=a05d59b2';
 import { hallRoomJob as machineRoomJob } from '../group-hall-room.js?v=bd836a40';
 import { mapsYouMadeCard } from '../tester-lab-maps.js?v=be0e7b3f';
 import {

@@ -14,8 +14,10 @@
  * - A Storage Display Box (bag_furniture_sdb): set selling price / edit /
  *   stop selling, remove (how many), deposit (which item, how many), collect
  *   currants; a visitor's purchase opens its store (the count, "Buy: N for
- *   X"). The price tag (sdb_cost) shows over a selling box, and the owner sees
- *   a pile of currants on a box with income (sdb_collect).
+ *   X"). The price (sdb_cost) stands on a selling box on a white sign
+ *   (js/shop-signs.js, I1217), and the owner sees a pile of currants on a box
+ *   with income (sdb_collect). A box that sold out shows faintly what it sold
+ *   (js/home-storage.js sdbSoldOut), to everyone, until something goes in again.
  *
  * Solo: the owner stocks and prices; nobody buys (there are no other players
  * and the source had no NPC buyers), so collect stays at "There's nothing to
@@ -51,9 +53,9 @@ import { announceCharacterChanged, characterHeaders, characterOf, isCharacterCha
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=f2b875a0';
 import { keptWhy } from '../kept-items.js?v=83bb7337';
-import { displayKeepsCopies, displayKeepsWords, displayQuestReward, displayRefusal, furnitureDef, furnitureSize, isFurniture, pieceArt } from '../home-decor.js?v=dde7b7b5';
+import { displayKeepsCopies, displayKeepsWords, displayQuestReward, displayRefusal, furnitureDef, furnitureSize, isFurniture, pieceArt } from '../home-decor.js?v=b57e5f7a';
 import { copyNote } from '../copy-picks.js?v=651bb9e3';
-import { arrivedCopies, boxLoses, leavingStack, ownCopiesBack, soldCopiesLeaveLast } from '../box-copies.js?v=a9791384';
+import { arrivedCopies, boxLoses, leavingStack, ownCopiesBack, soldCopiesLeaveLast } from '../box-copies.js?v=d14ca28d';
 import { pieceLabel } from '../furniture-upgrades.js?v=870f4ca0';
 import { animateStyleImg } from '../furniture-anim-img.js?v=119062cd';
 import { isLoaded, onArrives, textureFromUrl } from '../textures.js?v=fd83a729';
@@ -63,9 +65,9 @@ import { TOOL_CONDITION_CATALOG, copyMeterNote, copyTag, copyTagKind, copyTags, 
 import { draggedStack, takeDragged } from '../drag-stack.js?v=b7054469';
 import { scriptFromTag, scriptLabel } from '../teleportation.js?v=f2b7d6a2';
 import { placeName } from '../home-rooms.js?v=6bb87bd6';
-import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=65a7165f';
-import { homesFeature } from './homes-feature.js?v=5bb76b20';
-import { pieceSentOn } from '../home-piece-floor.js?v=090a100a';
+import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=07b1f029';
+import { homesFeature } from './homes-feature.js?v=552e7b71';
+import { pieceSentOn } from '../home-piece-floor.js?v=31e0d52e';
 import { saveStore, savedThrough } from '../save-store.js?v=26cb01ad';
 import {
   SDB_PRICE_MAX,
@@ -106,7 +108,7 @@ import {
   setSdbPrice,
   slotsUsed,
   takeDisplayStack,
-} from '../home-storage.js?v=2365e9e0';
+} from '../home-storage.js?v=d3661ed9';
 import {
   CASE_ICON,
   OLD_STORAGE_TEXT,
@@ -136,14 +138,14 @@ import { BAG_LOOK_TEXT, bagLookView, canLookInCabinetSlot } from '../bag-look.js
 import { anchorBottomCentre } from '../sprite-feet.js?v=71ae6b18';
 import { TROPHY_CASE_OPEN } from '../trophy-case-open.js?v=5fdec0e3';
 import { caseLookOf } from '../trophy-case-styles.js?v=e411193a';
-import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
+import { createShopSign } from '../shop-signs.js?v=1d269fc8';
 import { askHome } from '../home-route.js?v=c847a705';
 import { BAG_NOT_FOUND, noteBagAction } from '../bag-trail.js?v=fe9c0e14';
 import { GIFT_WRAPPED } from '../gifts.js?v=b0463387';
 import { copyIcon } from '../books.js?v=fba540f4';
 import { RARE_ICONS, ensureRareItems } from '../quest-rooms/penalty.js?v=8a621004';
 import { BOX_SLIP_MAX, boxSlip, reportBoxSlip } from '../box-slip.js?v=45943c2d';
-import { openReportView } from '../note-view.js?v=8406cba4';
+import { openReportView } from '../note-view.js?v=2c43f4c5';
 import { redrawnTarget } from '../redrawn-target.js?v=73ac5b9f';
 
 export const HOME_STORAGE_ID = 'home-storage';
@@ -316,15 +318,7 @@ function rowsHere(engine) {
 // ~~ Drawing: a hit box, a price tag and the owner's currants on each piece ~~
 
 function priceTag(engine, price) {
-  const { PIXI } = engine;
-  const tag = new PIXI.Container();
-  const text = new PIXI.Text({ text: priceText(price), style: { fontFamily: WORLD_FONT_FAMILY, fontSize: 12, fontWeight: '700', fill: 0x24461e, padding: 2 } });
-  text.resolution = 3;
-  text.anchor.set(0.5);
-  const w = Math.ceil(text.width) + 12;
-  const bg = new PIXI.Graphics();
-  bg.roundRect(-w / 2, -10, w, 20, 6).fill({ color: 0xe9f7c9 }).stroke({ width: 2, color: 0x6b8f3a });
-  tag.addChild(bg, text);
+  const tag = createShopSign(engine.PIXI, price);
   tag.zIndex = 41;
   tag.label = 'sdb-cost';
   return tag;
@@ -466,10 +460,10 @@ function draw(engine) {
       e.target = engine.register(redrawnTarget(was.get(row.id), { featureId: HOME_STORAGE_ID, classId: CLASS_STORAGE, label: name, subtitle, hoverLabel, sprite: box, chooserIcon, state: { uid: row.id, owner, itemClass: row.classTsid, ...(display ? { display } : {}) } }));
     }
     if (shown?.selling) {
-      // sdb_cost (getExtraConfig 944-957): the sale price over the box, 55 px up.
+      // sdb_cost (getExtraConfig 944-957): the sale price standing on the box, 55 px up.
       const tag = priceTag(engine, shown.price);
       tag.x = Math.round(x);
-      tag.y = Math.round(y) - h - 12;
+      tag.y = Math.round(y) - h;
       engine.entityLayer.addChild(tag);
       e.tag = tag;
     }
@@ -1348,6 +1342,8 @@ function sdbDeposit(engine, row, cls, n) {
   const had = row.display?.classTsid === cls ? row.display : null;
   // I845: another item starts with no slip.
   if (!had) delete row.slip;
+  // I1217: filled again, it no longer shows what it sold out of.
+  delete row.soldOut;
   row.display = { classTsid: cls, count: (had?.count || 0) + k, ...(had?.points ? { points: had.points } : {}), ...(had?.tags ? { tags: had.tags } : {}) };
   if (displayKeepsCopies(cls)) addDisplayCopies(row.display, k, points);
   if (displayKeepsWords(cls)) addDisplayTags(row.display, k, tags || []);
@@ -1540,12 +1536,18 @@ function bought(engine, msg) {
   if (resolve) resolve('');
 }
 
-/** The visited box's count (the hover names it, G1287) and its item faded once empty (homes-feature furnitureView). */
-function setVisitCount(engine, uid, stock) {
+/**
+ * The visited box's count (the hover names it, G1287) and its item, faint once sold out and whole again
+ * once filled (I1217), with whatever it holds now when that is another thing (homes-feature drawBoxItem).
+ */
+function setVisitCount(engine, uid, stock, cls = '') {
   const piece = (visit?.pieces || []).find((p) => Number(p.item?.id) === uid);
   if (!piece) return;
+  const other = Boolean(cls) && piece.item.display?.classTsid !== cls;
+  const faint = !(piece.item.display?.count > 0);
+  if (other) piece.item.display = { classTsid: cls, count: stock };
   if (piece.item.display) piece.item.display.count = stock;
-  if (!stock) for (const c of piece.box?.children || []) if (c.label === 'sdb-icon') c.alpha = 0.4;
+  if ((other || faint !== !(stock > 0)) && piece.box && !piece.box.destroyed) homesFeature.drawBoxItem(engine.PIXI, piece.box, piece.item);
 }
 
 function cabinetMoved(engine, msg) {
@@ -1590,7 +1592,7 @@ async function refreshVisit(engine) {
     visit.data = data;
     // The site's street answer names the house's key: in an apartment, a treehouse or a model home the key is that home's alone.
     visit.key = visit.key || houseKeyOpens(visit, data);
-    for (const b of data?.boxes || []) setVisitCount(engine, visitLocal(b.uid), Number(b.stock) || 0);
+    for (const b of data?.boxes || []) setVisitCount(engine, visitLocal(b.uid), Number(b.stock) || 0, String(b.class || ''));
     if (win?.kind === 'store' && win.owner === owner) {
       const b = visitBox(win.uid);
       const was = win.handle.item();
@@ -1798,11 +1800,31 @@ const SDB_DEMO_ITEMS = Object.freeze([
   ['waffles', 5],
 ]);
 
+/**
+ * QA (I1217, solo): &sdbdemo=shop hangs six Storage Display Boxes on the wall, five selling and one that sold
+ * out (the sale made as another player's is, applyOwnerOp); every other one faces the other way.
+ */
+const SDB_SHOP = Object.freeze([['cherry', 12, 5], ['plank', 30, 12], ['spinach', 8, 9], ['pumpkin_pie', 4, 1250], ['cheese', 6, 40], ['plain_crystal', 9, 18]]);
+
+function runSdbShopDemo(engine, decor) {
+  const { background: bg } = homesFeature._state?.()?.scene || {};
+  const x0 = engine.player.x - (bg?.houseX || 0) - 542;
+  SDB_SHOP.forEach(([cls, count, price], i) => {
+    ensureItem(cls);
+    const row = { id: decor.nextId++, classTsid: 'bag_furniture_sdb', slot: 'wall', x: Math.round(x0 + i * 82), y: 526, facingRight: i % 2 === 0, z: 30 + i, on: null, display: { classTsid: cls, count }, price, selling: true };
+    decor.placed.push(row);
+    if (cls === 'cheese') applyOwnerOp(decor, { kind: 'buy', uid: row.id, classTsid: cls, n: count });
+  });
+  changed(engine, { scene: true });
+}
+
 function runSdbDemo(engine) {
-  if (sdbDemoDone || mp(engine) || engine.param?.('sdbdemo') !== '1') return;
+  const want = sdbDemoDone || mp(engine) ? '' : engine.param?.('sdbdemo');
+  if (want !== '1' && want !== 'shop') return;
   const st = ownState();
   if (!st?.decor) return;
   sdbDemoDone = true;
+  if (want === 'shop') return runSdbShopDemo(engine, st.decor);
   let row = (st.decor.placed || []).find((p) => isSdbClass(p.classTsid));
   if (!row) {
     row = { id: st.decor.nextId++, classTsid: 'bag_furniture_sdb', slot: 'floor', x: 520, y: 620, facingRight: true, z: 1, on: null };

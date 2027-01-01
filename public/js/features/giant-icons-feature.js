@@ -102,26 +102,26 @@ import {
   titheIcon,
   titheMessage,
   useEmblem,
-} from '../giant-icons.js?v=311bfb9d';
-import { furnitureSize } from '../home-decor.js?v=dde7b7b5';
+} from '../giant-icons.js?v=587edd46';
+import { furnitureSize } from '../home-decor.js?v=b57e5f7a';
 import { pieceLabel } from '../furniture-upgrades.js?v=870f4ca0';
 import { CREST_TEXT, crestGiant } from '../giant-crests.js?v=0940acb5';
 import { groundKey, groundStacks, ownGroundRows, ownGroundState, pruneOwnGround } from '../ground-stacks.js?v=22792362';
 import { textureFromUrl } from '../textures.js?v=fd83a729';
-import { playSheetOverlay } from '../overlay-art.js?v=4f5a2658';
+import { playSheetOverlay } from '../overlay-art.js?v=1b604155';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
 import { forceMetabolic, gainMetabolic } from '../metabolics.js?v=48f784bf';
 import { CONVERSATION_RULES, adoptLegacyTalks, conversationRecord, hasCompleted, toldRecord } from '../conversations.js?v=8b5536cc';
 import { TELLERS } from '../conversations-data.js?v=f11b7e02';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { publicStreet } from '../shared-street.js?v=db8ffbbe';
-import { insideProof, readVisitScene } from '../neighbours-mp.js?v=65a7165f';
-import { isHousePlace } from '../home-floors.js?v=a38dc341';
+import { insideProof, readVisitScene } from '../neighbours-mp.js?v=07b1f029';
+import { isHousePlace } from '../home-floors.js?v=cb438b56';
 import { createMinnAccount } from '../minn-account.js?v=d29d2312';
 import { saveStore, savedThrough } from '../save-store.js?v=26cb01ad';
 import { HOME_INTERIOR_TSID, HOME_STREET_TSID } from '../homes.js?v=7c50070d';
-import { gnomePlaceFor, visitGnomePlace } from '../garden-gnome.js?v=d609cebf';
-import { homesFeature } from './homes-feature.js?v=5bb76b20';
+import { gnomePlaceFor, visitGnomePlace } from '../garden-gnome.js?v=e354a87d';
+import { homesFeature } from './homes-feature.js?v=552e7b71';
 import { standOnFeet } from '../sprite-feet.js?v=71ae6b18';
 
 export const ICONS_FEATURE_ID = 'giant-icons';

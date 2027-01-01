@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <!-- Groddle Afternoon's own drawing (I1418), CC0: the same push pin, pressed in, seen from above. -->
+  <ellipse cx="26.500" cy="28.500" rx="15" ry="14" fill="#1b1420" opacity=".28"/>
+  <circle cx="24" cy="24" r="14" fill="#a92a2a" stroke="#5f1519" stroke-width="1.800"/>
+  <circle cx="23.400" cy="23" r="12.300" fill="#dc4238"/>
+  <circle cx="24" cy="23.800" r="7.400" fill="#a92a2a" opacity=".55"/>
+  <circle cx="23.200" cy="22.600" r="6.900" fill="#e85a4c"/>
+  <path d="M14.400 20.500C15.600 16.600 18.700 14 22.400 13.500" fill="none" stroke="#ffb3a6" stroke-width="2.200" stroke-linecap="round"/>
+  <circle cx="21" cy="20.300" r="1.700" fill="#ffc9bf"/>
+</svg>

@@ -17,7 +17,7 @@
  *   /encyclopedia/map/streets.json      the regions and streets for the search box.
  *
  * public/encyclopedia/map.js adds pan and zoom (the game's js/map-zoom.js), the hover cards and
- * the search, and reads the deep links: /encyclopedia/map/#<region>/<street> opens the region with the
+ * the search, ticks the streets a signed-in player has walked (I1221), and reads the deep links: /encyclopedia/map/#<region>/<street> opens the region with the
  * street picked, as /encyclopedia/map/<region>/#<street> does. Without JavaScript the pages read as
  * they are: every region and street is a real link, and a deep link lands on the street in the list.
  * Street pages and the Places region pages link "On the map" here (streets.mjs, build.mjs placePage).
@@ -158,7 +158,8 @@ export async function mapPages({ d, info, shell, entrySearch }) {
     const row = (e) => {
       const facts = streetFacts(e, { info, d });
       const closed = e.street.project?.closed;
-      return `<li id="${esc(e.id)}" class="wm-street${closed ? ' is-closed' : ''}"><a href="${p}${href(e)}">${esc(e.name)}</a>${facts.length ? `<p class="wm-facts">${facts.map(esc).join(' · ')}</p>` : ''}${closed ? `<p class="wm-closed">${esc(MAP_TEXT.closed)}</p>` : ''}${e.street.starter ? `<p class="wm-facts">${esc(MAP_TEXT.starter)}</p>` : ''}</li>`;
+      // data-tsid (I1221): map.js ticks the streets a signed-in player has walked by it.
+      return `<li id="${esc(e.id)}" class="wm-street${closed ? ' is-closed' : ''}" data-tsid="${esc(e.street.tsid)}"><a href="${p}${href(e)}">${esc(e.name)}</a>${facts.length ? `<p class="wm-facts">${facts.map(esc).join(' · ')}</p>` : ''}${closed ? `<p class="wm-closed">${esc(MAP_TEXT.closed)}</p>` : ''}${e.street.starter ? `<p class="wm-facts">${esc(MAP_TEXT.starter)}</p>` : ''}</li>`;
     };
     const drawn = list.filter((e) => drawnOn.has(e.id));
     const more = list.filter((e) => !drawnOn.has(e.id));

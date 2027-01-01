@@ -18,7 +18,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createHomeDecorState, DISPLAY_TEXT, displayDeposit, displayRefusal, displayWithdraw, surfaceHeight } from '../public/js/home-decor.js?v=dde7b7b5';
+import { createHomeDecorState, DISPLAY_TEXT, displayDeposit, displayRefusal, displayWithdraw, surfaceHeight } from '../public/js/home-decor.js?v=b57e5f7a';
 import { FURNITURE_UPGRADES } from '../public/js/furniture-upgrades-data.js?v=73f8e49c';
 import { basePlats } from '../tools/furniture-upgrades/build.mjs';
 
@@ -153,7 +153,7 @@ describe('a Storage Display Box takes things, as the original did', () => {
  * side (ItemIconView.as 315-321), keeping its shape.
  */
 describe('#314 the shown item keeps its shape', async () => {
-  const { displayIconScale, SDB_ITEM_WH } = await import('../public/js/features/homes-feature.js?v=5bb76b20');
+  const { displayIconScale, SDB_ITEM_WH } = await import('../public/js/features/homes-feature.js?v=552e7b71');
   it('fits the longer side into 34 px', () => {
     assert.equal(SDB_ITEM_WH, 34);
     const wine = displayIconScale(15, 48);
@@ -165,7 +165,7 @@ describe('#314 the shown item keeps its shape', async () => {
   });
   it('sets a scale, never width and height apart, and fits an icon that loads late', () => {
     const at = homes.indexOf("icon.label = 'sdb-icon'");
-    const body = homes.slice(homes.lastIndexOf('if (item.display?.classTsid)', at), at);
+    const body = homes.slice(homes.lastIndexOf('function drawBoxItem(', at), at);
     assert.doesNotMatch(body, /icon\.(width|height) =/);
     assert.match(body, /icon\.scale\.set\(displayIconScale\(icon\.texture\.width, icon\.texture\.height\)\)/);
     assert.match(body, /onLoaded\(icon\.texture, fit\)/);

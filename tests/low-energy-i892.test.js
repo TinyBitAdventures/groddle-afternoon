@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
-import { DROP_SHARE, LOW_STAYS_MS, lowEnergyState } from '../public/js/ui/low-energy.js?v=80c518f5';
+import { DROP_SHARE, LOW_STAYS_MS, lowEnergyState } from '../public/js/ui/low-energy.js?v=1a106a60';
 
 const read = (p) => readFileSync(new URL(`../public/${p}`, import.meta.url), 'utf8');
 const show = (now, over = {}) => lowEnergyState({ now, max: 1000, ...over });

@@ -11,12 +11,13 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { DECO_BLEEDS } from '../public/js/deco-bleed-data.js?v=56295166';
 import { SHARP_DECOS } from '../public/js/deco-sharp-list.js?v=923d30c9';
-import { HIRES_DECOS } from '../public/js/deco-hires-list.js?v=f28d1726';
+import { HIRES_DECOS } from '../public/js/deco-hires-list.js?v=6a55f5b0';
 import { NEW_DECOS_HIRES } from '../public/js/deco-new-list.js?v=1647d194';
-import { FAR_SHARP_BUDGET_BYTES, FAR_SLACKS, SHARP_SLACK, SVG_MAX_PIXELS, SVG_MAX_SIDE, admitSharp, isSharpDeco, sharpDeco } from '../public/js/deco-hires.js?v=bb69728d';
+import { FAR_SHARP_BUDGET_BYTES, FAR_SLACKS, SHARP_SLACK, SVG_MAX_PIXELS, SVG_MAX_SIDE, admitSharp, isSharpDeco, sharpDeco } from '../public/js/deco-hires.js?v=947abcac';
 import { resolutionOfUrl } from '../public/js/textures.js?v=fd83a729';
-import { landscapeArt } from '../public/js/features/homes-feature.js?v=5bb76b20';
+import { landscapeArt } from '../public/js/features/homes-feature.js?v=552e7b71';
 import { EXTERIOR_STYLES, INTERIOR_STYLES, streetLook, yardLook } from '../public/js/home-styles.js?v=b142872e';
 import { layoutArtPath } from '../public/js/home-layout.js?v=80c42821';
 
@@ -54,7 +55,8 @@ describe('sharp deco files', () => {
       assert.deepEqual([w, h], r.size2, name);
       if (kind === 'svg') {
         const svg = readFileSync(join(decoDir, `${name}.svg`), 'utf8');
-        assert.match(svg, /^<svg viewBox="0 0 [\d.]+ [\d.]+" preserveAspectRatio="none" /, name);
+        // Art that runs past its page starts left of it or over it (I1607).
+        assert.match(svg, DECO_BLEEDS[name] ? /^<svg viewBox="-?[\d.]+ -?[\d.]+ [\d.]+ [\d.]+" preserveAspectRatio="none" / : /^<svg viewBox="0 0 [\d.]+ [\d.]+" preserveAspectRatio="none" /, name);
         assert.doesNotMatch(svg, /<script|<image|<foreignObject|javascript:|href="(?!#)/i, name);
       } else {
         const file = join(decoDir, `${name}@${res}x.webp`);
@@ -234,7 +236,7 @@ describe('street-render draws sharp copies on the sharp layers', () => {
       }
     };
     globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext: () => ({ drawImage() {} }) }) };
-    const { buildStreetView } = await import('../public/js/street-render.js?v=648e0b23');
+    const { buildStreetView } = await import('../public/js/street-render.js?v=a6853cf3');
     const handlers = {};
     const renderer = {
       resolution: 1,
@@ -280,7 +282,7 @@ describe('street-render draws sharp copies on the sharp layers', () => {
   });
 
   it('far layers: sharp copies within the street budget, the rest on their 2x files', async () => {
-    const { buildStreetView } = await import('../public/js/street-render.js?v=648e0b23');
+    const { buildStreetView } = await import('../public/js/street-render.js?v=a6853cf3');
     const manifest = new Set(JSON.parse(readFileSync(join(root, 'public/assets/decos/manifest.json'), 'utf8')));
     const renderer = { resolution: 3.9, gl: { MAX_TEXTURE_SIZE: 1, getParameter: () => 8192 }, generateTexture: () => null, on() {}, off() {} };
     for (const tsid of ['GA95U14319524O9', 'GHFC3I4EKMI20JD', 'GA9117J18492SRS']) {

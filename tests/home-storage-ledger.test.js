@@ -135,6 +135,10 @@ describe('a Storage Display Box sells through the ledger (LedgerBoxes)', { skip 
     assert.equal(r.caughtUp.boxes[4], null);
     assert.equal(r.caughtUp.boxes[6], null);
     assert.equal(r.caughtUp.applied.length, 3);
+    // I1217: both boxes sold out, so their rows remember what they sold, for the picture alone.
+    assert.equal(r.remembers[4], 'apple');
+    assert.equal(r.remembers[6], 'plum');
+    assert.deepEqual(r.shownCaughtUp, [], 'the row says it now');
     assert.deepEqual(r.ownerWrite.clamped, { items: [], currants: 0 });
     assert.deepEqual(r.ownerWrite.pendingAfter, []);
     assert.equal(r.holdings.items.apple, 3, 'the cabinet\'s apples are still the owner\'s');

@@ -37,6 +37,8 @@ import {
   holdOwnSheet,
   holdVectorArt,
   holdVectorTexture,
+  drawFlatFrame,
+  loadFlatFrames,
   overlayAlpha,
   overlayDensity,
   overlayFrameAt,
@@ -55,7 +57,7 @@ import {
   vectorFrameSvgs,
   vectorOverlaysDisabled,
   vectorTextStats,
-} from './overlay-art.js?v=4f5a2658';
+} from './overlay-art.js?v=1b604155';
 
 // G446: the SVG-frame helpers live in overlay-art.js (playSheetOverlay draws its rainbows the same way).
 // G448: an overlay holds its decoded frames only while it plays (holdVectorTexture).
@@ -500,7 +502,8 @@ export function windowPlacement(meta, rect, { wh = 0, x = 0.5, y = 0.5, topY = n
  * `place(meta, rect)` may return its own { left, top, width, height } (CSS px
  * in the host). durationMs 0 plays until stop(). A row with SVG frames
  * draws those when the canvas has more device px per stage px than the
- * sheet (G448, the 321 countdown; handle.art 'vector' or 'sheet'). Returns
+ * sheet (G448, the 321 countdown; handle.art 'vector' or 'sheet'); the sparkle's
+ * stars are filled from their outlines (W520, loadFlatFrames; 'shapes'). Returns
  * { canvas, stop(), setState(), done, art } (done: true once played, false
  * when stopped or the art is missing, null when a street change cancelled it).
  */
@@ -526,7 +529,8 @@ export function playWindowOverlay(key, { host = null, rect = null, place = null,
     const cw = Math.max(1, Math.round(at.width * dpr));
     const ch = Math.max(1, Math.round(at.height * dpr));
     // G448 + W192: draw SVG frames only when sharper than the sheet AND within the window pre-decode RAM budget.
-    const rawDensity = typeof Image === 'function' ? vectorDensity(meta, cw / Math.max(1, meta.box[2])) : 0;
+    const flat = await loadFlatFrames(key, meta);
+    const rawDensity = !flat && typeof Image === 'function' ? vectorDensity(meta, cw / Math.max(1, meta.box[2])) : 0;
     const density = rawDensity > 0 && vectorFitsWindowBudget(meta, rawDensity) ? rawDensity : 0;
     let vector = null;
     if (density > 0) {
@@ -537,7 +541,7 @@ export function playWindowOverlay(key, { host = null, rect = null, place = null,
       });
     }
     // The sheet only when there are no SVG frames to draw (or they failed).
-    const img = vector ? null : await sheetImage(meta);
+    const img = vector || flat ? null : await sheetImage(meta);
     if (handle.stopped || handle.cancelled) {
       vector?.release();
       return handle.stopped ? false : null;
@@ -545,8 +549,8 @@ export function playWindowOverlay(key, { host = null, rect = null, place = null,
     const canvas = doc.createElement('canvas');
     canvas.className = className;
     canvas.dataset.overlay = key;
-    canvas.dataset.overlayArt = vector ? 'vector' : 'sheet';
-    handle.art = vector ? 'vector' : 'sheet';
+    handle.art = flat ? 'shapes' : vector ? 'vector' : 'sheet';
+    canvas.dataset.overlayArt = handle.art;
     canvas.width = cw;
     canvas.height = ch;
     Object.assign(canvas.style, { position: 'absolute', left: `${(host ? 0 : r.left) + at.left}px`, top: `${(host ? 0 : r.top) + at.top}px`, pointerEvents: 'none', zIndex: String(zIndex), opacity: '0' });
@@ -575,12 +579,13 @@ export function playWindowOverlay(key, { host = null, rect = null, place = null,
         if (handle.stateAt == null) handle.stateAt = holdMs != null ? 0 : ms;
         const frame = moreFrameAt(meta, ms - handle.stateAt, { state: handle.state, loop });
         const f = Math.min(meta.order.length - 1, frame);
-        const cell = vector ? meta.vector.order[f] : meta.order[f];
+        const cell = vector || flat ? meta.vector.order[f] : meta.order[f];
         const svg = vector?.art.imgs[cell];
         if (cell !== shown && (!vector || svg?.complete)) {
           shown = cell;
           ctx.clearRect(0, 0, canvas.width, canvas.height);
-          if (vector) ctx.drawImage(svg, 0, 0, canvas.width, canvas.height);
+          if (flat) drawFlatFrame(ctx, flat, cell, canvas.width, canvas.height);
+          else if (vector) ctx.drawImage(svg, 0, 0, canvas.width, canvas.height);
           else ctx.drawImage(img, (cell % meta.cols) * cellW, Math.floor(cell / meta.cols) * cellH, cellW, cellH, 0, 0, canvas.width, canvas.height);
         }
         canvas.dataset.overlayFrame = String(frame);

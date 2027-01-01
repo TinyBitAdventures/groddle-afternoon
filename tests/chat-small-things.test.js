@@ -7,11 +7,11 @@
 import { after, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { SITE_DIR } from '../tools/repos.mjs';
-import { coverSpoilers, quoteOf, spoilerCommand, styleRanges, withoutBoldMarks } from '../public/js/chat-style.js?v=ca497465';
+import { coverSpoilers, quoteOf, spoilerCommand, styleRanges, withoutBoldMarks } from '../public/js/chat-style.js?v=c40a8c13';
 import { createTyping, typingText } from '../public/js/chat-typing.js?v=7dd64dc9';
 import { typingFrame, typingTab } from '../public/js/features/chat-typing-feature.js?v=d3459827';
 import * as marks from '../public/js/name-marks.js?v=67512463';
-import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=98144298';
+import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=e9895f60';
 import { createNotifier } from '../public/js/notify.js?v=ad1a1b27';
 import { memoryStore, page } from './social-fake-dom.js';
 import { dbSkip, engineDir, runFixture } from './php-db.js';

@@ -12,7 +12,7 @@
 
 import { hasBadWord, NAME_REFUSED } from './word-filter.js?v=bbb92ee0';
 import { UNNAMED_PLAYER } from './player-names.js?v=f9b78094';
-import { CHAT_MAX_CHARS } from './ui/chat-input.js?v=d0290b56';
+import { CHAT_MAX_CHARS } from './ui/chat-input.js?v=7f450e87';
 import { OWNED_TEXT, hallStreetName } from './group-hall-lot.js?v=69600f67';
 import { buddyChatLabel, isBuddyChat, normalizeBuddyChats } from './buddy-chats.js?v=74ceb18c';
 import { helpOf } from './chat-helpers.js?v=531880be';

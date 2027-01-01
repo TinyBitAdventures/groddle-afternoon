@@ -504,19 +504,49 @@
   pointer-events: none;
 }
 @keyframes classic-rain { to { background-position-x: calc(-1139 * var(--cu)); } }
-/* Hover: the face fades and the share shows (PlayerFaceUI.as 163-182). */
-:root[data-ui="classic"] .top-bar .meta-pill.mood .meta-num {
+/* Hover, and for 3 s after the mood changes or a street is reached (data-classic-reveal, I1085): the
+   face fades to a tenth and the percent shows over the exact numbers (PlayerFaceUI.as 163-182, 228-290).
+   The ring's own number stays for a screen reader. */
+:root[data-ui="classic"] .top-bar .meta-pill.mood .meta-num { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+:root[data-ui="classic"] .top-bar .classic-mood-text {
   position: absolute;
   inset: 0;
-  display: grid;
-  place-items: center;
-  color: var(--c-classic-title);
-  font: 800 var(--fs-classic-pane)/var(--lh-none) var(--font-classic-title);
+  z-index: var(--z-raised);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(1 * var(--cu));
+  font-family: var(--font-classic-title);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--lh-none);
+  white-space: nowrap;
   opacity: 0;
   transition: opacity 0.2s linear;
+  pointer-events: none;
 }
-:root[data-ui="classic"] .top-bar .meta-pill.mood:is(:hover, :focus-visible) .meta-num { opacity: 0.7; }
-:root[data-ui="classic"] .top-bar .meta-pill.mood:is(:hover, :focus-visible)::after { opacity: 0.1; }
+:root[data-ui="classic"] .top-bar .classic-mood-pct {
+  color: var(--c-classic-panel);
+  font-size: var(--fs-classic-window);
+  font-weight: 800;
+  text-shadow: 0 1px 2px color-mix(in srgb, var(--c-classic-ink) 55%, transparent);
+}
+:root[data-ui="classic"] .top-bar .classic-mood-pct small { font-size: 0.65em; }
+:root[data-ui="classic"] .top-bar .classic-mood-ratio {
+  color: var(--c-classic-title);
+  font-size: var(--fs-classic-body);
+  font-weight: 800;
+  text-shadow: 0 1px 0 color-mix(in srgb, var(--c-classic-panel) 60%, transparent);
+}
+:root[data-ui="classic"] .top-bar .classic-mood-text[data-long] .classic-mood-ratio { font-size: var(--fs-classic-count); }
+/* Under 20% the circle is dark, so the numbers turn pale (player_face_mood_low). */
+:root[data-ui="classic"] .top-bar .meta-pill.mood[data-classic-mood="low"] .classic-mood-ratio { color: var(--c-classic-page); text-shadow: none; }
+:root[data-ui="classic"] .top-bar .meta-pill.mood:is(:hover, :focus-visible, [data-classic-reveal]) .classic-mood-text { opacity: 1; }
+:root[data-ui="classic"] .top-bar .meta-pill.mood:is(:hover, :focus-visible, [data-classic-reveal])::after { opacity: 0.1; }
+@media (prefers-reduced-motion: reduce) {
+  :root[data-ui="classic"] .top-bar .classic-mood-text,
+  :root[data-ui="classic"] .top-bar .meta-pill.mood::after { transition: none; }
+}
 
 /* The energy arc: 77 x 64 at (27, 42), the 13 px band on a #bfced3 track, filled from the foot to the
    top in the ramp's colour (EnergyBar.as 18-156); the bolt at (19, 90); the text at (116, 43). */
@@ -695,8 +725,8 @@
 }
 
 /* The currants: the 36 px icon at the viewport's bottom-left corner, half in the gutter, the number
-   and "Currants" right of it (YouDisplayManager.as 122-130, 464). Alpha .3 at rest in the client;
-   .7 here for 4.5:1. */
+   and "Currants" right of it (YouDisplayManager.as 122-130, 464). The words (not the coin) rest at
+   alpha .3 in the client; .8 here, to be read on any street (I1084). */
 :root[data-ui="classic"] .top-bar .meta-stat.currants {
   position: absolute;
   left: calc(var(--cvx) - 20 * var(--cu));
@@ -710,15 +740,15 @@
   border: 0;
   background: none;
   box-shadow: none;
-  opacity: 0.85;
-  transition: opacity 0.1s linear;
 }
-:root[data-ui="classic"] .top-bar .meta-stat.currants:is(:hover, :focus-visible) { opacity: 1; }
+:root[data-ui="classic"] .top-bar .meta-stat.currants:is(:hover, :focus-visible) strong { opacity: 1; }
 :root[data-ui="classic"] .top-bar .meta-stat.currants img { content: url("../assets/classic/currants_icon.webp?v=41afad3f"); width: calc(36 * var(--cu)); height: calc(36 * var(--cu)); }
 :root[data-ui="classic"] .top-bar .meta-stat.currants strong {
   color: var(--c-classic-panel);
   font: 800 var(--fs-classic-pane)/var(--lh-tight) var(--font-classic-title);
   text-shadow: 0 1px 1px color-mix(in srgb, var(--c-classic-ink) 80%, transparent);
+  opacity: 0.8;
+  transition: opacity 0.1s linear;
 }
 :root[data-ui="classic"] .top-bar .meta-stat.currants strong::after { content: "\A Currants"; white-space: pre; font: var(--fs-classic-body)/var(--lh-tight) var(--font-classic-body); }
 
@@ -1574,6 +1604,9 @@
   background: var(--classic-face) 50% 14% / 140% auto no-repeat;
 }
 :root[data-ui="classic"] .top-bar .meta-pill.mood[data-classic-face="avatar"][data-classic-mood="low"]::after { filter: saturate(0.45) brightness(0.85); }
+/* The frowning and the crying face lean forward (js/mood-face.js, I1085): moved back into the circle. */
+:root[data-ui="classic"] .top-bar .meta-pill.mood[data-classic-face="avatar"][data-classic-mood="meh"]::after { background-position-x: 28%; }
+:root[data-ui="classic"] .top-bar .meta-pill.mood[data-classic-face="avatar"][data-classic-mood="low"]::after { background-position-x: 12%; }
 :root[data-ui="classic"] .top-bar #player-menu-btn[data-classic-name] .level-meter { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 :root[data-ui="classic"] .top-bar #player-menu-btn[data-classic-name]::after {
   content: attr(data-classic-name);
@@ -3602,13 +3635,26 @@
    line off the world with a 1 px drop shadow (PlayerInfoUI.as 175, StaticFilters.as 364-373); the same
    idea for these dark words: a halo of the page colour, so they read on any background. */
 :root[data-ui="classic"] .top-bar .classic-energy-text {
-  opacity: 0.9;
+  opacity: 0.8;
   text-shadow:
     0 0 2px var(--c-classic-page),
     0 0 2px var(--c-classic-page),
     0 0 3px var(--c-classic-page),
     0 1px 1px var(--c-classic-page);
 }
+/* I1084: energy and currants rest dimmed and light up while they count (PlayerInfoUI.as 42-43, 325-328;
+   YouDisplayManager.as 52-53, 670-673). The client rested both at .3; .8 keeps the words readable on a
+   dark street and a white sky (#286). The counting number (data-roll, js/stat-roll.js) is drawn in the true one's place; energy and iMG
+   grow a little, currants only count. */
+:root[data-ui="classic"] .top-bar .classic-energy-text[data-lit],
+:root[data-ui="classic"] .top-bar .meta-stat.currants[data-lit] strong { opacity: 1; }
+:root[data-ui="classic"] .top-bar :is(.classic-energy-now, #stat-img, #stat-currants)[data-roll] { font-size: 0; font-variant-numeric: tabular-nums; }
+:root[data-ui="classic"] .top-bar [data-roll]::before { content: attr(data-roll); }
+:root[data-ui="classic"] .top-bar .classic-energy-now[data-roll]::before { font-size: calc(var(--fs-classic-energy) * 1.3); }
+:root[data-ui="classic"] .top-bar #stat-img[data-roll]::before { font-size: calc(var(--fs-classic-pane) * 1.15); }
+:root[data-ui="classic"] .top-bar #stat-currants[data-roll]::before { font-size: var(--fs-classic-pane); }
+/* Its second line ("Currants") keeps its place. */
+:root[data-ui="classic"] .top-bar #stat-currants[data-roll] { line-height: calc(var(--fs-classic-pane) * var(--lh-tight)); }
 /* Report #289 (1920x919): the Menu ran past the window's foot, with Sign out under it. It stops 10 px above
    the foot (its top is the Menu button's foot, 34 u, plus 6 px) and scrolls; while rows wait below, its
    foot fades (js/ui/topbar.js installMenu sets data-more-below, as the Modern Menu shows it). */

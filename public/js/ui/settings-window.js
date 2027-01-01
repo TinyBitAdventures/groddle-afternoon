@@ -23,7 +23,7 @@ import { SIDE_PANELS_HINT, SIDE_PANELS_LABEL, sidePanels } from '../side-panels.
 import { KEEP_AWAKE_LABEL, KEEP_AWAKE_UNSUPPORTED, screenWake } from '../screen-wake.js?v=3fc6397e';
 import { SKY_ORB_LABEL, skyOrbSetting } from '../sky-orb-setting.js?v=85bf37d6';
 import { NOTICE_TIME_CHOICES, NOTICE_TIME_LABEL, noticeTime } from '../notice-time.js?v=1bc80271';
-import { STREET_MAP_LABEL } from './street-minimap.js?v=debf4364';
+import { STREET_MAP_LABEL } from './street-minimap.js?v=ab5a217e';
 import { LITE_GRAPHICS_CHOICES, LITE_GRAPHICS_LABEL, LITE_GRAPHICS_SHORT_HINT, liteGraphics } from '../lite-memory.js?v=f8e688e4';
 import {
   SAFE_GRAPHICS_LABEL,
@@ -51,7 +51,8 @@ import { TABLET_CONTROLS_LABEL } from '../touch-controls.js?v=c7f6f301';
 import { focusBack } from './focus-return.js?v=da190597';
 import { BUTLER_VISITOR_SETTING } from '../butler-im.js?v=10b453f2';
 import { APPEAR_OFFLINE_TEXT, appearOfflineSwitch } from '../appear-offline.js?v=0da37e0c';
-import { FOCUS_FOLLOWS_MOUSE_LABEL, FOCUS_FOLLOWS_MOUSE_SHORT_HINT, focusFollowsMouse } from './social-drawer.js?v=98144298';
+import { FOCUS_FOLLOWS_MOUSE_LABEL, FOCUS_FOLLOWS_MOUSE_SHORT_HINT, focusFollowsMouse } from './social-drawer.js?v=e9895f60';
+import { CLICK_WALK_HINT, CLICK_WALK_LABEL, clickWalk } from '../click-walk.js?v=51f8f102';
 
 export const SETTINGS_TITLE = 'Settings';
 
@@ -74,6 +75,7 @@ export const SETTINGS_HINTS = Object.freeze({
   noticeTime: Object.freeze(Object.fromEntries(NOTICE_TIME_CHOICES.map((c) => [c.value, c.hint]))),
   zoomKeys: 'The - = and 0 keys zoom the world.',
   focusFollowsMouse: FOCUS_FOLLOWS_MOUSE_SHORT_HINT,
+  clickWalk: CLICK_WALK_HINT,
   packing: Object.freeze({ tight: 'Empty slots move to the end.', fixed: 'Things stay where you put them, as in 2012.' }),
   routes: Object.freeze({ shortest: 'Takes the subway and the Moshi Moshi doors when quicker.', streets: 'For a stroll: no subway, no Moshi Moshi doors.' }),
   stick: 'Walk from wherever your thumb lands, low on the left.',
@@ -449,6 +451,12 @@ export function createSettingsWindow(doc, opts = {}) {
       const s = switchInput(doc, 'settings-zoom-keys-switch', label, opts.zoomKeys);
       draws.push(s.draw);
       box.append(settingRow(doc, { title: label, hint: SETTINGS_HINTS.zoomKeys, control: s.input, data: { zoomKeysControl: 'settings' } }));
+    }
+    // I1179: a click on the ground walks there; a phone's tap always does.
+    if (!phone) {
+      const s = switchInput(doc, 'settings-click-walk', CLICK_WALK_LABEL, opts.clickWalk || clickWalk);
+      draws.push(s.draw);
+      box.append(settingRow(doc, { title: CLICK_WALK_LABEL, hint: SETTINGS_HINTS.clickWalk, control: s.input, data: { clickWalkControl: 'settings' } }));
     }
     // #1361 Option A: optional Focus follows mouse (Chat <-> Game), off by default, desktop only.
     if (!phone) {

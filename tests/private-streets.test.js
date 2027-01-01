@@ -12,10 +12,10 @@ import { fileURLToPath } from 'node:url';
 import { LOCATION_XML, OUT_PATH, collectPrivateStreets, instanceRow, render } from '../tools/private-streets/build.mjs';
 import { PRIVATE_STREETS, isPrivateStreet } from '../public/js/private-streets.js?v=e0a38930';
 import { publicStreet } from '../public/js/shared-street.js?v=db8ffbbe';
-import { sharedStreet } from '../public/js/features/realtime-feature.js?v=9373c07e';
+import { sharedStreet } from '../public/js/features/realtime-feature.js?v=ff90c760';
 import { sharedQuoinsFeature } from '../public/js/features/shared-quoins-feature.js?v=f759c3ef';
-import { ROOM_4_TSID, ROOM_8_TSID, ROOM_16_TSID } from '../public/js/tower-challenge-rooms.js?v=5c0a53a8';
-import { ROOM_23_TSID } from '../public/js/gwendolyn-room-23.js?v=c686e98d';
+import { ROOM_4_TSID, ROOM_8_TSID, ROOM_16_TSID } from '../public/js/tower-challenge-rooms.js?v=ed190f2e';
+import { ROOM_23_TSID } from '../public/js/gwendolyn-room-23.js?v=31ac4201';
 import { ROOM_15_TSID } from '../public/js/tower-rooms.js?v=e636bd28';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');

@@ -36,7 +36,7 @@ describe('the holiday chip is clickable', () => {
   it('pins the note on a frame the scrolling card cannot clip', () => {
     // The card scrolls (overflow: auto), which cut the pin above its top edge in half (Austin 2026-10-29).
     const src = resolveTokens(read('public/js/note-view.js'));
-    assert.match(src, /\.note-view \.note-frame::before \{ content: ''; position: absolute; z-index: 1; top: -9px;/);
+    assert.match(src, /\.note-view \.note-frame::before \{ content: ''; position: absolute; z-index: 1; top: -7px;/);
     assert.doesNotMatch(src, /\.note-card::before/);
     assert.match(src, /\.note-view \.note-card \{[^}]*overflow: auto;/);
     assert.match(src, /frame\.appendChild\(card\);/);

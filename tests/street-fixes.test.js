@@ -9,19 +9,17 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { STREET_FIXES, applyStreetFixes, streetFixBarriers, streetFixDecos, streetFixFor, streetFixLadders, streetFixPlatforms } from '../public/js/street-fixes.js?v=8925ce2e';
+import { STREET_FIXES, applyStreetFixes, streetFixBarriers, streetFixDecos, streetFixFor, streetFixLadders, streetFixPlatforms } from '../public/js/street-fixes.js?v=76d733df';
 import { ladderTopDeck, platformsScreen, wallsScreen } from '../public/js/street-model.js?v=f049b36b';
-import { LADDER_GAP_FIXES } from '../public/js/ladder-gap-fixes.js?v=6da8a701';
-import { findLadderGaps, LADDER_ART, LADDER_PIECE } from '../tools/ladder-gaps.mjs';
+import { LADDER_GAP_FIXES } from '../public/js/ladder-gap-fixes.js?v=5fdf3b27';
+import { drawnSpan, findLadderGaps, LADDER_ART, LADDER_PIECE } from '../tools/ladder-gaps.mjs';
 import { vineTiles } from '../public/js/tower-rooms.js?v=e636bd28';
-import { STREET_FIXES_FEATURE_ID, streetFixesFeature } from '../public/js/features/street-fixes-feature.js?v=f0204041';
-import { FEATURES } from '../public/js/features/index.js?v=0a20216b';
+import { STREET_FIXES_FEATURE_ID, streetFixesFeature } from '../public/js/features/street-fixes-feature.js?v=c1f900e5';
+import { FEATURES } from '../public/js/features/index.js?v=98f91258';
 
 const pub = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const street = (tsid) => JSON.parse(readFileSync(join(pub, 'assets/streets', `${tsid}.json`), 'utf8'));
 const middle = (s) => s.layers.find((l) => l.id === 'middleground');
-/** A deco row's vertical reach: y is its bottom edge. */
-const span = (d) => [d.y - d.h, d.y];
 
 describe('the fixes table', () => {
   it('every fix names a shipped street, says why, and adds only decos whose art ships, patches existing ladders, or adds valid platforms', () => {
@@ -86,7 +84,7 @@ describe('the fixes table', () => {
       }
       assert.equal(s.platforms.length, beforePlats + fixPlatforms.length);
     }
-    assert.equal(applyStreetFixes({ tsid: 'GTJ102GGGJK1VDO', layers: [] }), 0);
+    assert.equal(applyStreetFixes({ tsid: 'GHV140E5N352BGF', layers: [] }), 0);
     assert.equal(applyStreetFixes(null), 0);
   });
 });
@@ -120,31 +118,41 @@ describe('Cebarkul hanging vine ladder (report #1401)', () => {
 
 describe("Harbinger Heath's leftmost ladder (report #161, G615)", () => {
   const TSID = 'GTJ102GGGJK1VDO';
-  const rungsOn = (s, ladder) => middle(s).decos
-    .filter((d) => /^ladder_(interior_\dsteps|int_step)$/.test(d.sprite) && Math.abs(d.x - ladder.x) <= 2)
-    .map(span)
-    .sort((a, b) => a[0] - b[0]);
-  /** The longest stretch of a ladder's height that no rung piece covers. */
-  const widestGap = (s, ladder) => {
-    let gap = 0;
-    const spans = rungsOn(s, ladder);
-    for (let i = 1; i < spans.length; i++) gap = Math.max(gap, spans[i][0] - spans[i - 1][1]);
-    return gap;
-  };
 
-  it('the source leaves 52 px without rungs, and the fix is one more of the same step', () => {
+  it('I1607: the stretch with no rungs was the half of a piece our picture tool cut off, so it needs no mend', () => {
     const s = street(TSID);
     const ladder = s.ladders.find((l) => l.id === 'ladder_1300532628840');
     assert.ok(ladder, 'the ladder is still in the street file');
-    assert.equal(widestGap(s, ladder), 52);
-    applyStreetFixes(s);
-    assert.equal(widestGap(s, ladder), 0);
-    const step = middle(s).decos.find((d) => d.id === 'fix_g615_ladder_step');
-    const own = middle(s).decos.find((d) => d.sprite === 'ladder_int_step' && !d.id);
-    assert.deepEqual([step.sprite, step.x, step.w, step.h], [own.sprite, own.x, own.w, own.h]);
-    // Inside the climb zone, which always covered the whole height.
-    assert.ok(step.y <= ladder.y && step.y - step.h >= ladder.y - ladder.h);
+    const piece = middle(s).decos.find((d) => d.sprite === 'ladder_tile_center_01_interior');
+    const [top, foot] = drawnSpan(piece);
+    // Its foot reaches the three steps below, whose own top is at -358.
+    assert.ok(top < -458 && foot >= -358 && foot < -350, `${top}..${foot}`);
+    assert.deepEqual(findLadderGaps(s), []);
+    assert.equal(streetFixFor(TSID), null);
+    assert.equal(applyStreetFixes(s), 0);
   });
+});
+
+describe('I1607: the sandy road edge has no hairline where two lengths meet', () => {
+  const LONG = 1253 / 204.65; // the drawing over its page
+  for (const tsid of ['GHFFV931FRF3TMS', 'GA9R6BM705F3L3N']) {
+    it(tsid, () => {
+      const s = street(tsid);
+      const own = middle(s).decos.filter((d) => d.sprite === 'ground_curb_1');
+      applyStreetFixes(s);
+      const added = middle(s).decos.filter((d) => String(d.id).startsWith('fix_1607_'));
+      assert.ok(added.length >= 1);
+      for (const d of added) {
+        const row = own.filter((o) => o.y === d.y).sort((a, b) => a.x - b.x);
+        assert.equal(row.length, 2);
+        const span = (o) => [o.x - o.w / 2, o.x - o.w / 2 + o.w * LONG];
+        const [from, to] = span(d);
+        assert.ok(row.every((o) => o.w === d.w && o.h === d.h && d.z < o.z), 'the same piece, behind both');
+        assert.ok(from < span(row[0])[1] && to > span(row[1])[0], 'over the joint');
+        assert.ok(from >= span(row[0])[0] && to <= span(row[1])[1], 'nowhere past the two');
+      }
+    });
+  }
 });
 
 describe('the feature', () => {
@@ -153,9 +161,9 @@ describe('the feature', () => {
     assert.equal(streetFixesFeature.id, STREET_FIXES_FEATURE_ID);
     const ids = FEATURES.map((f) => f.id);
     assert.ok(ids.indexOf(STREET_FIXES_FEATURE_ID) < ids.indexOf('street-objects'));
-    const s = street('GTJ102GGGJK1VDO');
+    const s = street('GHV140E5N352BGF');
     streetFixesFeature.prepareStreet(s);
-    assert.ok(middle(s).decos.some((d) => d.id === 'fix_g615_ladder_step'));
+    assert.ok(s.layers.some((l) => (l.decos || []).some((d) => d.id === 'fix_1664_vada_ground_backing')));
     let data = null;
     streetFixesFeature.onStreetEnter(s, { setData: (k, v) => { data = [k, v]; } });
     assert.deepEqual(data, ['streetFixes', '1']);
@@ -186,7 +194,8 @@ describe('the missing steps of loose-piece ladders (#381, G826, tools/ladder-gap
         for (const k of ['x', 'y', 'w', 'h', 'z', 'r']) assert.ok(Number.isFinite(d[k]), `${d.id} ${k}`);
       }
     }
-    assert.ok(Object.keys(LADDER_GAP_FIXES).length >= 20);
+    // I1607: 19 of the 42 steps were drawn by pieces our picture tool had cut; the other 23 are real gaps.
+    assert.equal(Object.values(LADDER_GAP_FIXES).flat().length, 23);
   });
 
   it('every street has its ladders whole once its fixes are added (and only ladder pieces were added)', () => {
@@ -206,23 +215,35 @@ describe('the missing steps of loose-piece ladders (#381, G826, tools/ladder-gap
       assert.equal(added, expectedDecos + streetFixLadders(s.tsid).length + streetFixPlatforms(s.tsid).length + streetFixBarriers(s.tsid).length + (streetFixFor(s.tsid)?.lineEndsAtWalls ? 1 : 0));
       assert.deepEqual(findLadderGaps(s).map((g) => `${g.ladder.id} ${Math.round(g.top)}..${Math.round(g.bottom)}`), [], s.tsid);
     }
-    assert.ok(withGaps >= 20, String(withGaps));
+    assert.equal(withGaps, 10);
   });
 
-  it('Peatland Moors: the four ladders of the report get their missing step, the street\'s own centre piece', () => {
-    const s = street('GLICF642CTI16R1');
-    const gaps = findLadderGaps(s);
-    assert.deepEqual(gaps.map((g) => [g.ladder.x, Math.round(g.bottom - g.top)]).sort((a, b) => a[0] - b[0]), [[1243, 48], [1469, 39], [2162, 39], [2403, 46]]);
+  it('Nandak Intention gets its missing steps, each the street\'s own centre piece, filling the gap exactly', () => {
+    const s = street('GA9DNT3I2U22RS7');
+    const [gap] = findLadderGaps(s);
+    assert.equal(Math.round(gap.bottom - gap.top), 78);
     applyStreetFixes(s);
-    const steps = middle(s).decos.filter((d) => String(d.id).startsWith('fix_g826_'));
-    assert.equal(steps.length, 4);
+    const steps = middle(s).decos.filter((d) => String(d.id).startsWith('fix_g826_')).sort((a, b) => b.y - a.y);
+    assert.equal(steps.length, 2);
+    assert.ok(Math.abs(steps[0].y - gap.bottom) < 0.1 && Math.abs(steps[1].y - steps[1].h - gap.top) < 0.1);
+    assert.ok(Math.abs(steps[0].y - steps[0].h - steps[1].y) < 0.1);
     for (const d of steps) {
-      assert.equal(d.sprite, 'ladder_tile_center_01_bogwood');
       const own = middle(s).decos.find((o) => o.sprite === d.sprite && !o.id);
       assert.equal(d.w, own.w);
-      // Each fills its gap exactly: the step's bottom is the piece below's top.
-      const gap = gaps.find((g) => g.ladder.id === d.id.replace(/^fix_g826_|_\d+$/g, ''));
-      assert.ok(Math.abs(d.y - gap.bottom) < 0.1 && Math.abs(d.y - d.h - gap.top) < 0.1, d.id);
+    }
+  });
+
+  it('I1607: Peatland Moors and ten more streets need no step: their ladder tops are whole again', () => {
+    for (const tsid of ['GLICF642CTI16R1', 'GA91120N5LA249C', 'GA99CL11LSA2M35', 'GA99VU1246A2VND', 'GA9CO2B02OA2BG0', 'GA9M05J386A296V', 'GA9P334396A2GHP', 'GA9QOQAL96A2L2K', 'GIF1Q3IQM7122SP', 'GIF4SAD3FGU1NJ4', 'GTJ112E9DIO1BPE']) {
+      assert.deepEqual(findLadderGaps(street(tsid)), [], tsid);
+      assert.ok(!LADDER_GAP_FIXES[tsid], tsid);
+    }
+  });
+
+  it('a mend is never a piece that runs past its own page: it would draw over the step below', () => {
+    for (const d of Object.values(LADDER_GAP_FIXES).flat()) {
+      const [, H, from, rows] = LADDER_ART[d.sprite];
+      assert.ok(from >= 0 && from + rows <= H, `${d.id} ${d.sprite}`);
     }
   });
 });

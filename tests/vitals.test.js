@@ -14,7 +14,7 @@ import {
   vitalMenuHeading,
   vitalSnacks,
   vitalTitle,
-} from '../public/js/vitals.js?v=dc361acf';
+} from '../public/js/vitals.js?v=5f95ff2b';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 

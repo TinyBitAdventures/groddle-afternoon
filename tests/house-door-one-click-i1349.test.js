@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { HOUSE_ONE_CLICK_DOORS, isOneClick, isOneClickDoor, oneClickChoice, oneClickVerbId, worldContextAction } from '../public/js/world-context-menu.js?v=d1719b0d';
-import { DOOR_CLASS } from '../public/js/home-floors.js?v=a38dc341';
+import { DOOR_CLASS } from '../public/js/home-floors.js?v=cb438b56';
 import { isWayVerb } from '../public/js/action-timing.js?v=bc8ea39a';
 
 const read = (p) => readFileSync(join(import.meta.dirname, '..', p), 'utf8');

@@ -119,14 +119,14 @@
  */
 import { colorizeAmounts } from '../notify-view.js?v=8bc5c9cd';
 import { bindContextTrigger, MORE_KEYS_LABEL } from './context-menu.js?v=b9bc25fb';
-import { IM_VERB_ID } from '../player-im.js?v=4735734c';
+import { IM_VERB_ID } from '../player-im.js?v=25050df8';
 import { selectionCovers } from './context-guard.js?v=0f71ac17';
-import { appendLinkedText, linkifyTextNodes, quoteOf, spoilerCommand, withoutBoldMarks } from '../chat-links.js?v=f75aaa2a';
+import { appendLinkedText, linkifyTextNodes, quoteOf, spoilerCommand, withoutBoldMarks } from '../chat-links.js?v=56097d97';
 import { EXTRAS_TEXT } from '../chat-extras.js?v=7918266b';
 import { isTeam, onNameMarks, statusControl, statusNode, teamMark, webMark } from '../name-marks.js?v=67512463';
 import { NAME_COLOUR_TEXT, nameColourOfRow, nameColourRows, onNamePicks, playerNameSlot } from '../name-colours.js?v=c625f294';
-import { bindChatInput, newLineButton, putSlash } from './chat-input.js?v=d0290b56';
-import { bindCommandList } from './command-list.js?v=a3b30b80';
+import { bindChatInput, newLineButton, putSlash } from './chat-input.js?v=7f450e87';
+import { bindCommandList } from './command-list.js?v=72205f64';
 import { bindChatPicker } from './chat-picker.js?v=3d4b04e5';
 import { callsMe, knownNames, myName, noteName, setMyName } from '../chat-mentions.js?v=3adc784d';
 import { WORLD_SELECTOR } from './focus-return.js?v=da190597';
@@ -138,7 +138,7 @@ import { buddyFaceUrl } from '../buddy-list.js?v=cf1b1f9d';
 import { avatarOf, createBuddyFaces } from './buddy-face.js?v=21ab86ac';
 import { WHOS_HERE_TEXT, streetOthers, whosHereView } from '../whos-here.js?v=82e3aca7';
 import { DELETE_CONFIRM_FOCUS, DELETE_TEXT, deleteConfirmRows } from '../chat-delete.js?v=c13de035';
-import { EDIT_TEXT, cleanEditText, formatRevisionTime } from '../chat-edit.js?v=39f55233';
+import { EDIT_TEXT, cleanEditText, formatRevisionTime } from '../chat-edit.js?v=c98e2803';
 import { htmlToText } from '../html-text.js?v=4835aba1';
 import { BUDDY_SORTS, BUDDY_SORT_TEXT } from '../buddies.js?v=b2348885';
 import { APPEAR_OFFLINE_TEXT, appearOfflineSwitch } from '../appear-offline.js?v=0da37e0c';

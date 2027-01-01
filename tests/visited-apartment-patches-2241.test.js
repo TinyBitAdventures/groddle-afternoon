@@ -49,11 +49,11 @@ const {
   readWireId,
   restoreWireId,
   restoreYardMatchesPlace,
-} = await import('../public/js/home-street-mp.js?v=8f8feb93');
-const { visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=5bb76b20');
-const { homeStreetMpFeature } = await import('../public/js/features/home-street-mp-feature.js?v=5d0fcc75');
-const { projectApi } = await import('../public/js/features/street-jobs-feature.js?v=cc8f8dbb');
-const { visitSceneTsid } = await import('../public/js/neighbours-mp.js?v=65a7165f');
+} = await import('../public/js/home-street-mp.js?v=87471524');
+const { visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=552e7b71');
+const { homeStreetMpFeature } = await import('../public/js/features/home-street-mp-feature.js?v=42196a77');
+const { projectApi } = await import('../public/js/features/street-jobs-feature.js?v=8d176f64');
+const { visitSceneTsid } = await import('../public/js/neighbours-mp.js?v=07b1f029');
 const { BOG_CELLAR_BED } = await import('../public/js/home-cultivation.js?v=422d45e7');
 
 function php(classes, body) {

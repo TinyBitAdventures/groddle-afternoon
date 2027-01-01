@@ -68,7 +68,7 @@ import { FURNITURE_PLATS } from './furniture-plats-data.js?v=c15fdb7d';
 import { GALLERY_FURNITURE_PLATS } from './gallery-furniture.js?v=e61f2257';
 import { HEARTH_LEDGES } from './hearth-ledges-data.js?v=eee087db';
 import { SHELF_LINES } from './shelf-lines-data.js?v=2300f440';
-import { SDB_COUNT_MAX, SDB_PRICE_MAX, addDisplayCopies, addDisplayTags, displayCopies, displayTags, isCabinetClass, isFoodOnlyCabinet, isSdbClass, keptSlip, normalizeContents, sdbSells, storagePickupLock, takeDisplayStack } from './home-storage.js?v=2365e9e0';
+import { SDB_COUNT_MAX, SDB_PRICE_MAX, addDisplayCopies, addDisplayTags, displayCopies, displayTags, sdbSoldOut, isCabinetClass, isFoodOnlyCabinet, isSdbClass, keptSlip, normalizeContents, sdbSells, storagePickupLock, takeDisplayStack } from './home-storage.js?v=d3661ed9';
 import { TOOL_CONDITION_CATALOG, copyTagKind } from './tools.js?v=4c56dd02';
 import { NO_BAG_CLASSES } from './pack-slots-data.js?v=f8e7a16b';
 import { OLD_STORAGE_DECOR, isOldStorageDecor, isTrophyCaseClass, normalizeCaseTrophies } from './old-house-storage.js?v=6b1142ab';
@@ -1863,6 +1863,8 @@ function normalizePlaced(row) {
     const price = Math.floor(finite(row?.price, 0));
     if (price > 0 && price <= SDB_PRICE_MAX) out.price = price;
     if (row?.selling === true && out.display && out.price) out.selling = true;
+    // I1217: what a sold-out box sold, for its faint picture alone (js/home-storage.js sdbSoldOut).
+    if (sdbSoldOut(row)) out.soldOut = sdbSoldOut(row);
     // I845: and the seller's few words with it, while it sells.
     if (out.selling && keptSlip(row?.slip)) out.slip = keptSlip(row.slip);
   }
@@ -3782,6 +3784,8 @@ export function displayDeposit(state, inv, id, classTsid, qty = 1, { points = []
   if (displayKeepsWords(cls)) addDisplayTags(display, n, tags || []);
   else delete display.tags;
   box.display = display;
+  // I1217: filled again, it no longer shows what it sold out of.
+  delete box.soldOut;
   return { ok: true, display: { ...box.display } };
 }
 

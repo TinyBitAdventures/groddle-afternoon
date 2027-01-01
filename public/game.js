@@ -13,7 +13,7 @@ import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=fb149d63';
 import { itemCount, itemGain, itemName, setItemNameMissHook } from './js/item-names.js?v=02574403';
 import { createErrorOnce, createFeatureHost, createFrameStages, reportPageError } from './js/feature-host.js?v=b970334f';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=0a20216b';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=98f91258';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=4f233f1d';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt, onlyInspectOpen, nextRecentInspectAttempts, shouldYieldRecentToChooser } from './js/enter-chooser.js?v=c2da94a1';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -27,7 +27,7 @@ import { ENTER_CHOICE, ENTER_PRIMARY, armEnterCard, enterCardSummary, installEnt
 import { HOME_SALE_ARM_MS } from './js/home-sale.js?v=6590b348';
 import { panelRedraw, pictureKeeper } from './js/ui/panel-redraw.js?v=d55e4f4f';
 import { installWhyOff, markOff } from './js/ui/why-off.js?v=98613a13';
-import { HOG_HAUL_SPLASH, createGameSplash, splashFor } from './js/game-splash.js?v=bb0fe50c';
+import { HOG_HAUL_SPLASH, createGameSplash, splashFor } from './js/game-splash.js?v=e4438981';
 import {
   actionDurationFor,
   createTimedAction,
@@ -38,7 +38,7 @@ import {
 } from './js/action-timing.js?v=bc8ea39a';
 import { createWordProgressView, wordAnchor, heldActionDelta, MAX_PUSH_DOWN } from './js/word-progress.js?v=2f5a0bea';
 // G374/G375/G378: Tiny Speck's quoin-limit and super-harvest rainbows and the musicblock notes.
-import { OVERLAY_USES, playCountdownArt, playOverlay, quoinLimitRainbow, rainbowSound, showRainbow } from './js/overlays.js?v=40d97713';
+import { OVERLAY_USES, playCountdownArt, playOverlay, quoinLimitRainbow, rainbowSound, showRainbow } from './js/overlays.js?v=2689b768';
 import {
   createQuestState,
   assignQuest,
@@ -171,7 +171,7 @@ import {
 } from './js/legalize-it.js?v=58206411';
 import { HALL, HALL_BARRIERS, HALL_DECOS, HALL_EXTRA_CHAIRS, HALL_OFFICE, HALL_QUESTIONS } from './js/bureaucratic-hall.js?v=19565587';
 import { STATION_X, stationArrival, stationScreen, surfaceStation } from './js/subway.js?v=0e5cd8a5';
-import { ALLEY, SHADY, drawAlley, inEnteredBox } from './js/quest-rooms/back-alley-set.js?v=56ee7190';
+import { ALLEY, SHADY, drawAlley, inEnteredBox } from './js/quest-rooms/back-alley-set.js?v=3b07c541';
 import { WINTER_HOME_FADE_PX, WINTER_WALK_BOUNDS, WINTER_WALK_PASSAGE, WINTER_WAY_HOME_X, inWinterBlizzard, winterWayOut } from './js/winter-walk-streets.js?v=b00dd0c7';
 import {
   WINTER_HAVEN_STREET_ID,
@@ -666,7 +666,7 @@ import {
   homeHouseTry,
   setHomeLotHouse,
 } from './js/homes.js?v=7c50070d';
-import { isModelHomeDoor, underOpenAir } from './js/model-home-scene.js?v=2f45d006';
+import { isModelHomeDoor, underOpenAir } from './js/model-home-scene.js?v=dbdd81fb';
 import { moveKind } from './js/home-move.js?v=717f2be1';
 import { homeRoomNo, homeRoomOfKey, placeKey, placeName, readRoomVisit } from './js/home-rooms.js?v=6bb87bd6';
 import { HOME_MACHINE, offerHomeTicket, renderTicketMachine } from './js/home-ticket.js?v=7daeefcb';
@@ -677,7 +677,7 @@ import { ABODE_TEXT, abodeSlotsHtml, multiKinds } from './js/ui/abode-slots.js?v
 import { HOME_NAMES_TEXT } from './js/home-names.js?v=71835cad';
 import { PENCIL_SVG } from './js/features/home-names-feature.js?v=f3d83a79';
 import { firstPlaceCard, runHomePlaceKey } from './js/ui/home-places-keys.js?v=2291a1c1';
-import { placeDoorMarkup } from './js/neighbours-mp.js?v=65a7165f';
+import { placeDoorMarkup } from './js/neighbours-mp.js?v=07b1f029';
 import { pcLabel, setPcLabelSource } from './js/pc-label.js?v=d54da634';
 import {
   MAIL_COMPANIONS,
@@ -698,6 +698,7 @@ import {
   unreadMailCount,
 } from './js/mailbox.js?v=5629e4f6';
 import { MAIL_SWEEP_TEXT, deleteReadMail, readMailSweep } from './js/mail-delete-read.js?v=952d1c97';
+import { RECEIVE_ALL_TEXT, gotParts, receiveAllLine, receiveAllMail, waitingInLetters } from './js/mail-sweep-all.js?v=48ecd4f4';
 import {
   TOOL_CONDITION_CATALOG,
   createToolConditionState,
@@ -787,7 +788,7 @@ import {
   pluralizeItem,
 } from './js/making.js?v=909c6639';
 import { loadMakeCanMakeOnly, loadMakeShowUnknown, saveMakeCanMakeOnly, saveMakeShowUnknown } from './js/make-filter-pref.js?v=da251319';
-import { MAKE_FUEL_TIP, isHomeMachineClass, jobFuel, makeFuelView } from './js/home-machines.js?v=ceaed7f6';
+import { MAKE_FUEL_TIP, isHomeMachineClass, jobFuel, makeFuelView } from './js/home-machines.js?v=f8ddfd47';
 import { backToLabel, backToMakingLabel, clampMakeCount, haveLine, ingredientAction, ingredientNeed, ingredientRecipes, ingredientSources, machineNeeds, makeAtATimeLine, makeCountAtLimit, makeCountCap, makeCountFits, makeHowManyLine, makeTooManyLine, makingForLine, pickIngredientRecipe, pluralName, sourceName } from './js/make-ingredients.js?v=bcbf4899';
 import { VENDOR_FINDER_TEXT } from './js/vendor-finder.js?v=24b618e8';
 import { outputIconsHtml, outputsPhrase, productHaveRows, recipeOutputRows } from './js/ui/recipe-outputs.js?v=610c067f';
@@ -862,7 +863,7 @@ import {
   resolveIndexTsid,
 } from './js/street-loader.js?v=59ab0eb2';
 import { loadStreetExt } from './js/street-ext.js?v=476c74c3';
-import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=90f43927';
+import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=365650f4';
 import { versionGone } from './js/map-versions.js?v=f079bbb6';
 import { startClimbLab } from './js/climb-lab-boot.js?v=d2d230b3';
 import { communityMap, playRegionNow } from './js/community-map.js?v=d452f4a4';
@@ -871,7 +872,7 @@ import { onOutfitChange, outfitLook, wornOutfit } from './js/map-wardrobe.js?v=f
 import { takeGateReturn } from './js/map-gates.js?v=062d4ccd';
 import { WORLD_MAP } from './js/map-views-data.js?v=07734585';
 import { MAP_VIEW_COPY, mapViewMinute, mountMapViewPanel } from './js/map-view-panel.js?v=ef8a5769';
-import { bootHouseFile } from './js/house-file-loader.js?v=65633f2d';
+import { bootHouseFile } from './js/house-file-loader.js?v=6bad77b8';
 import {
   ladderTopDeck,
   groundBeneath,
@@ -895,7 +896,7 @@ import { STUCK_ARRIVAL_WAYS, defaultArrival, groundAt, loadStreetArrivals, stuck
 import { snapFollowArrival } from './js/follow-mp.js?v=e25ed4bd';
 import { tripStartSpot } from './js/trip-save.js?v=d7c5f7f2';
 import { hallHeldStreet } from './js/group-hall-lot.js?v=69600f67';
-import { hallDemo } from './js/hall-demo.js?v=313dd4b4';
+import { hallDemo } from './js/hall-demo.js?v=3379514d';
 import {
   buildStreetView,
   glitchLayerMatrix,
@@ -911,7 +912,7 @@ import {
   signpostGlowFilters,
   signpostGlowParts,
   sceneEdgeObjects,
-} from './js/street-render.js?v=648e0b23';
+} from './js/street-render.js?v=a6853cf3';
 import {
   GAME_DAY_MS,
   GAME_EPOCH_MS,
@@ -988,7 +989,7 @@ import { startPageLife } from './js/page-life.js?v=628cc44f';
 import { phoneZoomResolution, renderResolution, resolutionCap, RESOLUTION_STEP } from './js/render-density.js?v=4f1e6e0a';
 import { createCanvasCover, createStageResize, splitStageResize } from './js/stage-resize.js?v=70c3cb79';
 // g458: low energy and mood turn amber and red, and a click offers something from the pack.
-import { makingNeeds, vitalMenuEmpty, vitalMenuHeading, vitalSnacks } from './js/vitals.js?v=dc361acf';
+import { makingNeeds, vitalMenuEmpty, vitalMenuHeading, vitalSnacks } from './js/vitals.js?v=5f95ff2b';
 import { DEFAULT_VP_H, LOCATION_VIEW_W, VIEW_CEIL_H, houseZoomGroundLine, houseZoomStart, SOCIAL_STAGE_CUT, socialStage, stageFor, sceneViewCap, sceneViewWidthCap, zoomGoesFarther, zoomMovesStage, phoneZoomSpan, phoneCameraAnchor, phoneFeetWorldHeight, phoneGroundWorldHeight, phoneSceneDrop, reachableFloorY, sceneBottomLine, sceneGroundLine, stageBandColour, stageEdgeColour, stageEdgeSampler, stageMarginFill, stageRoomBeside } from './js/location-view.js?v=8c35a89b';
 import {
   levelInfoForXp,
@@ -1008,7 +1009,7 @@ import {
   fruitCapacityAt,
 } from './js/trants.js?v=b9577da7';
 import { loadTrantLook, trantFrameUrl, trantLook, trantLookTexture, trantShownTexture, trantStage, warmTrantLook } from './js/trant-looks.js?v=7bb59c3c';
-import { CUBIMAL_QUEST, cubimalGiftProgress } from './js/features/quest-verbs-feature.js?v=59dc06a2';
+import { CUBIMAL_QUEST, cubimalGiftProgress } from './js/features/quest-verbs-feature.js?v=689d916c';
 import { BEAN_REGIONS_HINT, BEAN_REGIONS_QUEST, PATCH_WORKING_HINT, PATCH_WORKING_QUEST, beanRegionsDoneLine, growStreetTrant, patchTreeYield } from './js/patches.js?v=5f74b821';
 import {
   cardTip,
@@ -1022,7 +1023,7 @@ import {
   awardAutoCloseMs,
 } from './js/screen-fx.js?v=e8bda5e1';
 import { momentMoreText } from './js/ui/moment-card.js?v=8e4030fc';
-import { CHAT_MAX_CHARS, chatBubbleText } from './js/ui/chat-input.js?v=d0290b56';
+import { CHAT_MAX_CHARS, chatBubbleText } from './js/ui/chat-input.js?v=7f450e87';
 import { chatLines, commandLine, oneLine } from './js/chat-lines.js?v=1b7abda1';
 // HUB: the hub is the Modern skin's; Classic owns X in its skin (js/classic/classic-hub.js).
 import { MODERN, onUiModeChange, readUiCache, uiState, writeUiCache } from './js/classic/ui-mode.js?v=87d3461d';
@@ -1038,7 +1039,7 @@ import { indoorReason } from './js/indoors.js?v=e4f53931';
 import { pinnedClock, skyOrbHour } from './js/sky-orb.js?v=002ff352';
 import { composeLoadingStrip, loadingCardSky, preloadStrip, stripDaySkyCss, stripSkyCss } from './js/loading-sky.js?v=3388f964';
 import { nextStripTsids, stripPrefetchAllowed, STRIP_PREFETCH_MAX } from './js/strip-prefetch.js?v=b39767e7';
-import { streetMapSetting, toggleStreetMap } from './js/ui/street-minimap.js?v=debf4364';
+import { streetMapSetting, toggleStreetMap } from './js/ui/street-minimap.js?v=ab5a217e';
 import './js/classic/classic-zoom.js?v=47e4de2f';
 import { mountImaginationHub, hubHomeAction, hubRefusal } from './js/ui/imagination-hub.js?v=20f09b15';
 import { newDayBubble, pokeScreenQueue, shuffleNewDayMessages, waitForScreenGates } from './js/screen-queue.js?v=14576d36';
@@ -1053,17 +1054,18 @@ import {
   planSignpostTravel,
 } from './js/travel.js?v=7fd6e363';
 import { facingScaleX, facingFromVelocity } from './js/avatar.js?v=c4da73ea';
-import { turnedSeat } from './js/sit-lie.js?v=5640dc0e';
+import { turnedSeat } from './js/sit-lie.js?v=4bdd898b';
 import { DANCE_POSE, danceStep, danceStill } from './js/dance.js?v=3984a4c4';
 import { AFK_TIMEOUT_MS, ANIMS, ANIM_FPS, CORE_FRAMES, EMOTIONS, EMOTION_MS, DEMAND_SHEETS, IDLE_SHEETS, POSE_STATES, RANDOM_IDLE_MS, RANDOM_IDLE_WAIT_MS, animForState, avatarAnimState, createIdleClock, crowdScaleX, idleSheetFor, poseSheetFor, seatedPoseFor, STAND_ANIM } from './js/avatar-anims.js?v=6f84ecbc';
 import { followFloorY, hasFloorLineAt, landingSurface, landingY, restingStackYAt, walkerFloorY, walkSurfaceY } from './js/walk-surface.js?v=b3938bb1';
-import { FLOOR_DEPTH_BANDS, INTERIOR, PLAT_DEPTH, floorBandOfY, isFloorBandStack, isFloorDepthBag } from './js/home-decor.js?v=dde7b7b5';
+import { FLOOR_DEPTH_BANDS, INTERIOR, PLAT_DEPTH, floorBandOfY, isFloorBandStack, isFloorDepthBag } from './js/home-decor.js?v=b57e5f7a';
 import { floatsWhereDropped } from './js/item-floats-data.js?v=9e0726de';
 import { NUDGERY_FLOAT_MAX_PER_ROOM, NUDGERY_FLOAT_TEXT, canFloatDrop, countFloatedStacks, hasSteward } from './js/nudgery.js?v=a3bb1e8a';
 import { groundStacks } from './js/ground-stacks.js?v=22792362';
 import { holdCloseToFloor } from './js/slope-walk.js?v=7264fce1';
 import { JUMP_SPEED, MAX_TICK_FRAMES, WALK_MAX, avatarGround, frameSteps, stepAvatar, steerBody, streetPhysicsExtras } from './js/avatar-step.js?v=69c3b8bb';
 import { PATH_END_ALLOWANCE, createUserPath, stepUserPath, walkInterrupts } from './js/user-path.js?v=fd8d03b8';
+import { clickWalk, createDoubleClick, createWalkMark, somethingOpen, typingInField } from './js/click-walk.js?v=51f8f102';
 import { TABLET_CONTROLS_KEYS_LINE, TOUCH_JUMP_EVENT, climbGoalStep, createFloatStick, createTabletControls, hasTouchControls, installTouchControls, installTouchInput, isPhoneDevice, isTabletDevice, phoneChipShift, touchPrompt, touchTapPlan } from './js/touch-controls.js?v=c7f6f301';
 import { installPinchZoom } from './js/touch-pinch.js?v=123407e6';
 import { FAILED_LINE, besideStandX, inVerbReach, movingLine, verbRange, walkOverEnd, walkOverGoals } from './js/walk-over.js?v=b560d9bb';
@@ -1192,6 +1194,7 @@ import {
   EMBLEM_PACK_FULL_LINE,
   EMBLEM_PACK_FULL_MS,
 } from './js/shrines.js?v=699dd2fd';
+import { drawFavorPreview, favorPreview } from './js/shrine-preview.js?v=47b071a8';
 import { createShrineChoice, shrineAsks, shrineChoiceRows } from './js/ui/shrine-choice.js?v=084c28b7';
 import { shrineSheet, shrineVariantFor } from './js/shrine-variants.js?v=6638b065';
 import { giantDisplayName } from './js/giant-names.js?v=0e295891';
@@ -1310,7 +1313,7 @@ import {
 import { CHICKEN_PAUSE, chickenPauseRoll, flierAt, flierSeed, flightFloorFor, followPath, PATH_STEP } from './js/street-creatures.js?v=94d013eb';
 import { chickenPose, chickenIdleSheetsAsked } from './js/chicken-idle-art.js?v=f6c63c38';
 import { chickenStillPose } from './js/chicken-idles.js?v=cdf5ab9c';
-import { itemOverlayStats } from './js/item-overlay.js?v=c8323d72';
+import { itemOverlayStats } from './js/item-overlay.js?v=5287dbd1';
 import { isCrowdSad } from './js/animal-crowding.js?v=e19b67ed';
 import { createSoundBoard, DEFAULT_SFX_VOLUME, watchButtonClicks, watchPanelSounds } from './js/sound-board.js?v=09c41d43';
 import {
@@ -1335,16 +1338,16 @@ import { IT_TAKES_TWO_HINT, IT_TAKES_TWO_QUEST } from './js/help-dig.js?v=7a854b
 import { MEDITATE_TOGETHER_HINT, MEDITATE_TOGETHER_QUEST } from './js/quests-mp.js?v=8b71bb8c';
 import { PIT_STOP_HINT, PIT_STOP_QUEST } from './js/machine-rooms.js?v=14d02342';
 import { SEEKER_SHINY_HINT, SEEKER_SHINY_QUEST } from './js/item-transforms.js?v=70f9f909';
-import { installHiresDecos, maxTextureSizeOf } from './js/deco-hires.js?v=bb69728d';
+import { installHiresDecos, maxTextureSizeOf } from './js/deco-hires.js?v=947abcac';
 import { loadAudioLevels, loadMutedPreference, loadOtherMusic, saveAudioLevel, saveMutedPreference, saveOtherMusic } from './js/audio-pref.js?v=02e3771f';
 import { INTERFACE_SOUNDS } from './js/sound-groups.js?v=13805111';
 import { createAudioBuses, fadeGain, holdGain } from './js/audio-buses.js?v=d6463138';
 import { musicBusGain, musicPeak, musicRoom } from './js/music-scale.js?v=b5851b1e';
 import { applyAudioSession, streetMusicWanted } from './js/other-music.js?v=5758c002';
-import { EMBLEM_READY, drawHudCount, installTopBar, renderTopBar, writeStreetName } from './js/ui/topbar.js?v=ab7fe7c0';
+import { EMBLEM_READY, drawHudCount, installTopBar, renderTopBar, writeStreetName } from './js/ui/topbar.js?v=fed63dab';
 import { focusBack, focusWorld, installFocusReturn, lastInput } from './js/ui/focus-return.js?v=da190597';
 import { bindPackKeys } from './js/ui/pack-keys.js?v=7b756018';
-import { mountLowEnergy } from './js/ui/low-energy.js?v=80c518f5';
+import { mountLowEnergy } from './js/ui/low-energy.js?v=1a106a60';
 import { LEAVING_VERB, keptGives, keptLeaves, keptWhy } from './js/kept-items.js?v=83bb7337';
 import { installContextGuard } from './js/ui/context-guard.js?v=0f71ac17';
 import { QUOIN_FRAME_BOB, advanceQuoinClock, quoinBobBetweenFrames } from './js/quoin-motion.js?v=ea0bd408';
@@ -1363,12 +1366,12 @@ import { backgroundSound, backgroundSoundOn } from './js/background-sound.js?v=f
 import { bubbleMs } from './js/read-time.js?v=3151fb1a';
 import { colorizeAmounts, mountNotifyView } from './js/notify-view.js?v=8bc5c9cd';
 import { PLAY_HERE_STATES } from './js/online-request.js?v=5fa7a635';
-import { mountSocialDrawer } from './js/ui/social-drawer.js?v=98144298';
-import { mountSocialBig } from './js/ui/social-big.js?v=574055e7';
-import { handleCanvasHoverFocus } from './js/ui/social-drawer.js?v=98144298';
+import { mountSocialDrawer } from './js/ui/social-drawer.js?v=e9895f60';
+import { mountSocialBig } from './js/ui/social-big.js?v=051a9a42';
+import { handleCanvasHoverFocus } from './js/ui/social-drawer.js?v=e9895f60';
 import { installPhonePill, mountPhoneLayout, socialPillCount } from './js/ui/phone-layout.js?v=dea39cf8';
 import { mountPhoneHi } from './js/ui/phone-hi.js?v=8564dce2';
-import { bindChatLinks, setGameLinkLabels } from './js/chat-links.js?v=f75aaa2a';
+import { bindChatLinks, setGameLinkLabels } from './js/chat-links.js?v=56097d97';
 import { GAME_LINK_TEXT } from './js/chat-game-links.js?v=458cf8ed';
 import { playerNameColour } from './js/name-colours.js?v=c625f294';
 import { SIDE_SHEET_IDS, bindTabs, inSideSheet, mountPanelShell, sheetKeyToWorld } from './js/ui/panel-shell.js?v=a6c63bd6';
@@ -1385,7 +1388,7 @@ import { actVerbMenu, besideMenuX, bindVerbMenu, centerVerbMenu, chooseVerbRow, 
 import { sortPackRows } from './js/pack-verb-order.js?v=19809155';
 import { createPromptSettler, promptId, promptSideStep } from './js/prompt-settle.js?v=cb790f3a';
 import { createWorldTip, tipTapped } from './js/world-tip.js?v=97fdfaf4';
-import { clientKeyAction, createHotkeysSheet, emoteKeyAction, isHotkeySheetRelease, isPlainKey } from './js/client-hotkeys.js?v=b3b9278e';
+import { clientKeyAction, createHotkeysSheet, emoteKeyAction, isHotkeySheetRelease, isPlainKey } from './js/client-hotkeys.js?v=28aa8023';
 import { WINDOW_BUTTONS, windowForButton, windowForKey } from './js/window-gate.js?v=15666123';
 import { ENCYCLOPEDIA_MENU_LABEL, createEncyclopedia, isEncyclopediaKey } from './js/encyclopedia-links.js?v=dd527830';
 import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-sheet.js?v=ea3b0ad5';
@@ -1394,7 +1397,7 @@ import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './j
 import { THINGS, thingInfoClass } from './js/thing-info.js?v=5b546eee';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=e17e3c1c';
 import { createDiscoveryDeck } from './js/item-discovery-deck.js?v=f204cb12';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=5abce408';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=8e6050cc';
 import { ticketPlayersLine } from './js/races.js?v=060fe935'; // I1255: a race ticket's players on its Get Info card
 import { doorKeyOpensShort, doorKeyOpensText } from './js/door-key-opens.js?v=96829f78';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=639cc988';
@@ -1412,14 +1415,14 @@ import { heldDirection, installHeldKeyGuard, isMacPlatform } from './js/held-key
 import { createKeyTrail, streetPressTakesFocus } from './js/key-trail.js?v=09255be6';
 import { isOneClickDoor, oneClickChoice, signpostArmRows, worldContextAction } from './js/world-context-menu.js?v=d1719b0d';
 import { renderDressingRoom } from './js/ui/dressing-room.js?v=ba20018f';
-import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows } from './js/ui/player-menu.js?v=e424078e';
+import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows } from './js/ui/player-menu.js?v=40deb8ba';
 import * as textureUrls from './js/textures.js?v=fd83a729';
 import { forgetTexture, frameTexture, isFailed, isLoaded, loadKeptTexture, onFailed, onLoaded, textureFromUrl, whenLoaded } from './js/textures.js?v=fd83a729';
 import { FALLBACK_MAX as WORLD_ART_FALLBACK_MAX, worldArtFor } from './js/world-art.js?v=a1b0f089';
 import { HOME_PIP_PX, HOME_PIP_WORDS, drawLockPip, drawPipWords, homeMarkNote, homePipShown, homePipWordsShown, homeStackMark } from './js/home-stack-marks.js?v=34aa6132';
-import { attachAnim, sceneAnim, syncAnim } from './js/deco-anim.js?v=97818b77';
+import { attachAnim, sceneAnim, syncAnim } from './js/deco-anim.js?v=7d0be7de';
 import { revealStartCard, waitForSceneTextures, whenSceneDrawn } from './js/start-backdrop.js?v=e69844d6';
-import { cancelAllOverlays, displayTopOf, itemstackOverlayPoint, playPoofIn, setOverlayResolution, setVectorOverlaysOff } from './js/overlay-art.js?v=4f5a2658';
+import { cancelAllOverlays, displayTopOf, itemstackOverlayPoint, playPoofIn, setOverlayResolution, setVectorOverlaysOff } from './js/overlay-art.js?v=1b604155';
 import { setDenseSpritesOff } from './js/sprite-dense.js?v=c985ae8e';
 import { setLazySheets } from './js/sprite-sheets.js?v=fcc21d48';
 import { HOME_MAIL_SOUND, createMailboxSprite, homeMailboxClip, homeMailSoundWanted, showMailboxClip } from './js/mailbox-art.js?v=973207cc';
@@ -1436,7 +1439,7 @@ import { freezeSoloSaves, keepUnreadableSave, savedAtOf, saveStore } from './js/
 import { leftHomeSince } from './js/save-claim.js?v=079df520';
 import { createSavePace } from './js/save-pace.js?v=7d154f78';
 import { pickReadOnly, qaHandlesAllowed } from './js/qa-gate.js?v=49b01be4';
-import { questRoomConverse } from './js/features/quest-instances-feature.js?v=851039bd';
+import { questRoomConverse } from './js/features/quest-instances-feature.js?v=d5f2cf7a';
 import { buildRefuses, pageBuild, saveStampOf } from './js/save-build.js?v=588eae75';
 import { createSaveHealth, mountSaveTrouble } from './js/save-trouble.js?v=bbec104f';
 import { grantSoloStarterItems, isNewMultiplayerPlayer, newPlayerInventory, newPlayerStats } from './js/new-player.js?v=f76dcbaf';
@@ -1452,7 +1455,7 @@ import { mountStartStreet } from './js/start-street.js?v=7d8ce49c'; // #349: the
 import { arrangeMapCards, fitMapExtras } from './js/map-extras.js?v=f4fc7b50'; // the Map's Shortcuts
 import { MAP_PLACES_URL, buildMapPlaces, mapPlacesFor, mapPlacesTally } from './js/map-places.js?v=0c0a15a6'; // #842: a region's special places
 // The interface skin (js/classic/ui-mode.js) sets <html data-ui> as it loads: before main(), so before the boot cover lifts.
-import { installInterfaceSettings } from './js/classic/classic-prefs.js?v=596123e4';
+import { installInterfaceSettings } from './js/classic/classic-prefs.js?v=10db2175';
 import { installWhatsNewWindow } from './js/ui/whats-new-window.js?v=205cbcd2';
 import { installIdeaListWindow } from './js/ui/idea-list-window.js?v=2665a8b6';
 import { createMinnAccount } from './js/minn-account.js?v=d29d2312';
@@ -1916,7 +1919,13 @@ const heldKeys = installHeldKeyGuard(keys, {
 if (typeof window !== 'undefined') {
   window.addEventListener('keydown', (e) => keyTrail.note(e), { capture: true });
   window.addEventListener('keyup', (e) => keyTrail.note(e), { capture: true });
+  // I1179: asked before anything else hears the press, which may close the menu that holds the walk back.
+  window.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'mouse') clickWalkHeld = e.target !== app?.canvas || clickWalkHeldBack();
+  }, { capture: true });
 }
+/** I1179: whether the mouse press now under way may not walk (clickWalkHeldBack). */
+let clickWalkHeld = true;
 let app, world, bgLayer, entityLayer, fxLayer, player, prompt, promptLayer, camTarget, camY, portalSprites;
 /** #946: the street the vertical hold was taken on, and the feet height it frames (cameraHoldFeetY). */
 let cameraHoldOf = null;
@@ -4770,12 +4779,65 @@ function touchTapStreet(x, y) {
   return startUserWalk({ kind: 'point', x: plan.x, y: plan.y });
 }
 
+/**
+ * I1179: what keeps a click on empty ground from walking: the switch in Settings, a menu or a window (the
+ * press only closes it), a text field (the press only gives the game its keys back), decorating, Camera
+ * Mode, a seat, Hell, a scene, and anything that moves or holds the avatar itself.
+ */
+function clickWalkHeldBack() {
+  return Boolean(
+    !clickWalk.get() ||
+    !state.started ||
+    gameplayInputBlocked() ||
+    seat.active ||
+    gardenTend ||
+    playerIsDead() ||
+    paradiseIsInstanced() ||
+    avatarMoveOwner() ||
+    features.query('homeEditMode', engine) ||
+    features.query('cameraModeActive', engine) === true ||
+    features.query('avatarHeld', engine) === true ||
+    typingInField(document.activeElement) ||
+    somethingOpen(document)
+  );
+}
+
+const clickWalkTwice = createDoubleClick();
+let clickWalkMark = null;
+
+/** I1179: a mouse click on the street that hit nothing (worldPress): the walk a tap starts, a mark, and a jump on the second of two. */
+function clickStreet(x, y, e) {
+  if (!clickWalkHeld && signpostFocus) releaseSignpostFocus(); // walking off lets go of a signpost, as a walking key does
+  if (clickWalkHeld || !touchTapStreet(x, y)) {
+    clickWalkTwice.forget();
+    return;
+  }
+  const walk = avatarWalk;
+  const twice = clickWalkTwice.press({ at: e.timeStamp, x: e.clientX, y: e.clientY });
+  setCanvasData('clickWalk', `${twice ? 'jump' : 'walk'}:${Math.round(x)}`);
+  if (!walk) return; // on a ladder, climbing to the click
+  if (twice) {
+    walk.hop = true;
+    queueJump(jumpState, movementNow());
+  }
+  clickWalkMark ||= createWalkMark({
+    PIXI,
+    ticker: app.ticker,
+    place: (node) => world.addChildAt(node, world.getChildIndex(entityLayer)),
+    still: () => Boolean(notifyView?.reducedMotion()),
+  });
+  clickWalkMark.show(x, y, () => avatarWalk === walk);
+}
+
 /** handleInput: -1 / 1 while the walk steers left / right, 0 once it is over (it faces then). */
 function avatarWalkSteer(userMoving, dt = 1) {
   const w = avatarWalk;
   if (!w || !player) return 0;
   if (w.user) {
-    const step = stepUserPath(w, { x: player.x, moving: userMoving, jump: hasQueuedJump(jumpState, movementNow()), tsid: currentStreetTsid, dt });
+    // I1179: a double click's own jump does not end its walk, and going up beside a step is not a wall.
+    if (w.hop && player.onGround && !hasQueuedJump(jumpState, movementNow())) w.hop = false;
+    if (w.hop) w.stall = 0;
+    const step = stepUserPath(w, { x: player.x, moving: userMoving, jump: !w.hop && hasQueuedJump(jumpState, movementNow()), tsid: currentStreetTsid, dt });
     if (step.end) endUserWalk(step.end);
     return step.dir;
   }
@@ -25941,7 +26003,7 @@ async function startFourLetterQuest(opts = {}) {
   if (fourLetterStartPromise) return fourLetterStartPromise;
   if (fourLetterIsInstanced()) return fourLetterState;
   fourLetterStartPromise = (async () => {
-    fourLetterRoom ||= await import('./js/quest-rooms/kids-room.js?v=645bc885').catch((err) => {
+    fourLetterRoom ||= await import('./js/quest-rooms/kids-room.js?v=58e20cfa').catch((err) => {
       console.warn('Four Letter Words room', err);
       return null;
     });
@@ -33725,6 +33787,7 @@ function renderMailboxReader(message) {
   const reader = document.getElementById('mail-reader');
   if (!reader) return;
   if (!message) {
+    if (renderMailWaiting(reader)) return;
     reader.innerHTML = '<div class="mail-empty"><div><strong>No message selected</strong><br/>Choose an envelope, or write a new one.</div></div>';
     return;
   }
@@ -33804,6 +33867,92 @@ function renderMailboxReader(message) {
     leaveList(() => deleteMail(mailboxState, message.id));
   });
   updateHomeChrome();
+}
+
+/** I1136: a Receive all still going through the letters. */
+let mailReceivingAll = false;
+
+/** I1136: the letters of the open folder, or of the one a Receive all was pressed in. */
+function mailWaitingRows(folder = mailboxFolder) {
+  return folder === 'sent' ? [] : listMailboxMessages(mailboxState, { now: Date.now(), archived: folder === 'archived' });
+}
+
+/** I1136: with no letter open, what waits in this folder's letters, and Receive all at a mailbox. False when nothing does. */
+function renderMailWaiting(reader) {
+  const waiting = waitingInLetters(mailWaitingRows(), (c, n, added) => {
+    // The room left once the letters before this one are in, as Receive all will find it.
+    const then = { ...inv };
+    for (const [cls, k] of Object.entries(added)) then[cls] = (then[cls] || 0) + k;
+    return features.query('packRoom', c, n, { inv: then });
+  });
+  if (!waiting.length) return false;
+  const had = reader.querySelector('.mail-waiting');
+  const scrollTop = had ? reader.scrollTop : 0;
+  const focused = Boolean(document.activeElement?.closest?.('[data-mail-receive-all]'));
+  const none = !waiting.some((w) => w.fits);
+  reader.innerHTML = `
+    <div class="mail-waiting">
+      <h3 class="mail-message-title">${RECEIVE_ALL_TEXT.title(waiting.length)}</h3>
+      <ul>${waiting.map((w) => `
+        <li${w.fits ? '' : ' class="is-full"'}>
+          <img src="${escapeHtml(w.item ? itemIconUrl(w.item.classTsid) : 'assets/sprites/street-jobs/pile_of_currants.webp')}" alt="" />
+          <span><strong>${escapeHtml(mailAttachmentLabel({ attachment: w.item, currants: w.currants }))}</strong>
+          <span>${escapeHtml(w.fits ? w.from : RECEIVE_ALL_TEXT.noRoom)}</span></span>
+        </li>`).join('')}
+      </ul>
+      ${mailboxAt ? `<div class="mail-waiting-foot"><button type="button" class="btn-glitch-primary" data-mail-receive-all${mailReceivingAll ? ' aria-disabled="true"' : ''}>${mailReceivingAll ? RECEIVE_ALL_TEXT.busy : RECEIVE_ALL_TEXT.button}</button></div>`
+        : `<p class="mail-collect-note">${RECEIVE_ALL_TEXT.away}</p>`}
+    </div>`;
+  const button = reader.querySelector('[data-mail-receive-all]');
+  if (none && !mailReceivingAll) markOff(button, RECEIVE_ALL_TEXT.noneFit);
+  button?.addEventListener('click', () => { if (!none) receiveAllLetters(); });
+  reader.scrollTop = scrollTop;
+  if (focused) button?.focus({ preventScroll: true });
+  return true;
+}
+
+/** I1136: one letter of a Receive all, by the way its own Receive button takes (renderMailboxReader). Unread ones stay unread. */
+async function receiveOneOfAll(message) {
+  if (message.ledger) await features.query('mailReceive', message, engine, { quiet: true });
+  else receiveMailAttachments(mailboxState, inv, pc, message.id, Date.now());
+  const live = message.read ? null : mailboxState.messages.find((m) => m.id === message.id);
+  if (live) live.read = false;
+}
+
+/** I1136: collects every letter of the open folder, one after another, and says once what came in. */
+async function receiveAllLetters() {
+  if (mailReceivingAll || !mailboxAt || !isMailboxOpen()) return;
+  const folder = mailboxFolder;
+  const ids = waitingInLetters(mailWaitingRows(folder)).map((w) => w.id);
+  if (!ids.length) return;
+  const redraw = () => { if (isMailboxOpen() && !mailboxComposeReplyTo) renderMailboxPanel(); };
+  mailReceivingAll = true;
+  redraw();
+  let result;
+  try {
+    result = await receiveAllMail(ids, {
+      rows: () => mailWaitingRows(folder),
+      here: () => mailboxAt && isMailboxOpen(),
+      room: (c, n) => features.query('packRoom', c, n, engine),
+      has: (m) => ({ item: m.attachment ? countItem(inv, m.attachment.classTsid) : 0, currants: Math.floor(Number(pc.currants) || 0) }),
+      receive: receiveOneOfAll,
+      each: (m) => { if (m.ledger) redraw(); },
+    });
+  } finally {
+    mailReceivingAll = false;
+  }
+  const words = { name: itemName, price: priceText };
+  if (result.got.length) {
+    const { items, currants } = gotParts(result.got, words);
+    pushActivity(`Mailbox delivery collected: ${[...items, currants].filter(Boolean).join(' · ')}`);
+    playSound('ITEM_GIVEN_TO_YOU', { volume: 0.55 });
+  }
+  app.canvas.dataset.mailReceiveAll = `${result.got.length}:${result.noRoom}:${result.failed}:${result.left}`;
+  toast(receiveAllLine(result, words), 5200);
+  updateHud();
+  updateHomeChrome();
+  savePlayerState();
+  redraw();
 }
 
 /** #1884: a Delete all read mail the site has not answered yet. */
@@ -41331,8 +41480,28 @@ function isShrineOpen() {
   return Boolean(panel && !panel.hidden);
 }
 
+/** I1135: the window's last moment after a gift, its new favor filling in (0: not now). */
+let shrineFillTimer = 0;
+const SHRINE_FILL_MS = 420; // the bar's 0.35 s (style.css .shrine-favor-track i) and a breath
+
+/** I1135: the gift is given, so the green fills in with the Giant's colour, then the window closes. */
+function closeShrineFilled(giantId) {
+  const panel = document.getElementById('shrine-panel');
+  if (!isShrineOpen() || notifyView?.reducedMotion()) {
+    closeShrinePanel();
+    return;
+  }
+  panel.inert = true;
+  const fill = document.getElementById('shrine-favor-fill');
+  if (fill) fill.style.width = `${favorPreview({ favor: shrineState.favor[giantId], cost: emblemCostFor(shrineState, giantId) }).fill}%`;
+  shrineFillTimer = setTimeout(closeShrinePanel, SHRINE_FILL_MS);
+}
+
 function closeShrinePanel() {
   const panel = document.getElementById('shrine-panel');
+  clearTimeout(shrineFillTimer);
+  shrineFillTimer = 0;
+  if (panel) panel.inert = false;
   if (panel) panel.hidden = true;
   shrineHomeOn = false;
   shrineFavorSpent = false;
@@ -41436,7 +41605,7 @@ function renderShrinePanel() {
   const panel = document.getElementById('shrine-panel');
   const giantId = activeShrineTarget?.state?.giantId;
   const giant = GIANTS[giantId];
-  if (!panel || panel.hidden || !giant) return;
+  if (!panel || panel.hidden || !giant || shrineFillTimer) return;
   packPanelStamps.shrine = packStamp(inv, pc, toolState);
   const favor = shrineState.favor[giantId] || 0;
   const cost = emblemCostFor(shrineState, giantId);
@@ -41480,7 +41649,8 @@ function renderShrinePanel() {
       ? `${emblems} emblem${emblems === 1 ? '' : 's'} earned`
       : 'No emblems yet';
   }
-  if (favorFill) favorFill.style.width = `${Math.min(100, Math.round((favor / cost) * 100))}%`;
+  // I1135: the gift's stretch of the bar is drawn once the gift is settled, below.
+  drawFavorPreview(favorFill, { favor, cost });
   if (daily) {
     daily.textContent = `Today: ${dailyFavor.toLocaleString()} favor · ${shrineState.dailyXp.toLocaleString()} donation iMG`;
   }
@@ -41661,6 +41831,8 @@ function renderShrinePanel() {
       </div>
     </div>`;
   showShrineOverflow(detail, quote);
+  // I1135: where this gift would land; quote.favor already stops at the day's limit and the emblem.
+  drawFavorPreview(favorFill, { favor, cost, gain: held ? 0 : quote.favor });
   const setQty = (value) => {
     shrineQty = clamp(Math.floor(Number(value) || 1), 1, quote.maxQty);
     renderShrinePanel();
@@ -41685,6 +41857,7 @@ function renderShrinePanel() {
     const go = detail.querySelector('[data-shrine-donate]');
     if (go) go.textContent = `Donate ${q.qty}`;
     showShrineOverflow(detail, q);
+    drawFavorPreview(favorFill, { favor, cost, gain: held ? 0 : q.favor });
     const tipEl = document.getElementById('shrine-tip');
     if (tipEl) tipEl.textContent = `Official shrine value: ${Math.round(q.baseCost * 100) / 100} · more valuable offerings earn more favor.`;
   });
@@ -41724,7 +41897,7 @@ function performShrineDonation() {
   const target = activeShrineTarget;
   const giantId = target?.state?.giantId;
   const giant = GIANTS[giantId];
-  if (!target || !giant || !shrineSelected) return;
+  if (!target || !giant || !shrineSelected || shrineFillTimer) return;
   if (shrineAsksNow(target)) {
     closeShrinePanel();
     askShrineChoice(target);
@@ -41861,7 +42034,7 @@ function doShrineDonation(target, classTsid, qty, fromHome = 0) {
   if (result.bonus) playerRainbow('rainbow_superdonation');
   const ticket = result.gameshowTicket ? ' A Gameshow Ticket appears in your pack!' : '';
   const line = `You donated ${result.qty}× ${result.label} to ${giant.name}. +${result.xp} iMG, +${result.mood} mood, +${result.favor} favor.${bonus}${ticket}`;
-  closeShrinePanel();
+  closeShrineFilled(giantId);
   playShrineDonation(target);
   refreshShrineTarget(target);
   pushActivity(line);
@@ -42473,6 +42646,15 @@ function vendorGoLabel(isBuy, qty, unit, slots = 0) {
 }
 
 /**
+ * I1137: "You have 24 of these." under the price (StoreBuyUI.as 214-223), from the pack and the bags in
+ * it; the magic rock's stay with the rock, as the Sell tab counts them (vendorSellOpts slotted).
+ */
+function vendorHaveLine(classTsid) {
+  const n = features.query('packSlotted', classTsid, engine) ?? countItem(inv, classTsid);
+  return `You have ${n > 0 ? n.toLocaleString() : 'none'} of these.`;
+}
+
+/**
  * #1766: the footer's two buttons keep their places whatever the count. When the longest label this item
  * can show (at its most) would not fit beside Just One, both have a row of their own from the start.
  */
@@ -42565,9 +42747,11 @@ function renderVendorList() {
         <p class="vendor-stock">${rareStockLine(stock)}</p>` : ''}
         <p>${
           isBuy
-            ? `Costs ${priceText(unit)} each. You have ${priceText(pc.currants)}.`
+            // I1137: the foot of the Modern window has your currants; the Classic box keeps its own line.
+            ? `Costs ${priceText(unit)} each.${vendorPop ? '' : ` You have ${priceText(pc.currants)}.`}`
             : vendorSellLine(quote)
-        }</p>${slotFit ? `
+        }</p>${isBuy ? `
+        <p class="vendor-have">${vendorHaveLine(vendorSelected)}</p>` : ''}${slotFit ? `
         <p class="vendor-slot-fit">${slotFit}</p>` : ''}${rockHint ? `
         <p class="vendor-slot-fit vendor-rock-hint"${vendorQty > fitRoom ? '' : ' hidden'}>${PACK_COPY.giftBoxToRockHint}</p>` : ''}${buyLimit ? `
         <p class="vendor-buy-limit" data-buy-limit="${buyLimit.kind}">${buyLimit.kind === 'room' ? escapeHtml(buyLimit.text) : `<b>${escapeHtml(buyLimit.text)}</b>`}</p>` : ''}
@@ -42584,7 +42768,7 @@ function renderVendorList() {
         </div>${vendorRefusal ? `
         <p class="vendor-refusal" role="alert">${escapeHtml(vendorRefusal.text)}</p>` : ''}${findAuctions ? `
         <p class="vendor-auctions"><button type="button" class="vendor-auctions-btn" data-v-auctions title="${escapeHtml(findAuctions.tooltip || '')}">${escapeHtml(findAuctions.label)}</button></p>` : ''}
-        <p class="count-pop-esc mp-modern-only"><span class="count-pop-key">${maxQ > 1 ? `<span class="kcap">J</span> just one · ` : ''}<span class="kcap">Esc</span> back · </span>${isBuy ? `${priceText(pc.currants)} to spend` : `${have} in your pack`}</p>
+        <p class="count-pop-esc mp-modern-only${isBuy ? ' count-pop-key' : ''}"><span class="count-pop-key">${maxQ > 1 ? `<span class="kcap">J</span> just one · ` : ''}<span class="kcap">Esc</span> back${isBuy ? '' : ' · '}</span>${isBuy ? '' : `${have} in your pack`}</p>
       </div>`;
     const applyQ = (n) => {
       vendorQty = Math.max(1, Math.min(maxQ, n));
@@ -46678,7 +46862,7 @@ async function main() {
     } else if (hasTouchControls(window) && e.pointerType === 'touch') {
       // TOUCH: a tap on empty street walks there, or climbs the tapped ladder.
       touchTapStreet(sx, sy);
-    }
+    } else if (e.pointerType === 'mouse') clickStreet(sx, sy, e);
   }
   // TOUCH: the phone's stick and Jump (js/touch-controls.js) hold the same keys a keyboard does; a tablet's
   // too, over the computer's screen, while its setting is on (#1786).
@@ -47755,7 +47939,7 @@ async function main() {
   // EDGE REVIEW (js/edge-review-qa.js, lane edgeview): ?edgereview=1, a solo practice copy that walks
   // every street's ends with the Social drawer open (js/practice-mode.js fills in the rest of the link).
   if (isSolo() && new URLSearchParams(location.search).has('edgereview')) {
-    import('./js/edge-review-qa.js?v=75b58280').then((m) => m.runEdgeReview({
+    import('./js/edge-review-qa.js?v=5c8c5c5b').then((m) => m.runEdgeReview({
       engine,
       travel: (tsid, opts) => enterStreetWithTransition(tsid, opts),
       streetData: (tsid) => loadStreetData(tsid),

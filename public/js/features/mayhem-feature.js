@@ -48,7 +48,7 @@ import {
 } from '../math-mayhem.js?v=c2e47788';
 import { platformYNear } from '../location-navigation.js?v=68e6d462';
 import { hasRaceDispenser } from '../races.js?v=060fe935';
-import { OVERLAY_USES, locationRect, playCountdownArt, playWindowOverlay } from '../overlays.js?v=40d97713';
+import { OVERLAY_USES, locationRect, playCountdownArt, playWindowOverlay } from '../overlays.js?v=2689b768';
 import { textureFromUrl } from '../textures.js?v=fd83a729';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
 import { saveStore, savedThrough } from '../save-store.js?v=26cb01ad';
@@ -824,6 +824,22 @@ export const mayhemFeature = {
   labelFor(tsid) {
     if (/^MAYHEM_[0-9A-F]{16}$/.test(String(tsid || '')) || (tsid === CROWNS_STREET && mm)) return { street: MAYHEM_TITLE, hub: '', hubId: MAYHEM_ID };
     return null;
+  },
+
+  /**
+   * I1062: the street map stays up for the match (street-minimap-feature ARENA): each player's dot in
+   * their team's colour with their score in it (inc_games.js games_show_mayhem_score 1157-1188,
+   * MiniMapView.as colorPC); you keep your black one, ringed in your team's colour.
+   */
+  minimapArena(engine) {
+    if (!mm || engine?.streetTsid !== CROWNS_STREET) return null;
+    const players = mm.status === 'running' ? mm.state?.players || [] : [];
+    const me = players.find((p) => p.id === mm.myId);
+    return {
+      rivals: [],
+      looks: Object.fromEntries(players.map((p) => [p.id, { colorGroup: mayhemColor(p.team), gameText: String(p.score) }])),
+      you: me ? mayhemColor(me.team) : '',
+    };
   },
 
   /** realtime-feature sharedStreet: the arena is shared on the game's own hub street (MAYHEM_<game>). */

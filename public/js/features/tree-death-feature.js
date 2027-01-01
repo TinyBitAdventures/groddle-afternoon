@@ -78,8 +78,8 @@ import { ITEM_CATALOG, ensureItem } from '../inventory.js?v=f2b875a0';
 import { moodMax, topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { plantChoices } from '../patches.js?v=5f74b821';
 import { textureFromUrl } from '../textures.js?v=fd83a729';
-import { playPotionBottle } from '../potion-bottle-fx.js?v=384cac78';
-import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=4f5a2658';
+import { playPotionBottle } from '../potion-bottle-fx.js?v=dac89d81';
+import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=1b604155';
 import {
   GUILT_BUFF,
   POISON_COPY,

@@ -8,7 +8,7 @@ import { dirname, join } from 'node:path';
 import test from 'node:test';
 import { SELECT_COPY, hillAt, spotsFor, stepTo, vectorOf } from '../public/js/character-select.js?v=9ba047c3';
 import { MANAGE_COPY, menuPlace, namesThem } from '../public/js/character-manage.js?v=0aac12ec';
-import { characterChoices } from '../public/js/online-boot.js?v=4b3eb208';
+import { characterChoices } from '../public/js/online-boot.js?v=52a2cee6';
 import { sitePath, skipWithoutSite } from '../tools/repos.mjs';
 
 const root = join(import.meta.dirname, '..');

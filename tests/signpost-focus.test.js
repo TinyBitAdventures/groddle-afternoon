@@ -41,9 +41,9 @@ describe('signpost focus (ticket 21)', () => {
     assert.match(key, /if \(!signpostStillHeld\(\)\) return false;/);
     assert.match(fn('signpostStillHeld'), /if \(!at \|\| !signpostFocus\.boards\.every[^\n]*\n\s*releaseSignpostFocus\(\);/);
     assert.match(fn('clearWorldEntities'), /releaseSignpostFocus\(\);/);
-    // The world's keydown asks the post first, before the key is held or a jump is queued.
+    // The world's keydown asks the post first, before the key is held or a jump is queued (I1179's double click jump is above it).
     const kd = game.indexOf('if (signpostFocusKey(e)) return;');
-    assert.ok(kd > 0 && game.indexOf('keys.add(e.key);', kd) > kd && kd < game.indexOf('queueJump(jumpState, movementNow());'));
+    assert.ok(kd > 0 && game.indexOf('keys.add(e.key);', kd) > kd && kd < game.indexOf('queueJump(jumpState, movementNow());', game.indexOf('function avatarWalkSteer(')));
   });
 
   it('T does not travel from a post, and the hint over a lone post says Enter', () => {

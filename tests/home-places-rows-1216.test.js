@@ -37,7 +37,7 @@ it('renderHomePanel draws one row a place, the actions in the row you are in, an
   const panel = game.slice(game.indexOf('function renderHomePanel() {'), game.indexOf('\n}\n', game.indexOf('function renderHomePanel() {')));
   assert.match(panel, /<div class="home-place-row\$\{p\.here \? ' is-here' : ''\}\$\{p\.abode \? ' is-abode' : ''\}" role="listitem">/);
   // I502 (W13): an abode row's door (its kind's, on the first row only) and Sell, after the card.
-  assert.match(panel, /\$\{card\}\$\{pencil\}\$\{door\}\$\{sell\}\$\{p\.here \? actionsBox : ''\}<\/div>/);
+  assert.match(panel, /\$\{card\}\$\{inside\}\$\{pencil\}\$\{door\}\$\{sell\}\$\{p\.here \? actionsBox : ''\}<\/div>/);
   assert.doesNotMatch(panel, /home-owned-hero/);
 });
 

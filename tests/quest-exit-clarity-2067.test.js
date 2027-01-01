@@ -13,9 +13,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import * as topOfTree from '../public/js/quest-rooms/top-of-tree.js?v=52cef73e';
+import * as topOfTree from '../public/js/quest-rooms/top-of-tree.js?v=197deb67';
 import * as leMiserable from '../public/js/quest-rooms/le-miserable.js?v=41fd2c18';
-import * as fireflyWhistle from '../public/js/quest-rooms/firefly-whistle.js?v=5564004f';
+import * as fireflyWhistle from '../public/js/quest-rooms/firefly-whistle.js?v=c3d2f535';
 
 const root = join(import.meta.dirname, '..');
 const flush = () => new Promise((r) => setTimeout(r, 0));

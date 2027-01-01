@@ -120,10 +120,10 @@ import { animalStatusLabel } from '../animals.js?v=2e2cb9bf';
 import { namedAnimalLabel } from '../animal-husbandry.js?v=09db64ee';
 import { frameTexture, onLoaded, sourceFromUrl, textureFromUrl } from '../textures.js?v=fd83a729';
 import { BOG_CELLAR_BED, balconySpotDepth, balconySpotY, createBackYardState, createModelYardState, createTreeYardState, homeStreetLayout, isBalcony, isBogCellar, isModelYard, modelSpotY, normalizeCultivationState } from '../home-cultivation.js?v=422d45e7';
-import { INSIDE_HOUSE, NEIGHBOUR_COUNTERS, insideQuery, readVisitScene } from '../neighbours-mp.js?v=65a7165f';
+import { INSIDE_HOUSE, NEIGHBOUR_COUNTERS, insideQuery, readVisitScene } from '../neighbours-mp.js?v=07b1f029';
 import { savedThrough, saveStore } from '../save-store.js?v=26cb01ad';
-import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, homesFeature, wearHomeCultivation, yardRowShifts } from './homes-feature.js?v=5bb76b20';
-import { holdYardAnimal } from './animal-husbandry-feature.js?v=eb7e431b';
+import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, homesFeature, wearHomeCultivation, yardRowShifts } from './homes-feature.js?v=552e7b71';
+import { holdYardAnimal } from './animal-husbandry-feature.js?v=db69a45f';
 import { patchesFeature, treeFrameUrl } from './patches-feature.js?v=33420283';
 import { greyWaitingVerbs } from '../street-objects.js?v=78ee7d69';
 import {
@@ -168,7 +168,7 @@ import { quoteTrantCare } from '../trant-care.js?v=e1fe2fe3';
 import { quoteAnimalKinship } from '../animal-kinship.js?v=b2b7e50d';
 import { singToVerbState } from '../animal-flattery.js?v=00eec4db';
 import { piggyNibbleRefusal } from '../animal-mood.js?v=c8cc8797';
-import { resourceNodesFeature } from './resource-nodes-feature.js?v=4aa0d764';
+import { resourceNodesFeature } from './resource-nodes-feature.js?v=f81cf1ac';
 import {
   ROCK_RESPAWN_MS,
   STOCK_NODE_VERBS,

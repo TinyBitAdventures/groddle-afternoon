@@ -17,7 +17,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { indoorReason, isIndoors } from '../public/js/indoors.js?v=e4f53931';
-import { snowFalls } from '../public/js/features/seasons-feature.js?v=78e6af66';
+import { snowFalls } from '../public/js/features/seasons-feature.js?v=c8fa2c7c';
 import { weatherPlace } from '../public/js/weather.js?v=157f02fd';
 import { homePlaceAt } from '../public/js/sky-clock.js?v=1cff67cf';
 import { ENCHANTED_FORESTS } from '../public/js/enchanted-forests.js?v=f280df86';
@@ -25,7 +25,7 @@ import { QUARTERS } from '../public/js/quarter.js?v=8c1ffb3d';
 import { TOWERS } from '../public/js/tower-floors.js?v=f3c6975a';
 import { APT_TREE_TSIDS } from '../public/js/apt-tree.js?v=3cc15252';
 import { SNOWED_IN_TSID, ETHEREAL_TSID, MARTLEBY_TSID, GROWING_STUFF_TSID } from '../public/js/rebuilt-rooms.js?v=b4dafbff';
-import { HALL_TSID } from '../public/js/hall-rejected-concepts.js?v=f0035974';
+import { HALL_TSID } from '../public/js/hall-rejected-concepts.js?v=1e067007';
 import { INTERROGATION_TSID } from '../public/js/interrogation-room.js?v=f621c3b9';
 import { LOUISE_VILLA_TSID } from '../public/js/louise-pasture-villa.js?v=1d123f74';
 import { FOREST_MACHINE_ROOM_TSID } from '../public/js/forest-machine-room.js?v=61f0117b';
@@ -33,7 +33,7 @@ import { WINTER_HAVEN_TSID } from '../public/js/winter-walk-streets.js?v=b00dd0c
 import { CAR_TSID, STATIONS } from '../public/js/subway.js?v=0e5cd8a5';
 import { applyIndexHub } from '../public/js/street-loader.js?v=59ab0eb2';
 import { ecologyForStreet, setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=9729efcc';
-import { FEATURES } from '../public/js/features/index.js?v=0a20216b';
+import { FEATURES } from '../public/js/features/index.js?v=98f91258';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
 
 const root = join(import.meta.dirname, '..');

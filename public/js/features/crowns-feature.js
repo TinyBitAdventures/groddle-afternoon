@@ -27,7 +27,7 @@
 import { noteCurrants } from '../currants-note.js?v=413baa0a';
 import { pluralize } from '../words.js?v=274023af';
 import { crowdScaleX } from '../avatar-anims.js?v=6f84ecbc';
-import { OVERLAY_USES, playCountdownArt, playWindowOverlay } from '../overlays.js?v=40d97713';
+import { OVERLAY_USES, playCountdownArt, playWindowOverlay } from '../overlays.js?v=2689b768';
 import {
   CROWNS_ID,
   CROWNS_LADDERS,
@@ -61,13 +61,13 @@ import {
   tickCrowns,
 } from '../game-of-crowns.js?v=44ed32e6';
 import { RACE_RIVALS } from '../races.js?v=060fe935';
-import { mayhemHoldsArena } from './mayhem-feature.js?v=230c3ee9';
+import { mayhemHoldsArena } from './mayhem-feature.js?v=a3dfe810';
 import { wallsScreen } from '../street-model.js?v=f049b36b';
 import { NAV_AVATAR_JUMP_SCALE, navStepMs, navStepPoint } from '../nav-graph.js?v=1b4ad0b8';
 import { addItem, countItem, removeItem } from '../inventory.js?v=f2b875a0';
 import { textureFromUrl } from '../textures.js?v=fd83a729';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
-import { CROWNS_SPLASH, splashFor } from '../game-splash.js?v=bb0fe50c';
+import { CROWNS_SPLASH, splashFor } from '../game-splash.js?v=e4438981';
 import { saveStore, savedThrough } from '../save-store.js?v=26cb01ad';
 import {
   CROWNS_MP_TEXT,
@@ -91,6 +91,8 @@ const CROWN_DIR = 'assets/sprites/races/crowns/';
 const RIVAL_SCALE = 1.35 * 0.4;
 /** game-of-crowns.js buildNavGraph's jump in its own 9.6 / 0.42 model: a 145 px peak (123 px with its 0.85 margin), about the player's 142. */
 const RIVAL_JUMP_SCALE = NAV_AVATAR_JUMP_SCALE;
+/** I1062: the crown wearer's dot on the street map. */
+const CROWN_DOT = '#ffd616';
 const AI_SPEED = 3.7; // px per 60 Hz frame (the avatar runs 4.4)
 
 
@@ -1535,22 +1537,22 @@ export const crownsFeature = {
     engineRef = engine;
   },
 
-  /** Publish live gold crown-holder dot on the Game of Crowns street minimap (solo and multiplayer). */
-  minimapItems(engine) {
-    if (engine?.streetTsid !== CROWNS_STREET || mayhemHoldsArena()) return null;
-    if (mp && mp.status === 'running' && mp.state?.it) {
-      const pos = crownHolderPos(mp.state.it, mp.myId, engine.player, mpClient?.players);
-      if (!pos) return null;
-      const label = mp.state.it === mp.myId ? 'Crown (You)' : `${mpName(mp.state.it)} (Crown)`;
-      return [{ id: 'crown-holder', label, x: pos.x, y: pos.y, colorGroup: '#ffd616' }];
-    }
-    if (game && game.status === 'running' && game.itId) {
-      const pos = posOf(game.itId, engine);
-      if (!pos) return null;
-      const label = game.itId === 'you' ? 'Crown (You)' : `${game.players?.[game.itId]?.name || 'Rival'} (Crown)`;
-      return [{ id: 'crown-holder', label, x: pos.x, y: pos.y, colorGroup: '#ffd616' }];
-    }
-    return null;
+  /**
+   * I1062: the street map stays up for the match, with a dot for everybody (street-minimap-feature
+   * ARENA). Whoever wears the crown has the gold dot, as games_set_it_map coloured theirs
+   * (inc_games.js 449-467); you keep your black one with a gold ring. Solo sends the computer
+   * players' places, multiplayer's own players are on the map already.
+   */
+  minimapArena(engine) {
+    if (engine?.streetTsid !== CROWNS_STREET || mayhemHoldsArena() || !(game || mp)) return null;
+    const it = mp ? (mp.status === 'running' ? mp.state?.it : null) : game.status === 'running' ? game.itId : null;
+    const mine = Boolean(it) && it === (mp ? mp.myId : 'you');
+    const name = mp ? mpName(it) : game.players?.[it]?.name || 'Rival';
+    return {
+      rivals: mp ? [] : Object.values(actors).map((a) => ({ id: a.id, label: a.id, x: a.x, y: a.y })),
+      looks: it && !mine ? { [it]: { colorGroup: CROWN_DOT, label: `${name} (Crown)`, top: true } } : {},
+      you: mine ? CROWN_DOT : '',
+    };
   },
 
   save() {

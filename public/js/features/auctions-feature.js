@@ -54,7 +54,7 @@
  * window.groddleAuctions in multiplayer.
  */
 
-import { isPlainKey } from '../client-hotkeys.js?v=b3b9278e';
+import { isPlainKey } from '../client-hotkeys.js?v=28aa8023';
 import { noteCurrants } from '../currants-note.js?v=413baa0a';
 import { itemName } from '../item-names.js?v=02574403';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
@@ -65,7 +65,7 @@ import { scriptFromTag, scriptLabel } from '../teleportation.js?v=f2b7d6a2';
 import { TOOL_CONDITION_CATALOG, copyTagKind, leavingCopyTag, leavingToolWear, receiveToolCopy } from '../tools.js?v=4c56dd02';
 import { createMinnAccount } from '../minn-account.js?v=d29d2312';
 import { saveStore, savedThrough } from '../save-store.js?v=26cb01ad';
-import { createItemPicker } from '../ui/item-picker.js?v=cd6b7b68';
+import { createItemPicker } from '../ui/item-picker.js?v=a142da40';
 import { countStart } from '../ui/count-chooser.js?v=aa3089ab';
 import { markOff } from '../ui/why-off.js?v=98613a13';
 import { copyNote, copyPicks, copyWire, markLeaving, packPicks, pickKey, takeCopies } from '../copy-picks.js?v=651bb9e3';
@@ -104,8 +104,8 @@ import {
 import { receiptCopy } from '../player-mail.js?v=98f9fcf9';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { GROUND_NOTE_TEXT } from '../ground-notes.js?v=ecf380c9';
-import { openReportView } from '../note-view.js?v=8406cba4';
-import { readNoteWords } from './street-furniture-feature.js?v=a8a3de02';
+import { openReportView } from '../note-view.js?v=2c43f4c5';
+import { readNoteWords } from './street-furniture-feature.js?v=83966956';
 import { createSocialWindow, swBtn, swChip, swEl, swEmpty, swRow, swSearch, swSection, swSeg } from '../ui/social-window.js?v=71429057';
 import { copyIcon } from '../books.js?v=fba540f4';
 

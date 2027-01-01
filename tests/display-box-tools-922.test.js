@@ -22,10 +22,10 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
-import { createHomeDecorState, displayDeposit, displayKeepsCopies, displayRefusal, displayWithdraw, normalizeHomeDecorState } from '../public/js/home-decor.js?v=dde7b7b5';
-import { applyOwnerOp, displayCopies, takeDisplayCopies } from '../public/js/home-storage.js?v=2365e9e0';
+import { createHomeDecorState, displayDeposit, displayKeepsCopies, displayRefusal, displayWithdraw, normalizeHomeDecorState } from '../public/js/home-decor.js?v=b57e5f7a';
+import { applyOwnerOp, displayCopies, takeDisplayCopies } from '../public/js/home-storage.js?v=d3661ed9';
 import { canBeTraded } from '../public/js/tradeable.js?v=74913b08';
-import { boxCopyNote } from '../public/js/features/home-storage-feature.js?v=72cf47a2';
+import { boxCopyNote } from '../public/js/features/home-storage-feature.js?v=1917babb';
 import { bindToolInventory, createToolConditionState, lastCopyPoints, receiveToolCopies, toolCopies } from '../public/js/tools.js?v=4c56dd02';
 import { GAME_DIR, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
@@ -203,6 +203,7 @@ describe('#922: the site sells a box of tools, each with its own wear (LedgerBox
     assert.equal(r.apple.status, 'settled');
     assert.equal(r.apple.points, undefined);
     assert.deepEqual(r.appleTrade, { items: [{ c: 'apple', n: 1 }], currants: 0 });
-    assert.equal(r.shownEnd.find((b) => b.class === 'pick'), undefined, 'the Picks are all sold');
+    // I1217: the box stays in the answer for its faint picture, with nothing in it to buy.
+    assert.deepEqual(r.shownEnd.find((b) => b.class === 'pick'), { uid: 4, class: 'pick', price: 25, stock: 0, soldOut: true }, 'the Picks are all sold');
   });
 });

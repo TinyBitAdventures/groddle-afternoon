@@ -2,7 +2,8 @@
  * #1960 (Rascalmom iPad party OOM) & W192 (Amythien Sparkle Powder 79-frame SVG OOM reload):
  * - Lite mode skips sharp decos (WebP & unbounded SVG), vector clips, @4x/@5x dense sprites, and SVG overlays.
  * - playWindowOverlay rejects full-screen multi-frame SVG pre-decode past WINDOW_VECTOR_BUDGET_BYTES (64 MB)
- *   so overlay_sparkle_powder uses its 418 KB WebP sheet instead of spiking 0.5-2.0 GB of bitmap RAM.
+ *   so overlay_sparkle_powder never spikes 0.5-2.0 GB of bitmap RAM: its stars are filled from their outlines (W520),
+ *   its 418 KB WebP sheet only when those cannot be had.
  */
 import assert from 'node:assert/strict';
 import { afterEach, describe, it } from 'node:test';
@@ -16,7 +17,7 @@ import {
   vectorDensity,
   vectorFitsWindowBudget,
   vectorOverlaysDisabled,
-} from '../public/js/overlay-art.js?v=4f5a2658';
+} from '../public/js/overlay-art.js?v=1b604155';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const more = JSON.parse(readFileSync(join(root, 'public/assets/sprites/overlays/overlays-more.json'), 'utf8'));

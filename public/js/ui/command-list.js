@@ -4,7 +4,10 @@
  * over it, fewer as you type.
  *
  *  - Up and Down move through it, Tab fills the marked one in, Enter does it, a press on a row does it.
- *    /clothing takes a number or a name, so picking it fills it in and leaves room for that.
+ *    /clothing takes a number or a name, so picking it fills it in and leaves room for that; so do /tp and
+ *    /fireworks (whose show everyone there sees: picking it is never enough to set it off).
+ *  - W521: an administrator's own commands stand first, and nobody else's list has them. A small key after the
+ *    name marks each one that not everybody has (Austin 2027-01-01).
  *  - "/" on its own marks nothing, so Enter there still lists every command in chat, as before.
  *  - Esc puts the list away and keeps the words. A line called back with Up never opens it, so walking
  *    through what you said goes on past an old command.
@@ -12,12 +15,15 @@
  *
  * Used by the drawer's chat box (js/ui/social-drawer.js) and Classic's lower pane (js/classic/classic-panes.js).
  */
-import { commandHelp } from '../slash-commands.js?v=f015a22c';
+import { commandHelp, staffCommandHelp } from '../slash-commands.js?v=311e3a14';
 
 /** Commands with something to say after them: picking one fills it in instead of running it. */
-export const COMMANDS_WITH_WORDS = Object.freeze(['/clothing']);
+export const COMMANDS_WITH_WORDS = Object.freeze(['/clothing', '/tp', '/fireworks']);
 /** The list's most height, px; less when the box stands near the top of its window. */
 export const COMMAND_LIST_MAX_H = 280;
+
+/** What the list offers this player: the staff's commands they can use, then everybody's. */
+export const listedCommands = () => [...staffCommandHelp(), ...commandHelp()];
 
 /** PURE: the commands that start with what is typed ([[cmd, what], ...]); none unless it is one word starting with "/". */
 export function matchCommands(text, list = commandHelp()) {
@@ -36,10 +42,27 @@ export function stepMark(at, key, count) {
   return at < 0 ? count - 1 : (at - 1 + count) % count;
 }
 
+/** What the key on a row says, by who has the command (js/slash-commands.js STAFF_COMMAND_HELP). */
+export const KEY_WORDS = Object.freeze({ admin: 'Admins only', team: 'Team only' });
+const SVG = 'http://www.w3.org/2000/svg';
+
+/** The small key that marks a command not everybody has. */
+function keyMark(doc, who) {
+  const svg = doc.createElementNS(SVG, 'svg');
+  for (const [k, v] of Object.entries({ class: 'command-key', viewBox: '0 0 16 16', role: 'img', 'aria-label': KEY_WORDS[who] })) svg.setAttribute(k, v);
+  const title = doc.createElementNS(SVG, 'title');
+  title.textContent = KEY_WORDS[who];
+  const path = doc.createElementNS(SVG, 'path');
+  path.setAttribute('d', 'M8.8 7.4a3.6 3.6 0 1 0-1.4 1.4L8.8 10.2h1.7v1.7h1.7V14H14.5v-2.3zM4.6 6.7a1.1 1.1 0 1 1 0-2.2 1.1 1.1 0 0 1 0 2.2z');
+  path.setAttribute('fill-rule', 'evenodd');
+  svg.append(title, path);
+  return svg;
+}
+
 let nextId = 0;
 
 /** Binds the list to a chat box. Call before bindChatInput, so its keys are asked first. */
-export function bindCommandList(field, { form = field?.form || null, commands = commandHelp, win = globalThis } = {}) {
+export function bindCommandList(field, { form = field?.form || null, commands = listedCommands, win = globalThis } = {}) {
   const doc = field?.ownerDocument;
   if (!doc?.createElement || !form?.append) return null;
   const id = `command-list-${(nextId += 1)}`;
@@ -83,7 +106,7 @@ export function bindCommandList(field, { form = field?.form || null, commands = 
       form.classList.add('has-command-list');
       form.append(box);
     }
-    box.replaceChildren(...rows.map(([cmd, what], i) => {
+    box.replaceChildren(...rows.map(([cmd, what, who], i) => {
       const row = doc.createElement('div');
       row.id = `${id}-${i}`;
       row.className = 'command-row';
@@ -91,6 +114,7 @@ export function bindCommandList(field, { form = field?.form || null, commands = 
       row.dataset.command = cmd;
       const name = doc.createElement('b');
       name.textContent = cmd;
+      if (KEY_WORDS[who]) name.append(keyMark(doc, who));
       const words = doc.createElement('span');
       words.textContent = what;
       row.append(name, words);

@@ -1,6 +1,7 @@
 /**
  * #141 the one item picker: choose a stack from the pack, then how many, right under it. The Auction
- * House's Post a new auction and the Give window (and the Gift Box's Wrap) share it; before, each drew
+ * House's Post a new auction, the Give window (and the Gift Box's Wrap), your Butler's gift and a package left with
+ * a neighbor's Butler (I1396) share it; before, each drew
  * small wrapping pill buttons in a 9.5rem box with no search, and Give put the count far below.
  *
  * The model is the Butler's package picker (butler-feature giveMenu): a tile grid (64 px tiles, 36 px
@@ -102,6 +103,8 @@ export function createItemPicker(doc, opts) {
   search.setAttribute(h('find'), '');
   const grid = doc.createElement('div');
   grid.className = 'item-picker-grid';
+  // I1396: in a list long enough to scroll, rows keep the height of a tile with a note (a name, a gift box's giver).
+  grid.style.gridAutoRows = 'max-content';
   grid.setAttribute('role', 'group');
   grid.setAttribute('aria-label', opts.label || 'Your pack');
   grid.setAttribute(h('grid'), '');
@@ -357,12 +360,13 @@ export function createItemPicker(doc, opts) {
     /**
      * #1900: the keyboard starts in the picker as its window opens: at How many (its number selected) for a
      * stack already picked, else the search. Not on a phone, so no keyboard pops up. True when it took the focus.
+     * `search`: in the search all the same, for a window that opens on its first thing and not on one you chose (I1396).
      */
-    open() {
+    open({ search: atSearch = false } = {}) {
       if (globalThis.matchMedia?.('(pointer: coarse)')?.matches) return false;
-      requestAnimationFrame(() => {
+      globalThis.requestAnimationFrame?.(() => {
         if (!el.isConnected) return;
-        if (selectedItem()) this.focusCount();
+        if (selectedItem() && !atSearch) this.focusCount();
         else this.focus();
       });
       return true;

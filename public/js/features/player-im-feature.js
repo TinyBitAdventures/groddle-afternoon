@@ -46,16 +46,16 @@ import {
   oldestAt,
   normalState,
   refusalText,
-} from '../player-im.js?v=4735734c';
+} from '../player-im.js?v=25050df8';
 import { purgeOf, withoutPurged } from '../chat-purge.js?v=6c41f62d';
-import { EARLIER_MAX, EARLIER_PAGE, EARLIER_TEXT } from '../groups.js?v=e27abd07';
+import { EARLIER_MAX, EARLIER_PAGE, EARLIER_TEXT } from '../groups.js?v=ca6292b1';
 import { imKey, normalReactions } from '../chat-reactions.js?v=e2534d9c';
 import { chatLines } from '../chat-lines.js?v=1b7abda1';
-import { withoutBoldMarks } from '../chat-style.js?v=ca497465';
+import { withoutBoldMarks } from '../chat-style.js?v=c40a8c13';
 import { chatSwears } from '../chat-swears.js?v=fd38a349';
-import { EDIT_TEXT, applyLineEdit, editableIm, imLineIdOf, mayEdit } from '../chat-edit.js?v=39f55233';
+import { EDIT_TEXT, applyLineEdit, editableIm, imLineIdOf, mayEdit } from '../chat-edit.js?v=c98e2803';
 import { createMinnAccount } from '../minn-account.js?v=d29d2312';
-import { openReportView } from '../note-view.js?v=8406cba4';
+import { openReportView } from '../note-view.js?v=2c43f4c5';
 import { PLAYER_REPORT_TEXT, playerReportView } from '../player-report.js?v=d52afad8';
 
 export const PLAYER_IM_FEATURE_ID = 'player-im';

@@ -8,7 +8,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import * as kit from '../public/js/quest-rooms/kit.js?v=65a70e7f';
+import * as kit from '../public/js/quest-rooms/kit.js?v=81079b39';
 import { arrivalMusicFile } from '../public/js/ambient-music.js?v=e3e11f77';
 import { QUEST_ROOMS, roomModulePath } from '../public/js/quest-rooms/catalog.js?v=c1d5dc9c';
 import { questSceneTsid } from '../public/js/quest-instance.js?v=93e005e8';
@@ -50,7 +50,7 @@ import {
   slotCorrect,
   touchSlot,
   touchesToSolve,
-} from '../public/js/quest-rooms/an-autumn-day.js?v=f499ed98';
+} from '../public/js/quest-rooms/an-autumn-day.js?v=3d2d0b74';
 import { FEELING_ROOM, WOOD } from '../public/js/quest-rooms/an-autumn-day-art.js?v=1b2e5dd0';
 import { buildReachGraph } from '../public/js/builder/reach-graph.js?v=3bb07b06';
 import { NORMAL_BUFF } from '../public/js/avatar-step.js?v=69c3b8bb';

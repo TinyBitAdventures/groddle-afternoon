@@ -210,7 +210,6 @@ describe('N1 Imagination Upgrade Cards: Hide option removed', () => {
     assert.doesNotMatch(featureSrc, /hiddenCardsBlock|hiddenOpen|img-hidden-badge|\.img-hidden\b|\.img-unhide\b/);
 
     assert.match(styleSrc, /\[data-ui="modern"\] #imagination-panel \.img-card\.pinned \.img-face/);
-    assert.match(styleSrc, /\[data-ui="modern"\] #imagination-panel \.img-card-action/);
     assert.doesNotMatch(styleSrc, /#imagination-panel \.img-hidden\b/);
     assert.doesNotMatch(styleSrc, /#imagination-panel \.img-unhide\b/);
 
@@ -219,15 +218,20 @@ describe('N1 Imagination Upgrade Cards: Hide option removed', () => {
   });
 });
 
-describe('W206: a turned card stays off its Pin button', () => {
-  it('grows from its foot, and its focus ring is nearer than the button', async () => {
-    const { readFileSync } = await import('node:fs');
-    const src = readFileSync(new URL('../public/js/features/imagination-feature.js', import.meta.url), 'utf8');
-    const card = /\n\.img-card\{[^}]*\}/.exec(src)[0];
-    assert.match(card, /transform-origin:50% 100%/);
-    assert.match(card, /outline-offset:2px/);
-    assert.match(src, /\.img-slot\{[^}]*gap:var\(--sp-4\)\}/);
-    const css = readFileSync(new URL('../public/style.css', import.meta.url), 'utf8');
-    assert.match(css, /#imagination-panel \.img-card:focus-visible \{[^}]*outline-offset: 2px; \}/);
+describe('I1418: the hand lies fanned, a push pin on each card', () => {
+  const src = readFileSync(new URL('../public/js/features/imagination-feature.js', import.meta.url), 'utf8');
+
+  it('the outer cards lean and sit lower; the open one stands straight and the others fade', () => {
+    assert.match(src, /\.img-slot:first-child:not\(:last-child\)\{--lean:-7deg;--drop:14px\}/);
+    assert.match(src, /\.img-slot:last-child:not\(:first-child\)\{--lean:7deg;--drop:14px\}/);
+    assert.match(src, /\.img-slot\.is-open\{--lean:0deg;/);
+    assert.match(src, /\.img-slot:not\(\.is-open\)\{opacity:\.5\}/);
+    assert.match(src, /prefers-reduced-motion:reduce\)\{\.img-slot,/);
+  });
+
+  it('the pin is a button with a name and a state, 44 px to press, drawn by us in three looks', () => {
+    assert.match(src, /class: 'img-pin', dataset: \{ imgPin: String\(slot\) \}, 'aria-pressed': String\(pinned\), 'aria-label':/);
+    assert.match(src, /\.img-pin\{[^}]*width:44px;height:44px/);
+    for (const look of ['loose', 'over', 'in']) assert.match(readFileSync(new URL(`../public/assets/imagination/ui/pin-${look}.svg`, import.meta.url), 'utf8'), /own drawing \(I1418\), CC0/);
   });
 });

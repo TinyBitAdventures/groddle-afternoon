@@ -10,6 +10,9 @@
  *    keyboard focus, or on a first tap on a touch screen (a second tap, or the card's link, opens it).
  *  - Deep links: /encyclopedia/map/#<region>/<street> (and #<region>) open that region's map;
  *    /encyclopedia/map/<region>/#<street> picks the street: lit, flashing, zoomed to, its card shown.
+ *  - Streets you have walked (I1221), for a player signed in with a multiplayer character: a green tick on
+ *    each one's row, the ones not seen yet dotted on the map as the game's own Map dots them, and a count.
+ *    The pages are one file for everybody, so the list comes on its own from groddle/v1/streets/mine.
  *  - Find a street: a search over every street and region (map/streets.json); picking one goes there.
  */
 import { createMapZoom } from '../js/map-zoom.js?v=6c8f6b2f';
@@ -212,6 +215,95 @@ function regionView() {
   return { pick };
 }
 
+// ------------------------------------------------------------------ the streets you have walked (I1221)
+
+/** The words a player reads, and what a screen reader hears after a street's name. */
+export const WALKED_TEXT = Object.freeze({
+  count: (n, total) => `You have been to ${n} of ${total}`,
+  legend: 'Dotted streets are ones you have not been to yet.',
+  seen: 'You have been here',
+  unseen: 'Not been here yet',
+});
+
+/**
+ * The signed-in player's own streets ([tsid]), or null signed out, without a multiplayer character or without the
+ * site. `home` is the site's root. admin-ajax's heartbeat answers 200 to anyone and {"success":false} only to a
+ * sign-in cookie with no nonce (js/minn-account-core.js session(), G322), so a signed-out reader's page asks this one
+ * thing and no request of it fails.
+ */
+export async function myStreets(home, fetchFn = fetch) {
+  const ask = (path, init = {}) => fetchFn(new URL(path, home), { credentials: 'same-origin', cache: 'no-store', ...init });
+  try {
+    const beat = await ask('wp-admin/admin-ajax.php?action=heartbeat', { method: 'POST' });
+    if (!beat.ok || (await beat.json())?.success !== false) return null;
+    const key = await ask('wp-admin/admin-ajax.php?action=rest-nonce');
+    const nonce = key.ok ? (await key.text()).trim() : '';
+    if (!/^[0-9a-f]{10}$/.test(nonce)) return null;
+    const mine = await ask('wp-json/groddle/v1/streets/mine', { headers: { Accept: 'application/json', 'X-WP-Nonce': nonce } });
+    const list = mine.ok ? (await mine.json())?.streets : null;
+    return Array.isArray(list) ? list : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Marks a region's page with the streets walked. The count and the dots are for the streets its map draws, which
+ * everybody can see. In the list of places the map does not draw (rooms behind doors, hidden floors) only the ones
+ * walked get a tick and nothing is counted, so it never says what there is still to find.
+ */
+export function markWalked(doc, walked) {
+  const been = new Set(walked);
+  const note = (row, words) => {
+    const span = doc.createElement('span');
+    span.className = 'visually-hidden';
+    span.textContent = ` (${words})`;
+    row.querySelector('a').after(span);
+  };
+  const list = doc.querySelector('[aria-labelledby="wm-streets-h"] .wm-streets');
+  const rows = [...(list?.querySelectorAll('.wm-street[data-tsid]') || [])];
+  if (!rows.length) return false;
+  let n = 0;
+  for (const row of rows) {
+    const seen = been.has(row.dataset.tsid);
+    if (seen) n += 1;
+    const cls = seen ? 'is-walked' : 'is-unseen';
+    row.classList.add(cls);
+    note(row, seen ? WALKED_TEXT.seen : WALKED_TEXT.unseen);
+    // You have walked it, so it is open: no "Closed on a new world ..." for it here, in its card, label or tooltip.
+    if (seen) row.querySelector('.wm-closed')?.remove();
+    const a = doc.querySelector(`a.map-street-link[data-street="${row.id}"]`);
+    const g = a?.querySelector('.map-street');
+    if (!g) continue;
+    const name = seen ? row.querySelector('a').textContent : (a.getAttribute('aria-label') || '').replace(/\.$/, '');
+    a.setAttribute('aria-label', `${name}. ${seen ? WALKED_TEXT.seen : WALKED_TEXT.unseen}`);
+    g.classList.add(cls);
+    if (seen) g.querySelector('title')?.remove();
+    // The dots' pale ring, under them (js/map-graph.js renderHubMapSvg draws the game's so); a closed street has its edge.
+    const road = g.querySelector('.map-seg');
+    if (!seen && road && !g.querySelector('.map-seg-edge')) {
+      const ring = road.cloneNode(false);
+      ring.setAttribute('class', 'map-seg-ring');
+      road.before(ring);
+    }
+    for (const x of doc.querySelectorAll(`.map-label-link[data-street="${row.id}"] .map-label, .map-project-mark[data-segment="${g.dataset.segment}"]`)) x.classList.add(cls);
+  }
+  list.classList.add('has-ticks');
+  const count = doc.createElement('p');
+  count.className = 'wm-walked';
+  count.textContent = WALKED_TEXT.count(n, rows.length);
+  list.before(count);
+  if (n < rows.length) doc.querySelector('.wm-map figcaption')?.append(` ${WALKED_TEXT.legend}`);
+  const off = doc.querySelector('[aria-labelledby="wm-more-h"] .wm-streets');
+  for (const row of off?.querySelectorAll('.wm-street[data-tsid]') || []) {
+    if (!been.has(row.dataset.tsid)) continue;
+    row.classList.add('is-walked');
+    note(row, WALKED_TEXT.seen);
+    off.classList.add('has-ticks');
+  }
+  return true;
+}
+
 // ------------------------------------------------------------------ find a street
 
 function findBox() {
@@ -286,6 +378,9 @@ if (main) {
   addEventListener('pointerdown', (e) => { lastPointer = e.pointerType || 'mouse'; }, true);
   mountZoom();
   if (kind === 'world') worldView();
-  else if (kind === 'region') regionView();
+  else if (kind === 'region') {
+    regionView();
+    myStreets(new URL(`${root}../../`, document.baseURI)).then((walked) => walked && markWalked(document, walked));
+  }
   findBox();
 }

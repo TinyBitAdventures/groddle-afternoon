@@ -245,7 +245,7 @@ describe('map walk: game.js (startUserInitiatedPath)', () => {
   });
 
   it('steers through the shared walk, ends on a jump, a hold or the game\'s walk', () => {
-    assert.match(game, /const step = stepUserPath\(w, \{ x: player\.x, moving: userMoving, jump: hasQueuedJump\(jumpState, movementNow\(\)\), tsid: currentStreetTsid, dt \}\);/);
+    assert.match(game, /const step = stepUserPath\(w, \{ x: player\.x, moving: userMoving, jump: !w\.hop && hasQueuedJump\(jumpState, movementNow\(\)\), tsid: currentStreetTsid, dt \}\);/);
     assert.match(game, /function avatarWalkSteer\(userMoving, dt = 1\)/);
     // #398: only a window that stops the avatar ends it; under a card (the Map, the pack) it keeps steering.
     assert.match(game, /function handleInput\(dt = 1\) \{\n(?:  [^\n]*\n){0,4}  if \(gameplayInputBlocked\(\)\) \{\n(?:    \/\/[^\n]*\n){1,4}    const walkUnderCard = Boolean\(avatarWalk\?\.user && !avatarWalk\.verbWalk\) && !climb\.active && !walkStoppedByWindow\(\);\n    if \(!walkUnderCard\) endUserWalk\('held'\);/);

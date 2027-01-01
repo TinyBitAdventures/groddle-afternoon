@@ -15,7 +15,7 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { SITE_DIR, sitePath, skipWithoutSite } from '../tools/repos.mjs';
 import { REPORT_TEXT, appendReports, createReportsApi, listPath, sortReports } from '../public/js/reports.js?v=97de2026';
-import { mountReportsSheet } from '../public/js/ui/reports-sheet.js?v=0436784f';
+import { mountReportsSheet } from '../public/js/ui/reports-sheet.js?v=2a0cae64';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
 
 const root = join(import.meta.dirname, '..');

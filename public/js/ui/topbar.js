@@ -22,7 +22,8 @@
  * The pure helpers below are tested without a DOM (tests/topbar.test.js).
  */
 import { LOCATION_NAME_EVENT } from '../location-name.js?v=6c24fd9d';
-import { energyGaugeStep, moodGauge, vitalLevel, vitalTitle } from '../vitals.js?v=dc361acf';
+import { energyGaugeStep, moodGauge, vitalLevel, vitalTitle } from '../vitals.js?v=5f95ff2b';
+import { rollNumber } from '../stat-roll.js?v=6efb69a0';
 import { SOUND_GROUP_TEXT } from '../sound-groups.js?v=13805111';
 import { AUDIO_DEFAULTS, loadAudioRestore, saveAudioRestore } from '../audio-pref.js?v=02e3771f';
 import { OTHER_MUSIC_HINT, OTHER_MUSIC_LABEL } from '../other-music.js?v=5758c002';
@@ -30,12 +31,12 @@ import { BACKGROUND_SOUND_HINT, BACKGROUND_SOUND_LABEL } from '../background-sou
 import { PHONE_ZOOM_HINT, ZOOM_FIXED_NOTE, ZOOM_KEYS_HINT, ZOOM_KEYS_LABEL, ZOOM_KEYS_SWITCH_HINT, clampZoom, phoneSideways, phoneZoomEnds, phoneZoomLabel, phoneZoomValueText, zoomKeysHint, zoomLabel, zoomValueText } from '../world-zoom.js?v=b7baaa5e';
 import { BAG_PACKING_CHOICES, BAG_PACKING_LABEL } from '../bag-packing.js?v=96fcfb56';
 import { NIGHT_TINT_HINT, NIGHT_TINT_LABEL } from '../night-tint.js?v=f9f7e5f2';
-import { STREET_MAP_HINT, STREET_MAP_LABEL } from './street-minimap.js?v=debf4364';
+import { STREET_MAP_HINT, STREET_MAP_LABEL } from './street-minimap.js?v=ab5a217e';
 import { focusBack } from './focus-return.js?v=da190597';
 import { applyStatColors, paintStatIcons } from '../stat-icons.js?v=bda12122';
 import { VENDOR_FINDER_TEXT } from '../vendor-finder.js?v=24b618e8';
 import { QUOIN_PANEL_TEXT, drawQuoinPanel, quoinPanelView } from './quoin-panel.js?v=94f6b087';
-import { createSettingsWindow } from './settings-window.js?v=a799c53e';
+import { createSettingsWindow } from './settings-window.js?v=0495988a';
 
 /** The Menu's groups, in the mock's order; Social shows only when something is in it. */
 export const MENU_GROUPS = Object.freeze([
@@ -299,6 +300,10 @@ export function drawHudCount(doc, el, n, short, whole = String(n ?? 0)) {
   const text = short ? hudCount(v, hudCountStep(doc)) : whole;
   const shown = short && text === v ? whole : text;
   if (el.textContent !== shown) el.textContent = shown;
+  // I1084: iMG and currants count to the new amount over the true text (js/stat-roll.js).
+  if (el.id === 'stat-img' || el.id === 'stat-currants') {
+    rollNumber(el, v, { format: (x) => (short ? hudCount(String(x), hudCountStep(doc)) : fmt(x)), lit: el.closest?.('.meta-stat') });
+  }
 }
 
 /**
@@ -452,6 +457,8 @@ function drawVital(doc, stat, now, max) {
   else delete pill.dataset.gauge;
   setAttr(pill.querySelector('.ring-fill'), 'stroke-dasharray', r.dash);
   drawNum(pill.querySelector('.ring-num'), r.num);
+  // I1084: energy counts to the new amount (Glitch's mood did not).
+  if (stat === 'energy') rollNumber(pill.querySelector('.ring-num'), r.num);
   setAttr(pill, 'data-tip', r.tip);
   setAttr(pill, 'data-sub', r.sub);
   setAttr(pill, 'aria-label', r.label);
@@ -1434,7 +1441,8 @@ function installNarrowRows(doc) {
   const watch = [badge, doc.getElementById('stat-currants')].filter(Boolean);
   if (watch.length && typeof MutationObserver === 'function') {
     const mo = new MutationObserver(sync);
-    for (const el of watch) mo.observe(el, { attributes: true, childList: true, characterData: true, subtree: true });
+    // The badge hides by attribute; the currants' attributes change while they count (I1084).
+    for (const el of watch) mo.observe(el, { attributes: el === badge, childList: true, characterData: true, subtree: true });
   }
 }
 

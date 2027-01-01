@@ -52,7 +52,7 @@ import { JUJU_CAMP_FILES } from '../juju-camp-art.js?v=4aa81c05';
 import { roomMemoryKey } from '../quest-instance.js?v=93e005e8';
 import { copyTags, setCopyTag } from '../tools.js?v=4c56dd02';
 import { measuredView } from '../measured-room.js?v=7f9b2b6e';
-import { colourFilter } from '../street-render.js?v=648e0b23';
+import { colourFilter } from '../street-render.js?v=a6853cf3';
 import { LAYOUT as CAMP_ART } from './juju-hideout-art.js?v=a7b1c5ae';
 
 const Q1 = 'help_juju_bandits';
@@ -447,7 +447,7 @@ const noteOpen = () => Boolean(noteMod?.noteViewOpen?.());
 /** readNote: the hint's own words ({ title, text }). */
 async function openHint(engineLike, clue) {
   if (!clue || typeof document === 'undefined') return;
-  noteMod ||= await import('../note-view.js?v=8406cba4');
+  noteMod ||= await import('../note-view.js?v=2c43f4c5');
   noteMod.openNoteView({ kicker: 'Secret Juju Hint', title: clue.title, body: clue.text, reason: TEXT.noteReason });
   engineLike.setData?.('jujuNote', clue.title);
 }

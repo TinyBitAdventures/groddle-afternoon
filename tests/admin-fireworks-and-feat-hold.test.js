@@ -6,7 +6,7 @@ import { pathToFileURL } from 'node:url';
 import { HAS_SITE, SITE_DIR, sitePath, skipWithoutSite } from '../tools/repos.mjs?v=00000000';
 import { HAS_PHP, PHP } from './php.js?v=00000000';
 import { FIREWORKS_TEXT, parseFireworks, planFireworks, runFireworksCommand } from '../public/js/admin-fireworks.js?v=a77df997';
-import { newUrFeature, triggerAdminFireworks } from '../public/js/features/new-ur-feature.js?v=d86ca0b9';
+import { newUrFeature, triggerAdminFireworks } from '../public/js/features/new-ur-feature.js?v=5084301b';
 
 const skipPhp = skipWithoutSite || (!HAS_PHP && 'needs the php CLI');
 
@@ -124,12 +124,12 @@ describe('Feat popup hold during New Ur and admin fireworks shows', () => {
   it('newUrFeature.holdFeatCards returns true while an admin fireworks show is active and clears on street exit', () => {
     const engine = { started: true, param: () => '', playSound: () => {} };
     newUrFeature.onStreetClear();
-    assert.equal(newUrFeature.holdFeatCards(engine), false);
+    assert.equal(newUrFeature.holdFeatCards(engine), null);
     assert.equal(triggerAdminFireworks(engine, { id: 'fw-0123456789abcdef', party: true }), true);
     assert.equal(triggerAdminFireworks(engine, { id: 'fw-0123456789abcdef', party: true }), false, 'dedupes same id');
     assert.equal(newUrFeature.holdFeatCards(engine), true);
     newUrFeature.onStreetClear();
-    assert.equal(newUrFeature.holdFeatCards(engine), false);
+    assert.equal(newUrFeature.holdFeatCards(engine), null);
   });
 
   it('solo-feats-feature defers msg:feat_ended toast while featCardsHeld() is true', () => {

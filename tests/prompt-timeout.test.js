@@ -14,7 +14,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PROMPT_ROLL_OUT_MS, armPromptTimeout, promptTimeoutMs, timeoutChoice } from '../public/js/prompt-timeout.js?v=346148b2';
 import { STREET_CARD_GONE, STREET_CARD_UP, cardHidesKey, cardPausedTimeout, installStreetCardKeyGuard, streetCardUp } from '../public/js/screen-fx.js?v=e8bda5e1';
-import { hellFeature } from '../public/js/features/hell-feature.js?v=6268909e';
+import { hellFeature } from '../public/js/features/hell-feature.js?v=dccab764';
 import { questOffersFeature } from '../public/js/features/quest-offers-feature.js?v=652cfa77';
 import { HELL_ENTRY_PROMPT_TIMEOUT_MS, HELL_TEXT } from '../public/js/hell.js?v=500c9a3c';
 import { createQuestState } from '../public/js/quests.js?v=a410113b';
@@ -267,7 +267,8 @@ describe('the game wires them', () => {
     assert.match(game, /else if \(notifyModalSince === -Infinity\) notifyModalSince = performance\.now\(\);/);
     assert.match(game, /notifyView\?\.frame\(performance\.now\(\), \{ hold, dropBefore: notifyModalSince \}\);/);
     // The shrine's answer carries the numbers now; the toast (no answer, or a Gameshow Ticket) still comes after the close.
-    assert.match(game, /closeShrinePanel\(\);\n\s*playShrineDonation\(target\);\n\s*refreshShrineTarget\(target\);[\s\S]{0,1200}?if \(!answer \|\| result\.gameshowTicket\) toast\(line, 4200\);/, 'the donation toast is raised after the panel closes');
+    // I1135: the close waits for the favor bar to fill in; the toast is raised after the window opened, so it stays.
+    assert.match(game, /closeShrineFilled\(giantId\);\n\s*playShrineDonation\(target\);\n\s*refreshShrineTarget\(target\);[\s\S]{0,1200}?if \(!answer \|\| result\.gameshowTicket\) toast\(line, 4200\);/, 'the donation toast is raised after the panel closes');
   });
 });
 

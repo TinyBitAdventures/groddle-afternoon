@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { minimapOffOnDevice } from '../public/js/features/street-minimap-feature.js?v=6b8d270a';
+import { minimapOffOnDevice } from '../public/js/features/street-minimap-feature.js?v=b6f35845';
 import { hubMapSubtitle } from '../public/js/panel-copy.js?v=2c6a8507';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -42,9 +42,10 @@ describe('PHONEKEYS: no key letters on a phone', () => {
       for (const one of sel.split(/,\s*(?![^(]*\))/)) assert.match(one.trim(), /^:root\.touch-phone/, one);
     }
   });
-  it('the vendor count pop keeps its purse line without the key', () => {
-    // #832 put "J just one" in the key span too; the purse line stays outside it, so a phone still shows it.
-    assert.match(game, /<p class="count-pop-esc mp-modern-only"><span class="count-pop-key">[^\n]{0,160}<span class="kcap">Esc<\/span> back · <\/span>\$\{isBuy/);
+  it('the vendor count pop keeps its pack line without the key', () => {
+    // #832 put "J just one" in the key span too; Sell's count of the pack stays outside it, so a phone still
+    // shows it. I1137: Buy has only the keys there, so on a phone the whole line goes.
+    assert.match(game, /<p class="count-pop-esc mp-modern-only\$\{isBuy \? ' count-pop-key' : ''\}"><span class="count-pop-key">[^\n]{0,160}<span class="kcap">Esc<\/span> back\$\{isBuy \? '' : ' · '\}<\/span>\$\{isBuy \? '' : `\$\{have\} in your pack`\}<\/p>/);
   });
   it('the street toast names no keys on a phone', () => {
     assert.match(game, /toast\(`\$\{currentStreet\?\.label \|\| 'Hechey Track'\} loaded\.\$\{hasTouchControls\(window\) \? '' : ' Press L for look · G for map\.'\}`\);/);

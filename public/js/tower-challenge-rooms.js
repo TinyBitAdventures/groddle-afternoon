@@ -47,6 +47,7 @@
  */
 
 import { BRIDGE_LINE, WALKWAY_LINE, decoPoint, hangingSign, stepsPiece, TOWER_ROOMS, towerRoomIndexEntry, towerRoomStreet, vineTiles } from './tower-rooms.js?v=e636bd28';
+import { wholeDecoRow } from './deco-bleed.js?v=4b66b688';
 import { TOWER_ROOM_4_FILES } from './tower-room-4-art.js?v=6a934af6';
 import { TOWER_ROOM_16_FILES } from './tower-room-16-art.js?v=aabf9ec1';
 
@@ -304,7 +305,9 @@ function room4Art(c, bounds, fl) {
   felt('wardrobia_arrow_1', -1222, -1712, { w: 104, h: 74, z: -43, signText: 'EXIT' });
   for (const d of c.decos) {
     if (!/^ladder_/.test(d.sprite)) continue;
-    art.push({ name: d.sprite, src: `${DECO_ROOT}${d.sprite}.png`, x: d.x, y: d.y, w: d.w, h: d.h, z: -40 + (d.z - 10), r: 0 });
+    // I1607: a piece drawn past its page ships whole, so its row is the whole picture's box.
+    const at = wholeDecoRow(d);
+    art.push({ name: d.sprite, src: `${DECO_ROOT}${d.sprite}.png`, x: at.x, y: at.y, w: at.w, h: at.h, z: -40 + (d.z - 10), r: 0 });
   }
   return art.sort((a, b) => a.z - b.z);
 }

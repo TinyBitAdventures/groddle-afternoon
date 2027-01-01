@@ -68,6 +68,18 @@ export function moodGauge(now, max) {
   return 'low';
 }
 
+/**
+ * The mood percent Classic's portrait shows (I1085, PlayerFaceUI.as 254-258): rounded up, and a 100
+ * that is not full reads 99. null with no maximum.
+ */
+export function moodPercent(now, max) {
+  const n = Number(now);
+  const m = Number(max);
+  if (!Number.isFinite(n) || !(m > 0)) return null;
+  const pct = Math.max(0, Math.min(100, Math.ceil((n * 100) / m)));
+  return pct === 100 && n < m ? 99 : pct;
+}
+
 /** The meter's tooltip and accessible name: the numbers, the state in words, the click. */
 export function vitalTitle(stat, text, level) {
   const name = stat === 'mood' ? 'Mood' : 'Energy';

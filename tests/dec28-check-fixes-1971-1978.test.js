@@ -14,7 +14,7 @@ import { join } from 'node:path';
 import { testerLabUnlockedTier } from '../public/js/tester-lab.js?v=063aa90c';
 import { listUpgrades } from '../public/js/furniture-upgrades.js?v=870f4ca0';
 import { SHROOM_TOUCH_H, inWallShroomContact } from '../public/js/location-events.js?v=51d98b1c';
-import * as autumn from '../public/js/quest-rooms/an-autumn-day.js?v=f499ed98';
+import * as autumn from '../public/js/quest-rooms/an-autumn-day.js?v=3d2d0b74';
 
 const root = join(import.meta.dirname, '..');
 const readPub = (p) => readFileSync(join(root, 'public', p), 'utf8');

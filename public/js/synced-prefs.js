@@ -32,6 +32,7 @@ export const SYNCED_PREF_KEYS = Object.freeze([
   'groddle.needBubbles', // js/need-bubbles.js
   'groddle.streetMap', // js/ui/street-minimap.js
   'groddle.zoomKeys', // js/world-zoom.js (the switch, not the zoom level)
+  'groddle.clickWalk', // js/click-walk.js
   'groddle.focusFollowsMouse', // js/ui/social-drawer.js
   'groddle.arrange', // Decorate's and Cultivate's grid and guides (js/home-arrange.js)
   'groddle.questSort', // js/ui/quest-sheet.js

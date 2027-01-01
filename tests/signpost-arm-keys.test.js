@@ -18,8 +18,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { walkUpSignpostStreet } from '../public/js/ladder-top-signposts.js?v=b6ead779';
 import { navigableSignposts, signpostNear, worldToScreen } from '../public/js/street-model.js?v=f049b36b';
-import { SIGN_MAX_ARMS, setSignpostKeys } from '../public/js/street-render.js?v=648e0b23';
-import { emoteKeyAction, hotkeySections, hotkeyText } from '../public/js/client-hotkeys.js?v=b3b9278e';
+import { SIGN_MAX_ARMS, setSignpostKeys } from '../public/js/street-render.js?v=a6853cf3';
+import { emoteKeyAction, hotkeySections, hotkeyText } from '../public/js/client-hotkeys.js?v=28aa8023';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(spike, 'public', p), 'utf8');

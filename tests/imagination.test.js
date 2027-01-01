@@ -153,8 +153,10 @@ describe('a gold card in Firefox (report #163)', () => {
     // front showed mirrored over the back and took the click meant for Get Upgrade. Gold cards
     // (Trade Channelling) are the only ones with the sparkle. Checked in Firefox 141 before and after.
     const css = readFileSync(join(import.meta.dirname, '..', 'public/js/features/imagination-feature.js'), 'utf8');
-    const sparkle = css.match(/\.img-sparkle\{[^}]*\}/)?.[0] || '';
+    const sparkle = css.match(/\.img-star\{[^}]*\}/)?.[0] || '';
     assert.ok(sparkle.includes('animation:img-sparkle'));
+    // I1418: the stars stand over the card, outside both faces, and go out while its back shows.
+    assert.match(css, /\.img-card\.flipped \.img-sparkle\{visibility:hidden\}/);
     assert.doesNotMatch(sparkle, /mix-blend-mode/);
     assert.doesNotMatch(css, /mix-blend-mode/, 'nothing in the Upgrades window blends');
   });
@@ -409,7 +411,7 @@ describe('report 135: search and a kind filter on Your upgrades', () => {
 
 describe('#333 (G751): buying an upgrade card plays YOU_WIN', () => {
   it('ImaginationPurchaseUpgradeUI.as 226: the purchase plays YOU_WIN, warmed when the panel opens', async () => {
-    const { PURCHASE_SOUND } = await import('../public/js/features/imagination-feature.js?v=eab0d216');
+    const { PURCHASE_SOUND } = await import('../public/js/features/imagination-feature.js?v=b525e7f0');
     assert.equal(PURCHASE_SOUND, 'YOU_WIN');
     const { resolveSound } = await import('../public/js/sound-board.js?v=09c41d43');
     const sound = resolveSound(PURCHASE_SOUND);

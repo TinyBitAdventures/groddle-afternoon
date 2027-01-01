@@ -14,9 +14,9 @@ import { COPY_TAG_RULES, cleanBookTravel, cleanCopyTagOf } from '../public/js/co
 import { BOOK_PICTURES, BOOK_PICTURE_ART } from '../public/js/book-pictures-data.js?v=0422827c';
 import { wordsFromRecord } from '../public/js/book-travel.js?v=406ff9dc';
 import { libraryRows } from '../public/js/group-hall-books.js?v=6c695e74';
-import { BOOK_CLOTH, PICTURES_SHOWN, bookFront, coverPicturePicker, coverPictures, pictureName, pictureUrl } from '../public/js/ui/book-front.js?v=155e4331';
-import { openBookReader, openBookcaseView } from '../public/js/book-view.js?v=8737a98e';
-import { giveBook, hallBooksFeature as feature, packBooks } from '../public/js/features/hall-books-feature.js?v=96ab8cde';
+import { BOOK_CLOTH, PICTURES_SHOWN, bookFront, coverPicturePicker, coverPictures, pictureName, pictureUrl } from '../public/js/ui/book-front.js?v=0dc97e3b';
+import { openBookReader, openBookcaseView } from '../public/js/book-view.js?v=8e5f6c9a';
+import { giveBook, hallBooksFeature as feature, packBooks } from '../public/js/features/hall-books-feature.js?v=a5de79f2';
 import { bindToolInventory, createToolConditionState, normalizeToolConditionState } from '../public/js/tools.js?v=4c56dd02';
 import { addItem } from '../public/js/inventory.js?v=f2b875a0';
 import { bookPicturesModule } from '../tools/build-book-pictures.mjs';

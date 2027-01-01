@@ -45,7 +45,8 @@ describe('report 227: the Butler box keeps its buttons in view', () => {
   it('Leave it sits in that row, the last thing in the box', () => {
     const fn = src.slice(src.indexOf('function leavePackage('), src.indexOf('function boxLabel('));
     assert.match(fn, /const actions = el\('div', \{ class: 'butler-actions' \}\);/);
-    assert.match(fn, /actions\.append\(label, ok\);\n\s+panel\.append\(grid, actions\);/);
+    // I1396: How many moved up into the shared item picker; Leave it stays at the foot.
+    assert.match(fn, /actions\.append\(ok\);\n\s+panel\.append\(picker\.el, actions\);/);
     assert.match(fn, /'data-butler-leave': ''/);
   });
 });

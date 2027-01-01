@@ -576,6 +576,9 @@
     "ours: // OURS: with no cards the client showed nothing; the": "ours-skills",
     "stand-in: alone where there is none (art_brain is the stand-in).": "ours-skills"
   },
+  "public/js/click-walk.js": {
+    "ours: * small mark (ours: the released client drew none) and the switch": "click-walk-mark"
+  },
   "public/js/client-hotkeys.js": {
     "invented: // Ours (I1392, inventions large-social):": "large-social",
     "ours: // I1266 (Austin 2026-12-30): ours, the client had no": "auctions-key-o",
@@ -3630,6 +3633,9 @@
   },
   "public/js/start-backdrop.js": {
     "remake-own: * The card is the remake's own (no client equivalent). At boot the street is": "ours-start-backdrop"
+  },
+  "public/js/stat-burst.js": {
+    "ours: // Ours: changes this close together are one amount, so": "stat-burst-gather"
   },
   "public/js/stat-icons.js": {
     "ours: * The icons are ours (Austin 2026-11-25, #699, G1308: he kept them": "stat-icons"

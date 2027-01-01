@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 
 import { APRIL_CAST, APRIL_TALK, aprilFirstOn, aprilRole, createAprilTalk, isAprilFirst, stepAprilTalk } from '../public/js/april-first.js?v=8f703a85';
 import { SEASONS, calendarSeasons, parseSeasonDate } from '../public/js/seasons.js?v=69e99682';
-import { HALL_EXHIBITS } from '../public/js/hall-rejected-concepts.js?v=f0035974';
+import { HALL_EXHIBITS } from '../public/js/hall-rejected-concepts.js?v=1e067007';
 import { VENDOR_NPCS } from '../public/js/vendor-npcs.js?v=90b0c123';
 import { spiritVariantForHub } from '../public/js/street-spirits.js?v=4f233f1d';
 

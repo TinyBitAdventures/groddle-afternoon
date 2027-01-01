@@ -35,15 +35,15 @@ import {
 import { HANDOFF_KEY, claimCharacter, leaveHandoff, listenForClaims, takeHandoff } from '../public/js/save-claim.js?v=079df520';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { spawnSync } from 'node:child_process';
-import { persist as persistGarden } from '../public/js/features/shared-gardens-feature.js?v=dd11c1c9';
+import { persist as persistGarden } from '../public/js/features/shared-gardens-feature.js?v=96d91327';
 import { persist as persistPatch } from '../public/js/features/shared-patches-feature.js?v=9b2ee2db';
-import { persist as persistTrade } from '../public/js/features/trade-feature.js?v=985d92f9';
+import { persist as persistTrade } from '../public/js/features/trade-feature.js?v=1a89d68d';
 import { persist as persistFeat } from '../public/js/features/solo-feats-feature.js?v=748f0f80';
-import { persist as persistMayhem } from '../public/js/features/mayhem-feature.js?v=230c3ee9';
-import { mpPersist as persistCrowns } from '../public/js/features/crowns-feature.js?v=c5ebc2ab';
-import { flush as flushHomeStreet } from '../public/js/features/home-street-mp-feature.js?v=5d0fcc75';
-import { flush as flushHomeStorage } from '../public/js/features/home-storage-feature.js?v=72cf47a2';
-import { persist as persistBoards } from '../public/js/features/boards-mp-feature.js?v=56d0e6ea';
+import { persist as persistMayhem } from '../public/js/features/mayhem-feature.js?v=a3dfe810';
+import { mpPersist as persistCrowns } from '../public/js/features/crowns-feature.js?v=2ddaa8b4';
+import { flush as flushHomeStreet } from '../public/js/features/home-street-mp-feature.js?v=42196a77';
+import { flush as flushHomeStorage } from '../public/js/features/home-storage-feature.js?v=1917babb';
+import { persist as persistBoards } from '../public/js/features/boards-mp-feature.js?v=6232a095';
 import { persist as persistDrops } from '../public/js/features/drops-mp-feature.js?v=4c6bcdbc';
 import { createOnlineRequests } from '../public/js/online-request.js?v=5fa7a635';
 import { AUDIO_MUTED_KEY } from '../public/js/audio-pref.js?v=02e3771f';
@@ -1192,6 +1192,8 @@ describe('every save read and write goes through the store', () => {
     'js/page-life.js',
     // js/race-calls.js keeps Settings' Race calls in Global Chat choice (groddle.raceCalls); js/synced-prefs.js copies it into the save.
     'js/race-calls.js',
+    // js/click-walk.js keeps Settings' Click to walk choice (groddle.clickWalk) for this browser, never a save.
+    'js/click-walk.js',
     // js/builder/editor-wardrobe.js reads the drawings the Clothing Sandbox kept in this browser, to lend from a map.
     'js/builder/editor-wardrobe.js']);
 

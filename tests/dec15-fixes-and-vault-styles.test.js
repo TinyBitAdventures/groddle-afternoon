@@ -18,8 +18,8 @@ import { TOOLS as PENALTY_TOOLS } from '../public/js/quest-rooms/penalty.js?v=8a
 import { createInventory } from '../public/js/inventory.js?v=f2b875a0';
 import { recipeToolChosen } from '../public/js/making.js?v=909c6639';
 import { createResourceNode, harvestResourceNode } from '../public/js/resource-nodes.js?v=d10e661e';
-import { SKILL_TOOL_PACKAGES } from '../public/js/skill-bubbles.js?v=a5e9dd3c';
-import { HALL_TEXT, HALL_VAULT_STYLES, cleanHallVaultStyle, hallRoomDecor, hallVaultArt, hallVaultStyle, setHallVaultStyle } from '../public/js/group-hall-social.js?v=8e7e94a0';
+import { SKILL_TOOL_PACKAGES } from '../public/js/skill-bubbles.js?v=9e13b8df';
+import { HALL_TEXT, HALL_VAULT_STYLES, cleanHallVaultStyle, hallRoomDecor, hallVaultArt, hallVaultStyle, setHallVaultStyle } from '../public/js/group-hall-social.js?v=6f3ccb8e';
 import { sitePath, skipWithoutSite } from '../tools/repos.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

@@ -52,7 +52,7 @@ before(async () => {
     get src() { return this._src; }
   };
   T = await import('../public/js/textures.js?v=fd83a729');
-  esq = await import('../public/js/quest-rooms/esquibeth.js?v=c84e3a88');
+  esq = await import('../public/js/quest-rooms/esquibeth.js?v=1fa6e8de');
 });
 
 describe('#2196 fix 1: release outgoing scene GPU textures before building next stage', () => {

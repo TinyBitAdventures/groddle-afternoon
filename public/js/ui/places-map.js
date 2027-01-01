@@ -5,7 +5,7 @@
  * the house's pin is ours: in the sea beside the whirlpool. On a narrow screen the names are a list under the map.
  */
 import { MARK_BOX, markOf } from '../places-marks.js?v=0626b16c';
-import { PLACES_SIGN_TEXT as T } from '../places-signpost.js?v=b9f8e5f2';
+import { PLACES_SIGN_TEXT as T } from '../places-signpost.js?v=b11b89b1';
 import { WORLD_MAP } from '../map-views-data.js?v=07734585';
 import { worldCharts } from '../map-views.js?v=0950fde0';
 

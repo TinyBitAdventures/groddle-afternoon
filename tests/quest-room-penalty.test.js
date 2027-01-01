@@ -10,7 +10,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { homedir } from 'node:os';
 
-import * as kit from '../public/js/quest-rooms/kit.js?v=65a70e7f';
+import * as kit from '../public/js/quest-rooms/kit.js?v=81079b39';
 import { stageFor } from '../public/js/location-view.js?v=8c35a89b';
 import { cameraTargetY, cameraWorldHeightForGround } from '../public/js/movement.js?v=701da055';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';

@@ -121,18 +121,18 @@ import { isFailed, isLoaded, whenLoaded } from '../textures.js?v=fd83a729';
 import { STREET_INDEX } from '../street-loader.js?v=59ab0eb2';
 import { ITEM_CATALOG, addItem, countItem, listPackItemSlots, removeItem } from '../inventory.js?v=f2b875a0';
 import { keptLeaves, keptWhy } from '../kept-items.js?v=83bb7337';
-import { copyPicks, leavingWire, markLeaving, receiveWire, takeCopies } from '../copy-picks.js?v=651bb9e3';
+import { copyPicks, leavingWire, markLeaving, pickKey, receiveWire, takeCopies } from '../copy-picks.js?v=651bb9e3';
 import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=422d45e7';
 import { clearPlot, fertilizePlot, getPlot, harvestPlot, listPlantableSeeds, plantPlot, tickGarden, waterPlot } from '../garden.js?v=61c570c5';
 import { BUTLER_RIG_SCALE, ButlerPainter, butlerRigNow, loadButlerRig } from '../butler-rig.js?v=3fe7396b';
 import { BUTLER, BUTLER_INFO, butlerInfoText, butlerPostRx, normalizeButlerParts } from '../butler.js?v=ec3aad02';
-import { butlerApi } from './butler-feature.js?v=370d7d82';
+import { butlerApi } from './butler-feature.js?v=032c9400';
 import { BUTLER_FEAT, BUTLER_ROUNDS_TEXT, addGiven, butlerRoundRows, butlerRoundsFor, noteButler } from '../butler-rounds.js?v=cf36217e';
 import { ButlerTick } from '../butler-tick.js?v=f60379f2';
-import { standsOnTowerRoof, towerRoofSpot } from './home-tower-feature.js?v=97412855';
+import { standsOnTowerRoof, towerRoofSpot } from './home-tower-feature.js?v=d9bbf7f2';
 import { SNOW_HATCH_TEXT, snowHatchVerb } from '../snow-hatch.js?v=fb8236b5';
 import { ROOF_FALL, ROOF_HATCH_TEXT, offUpperRoof, onInteriorRoof, roofHatchExit, towerRoofEntryFloor, houseHatchLeadsInside } from '../roof-hatch.js?v=dfce2f9c';
-import { homesFeature, visitorHomeScene, visitorHomeState, HOME_DOOR_PICTURE, climbDownHouseHatch, climbOntoHouseRoof, roofFallSpot } from './homes-feature.js?v=5bb76b20';
+import { homesFeature, visitorHomeScene, visitorHomeState, HOME_DOOR_PICTURE, climbDownHouseHatch, climbOntoHouseRoof, roofFallSpot } from './homes-feature.js?v=552e7b71';
 import { FALL_ARRIVE_ABOVE, FALL_CHAIN_MAX_MS, FALL_MAX_MS, chainFallCheck, cutFloorLines, fallCheck, fallCut, fallDone, holeUnder, landingX } from '../home-floor-holes.js?v=8091c12f';
 import { createHomeLink, HOME_LINK_VIA } from '../home-link.js?v=daeadf23';
 import { visitRadio } from '../vine-radio.js?v=73986513';
@@ -143,7 +143,7 @@ import { isBogApartmentStreet } from '../bog-apartments.js?v=1f5b2a60';
 import { TREEHOUSE_TEXT, TREEHOUSE_TSID, treehouseLotName } from '../treehouse.js?v=5680daab';
 import { treehouseStoreStep, treehouseStoreVerbs } from '../treehouse-store.js?v=f6203f08';
 import { registerTreehouseStore } from '../treehouse-store-view.js?v=624114f2';
-import { MODEL_SCENE_TEXT, loadModelHome, modelHomeFile, takeModelStairs } from '../model-home-scene.js?v=2f45d006';
+import { MODEL_SCENE_TEXT, loadModelHome, modelHomeFile, takeModelStairs } from '../model-home-scene.js?v=dbdd81fb';
 import { modelLayoutOf } from '../quarter.js?v=8c1ffb3d';
 import { LOCATION_NAME_EVENT } from '../location-name.js?v=6c24fd9d';
 import { HIDDEN_OWNER } from '../quarter-lot-look.js?v=02205595';
@@ -222,13 +222,15 @@ import {
   rememberInside,
   normalizePlaceAccess,
   placeLockedText,
-} from '../neighbours-mp.js?v=65a7165f';
+} from '../neighbours-mp.js?v=07b1f029';
 import { homeKind, homeShown, keyHomes, receivedWords, yourHome } from '../home-keys.js?v=d74ea4b4';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
-import { butlerCarries, registerButlerDrop } from '../butler-drop.js?v=5faac39f';
+import { butlerCarries, registerButlerDrop } from '../butler-drop.js?v=3d201bd0';
 import { takeDragged } from '../drag-stack.js?v=b7054469';
 import { worldPoint } from './world-drop-feature.js?v=4991cbe0';
 import { clampToExpansion, elevatorStops, floorJobFor, TOWER_JOBS } from '../home-tower.js?v=435573f9';
+import { countStart } from '../ui/count-chooser.js?v=aa3089ab';
+import { createItemPicker } from '../ui/item-picker.js?v=a142da40';
 import { markOff } from '../ui/why-off.js?v=98613a13';
 import { characterOf } from '../character-guard.js?v=510034a7';
 import { keptLine } from '../kept-with-you.js?v=62cbfd95';
@@ -316,11 +318,6 @@ const STYLE = `
   position: sticky; bottom: calc(-1 * var(--sp-9)); z-index: var(--z-raised);
   margin: var(--sp-3) calc(-1 * var(--sp-9)) calc(-1 * var(--sp-9)); padding: var(--sp-5) var(--sp-9) var(--sp-9);
   background: var(--surface-card); box-shadow: 0 -6px 6px -6px color-mix(in srgb, var(--c-sand-28) 30%, transparent); }
-.keys-panel .butler-stacks { display: grid; grid-template-columns: repeat(auto-fill, minmax(5.4rem, 1fr)); gap: var(--sp-3); }
-.keys-panel .butler-stacks button { display: grid; justify-items: center; gap: var(--sp-1); padding: var(--sp-3) var(--sp-2); border: 0; border-radius: var(--radius-md); background: var(--surface-parchment); color: var(--c-sand-28); font: inherit; font-size: var(--fs-base); cursor: pointer; }
-.keys-panel .butler-stacks button[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--c-lime-60); background: var(--surface-moss); }
-.keys-panel .butler-stacks img { width: 40px; height: 40px; object-fit: contain; }
-.keys-panel input[type="number"] { width: 5rem; font: inherit; padding: var(--sp-2) var(--sp-3); border-radius: var(--radius-md); border: 2px solid var(--c-sand-86); }
 `;
 
 function el(tag, attrs = {}, text = '') {
@@ -1607,11 +1604,12 @@ function createSession(engine, client) {
     const x = el('button', { type: 'button', class: 'keys-close', 'aria-label': 'Close' }, '×');
     x.addEventListener('click', () => closeBox());
     bpanel.append(x, el('h2', { id: 'butler-title' }, title));
-    build(bpanel);
+    // `build` may answer where the keyboard starts: an element, or true when it sees to it itself (the item picker).
+    const start = build(bpanel);
     boxCancel = onCancel || null;
     bshade.hidden = false;
     engine.setData?.('butlerBox', 'open');
-    bpanel.querySelector('textarea, input, button.key-act')?.focus();
+    if (start !== true) (start || bpanel.querySelector('textarea, input, button.key-act'))?.focus();
   }
 
   /** onLeaveMessage / packageSuccess: the message box; done(text) with '' for none. */
@@ -1688,7 +1686,7 @@ function createSession(engine, client) {
       if (n <= 0) continue;
       const picks = engine.toolState ? copyPicks(engine.toolState, c) : null;
       if (!picks) out.push({ c, n });
-      else for (const p of picks) out.push({ c, n: p.count, pick: { copy: p.copy, copies: p.copies, r: p.r, t: p.t }, note: p.note });
+      else for (const p of picks) out.push({ c, n: p.count, pick: { copy: p.copy, copies: p.copies, r: p.r, t: p.t }, note: p.note, title: p.title });
     }
     // G332, bag_butler.js:1013 and 1059: a wrapped Gift Box goes though it is no_trade; each box is its own choice.
     for (const b of engine.query?.('giftBoxList', engine) || []) {
@@ -1728,40 +1726,53 @@ function createSession(engine, client) {
     }
     engine.setData?.('butlerLeaveFrom', drop ? 'drop' : 'menu');
     vb.busy = true;
-    let pick = stacks[0];
-    const first = drop ? Math.min(leaveMax(pick), Math.max(1, Math.floor(Number(drop.count) || 1))) : 1;
+    // I1396: the shared item picker (js/ui/item-picker.js), as Give, the Auction House and your own Butler have: a
+    // search and How many right under the pick. Each wrapped box and each copy of its own is a tile of its own.
+    const items = stacks.map((st) => ({
+      key: st.box ? `${st.c}:${st.box.id}` : pickKey(st.c, st.pick),
+      st,
+      label: itemLabel(st.c, 1),
+      count: st.n,
+      // #1646: a Book shows its own cover (I428), as the pack does.
+      icon: copyIcon(st.c, st.pick?.t) || ITEM_CATALOG[st.c]?.icon,
+      max: leaveMax(st),
+      ...(st.box ? { title: boxLabel(st.box), note: st.box.from?.name ? `from ${st.box.from.name}` : '' } : { title: st.title, note: st.note }),
+      attrs: { 'data-butler-stack': st.c, 'data-butler-gift-box': st.box ? st.box.id : null, 'data-butler-copy': st.pick ? st.pick.copy : null },
+    }));
+    let pick = items[0];
+    // A dropped stack keeps the count dragged; else the shared start (js/ui/count-chooser.js COUNT_STARTS).
+    let count = drop ? Math.min(pick.max, Math.max(1, Math.floor(Number(drop.count) || 1))) : countStart('butlerGive', pick.max);
     openBox(BT.pickTitle, (panel) => {
       panel.append(el('p', { class: 'keys-sub' }, BT.pickHint));
-      const grid = el('div', { class: 'butler-stacks', 'data-butler-stacks': '' });
-      const count = el('input', { type: 'number', min: '1', max: String(leaveMax(pick)), value: String(first), 'data-butler-count': '', 'aria-label': BT.howMany });
-      count.value = String(first);
-      for (const st of stacks) {
-        const words = st.box ? boxLabel(st.box) : `${itemLabel(st.c, 1)}${st.note ? ` (${st.note})` : ''} ×${st.n}`;
-        const b = el('button', { type: 'button', 'data-butler-stack': st.c, ...(st.box ? { 'data-butler-gift-box': st.box.id } : {}), ...(st.pick ? { 'data-butler-copy': String(st.pick.copy) } : {}), 'aria-pressed': String(st === pick), title: st.box ? words : `${itemLabel(st.c, st.n)}${st.note ? ` (${st.note})` : ''}` });
-        // #1646: a Book shows its own cover (I428), as the pack does.
-        const icon = copyIcon(st.c, st.pick?.t) || ITEM_CATALOG[st.c]?.icon;
-        if (icon) b.append(el('img', { src: icon, alt: '' }));
-        b.append(document.createTextNode(words));
-        b.addEventListener('click', () => {
-          pick = st;
-          count.max = String(leaveMax(st));
-          count.value = String(Math.min(Number(count.value) || 1, leaveMax(st)));
-          for (const o of grid.querySelectorAll('button')) o.setAttribute('aria-pressed', String(o === b));
-        });
-        grid.append(b);
-      }
-      const actions = el('div', { class: 'butler-actions' });
-      const label = el('label', {}, `${BT.howMany} `);
-      label.append(count);
-      const ok = el('button', { type: 'button', class: 'key-act', 'data-butler-leave': '' }, BT.leave);
-      ok.addEventListener('click', () => {
-        const n = Math.max(1, Math.min(leaveMax(pick), Math.floor(Number(count.value) || 1)));
+      const leave = () => {
+        const { st } = pick;
+        const n = Math.max(1, Math.min(leaveMax(st), Math.floor(Number(count) || 1)));
         closeBox(false);
         // #515: the stack dragged here gives the package (when it is still the class chosen).
-        confirmPackage(pick.c, n, pick.box || null, pick.pick || null, drop?.ds?.cls === pick.c && !pick.box ? drop.ds : null);
+        confirmPackage(st.c, n, st.box || null, st.pick || null, drop?.ds?.cls === st.c && !st.box ? drop.ds : null);
+      };
+      const picker = createItemPicker(document, {
+        hook: 'butler',
+        label: 'Your pack',
+        countLabel: () => BT.howMany,
+        countVerb: 'Leave',
+        countHooks: { num: 'data-butler-count' },
+        onPick: (it) => {
+          pick = it;
+          count = countStart('butlerGive', it.max);
+          picker.update({ selected: it.key, count });
+        },
+        onCount: (n) => { count = n; },
+        onConfirm: leave,
       });
-      actions.append(label, ok);
-      panel.append(grid, actions);
+      picker.update({ items, selected: pick.key, count });
+      const actions = el('div', { class: 'butler-actions' });
+      const ok = el('button', { type: 'button', class: 'key-act', 'data-butler-leave': '' }, BT.leave);
+      ok.addEventListener('click', leave);
+      actions.append(ok);
+      panel.append(picker.el, actions);
+      // A dragged thing is picked already, so the keyboard starts at its count; from the menu, in the search.
+      return picker.open({ search: !drop }) || ok;
     }, () => butlerSay(BT.packageNo));
   }
 

@@ -37,6 +37,10 @@
  *   the Rube).
  * - Hidden by minimapVisibility: the setting, no_map, moving between streets, a full-screen
  *   moment, the Imagination menu, decorate mode, Camera Mode, the tutorial and arrival scenes.
+ * - ARENA (I1062): a game hold hides the map as a scene does, but the Game of Crowns and Math Mayhem
+ *   keep it, as Glitch did: they answer engine.query('minimapArena') with who is in the match and how
+ *   their dots look (MiniMapView.as colorPC: the crown's gold; the team's colour with the score), and
+ *   the map stands open at its full height for the match. The Hog Haul answers nothing: no map there.
  * - The height it takes goes on #game-root as --minimap-h, so the route card stacks under it.
  * - Click to walk (MAPWALK, MiniMapView.as mouseUpHandler): the view's click (or Enter on a
  *   mark) goes to engine.walkTo (game.js startUserWalk, js/user-path.js); a pointer click takes
@@ -72,8 +76,8 @@
  * refused). QA: &streetmapexpand=1 expands it on each street.
  */
 
-import { STREET_ENTITY_KINDS } from '../street-render.js?v=648e0b23';
-import { DOOR_LOOKS, createPictureCache, createStreetMinimap, doorArtName, doorMarks, markArt, minimapVisibility, onStreetMapChange, sceneDoorMarks, sceneSignMarks, setStreetMap, signpostMarks, snapshotScale, snapshotStreetView, snapsWithScene, stationMarks, streetMapOn, teleporterMarks, withDoorArt } from '../ui/street-minimap.js?v=debf4364';
+import { STREET_ENTITY_KINDS } from '../street-render.js?v=a6853cf3';
+import { DOOR_LOOKS, createPictureCache, createStreetMinimap, doorArtName, doorMarks, markArt, minimapVisibility, onStreetMapChange, sceneDoorMarks, sceneSignMarks, setStreetMap, signpostMarks, snapshotScale, snapshotStreetView, snapsWithScene, stationMarks, streetMapOn, teleporterMarks, withDoorArt } from '../ui/street-minimap.js?v=ab5a217e';
 import { classicArtHd, classicArtUrl } from '../classic/classic-art.js?v=37201593';
 import { onUiModeChange } from '../classic/ui-mode.js?v=87d3461d';
 import { focusBack } from '../ui/focus-return.js?v=da190597';
@@ -126,9 +130,11 @@ const reducedMotion = () => {
 };
 
 /** The other players drawn on this street, and the tracked items. */
-export function minimapRows(engine) {
+export function minimapRows(engine, arena = null) {
   const rows = [];
-  for (const p of engine.query?.('minimapPlayers', engine) || []) rows.push({ kind: 'player', ...p });
+  for (const p of engine.query?.('minimapPlayers', engine) || []) rows.push({ kind: 'player', ...p, ...arena?.looks?.[p.id] });
+  // I1062: the computer players of a match played alone.
+  for (const r of arena?.rivals || []) rows.push({ kind: 'player', ...r, id: `local-${r.id}`, ...arena.looks?.[r.id] });
   for (const c of engine.localCompanions || []) {
     const s = c?.sprite;
     if (!s || s.destroyed || s.visible === false) continue;
@@ -139,7 +145,7 @@ export function minimapRows(engine) {
   return rows;
 }
 
-function stateFor(engine) {
+export function stateFor(engine, arena = arenaOf(engine)) {
   return minimapVisibility({
     // PHONE MAP: opened on purpose, so the corner card's setting never hides it.
     pref: phone ? true : streetMapOn(),
@@ -150,9 +156,18 @@ function stateFor(engine) {
     imagination: Boolean(engine.imaginationHubOpen?.()),
     decorating: engine.query?.('homeEditMode', engine) === 'decorate',
     cameraMode: engine.query?.('cameraModeActive', engine) === true,
-    tutorial: engine.query?.('tutorialRunning', engine) === true,
-    cutscene: Boolean(engine.instanceHold) || Boolean(engine.vogOpen?.()),
+    // I1051: but for the moment its arrow points at the map (newxp-feature revealMappery).
+    tutorial: engine.query?.('tutorialRunning', engine) === true && engine.query?.('tutorialShowsMap', engine) !== true,
+    cutscene: (Boolean(engine.instanceHold) && !arena) || Boolean(engine.vogOpen?.()),
   });
+}
+
+/**
+ * I1062: the match on this street that keeps the map, or null: { rivals: [{ id, label, x, y }] (the
+ * computer players), looks: { [player id]: { colorGroup, gameText, label, top } }, you: your dot's ring colour }.
+ */
+function arenaOf(engine) {
+  return engine.query?.('minimapArena', engine) || null;
 }
 
 function clearSnaps() {
@@ -534,7 +549,9 @@ function sync(engine, force = false) {
     view.setPlatforms?.(engine.platforms);
   }
   attachArt(engine);
-  const state = stateFor(engine);
+  const arena = arenaOf(engine);
+  view.holdOpen(Boolean(arena));
+  const state = stateFor(engine, arena);
   if (state === 'shown') startArtCap(engine);
   if (force || state !== lastState) {
     lastState = state;
@@ -547,8 +564,8 @@ function sync(engine, force = false) {
   }
   if (state !== 'shown') return;
   const p = engine.player;
-  const rows = minimapRows(engine);
-  view.update(p ? { x: p.x, y: p.y } : null, rows);
+  const rows = minimapRows(engine, arena);
+  view.update(p ? { x: p.x, y: p.y } : null, rows, { youRing: arena?.you || '' });
   const ids = rows.map((r) => `${r.kind}:${r.id}`).join(',');
   if (ids !== lastDots) {
     lastDots = ids;

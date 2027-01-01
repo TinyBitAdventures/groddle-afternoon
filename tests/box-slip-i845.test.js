@@ -12,8 +12,8 @@ import { join } from 'node:path';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
 import { BOX_SLIP_MAX, BOX_SLIP_TEXT, boxSlip, reportBoxSlip } from '../public/js/box-slip.js?v=45943c2d';
-import { sdbCheckEmpty, setSdbPrice } from '../public/js/home-storage.js?v=2365e9e0';
-import { normalizeBox } from '../public/js/group-hall-social.js?v=8e7e94a0';
+import { sdbCheckEmpty, setSdbPrice } from '../public/js/home-storage.js?v=d3661ed9';
+import { normalizeBox } from '../public/js/group-hall-social.js?v=6f3ccb8e';
 
 const root = join(import.meta.dirname, '..');
 const engine = process.env.MINN_ENGINE_DIR || join(homedir(), 'Cove/Sites/minn-engine.localhost/public/minn');
@@ -72,7 +72,8 @@ describe('I845: the site keeps a shop box\'s slip', { skip }, () => {
     assert.deepEqual(r.buyTwo, [1, 'Sweet ones']);
     assert.deepEqual(r.buyLast, ['settled', null]);
     assert.equal(r.buyLate, 'gone');
-    assert.deepEqual(r.soldOut, { shown: null, mine: null });
+    // I1217: a box just sold out is still named, for its faint picture, and its slip is gone.
+    assert.deepEqual(r.soldOut, { shown: { uid: 4, class: 'cherry', price: 6, stock: 0, soldOut: true }, mine: null });
     assert.deepEqual(r.refilled, [200, null], 'filled again, it says nothing');
     assert.deepEqual(r.buyAgain, [true, 'A new batch']);
   });

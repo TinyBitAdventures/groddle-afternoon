@@ -13,9 +13,9 @@ import { FakeEl, fakePixi } from './fake-scene.js';
 import { HALL_GOALS_TEXT, setHallGoals } from '../public/js/hall-goals.js?v=6f2fb5d8';
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=22ed396c';
 import { setHallFeatures } from '../public/js/group-hall-lot.js?v=69600f67';
-import { setHallDemo } from '../public/js/hall-demo.js?v=313dd4b4';
-import { hallGoalsFeature, openBoard } from '../public/js/features/hall-goals-feature.js?v=38b14a3d';
-import { closeNoteView } from '../public/js/note-view.js?v=8406cba4';
+import { setHallDemo } from '../public/js/hall-demo.js?v=3379514d';
+import { hallGoalsFeature, openBoard } from '../public/js/features/hall-goals-feature.js?v=78ddbd21';
+import { closeNoteView } from '../public/js/note-view.js?v=2c43f4c5';
 import { ensureMakingItems, loadRecipeCatalogFromFile, searchRecipes } from '../public/js/making.js?v=909c6639';
 
 const ROOT = join(import.meta.dirname, '..');

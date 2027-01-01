@@ -130,7 +130,7 @@ import { measuredView } from '../measured-room.js?v=7f9b2b6e';
 import { LAYOUT as EAST_ART } from './esquibeth-east-art.js?v=9e046b91';
 import { LAYOUT as WEST_ART } from './esquibeth-west-art.js?v=705bd4d1';
 import { LAYOUT as CLIMB_ART } from './esquibeth-climb-art.js?v=6a7260b0';
-import { holdMoreOverlay, playOverlay } from '../overlays.js?v=40d97713';
+import { holdMoreOverlay, playOverlay } from '../overlays.js?v=2689b768';
 
 export const ROOM_ID = 'esquibeth';
 export const MAIN = 'last_pilgrimage_of_esquibeth';

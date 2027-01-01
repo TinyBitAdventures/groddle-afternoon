@@ -153,6 +153,7 @@ import {
   tutorialHoldLine,
   tutorialPlace,
 } from '../newxp.js?v=b19ee811';
+import { createCallouts } from '../newxp-callout.js?v=a0d54dcc';
 import { countWords } from '../words.js?v=274023af';
 import { ALWAYS_OPEN_WINDOWS } from '../window-gate.js?v=15666123';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=f2b875a0';
@@ -176,11 +177,11 @@ import {
 } from '../newxp-replay.js?v=2b0a3215';
 import { getQuestCatalog } from '../content-catalogs.js?v=f5e9184c';
 import { locationEventsApi } from './location-events-feature.js?v=83799802';
-import * as kit from '../quest-rooms/kit.js?v=65a70e7f';
+import * as kit from '../quest-rooms/kit.js?v=81079b39';
 import { forgetTexture, frameTexture, onLoaded, sourceFromUrl, textureFromUrl, whenLoaded } from '../textures.js?v=fd83a729';
 import { upgradeSource } from '../sprite-hires.js?v=96f7e608';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
-import { displayTopOf, itemstackOverlayPoint, playPoofIn, playSheetOverlay, poofInAlpha } from '../overlay-art.js?v=4f5a2658';
+import { displayTopOf, itemstackOverlayPoint, playPoofIn, playSheetOverlay, poofInAlpha } from '../overlay-art.js?v=1b604155';
 import { HOME_MACHINE } from '../home-ticket.js?v=7daeefcb';
 import { createAnimalState } from '../animals.js?v=2e2cb9bf';
 import {
@@ -338,10 +339,10 @@ const CSS = `
 .nx-instr b{color:var(--c-grey-35)}
 /* G315: the hand's help text sits where the instruction overlay does; the client filled the viewport behind the hand
    (glitch-client ImgMenuView.as 323-336, beginFill(0, .7)), so an open card hides the instruction until it closes. */
-body:has(.nx-card:not([hidden])) .nx-instr{visibility:hidden}
+body:has(.nx-card:not([hidden])) :is(.nx-instr,.nx-arrow){visibility:hidden}
 /* #2242: .nx-instr and .nx-pill sit on document.body above .glitch-modal / #avatar-panel (z-index: 40);
    hide them while Character Builder, any .glitch-modal, Settings or Bug Report is open (keeps .nx-bubble over #map-panel). */
-body:has(#avatar-panel:not([hidden]),.glitch-modal:not([hidden]),.settings-shade:not([hidden]),#bug-report-panel:not([hidden])) :is(.nx-instr,.nx-pill){visibility:hidden;pointer-events:none}
+body:has(#avatar-panel:not([hidden]),.glitch-modal:not([hidden]),.settings-shade:not([hidden]),#bug-report-panel:not([hidden])) :is(.nx-instr,.nx-pill,.nx-arrow){visibility:hidden;pointer-events:none}
 .nx-card{position:fixed;inset:0;z-index:calc(var(--z-notice) + 12);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--sp-7);background:color-mix(in srgb, var(--c-navy-15) 72%, transparent);color:var(--text-inverse);
   font:700 var(--fs-base) var(--font-round);text-align:center}
 .nx-card h2{margin:0;font-size:var(--fs-5xl);font-weight:800}
@@ -351,6 +352,9 @@ body:has(#avatar-panel:not([hidden]),.glitch-modal:not([hidden]),.settings-shade
 .nx-up .nx-up-name{position:absolute;left:4px;right:4px;bottom:4px;padding:7px var(--sp-3);background:color-mix(in srgb, var(--c-black) 30%, transparent);color:var(--text-inverse);font:800 var(--fs-sm) var(--font-round);border-radius:0 0 var(--radius-xs) var(--radius-xs)}
 .nx-up .nx-up-cost{position:absolute;top:7px;right:9px;color:var(--text-inverse);font:800 var(--fs-base) var(--font-round);text-shadow:0 -1px 1.5px color-mix(in srgb, var(--c-black) 55%, transparent)}
 .nx-up.dim{opacity:.38;cursor:default}
+/* I1418: the same fan as the hand on X (features/imagination-feature.js). */
+.nx-hand:not(.nx-skills)>.nx-up:first-child:not(:last-child){transform:translateY(14px) rotate(-7deg)}
+.nx-hand:not(.nx-skills)>.nx-up:last-child:not(:first-child){transform:translateY(14px) rotate(7deg)}
 .nx-skills{gap:0;align-items:flex-end}
 .nx-card .nx-skill{width:150px;display:flex;justify-content:center;min-width:0;min-height:0;border:0;padding:0;background:none!important;box-shadow:none!important;cursor:pointer}
 .nx-skill img{display:block}
@@ -373,8 +377,6 @@ body.nx-hide-home #homes-modes,body.nx-hide-actions #pack-search-btn{visibility:
 body.nx-island-map #map-panel .map-feature-card:not(.nx-map-card),body.nx-island-map #map-panel .map-home-card,body.nx-island-map #map-panel .map-quest-teleport,body.nx-island-map #map-panel .map-hub-picker{display:none!important}
 body.nx-island-world #map-panel .map-feature-card:not(.nx-map-card),body.nx-island-world #map-panel .map-quest-teleport,body.nx-island-world #map-panel .map-hub-picker{display:none!important}
 body.nx-island-map #map-panel .map-view-toggles,body.nx-island-map #map-panel .rf-head-btn,body.nx-island-world #map-panel .map-view-toggles,body.nx-island-world #map-panel .rf-head-btn{display:none!important}
-@keyframes nx-callout{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb, var(--c-gold-89) 0%, transparent)}50%{box-shadow:0 0 0 6px color-mix(in srgb, var(--c-gold-89) 85%, transparent)}}
-.nx-callout{animation:nx-callout .9s ease-in-out 4;border-radius:var(--radius-md)}
 @keyframes nx-map-pulse{0%,100%{stroke:var(--c-gold-88b);stroke-width:9}50%{stroke:var(--c-yellow-98b);stroke-width:13}}
 #map-panel.nx-map-progress .map-street[data-tsid="GA94UK1BH3D3FJL"] .map-seg{animation:nx-map-pulse 1s ease-in-out infinite}
 .nx-map-card{margin:0 0 var(--sp-4);padding:var(--sp-4) var(--sp-6);border-radius:var(--radius-lg);background:var(--c-cream-97);color:var(--c-umber-40);font:800 var(--fs-md) var(--font-round);text-align:center}
@@ -509,12 +511,7 @@ function positionBubbles() {
   if (thumbs?.height > 0) instrTop = Math.min(instrTop, thumbs.top - ui.instr.offsetHeight - 8);
   // Never over the avatar (instructionClearTop): above its head, under the HUD's top row.
   if (!ui.instr.hidden) {
-    const p = P();
-    const avatar = p && !rooted ? (() => {
-      const head = pageOf(p.x - 34, p.y - INSTR_AVATAR_H);
-      const feet = pageOf(p.x + 34, p.y);
-      return { top: head.y, bottom: feet.y, left: head.x, right: feet.x };
-    })() : null;
+    const avatar = rooted ? null : avatarBox();
     const w = ui.instr.offsetWidth;
     instrTop = instructionClearTop({ top: instrTop, left: r.left + r.width / 2 - w / 2, width: w, height: ui.instr.offsetHeight }, avatar, { minTop: r.top + 56 });
   }
@@ -523,12 +520,25 @@ function positionBubbles() {
   // TOUCH: a phone's pill keeps to the screen's top-left, inside the safe area (js/touch-controls.js).
   const frame = globalThis.GRODDLE_DEVICE === 'phone' ? phoneScreenFrame(window.innerWidth, window.innerHeight, safeAreaInsets(document)) : r;
   const pill = tutorialPillSpot(frame, document.querySelector('#hud-stats')?.getBoundingClientRect());
+  // I1051: an upright phone's street name stands where the stats push the pill, and its map button with it: under the name too.
+  const name = document.getElementById('street-nameplate');
+  const at = name && getComputedStyle(name).visibility !== 'hidden' ? name.getBoundingClientRect() : null;
+  if (at?.height > 0 && at.left < pill.left + ui.pill.offsetWidth && at.top < pill.top + ui.pill.offsetHeight && at.bottom > pill.top) pill.top = Math.round(at.bottom + 8);
   ui.pill.style.left = `${pill.left}px`;
   ui.pill.style.top = `${pill.top}px`;
 }
 
 /** The avatar's drawn height above its feet (world px, hair included) that an instruction keeps clear of. */
 const INSTR_AVATAR_H = 125;
+
+/** The avatar's box in viewport px, or null. */
+function avatarBox() {
+  const p = P();
+  if (!p) return null;
+  const head = pageOf(p.x - 34, p.y - INSTR_AVATAR_H);
+  const feet = pageOf(p.x + 34, p.y);
+  return { top: head.y, bottom: feet.y, left: head.x, right: feet.x };
+}
 
 const plain = (html) => String(html || '').replace(/<br\s*\/?>/g, ' ').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
 
@@ -658,7 +668,13 @@ async function overlay(t, { title = '', body = '', button = 'OK' } = {}) {
   alive(t);
 }
 
+/** The strip at the bottom. It never shows with an arrow (pointAt): one thing to read. */
 function instruction(keysText) {
+  arrows?.hide();
+  showStrip(keysText);
+}
+
+function showStrip(keysText) {
   ensureUi();
   // A phone reads the touch controls' words (js/newxp.js TOUCH_LINES).
   const text = instructionFor(keysText, { touch: hasTouchControls() });
@@ -669,9 +685,43 @@ function instruction(keysText) {
 }
 
 function clearInstruction() {
+  arrows?.hide();
   if (!ui) return;
   ui.instr.hidden = true;
   engineRef?.setData('newxpInstruction', '');
+}
+
+/** What an arrow's words keep off: the HUD, the tutorial's own bubbles and pill, the thumb controls, the Imagination menu's tiles, notices and you. */
+const ARROW_AVOID = '#newxp-pill, #newxp-bubble, #newxp-say, #street-nameplate, #hud-stats, .top-actions, #street-minimap, #pack-bar, #pack-popover, .social-rail, .hub-tile, .hub-pill, [data-hub-cloud], .notify-notices:not(.is-waiting) .notify-card, #touch-controls .touch-stick, #touch-controls button';
+let arrows = null;
+
+/**
+ * ui_callout (I1051): Tiny Speck's words and a curved arrow beside one thing on the screen
+ * (js/newxp-callout.js CALLOUTS), in place of the strip: that shows `text` only when there is
+ * nothing to point at. `ms` 0 stays until clearInstruction.
+ */
+function pointAt(section, { item = '', text = '', ms = 0, keep = true } = {}) {
+  if (typeof document === 'undefined') return;
+  clearInstruction();
+  ensureUi();
+  arrows ||= createCallouts({
+    strip: (words) => {
+      if (words) showStrip(words);
+      else if (ui) ui.instr.hidden = true;
+    },
+    avoid: () => {
+      const seen = [...document.querySelectorAll(ARROW_AVOID)].map((n) => n.getBoundingClientRect()).filter((r) => r.width > 0 && r.height > 0);
+      const you = avatarBox();
+      if (you) seen.push(you);
+      // Classic's pale header above the street: white words belong on the street itself.
+      const street = canvasRect();
+      if (street.top > 0) seen.push({ left: 0, top: 0, right: window.innerWidth, bottom: street.top });
+      return seen;
+    },
+    changed: (where) => engineRef?.setData('newxpCallout', where),
+  });
+  engineRef?.setData('newxpInstruction', text);
+  arrows.show(section, { item, text, ms, keep, touch: hasTouchControls() });
 }
 
 function cardLayers(config = {}) {
@@ -2101,7 +2151,7 @@ async function runTraining2(t) {
   // food_wait_eat: the slot callout and the nagging.
   setStep('food_wait_eat');
   // "Eat This" / "Drink This": glitch-client graphics/callout_eat.png and callout_drink.png; the rest is remake copy.
-  instruction(`Eat This: ${hasTouchControls() ? 'tap' : 'click'} the ${ITEM_LABEL(firstPick.classTsid)} in your pack, then Eat`);
+  pointAt('eat', { item: firstPick.classTsid, text: `Eat This: ${hasTouchControls() ? 'tap' : 'click'} the ${ITEM_LABEL(firstPick.classTsid)} in your pack, then Eat` });
   let nag = 0;
   let nagAt = Date.now() + 3000;
   await until(t, () => {
@@ -2121,7 +2171,7 @@ async function runTraining2(t) {
   await overlay(t, { title: LINES.firstEat, button: 'OK' });
   rooted = true;
   hud({ meta: true, energy: false, mood: true, pack: false, actions: true, chat: true });
-  instruction(LINES.watchEnergy);
+  pointAt('energy', { text: LINES.watchEnergy });
   await sleep(t, 4000);
   clearInstruction();
   rooted = false;
@@ -2155,7 +2205,7 @@ async function runTraining2(t) {
   clearInstruction();
   await overlay(t, { title: LINES.firstDrink, button: 'OK' });
   setStep('drink_wait_drink');
-  instruction(`Drink This: ${hasTouchControls() ? 'tap' : 'click'} the ${ITEM_LABEL(drinkPick.classTsid)} in your pack, then Drink`);
+  pointAt('drink', { item: drinkPick.classTsid, text: `Drink This: ${hasTouchControls() ? 'tap' : 'click'} the ${ITEM_LABEL(drinkPick.classTsid)} in your pack, then Drink` });
   setTimeout(() => { if (run?.stage === 'training2' && !run.data.drank) say(db, LINES.t2DrinkIt, 3000); }, 2000);
   await until(t, () => {
     if (inBox(L.boxes.leave_drink, P().x, P().y)) {
@@ -2170,7 +2220,7 @@ async function runTraining2(t) {
   rooted = true;
   await sleep(t, 2000);
   hud({ meta: true, energy: false, mood: false, pack: false, actions: true, chat: true });
-  instruction(LINES.keepMood);
+  pointAt('mood', { text: LINES.keepMood });
   await sleep(t, 3750);
   clearInstruction();
   rooted = false;
@@ -3020,7 +3070,7 @@ async function islandRockScript(engine, t, rock) {
     // revealCurrants: the counter appears (callout), then +978.
     setFlag('currants_revealed');
     islandHud(engine);
-    callout('.meta-stat.currants', 3000);
+    pointAt('currants', { ms: 3000, keep: false });
     await sleep(t, 2000);
     // G948: paid once. The flag goes into the save in the same tick (setFlag saves), so a reload
     // before save.island moves on replays the talk, not the 978, and the site credits the 978 from
@@ -3615,17 +3665,6 @@ function islandHud(engine) {
   b.toggle('nx-hide-currants', live && engine.streetTsid === GENTLE_ISLAND.surveyors_stroll && save.island === 'arrive' && !hasFlag('currants_revealed'));
 }
 
-/** ui_callout: a short pulse on one piece of chrome. */
-function callout(selector, ms = 3600) {
-  if (typeof document === 'undefined') return;
-  const node = document.querySelector(selector);
-  if (!node) return;
-  node.classList.remove('nx-callout');
-  void node.offsetWidth;
-  node.classList.add('nx-callout');
-  setTimeout(() => node.classList.remove('nx-callout'), ms);
-}
-
 /** vp_canvas: a black wash over the street at `alpha` (0 clears it). */
 function dim(alpha) {
   ensureUi();
@@ -3668,8 +3707,7 @@ async function islandQuoinEvent(engine, def) {
       // pc_vog, then callout_upgrades: open_img_menu + the upgrades callout.
       await vog(t, ISLAND_LINES.explainUpgrades);
       if (typeof document !== 'undefined') {
-        document.getElementById('img-btn')?.click();
-        callout('#img-btn');
+        await openUpgradesMenu(t);
       }
       return;
     }
@@ -3689,6 +3727,25 @@ async function islandQuoinEvent(engine, def) {
   }
 }
 
+/**
+ * open_img_menu with its upgrades callout: the Imagination menu, an arrow on its Upgrades (I1051). A
+ * menu that will not open now: the Upgrades window itself, as before.
+ */
+async function openUpgradesMenu(t) {
+  const tile = () => [...document.querySelectorAll('[data-hub-tile="upgrades"], [data-hub-cloud="upgrades"]')].find((n) => n.getClientRects().length);
+  // A street still coming in, or a talk still up, would refuse the menu.
+  const since = Date.now();
+  await until(t, () => !engineRef.busy?.() || Date.now() - since > 4000);
+  if (!tile()) document.querySelector(document.documentElement.dataset.ui === 'classic' ? '.top-bar .hud-img' : '#imagination-btn')?.click();
+  await sleep(t, 300);
+  if (!tile()) {
+    document.getElementById('img-btn')?.click();
+    return;
+  }
+  pointAt('upgrades', { ms: 5000, keep: false });
+  if (auto) tile().click();
+}
+
 /** newbie_island.js upgradeConfirmed (2 s after the card). */
 async function upgradeConfirmed(engine, t, id) {
   if (id === 'mappery') return revealMappery(engine, t);
@@ -3699,6 +3756,10 @@ async function upgradeConfirmed(engine, t, id) {
   return null;
 }
 
+const MAP_ARROW_MS = 5000; // UICalloutView.as display_time's default
+/** The small map shows for its arrow (revealMappery; tutorialShowsMap). */
+let mapIntro = false;
+
 /** upgradeConfirmed('mappery') → revealMappery → revealMappery2 → calloutMap. */
 async function revealMappery(engine, t) {
   setStep('mappery');
@@ -3707,18 +3768,29 @@ async function revealMappery(engine, t) {
   // A 0.3 black canvas for a moment, the map and location come on, the minimap callout.
   islandHud(engine);
   dim(0.3);
-  callout('#street-nameplate');
-  await sleep(t, 3000);
-  dim(0);
+  // I1051: the small map shows while the arrow points at it (the tutorial hides it otherwise).
+  mapIntro = true;
+  try {
+    pointAt('mini_map', { ms: 3000 });
+    await sleep(t, 3000);
+  } finally {
+    mapIntro = false;
+    dim(0);
+  }
   await vog(t, ISLAND_LINES.mappery2);
   // calloutMap: the map icon, the hub map opened on Progress Way, the activity line.
-  callout('#map-btn');
+  pointAt('icon_map', { ms: MAP_ARROW_MS });
   if (run) run.data.mapHint = true;
   engine.pushActivity(ISLAND_LINES.mapperyActivity);
   setStep('map_progress_way');
-  await sleep(t, 800);
+  // map_open_delayed only chose where the map opens once the player opens it (NCMsgHandler.as 2931): theirs to
+  // press while the arrow is up, then it opens by itself.
+  const mapOpen = () => document.getElementById('map-panel')?.hidden === false;
+  const shownAt = Date.now();
+  await until(t, () => mapOpen() || Date.now() - shownAt >= (auto ? 800 : MAP_ARROW_MS));
+  clearInstruction();
   if (engine.streetTsid === GENTLE_ISLAND.progress_way) return null;
-  await engine.openMap(String(engine.street?.hubId || '129'));
+  if (!mapOpen()) await engine.openMap(String(engine.street?.hubId || '129'));
   if (typeof document !== 'undefined') document.getElementById('map-panel')?.classList.add('nx-map-progress');
   if (auto) {
     // A street click opens its Set as Destination / Teleport Here menu (G356) and never travels, so
@@ -4751,6 +4823,11 @@ export const newxpFeature = {
   tutorialRunning(engine) {
     if (pendingStage || active()) return true;
     return isNewxpSceneTsid(engine?.streetTsid) ? true : null;
+  },
+
+  /** I1051: the small map, hidden for the tutorial, shows while the arrow introduces it (street-minimap-feature). */
+  tutorialShowsMap() {
+    return mapIntro ? true : null;
   },
 
   /**

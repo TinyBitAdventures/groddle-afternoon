@@ -9,8 +9,8 @@ import assert from 'node:assert/strict';
 import { before, describe, it } from 'node:test';
 
 import { LOT_CLASS } from '../public/js/group-hall-lot.js?v=69600f67';
-import { SIGN_CUT, SIGN_TEXT, SIGN_VERBS as V, normalizeAbout, signCut, signNote, signVerbs } from '../public/js/hall-sign-about.js?v=008fabc4';
-import { hallSignAboutFeature as feature } from '../public/js/features/hall-sign-about-feature.js?v=16059a0c';
+import { SIGN_CUT, SIGN_TEXT, SIGN_VERBS as V, normalizeAbout, signCut, signNote, signVerbs } from '../public/js/hall-sign-about.js?v=6b2975b9';
+import { hallSignAboutFeature as feature } from '../public/js/features/hall-sign-about-feature.js?v=edcc60a1';
 import { runGuests, skip } from './fixtures/hall-guests/run.mjs';
 
 const outside = { member: false, admin: false, invited: false, asking: false, full: 0 };

@@ -6762,6 +6762,19 @@ body.buff-purple-pulse::after {
   background: linear-gradient(90deg, color-mix(in srgb, var(--shrine-accent) 72%, var(--surface-bright)), var(--shrine-accent));
   transition: width 0.35s ease;
 }
+/* I1135: where the chosen gift would land (js/shrine-preview.js), behind the favor you have: green, or gold
+   when it fills the emblem. The light edge keeps it apart from a Giant whose own colour is green or gold. */
+.shrine-favor-track { position: relative; }
+.shrine-favor-track i { position: relative; }
+.shrine-favor-track .shrine-favor-next {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: linear-gradient(90deg, var(--c-lime-80), var(--c-lime-64));
+  transition: none;
+}
+.shrine-favor-track .shrine-favor-next.is-full { background: linear-gradient(90deg, var(--c-gold-92), var(--c-gold-79)); }
+.shrine-favor-track .shrine-favor-next[hidden] { display: none; }
+.shrine-favor-track .shrine-favor-next:not([hidden]) + i { box-shadow: 2px 0 0 var(--surface-bright); }
 .shrine-daily {
   margin-top: var(--sp-3);
   color: var(--c-sand-56);
@@ -7050,6 +7063,8 @@ body.buff-purple-pulse::after {
 .vendor-tile.is-all-out .tile-price,
 [data-ui="modern"] #vendor-panel .vendor-tile.is-all-out .tile-price { color: var(--c-red-41b); }
 .vendor-stock { margin: 2px 0 4px; }
+/* I1137: how many you already have, under the price. */
+#vendor-panel .vendor-detail .vendor-detail-body .vendor-have { color: var(--text); font-weight: 800; }
 .vendor-tile .tile-label,
 .make-tile .tile-label {
   /* Never squeezed: a clamped label hides its overflow, so as a flex item it would shrink and cut its
@@ -11368,6 +11383,22 @@ header.top-bar + .sub { display: none; }
   text-align: center;
 }
 
+/* I1136: what waits in the letters, where "No message selected" was, and Receive all. */
+.mail-waiting { display: flex; flex-direction: column; justify-content: center; gap: var(--sp-4); min-height: 100%; max-width: 320px; margin: 0 auto; background: inherit; }
+.mail-waiting ul { margin: 0; padding: 0; list-style: none; }
+.mail-waiting li { display: flex; align-items: center; gap: var(--sp-6); padding: var(--sp-3) 0; border-bottom: 1px solid var(--border); }
+.mail-waiting li img { flex: 0 0 32px; width: 32px; height: 32px; object-fit: contain; }
+.mail-waiting li > span { min-width: 0; overflow-wrap: anywhere; }
+.mail-waiting li :is(strong, span span) { display: block; }
+.mail-waiting li strong { color: var(--text); font-size: var(--fs-md); font-weight: var(--fw-heavy); }
+.mail-waiting li span span { color: var(--text-muted); font-size: var(--fs-sm); }
+.mail-waiting li.is-full span span { color: var(--c-red-41b); }
+.mail-waiting .mail-collect-note { margin: 0; }
+/* The button stays in sight under a long list, which goes out of sight behind it. */
+.mail-waiting-foot { position: sticky; bottom: 0; padding-top: var(--sp-2); background: inherit; }
+.mail-waiting-foot::after { content: ""; position: absolute; top: 100%; left: 0; right: 0; height: var(--space-4); background: inherit; }
+.mail-waiting-foot button { width: 100%; min-height: 36px; }
+
 .mail-message-from {
   margin: 0 0 5px;
   color: var(--c-mauve-61);
@@ -13147,6 +13178,8 @@ button.social-buddy-what { margin: 0; padding: 0; border: 0; background: none; c
 .command-row { display: grid; grid-template-columns: 6rem minmax(0, 1fr); gap: var(--sp-3); align-items: baseline; padding: 5px var(--sp-4); border-radius: var(--radius-md); cursor: pointer; }
 .command-row b { font-weight: 800; }
 .command-row span { color: var(--text-muted); }
+/* W521: the key on a command not everybody has. */
+.command-key { width: 13px; height: 13px; margin-left: var(--sp-2); vertical-align: -2px; fill: var(--accent); }
 .command-row:hover { background: var(--surface-sunken); }
 .command-row[aria-selected="true"] { background: var(--surface-moss); }
 .command-row[aria-selected="true"] span { color: var(--text); }
@@ -16638,11 +16671,6 @@ body:has(#quest-dialogue:not([hidden])) .prompt-stack { z-index: calc(var(--z-mo
 }
 [data-ui="modern"] #imagination-panel .img-card:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 [data-ui="modern"] #imagination-panel .img-card.pinned .img-face { box-shadow: 0 0 0 2.5px var(--accent), var(--shadow-2); }
-[data-ui="modern"] #imagination-panel .img-card-action { border: 1px solid var(--border-strong); background: var(--surface-raised); color: var(--text); font-size: var(--fs-xs); font-weight: var(--fw-heavy); }
-[data-ui="modern"] #imagination-panel .img-card-action:hover { border-color: var(--accent); background: var(--surface-hover); color: var(--text); }
-[data-ui="modern"] #imagination-panel .img-card-action:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-[data-ui="modern"] #imagination-panel .img-card-action[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: var(--accent-text); }
-[data-ui="modern"] #imagination-panel .img-card-action[aria-pressed="true"]:hover { background: var(--accent-hover); color: var(--accent-text); }
 [data-ui="modern"] #imagination-panel .img-help { margin: var(--space-2) 0 0; color: var(--text-muted); font-size: var(--fs-s); }
 /* #828: the cards waiting on badges, under the hand. */
 [data-ui="modern"] #imagination-panel .img-locks { margin: var(--space-2) 0 var(--space-3); color: var(--text-muted); font-size: var(--fs-s); }
@@ -16819,6 +16847,10 @@ body:has(#quest-dialogue:not([hidden])) .prompt-stack { z-index: calc(var(--z-mo
 [data-ui="modern"] :is(#home-panel, #mail-panel) :is(.home-body, .mail-reader, .mail-head-actions) button:not(.verb-menu-x):not(.mail-row):not(.combo-toggle):not(.home-style):not(.home-pencil):not(.home-place):not(.home-door-opt):not(.home-place-sell):hover:not(:disabled, [aria-disabled="true"]) { background: var(--surface-hover); }
 [data-ui="modern"] :is(#home-panel, #mail-panel) :is(.home-body, .mail-reader, .mail-head-actions) button.btn-glitch-primary:not(.verb-menu-x):not(.mail-row):not(.combo-toggle):not(.home-style):not(.home-place):not(.home-door-opt):hover:not(:disabled, [aria-disabled="true"]) { background: var(--accent-hover); }
 [data-ui="modern"] :is(#home-panel, #mail-panel) button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+/* W517: a Your places card is one thing to the eye, so the ring goes round all of it, not the button inside that
+   stops short of Sell and the pencil. The small buttons on it keep their own. */
+.home-place-row:has(> button.home-place:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
+#home-panel .home-place-row > button.home-place:focus-visible { outline: none; }
 [data-ui="modern"] :is(#home-panel, #mail-panel) button:is(:disabled, [aria-disabled="true"]) { border-color: var(--border); background: var(--surface-sunken); color: var(--text-muted); cursor: not-allowed; }
 /* Home: the owned card and the ticket machine. */
 [data-ui="modern"] #home-panel .home-body { max-height: none; padding: var(--space-1) var(--space-4) var(--space-4); }
@@ -16865,6 +16897,8 @@ body:has(#quest-dialogue:not([hidden])) .prompt-stack { z-index: calc(var(--z-mo
 [data-ui="modern"] #mail-panel .mail-row.is-unread .mail-row-dot { background: var(--accent); box-shadow: none; }
 [data-ui="modern"] #mail-panel .mail-reader { padding: var(--space-4); background: var(--surface-raised); scrollbar-width: thin; }
 [data-ui="modern"] #mail-panel :is(.mail-message-from, .mail-message-time, .mail-empty) { color: var(--text-muted); }
+[data-ui="modern"] #mail-panel #mail-reader .mail-waiting-foot button:not([aria-disabled="true"]) { border-color: var(--accent); background: var(--accent); color: var(--accent-text); }
+[data-ui="modern"] #mail-panel #mail-reader .mail-waiting-foot button:not([aria-disabled="true"]):hover { background: var(--accent-hover); }
 [data-ui="modern"] #mail-panel .mail-message-from { font-size: var(--fs-xs); letter-spacing: 0.06em; }
 [data-ui="modern"] #mail-panel .mail-message-title { color: var(--text); font-size: var(--fs-xl); font-weight: var(--fw-heavy); }
 [data-ui="modern"] #mail-panel .mail-message-body { margin: var(--space-4) 0; color: var(--text); font-size: var(--fs-m); line-height: var(--lh-body); }

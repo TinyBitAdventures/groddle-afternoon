@@ -11,11 +11,11 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import * as kit from '../public/js/quest-rooms/kit.js?v=65a70e7f';
+import * as kit from '../public/js/quest-rooms/kit.js?v=81079b39';
 import { QUEST_ROOMS, roomModulePath } from '../public/js/quest-rooms/catalog.js?v=c1d5dc9c';
 import { loadContentCatalogsFromDir, getQuestCatalog } from '../public/js/content-catalogs.js?v=f5e9184c';
 import { acceptOffer, ensureQuestOfferState, questStatus, turnInQuest } from '../public/js/quest-offers.js?v=7e2f968d';
-import { gwendolynOffers } from '../public/js/gwendolyn-room-23.js?v=c686e98d';
+import { gwendolynOffers } from '../public/js/gwendolyn-room-23.js?v=31ac4201';
 import {
   CACTUS,
   CACTUS_LINES,
@@ -52,7 +52,7 @@ import {
   room,
   stageForQuest,
   thirdPartFor,
-} from '../public/js/quest-rooms/gwendolyn.js?v=93635e23';
+} from '../public/js/quest-rooms/gwendolyn.js?v=53cb255f';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pub = (p) => join(root, 'public', p);

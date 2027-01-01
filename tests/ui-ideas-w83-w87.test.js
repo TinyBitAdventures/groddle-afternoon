@@ -11,10 +11,10 @@ import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=f
 import * as ach from '../public/js/achievements.js?v=668b7261';
 import { BADGE_SORTS, badgeProgress, badgeSortId, badgeToGo, loadBadgeSort, saveBadgeSort, sortBadgeRows } from '../public/js/badge-sort.js?v=8f2b130b';
 import { CRAFTYBOT, buildSequence, canMake, canMakeText, craftybotSpec, createBot, createCraftybotState, finishedJobs, setCraftybotSpecs, sortByCanMake } from '../public/js/craftybot.js?v=b6c0ba8b';
-import { COMMANDS_WITH_WORDS, firstMark, matchCommands, stepMark } from '../public/js/ui/command-list.js?v=a3b30b80';
-import { commandHelp } from '../public/js/slash-commands.js?v=f015a22c';
+import { COMMANDS_WITH_WORDS, firstMark, matchCommands, stepMark } from '../public/js/ui/command-list.js?v=72205f64';
+import { commandHelp, staffCommandHelp } from '../public/js/slash-commands.js?v=311e3a14';
 import { ROUTE_TEXT, addRouteStop, createRouteState, setRouteStops } from '../public/js/map-routes.js?v=980e90b2';
-import { pickStopLine } from '../public/js/features/map-routes-feature.js?v=4a58db4b';
+import { pickStopLine } from '../public/js/features/map-routes-feature.js?v=a086cc97';
 import { NOTICE_TIME_CHOICES, createNoticeTime, noticeTiming, parseNoticeTime } from '../public/js/notice-time.js?v=1bc80271';
 import { NOTICE_KEEP_MS, createNotifier } from '../public/js/notify.js?v=ad1a1b27';
 import { GROWL_HOLD_MS, GROWL_KEPT_MS, growlStayMs } from '../public/js/classic/classic-growl.js?v=eeacbabe';
@@ -125,7 +125,8 @@ describe('I449: the command list', () => {
     assert.equal(stepMark(0, 'ArrowUp', 3), 2);
   });
   it('fills in, rather than runs, only listed commands', () => {
-    for (const c of COMMANDS_WITH_WORDS) assert.ok(commandHelp().some(([cmd]) => cmd === c), c);
+    const every = [...commandHelp(), ...staffCommandHelp({ admin: true })];
+    for (const c of COMMANDS_WITH_WORDS) assert.ok(every.some(([cmd]) => cmd === c), c);
   });
 });
 

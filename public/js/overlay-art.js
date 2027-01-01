@@ -614,6 +614,83 @@ function vectorFrameText(meta) {
   return entry.ready;
 }
 
+/**
+ * W520 (Austin 2027-01-01: the New Ur stars "look a bit blurry"): overlays whose every frame is a few flat shapes
+ * laid down many times, with no ramp, outline or filter. The sparkle powder is three white stars, up to 77 to a
+ * frame: as pictures its 79 frames are far past WINDOW_VECTOR_BUDGET_BYTES, so its half-size sheet was stretched
+ * 2.7 times over a big window. Drawn from their outlines they are sharp at any size, and nothing is decoded.
+ */
+export const FLAT_OVERLAYS = Object.freeze(new Set(['overlay_sparkle_powder']));
+
+const USE_TAG = /<use href="#(_p\d+)" transform="matrix\(([^)]+)\)" fill="([^"]+)"(?: fill-opacity="([\d.]+)")?\/>/g;
+
+/**
+ * PURE: a <key>.frames.json as shapes to fill: { shapes: { id: { d, rule } }, frames: [{ view: [x, y, w, h],
+ * uses: [{ id, m: [a, b, c, d, e, f], fill, alpha }] }] }, or null when a frame holds anything else.
+ */
+export function flatFrames(data) {
+  const shapes = {};
+  const left = String(data?.defs || '').replace(/<path id="([^"]+)"(?: fill-rule="(\w+)")? d="([^"]+)"\/>/g, (_, id, rule, d) => {
+    shapes[id] = { d, rule: rule === 'evenodd' ? 'evenodd' : 'nonzero' };
+    return '';
+  });
+  if (left.trim() || !data?.frames?.length) return null;
+  const frames = [];
+  for (const text of data.frames) {
+    const m = /^<svg [^>]*?viewBox="([^"]+)"[^>]*>(?:<defs><\/defs>)?([\s\S]*)<\/svg>$/.exec(String(text));
+    if (!m) return null;
+    const uses = [];
+    const rest = m[2].replace(USE_TAG, (_, id, matrix, fill, alpha) => {
+      uses.push({ id, m: matrix.trim().split(/[\s,]+/).map(Number), fill, alpha: alpha == null ? 1 : Number(alpha) });
+      return '';
+    });
+    const view = m[1].split(/\s+/).map(Number);
+    if (rest.trim() || view.length !== 4 || !uses.every((u) => shapes[u.id] && u.m.length === 6 && u.m.every(Number.isFinite))) return null;
+    frames.push({ view, uses });
+  }
+  return { shapes, frames };
+}
+
+/** Draws one of flatFrames' frames over a canvas `w` x `h`. */
+export function drawFlatFrame(ctx, flat, index, w, h) {
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  const frame = flat.frames[index];
+  if (!frame) return;
+  const [vx, vy, vw, vh] = frame.view;
+  const kx = w / vw;
+  const ky = h / vh;
+  for (const { id, m: [a, b, c, d, e, f], fill, alpha } of frame.uses) {
+    const shape = flat.shapes[id];
+    shape.path ||= new Path2D(shape.d);
+    ctx.setTransform(a * kx, b * ky, c * kx, d * ky, (e - vx) * kx, (f - vy) * ky);
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = fill;
+    ctx.fill(shape.path, shape.rule);
+  }
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalAlpha = 1;
+}
+
+const flatArt = new Map(); // key -> Promise<flatFrames | null>
+
+/** A FLAT_OVERLAYS overlay's shapes, read once; null when `key` is not one, or its file cannot be had or is not flat. */
+export function loadFlatFrames(key, meta) {
+  if (!FLAT_OVERLAYS.has(key) || !meta?.vector || typeof Path2D !== 'function') return Promise.resolve(null);
+  let p = flatArt.get(key);
+  if (!p) {
+    p = fetchRetry(`${OVERLAY_BASE}${meta.vector.file}?v=${meta.vector.sha256.slice(0, 8)}`)
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`${meta.vector.file} ${r.status}`))))
+      .then(flatFrames)
+      .catch(() => {
+        flatArt.delete(key); // asked again the next time
+        return null;
+      });
+    flatArt.set(key, p);
+  }
+  return p;
+}
+
 /** QA: the frames.json files whose SVG text is kept, and how many characters each. */
 export function vectorTextStats() {
   return [...vectorText.entries()].map(([url, e]) => ({ url, chars: e.chars }));

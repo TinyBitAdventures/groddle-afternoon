@@ -868,10 +868,29 @@ export function takeSoldCopies(display, sold = [], n = sold.length) {
   return { taken: gone.size, missing };
 }
 
-/** checkEmpty 896-907: an emptied box stops selling (its price stays for next time, its slip does not: I845). */
-export function sdbCheckEmpty(box) {
+/**
+ * I1217: what a sold-out box sold, '' for none: its row's `soldOut`, the source's previous_class_type
+ * (bag_furniture_sdb.js checkEmpty 898, drawn faint by getExtraConfig 929-941 to everyone). A class and
+ * nothing more, for the picture: no count, never stock, and nothing at all while the box holds something.
+ */
+export function sdbSoldOut(box) {
+  if (!sdbSells(box?.classTsid) || box.display?.count > 0) return '';
+  return typeof box.soldOut === 'string' ? cleanKey(box.soldOut) : '';
+}
+
+/** I1217: how faint that picture is (getExtraConfig 930: item_sd.opacity = .4). */
+export const SDB_SOLD_OUT_ALPHA = 0.4;
+
+/**
+ * checkEmpty 896-907: an emptied box stops selling (its price stays for next time, its slip does not: I845).
+ * I1217: `sold`, the last one was bought, so the box remembers what it was; its owner's own take forgets it.
+ */
+export function sdbCheckEmpty(box, { sold = false } = {}) {
   if (box?.display?.count > 0) return false;
   if (box) {
+    const was = sold && sdbSells(box.classTsid) ? cleanKey(box.display?.classTsid) : '';
+    if (was) box.soldOut = was;
+    else delete box.soldOut;
     delete box.display;
     delete box.selling;
     delete box.slip;
@@ -1137,7 +1156,7 @@ export function applyOwnerOp(decor, op, { max = () => Infinity } = {}) {
         // are found and removed instead of being sliced off and duplicated (parity with LedgerBoxes::catchUp).
         const out = takeSoldCopies(row.display, sold, left);
         left -= out.taken;
-        sdbCheckEmpty(row);
+        sdbCheckEmpty(row, { sold: true });
         // Sold copies the box no longer holds were taken back meanwhile: those leave the pack (takeTags).
         return { take: left, give: 0, ...(out.missing.length ? { takeTags: out.missing } : {}) };
       }
@@ -1145,7 +1164,7 @@ export function applyOwnerOp(decor, op, { max = () => Infinity } = {}) {
       takeDisplayStack(row.display, k, { front: true });
       row.display.count -= k;
       left -= k;
-      sdbCheckEmpty(row);
+      sdbCheckEmpty(row, { sold: true });
     }
     return { take: left, give: 0, ...(sold && left > 0 ? { takeTags: sold.filter((t) => t != null).slice(-left) } : {}) };
   }

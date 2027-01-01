@@ -28,8 +28,8 @@ import { addItem, countItem } from '../public/js/inventory.js?v=f2b875a0';
 import { wholeStack } from '../public/js/whole-stack.js?v=504c2e5e';
 import { libraryRows } from '../public/js/group-hall-books.js?v=6c695e74';
 import { hiresIconUrl } from '../public/js/icon-hires.js?v=06107dec';
-import { carriedNoteList, giveCarriedNote, streetFurnitureFeature } from '../public/js/features/street-furniture-feature.js?v=a8a3de02';
-import { demoAccount, hallBooksFeature as feature, packBooks } from '../public/js/features/hall-books-feature.js?v=96ab8cde';
+import { carriedNoteList, giveCarriedNote, streetFurnitureFeature } from '../public/js/features/street-furniture-feature.js?v=83966956';
+import { demoAccount, hallBooksFeature as feature, packBooks } from '../public/js/features/hall-books-feature.js?v=a5de79f2';
 import { COVER_COLOURS, COVER_KEY, OUT, coverWeight, rgbToOklab } from '../tools/book-art/build.mjs';
 import { imageSize } from '../tools/image-size.mjs';
 import { FakeEl, fakePixi } from './fake-scene.js';
@@ -374,7 +374,7 @@ describe('I428: the covers\' art and where a Book is drawn', () => {
     assert.match(src('public/game.js'), /const own = rank >= 0 \? copyIcon\(slot\.cls, copyTag\(toolState, slot\.cls, rank\)\)/, 'the pack row');
     assert.match(src('public/game.js'), /copyIcon\(stack\.classTsid, Array\.isArray\(stack\.tags\)/, 'a stack on the ground, a shelf or a top');
     assert.match(src('public/js/features/home-storage-feature.js'), /copyIcon\(cls, Array\.isArray\(slot\?\.tags\)/, 'a cabinet slot');
-    assert.match(src('public/js/features/homes-feature.js'), /copyIcon\(item\.display\.classTsid/, 'a Display Box');
+    assert.match(src('public/js/features/homes-feature.js'), /copyIcon\(cls, Array\.isArray\(item\.display\?\.tags\)/, 'a Display Box');
     assert.match(src('public/js/copy-picks.js'), /copyIcon\(row\.c, p\.t\)/, 'the mail and Butler pickers');
     // #1646 (Amythien): the Butler's leave list, gift wrapping, a trade's slots and an auction listing drew every Book blue.
     assert.match(src('public/js/features/neighbours-mp-feature.js'), /copyIcon\(st\.c, st\.pick\?\.t\)/, 'the Butler\'s leave list');

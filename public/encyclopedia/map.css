@@ -60,6 +60,15 @@
 .wm-facts, .wm-closed { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
 .wm-closed::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 6px; transform: rotate(45deg); background: #50b4ff; border: 1px solid #182634; vertical-align: 0; }
 
+/* I1221: a signed-in player's own streets (map.js markWalked): a green tick, or a dashed ring for one not seen yet.
+   The list under the map's has ticks only (places behind doors are not pointed out). */
+.wm-walked { margin: 0 0 8px; padding: 0 8px; font-weight: 700; }
+.wm-streets.has-ticks .wm-street { position: relative; padding-left: 32px; }
+.wm-street.is-walked::before, .wm-street.is-unseen::before { content: ""; position: absolute; left: 6px; top: 9px; box-sizing: border-box; width: 18px; height: 18px; border-radius: 50%; }
+.wm-street.is-walked::before { background: var(--play-bg); }
+.wm-street.is-unseen::before { border: 2px dashed var(--muted); }
+.wm-street.is-walked::after { content: ""; position: absolute; left: 12px; top: 12px; box-sizing: border-box; width: 6px; height: 10px; border: solid var(--play-fg); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+
 /* The card a street shows on hover, focus or a first tap (map.js), over the map. */
 .wm-card { position: absolute; z-index: 3; max-width: min(280px, calc(100% - 16px)); padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--fg); box-shadow: 0 3px 10px color-mix(in srgb, #000000 28%, transparent); font-size: 14px; pointer-events: none; }
 .wm-card.is-tapped { pointer-events: auto; }
@@ -111,6 +120,19 @@
 /* I292: the street outside each Dino door, over its GO (../style.css .map-go-door). */
 .map-go-door { font-family: var(--font-title, var(--font-body)); font-size: calc(11px * var(--map-text-k, 1)); font-weight: 800; fill: #281e14; paint-order: stroke fill; stroke: #fff3d4; stroke-width: calc(3px * var(--map-text-k, 1)); stroke-linejoin: round; }
 .map-icon-ring { fill: none; stroke: transparent; }
+/* I1221: a street you have not been to, dotted with a dimmed name as the game's Map draws one (../style.css .unvisited,
+   .map-seg-ring). One a new world keeps closed keeps its blue, its dark edge and its sign; once you have walked it,
+   it is open, so it is an open road. */
+.map-street.is-unseen :is(.map-seg, .map-seg-edge, .map-seg-ring) { stroke-linecap: round; stroke-dasharray: 0 calc(8px * var(--map-line-k, 1)); stroke-dashoffset: calc(-2.5px * var(--map-line-k, 1)); }
+.map-seg-ring { stroke: #fff3d4; stroke-width: calc(8px * var(--map-line-k, 1)); fill: none; opacity: 0.8; pointer-events: none; }
+.map-street.is-unseen .map-seg.travelable { stroke-width: calc(5px * var(--map-line-k, 1)); }
+.map-street.is-unseen:not(.building) .map-seg.travelable { stroke: #000000; opacity: 0.75; }
+.map-street-link:is(:hover, :focus-visible, .is-hot) .is-unseen:not(.building) .map-seg.travelable { stroke: #000000; stroke-width: calc(5px * var(--map-line-k, 1)); opacity: 0.9; }
+.map-street-link:is(:hover, :focus-visible, .is-hot) .map-seg-ring { stroke: #fff48a; opacity: 1; }
+.map-label.is-unseen { opacity: 0.6; }
+.map-label.loaded.is-walked { opacity: 1; }
+.map-street.building.is-walked .map-seg.travelable { stroke: #f3e46a; stroke-width: calc(7px * var(--map-line-k, 1)); stroke-linecap: round; opacity: 0.8; }
+.map-street.building.is-walked .map-seg-edge, .map-project-mark.is-walked { display: none; }
 /* The street picked by a deep link or the search: lit, and its road flashes a few times (MapHub.as alert()). */
 .map-street.is-picked .map-seg.travelable { stroke: #ffffff; stroke-width: calc(10px * var(--map-line-k, 1)); opacity: 1; }
 .map-street.is-picked .map-seg.travelable.building { stroke: #ffffff; }

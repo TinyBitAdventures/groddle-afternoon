@@ -45,7 +45,7 @@ import {
   resetGameDayClock,
 } from '../public/js/game-day.js?v=fbd5cf0d';
 import { createMultiplayerSaveStore, createSaveSync } from '../public/js/save-store.js?v=26cb01ad';
-import { bootDataFrom } from '../public/js/online-boot.js?v=4b3eb208';
+import { bootDataFrom } from '../public/js/online-boot.js?v=52a2cee6';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const skipPhp = skipWithoutSite || !HAS_PHP;

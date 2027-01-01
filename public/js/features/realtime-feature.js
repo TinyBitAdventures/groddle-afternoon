@@ -58,7 +58,7 @@
  * administrator sent you to, once there); window.groddleRealtime in multiplayer.
  */
 
-import { chatBubbleText, putSlash } from '../ui/chat-input.js?v=d0290b56';
+import { chatBubbleText, putSlash } from '../ui/chat-input.js?v=7f450e87';
 import { createMinnAccount } from '../minn-account.js?v=d29d2312';
 import { EMOTES, bindPageLifecycle, createRealtimeClient, createTrack, pushSample, sampleTrack } from '../realtime-client.js?v=53adae5d';
 import { DANCE_POSE, danceStep, danceStill } from '../dance.js?v=3984a4c4';
@@ -72,11 +72,11 @@ import { STREET_INDEX } from '../street-loader.js?v=59ab0eb2';
 import { HOME_APARTMENT_TSID, HOME_INTERIOR_TSID, HOME_STREET_TSID, HOME_TREEHOUSE_TSID, isHomePlaceTsid } from '../homes.js?v=7c50070d';
 import { homeRoomKey, readRoomStreet } from '../home-rooms.js?v=6bb87bd6';
 import { HALL_STREET_JOBS } from '../group-hall-street.js?v=22ed396c';
-import { hallRoomJob } from '../group-hall-social.js?v=8e7e94a0';
-import { appendLinkedText } from '../chat-links.js?v=f75aaa2a';
+import { hallRoomJob } from '../group-hall-social.js?v=6f3ccb8e';
+import { appendLinkedText } from '../chat-links.js?v=56097d97';
 import { lineKey } from '../chat-reactions.js?v=e2534d9c';
 import { isPhoneDevice, isTabletDevice } from '../touch-controls.js?v=c7f6f301';
-import { playOverlay } from '../overlays.js?v=40d97713';
+import { playOverlay } from '../overlays.js?v=2689b768';
 import { sharedStreet } from '../shared-street.js?v=db8ffbbe';
 import { anchorBottomCentre } from '../sprite-feet.js?v=71ae6b18';
 import { NAMEPLATE_STYLE } from '../world-text.js?v=965e337a';

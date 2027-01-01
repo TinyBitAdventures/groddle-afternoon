@@ -4,8 +4,8 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { flashColorMatrixFilter, reachBackingRegion } from '../public/js/street-render.js?v=648e0b23';
-import { applyStreetFixes } from '../public/js/street-fixes.js?v=8925ce2e';
+import { flashColorMatrixFilter, reachBackingRegion } from '../public/js/street-render.js?v=a6853cf3';
+import { applyStreetFixes } from '../public/js/street-fixes.js?v=76d733df';
 import { barriersScreen, isStandable, lineEndWalled, platformsScreen } from '../public/js/street-model.js?v=f049b36b';
 
 const here = dirname(fileURLToPath(import.meta.url));

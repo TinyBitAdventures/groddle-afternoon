@@ -30,9 +30,9 @@ import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/c
 import { setMakingItemMeta, ensureMakingItems } from '../public/js/making.js?v=909c6639';
 import { setCraftybotSpecs, craftybotSpec } from '../public/js/craftybot.js?v=b6c0ba8b';
 import { fullPlaceName, isHallClubStreet, isSharedStreet, shareReason } from '../public/js/drops-mp.js?v=d721ef72';
-import { normalizeHomeDecorState, stackSurfaceAt } from '../public/js/home-decor.js?v=dde7b7b5';
-import { hallStackHostAt } from '../public/js/features/group-hall-social-feature.js?v=7032ba66';
-import { hallLibraryFeature } from '../public/js/features/hall-library-feature.js?v=a46c521e';
+import { normalizeHomeDecorState, stackSurfaceAt } from '../public/js/home-decor.js?v=b57e5f7a';
+import { hallStackHostAt } from '../public/js/features/group-hall-social-feature.js?v=d9808d69';
+import { hallLibraryFeature } from '../public/js/features/hall-library-feature.js?v=651bb761';
 
 const ROOT = join(import.meta.dirname, '..');
 

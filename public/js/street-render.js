@@ -13,15 +13,16 @@ import {
 } from './street-model.js?v=f049b36b';
 import { availableStreetTsids } from './street-loader.js?v=59ab0eb2';
 import { frameTexture, isLoaded, onFailed, onLoaded, textureFromUrl } from './textures.js?v=fd83a729';
-import { admitSharp, decoUrl, FAR_SLACKS, isSharpDeco, maxTextureSizeOf, sharpDeco, NEW_DECOS } from './deco-hires.js?v=bb69728d';
+import { admitSharp, decoUrl, FAR_SLACKS, isSharpDeco, maxTextureSizeOf, sharpDeco, NEW_DECOS } from './deco-hires.js?v=947abcac';
 import { LADDER_TILE_Z, ladderTilePieces } from './ladder-tiling.js?v=4f9e07fa';
-import { attachAnim, isAnimatedDeco, setAnimSource, setDecoTexture, syncAnim } from './deco-anim.js?v=97818b77';
-import { createVectorClips, vectorRenderer, wantsVector } from './deco-vector.js?v=2e679969';
+import { attachAnim, isAnimatedDeco, setAnimSource, setDecoTexture, syncAnim } from './deco-anim.js?v=7d0be7de';
+import { createVectorClips, vectorRenderer, wantsVector } from './deco-vector.js?v=b68e0682';
 import { drawnLayerOffset, layerScreenDir } from './camera-feel.js?v=b4da5b89';
 import { ensureDepthStencil, readbackPixels } from './render-probe.js?v=a3ce655a';
 import { QUAD_SPAN, quadSpans, wideRect } from './wide-quads.js?v=f34556e6';
 import { anchorBottomCentre, standOnFeet } from './sprite-feet.js?v=71ae6b18';
 import { blurFix, blurredDecoCanvas } from './deco-blur.js?v=4f5d88ea';
+import { decoBleed } from './deco-bleed.js?v=4b66b688';
 import { signWords } from './deco-sign.js?v=457c4e93';
 import { loadWorldFont, makeWorldLabel, markWorldLabel, WORLD_FONT_FAMILY } from './world-text.js?v=965e337a';
 import { buildDoorSprite } from './door-view.js?v=f43e2928';
@@ -5100,6 +5101,8 @@ export function buildStreetView(street, PIXI, opts = {}) {
       const farUrl = far && !own ? decoUrl(url) : null;
       // A playing deco draws its strip (the still until it loads), never a sharp copy.
       const animated = !own && animates(deco, sprite);
+      // I1607: art that runs past its page (js/deco-bleed.js): its file is bigger than the w x h box.
+      const bleed = own ? null : decoBleed(sprite);
       // G1174: a deco squashed below its stage gets back the blur its own SWF drew at its own size.
       const lostBlur = !own && !animated ? blurFix(sprite, deco.w, deco.h) : null;
       const sharp = !own && !animated && !lostBlur && isSharpDeco(url);
@@ -5112,13 +5115,18 @@ export function buildStreetView(street, PIXI, opts = {}) {
       if (part) tex = frameTexture(tex, new PIXI.Rectangle(...deco.frame));
       const spr = animated ? new PIXI.AnimatedSprite([tex]) : new PIXI.Sprite(tex);
       anchorBottomCentre(spr, 'deco');
+      if (bleed) {
+        // The page's bottom middle stays the registration point, so a flip or a turn is about the same spot.
+        spr.anchor.set(bleed.ax, bleed.ay);
+        spr.decoBleed = bleed;
+      }
       // h_flip mirrors the deco about its registration point.
       const sizeDeco = () => {
         // The street may be gone before a slow texture arrives.
         if (spr.destroyed) return;
         const pad = spr.blurPad || { px: 0, py: 0 };
-        if (deco.w > 0) spr.width = deco.w + 2 * pad.px;
-        if (deco.h > 0) spr.height = deco.h + 2 * pad.py;
+        if (deco.w > 0) spr.width = (bleed ? deco.w * bleed.w : deco.w) + 2 * pad.px;
+        if (deco.h > 0) spr.height = (bleed ? deco.h * bleed.h : deco.h) + 2 * pad.py;
         if (deco.flip) spr.scale.x = -Math.abs(spr.scale.x);
         // Lane upkeep (js/upkeep.js): a piece hung upside down from its point (a damp stain running down a wall).
         if (deco.vflip) spr.scale.y = -Math.abs(spr.scale.y);

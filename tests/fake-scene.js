@@ -88,6 +88,14 @@ export class FakeEl {
   closest() { return null; }
   contains() { return false; }
   insertBefore(kid) { this.children.push(kid); }
+  /** The markup's elements as flat children with their attributes (the count row of js/ui/count-chooser.js). */
+  insertAdjacentHTML(_where, html) {
+    for (const [, tag, rest] of String(html).matchAll(/<([a-z]+)([^>]*)>/g)) {
+      const kid = new FakeEl(tag);
+      for (const [, k, v = ''] of rest.matchAll(/([a-z][\w-]*)(?:="([^"]*)")?/g)) kid.setAttribute(k, v);
+      this.children.push(kid);
+    }
+  }
   replaceChildren(...kids) { this.children = kids; }
   addEventListener(type, fn) { (this.listeners[type] ||= []).push(fn); }
   /** A selector on an element made from innerHTML (a panel's slots): one element per selector, made on first ask. */

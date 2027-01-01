@@ -75,7 +75,7 @@ import { levitationCards } from '../imagination-effects.js?v=97efb054';
 import { applyPhysicsAdjustments, physicsMultipliers } from '../location-events.js?v=51d98b1c';
 import { sourceFromUrl } from '../textures.js?v=fd83a729';
 import { denseSprite } from '../sprite-dense.js?v=c985ae8e';
-import { rainbowSound, showRainbow } from '../overlays.js?v=40d97713';
+import { rainbowSound, showRainbow } from '../overlays.js?v=2689b768';
 import { moodScaledXp } from '../mood-xp.js?v=ef83f02b';
 import { TOUCH_JUMP_EVENT, hasTouchControls } from '../touch-controls.js?v=c7f6f301';
 import { createMinnAccount } from '../minn-account.js?v=d29d2312';
@@ -101,7 +101,7 @@ import {
 import { anchorBottomCentre } from '../sprite-feet.js?v=71ae6b18';
 import { MEDITATE_TOGETHER_QUEST, MP_QUEST_COUNTERS, meditateTogetherSign } from '../quests-mp.js?v=8b71bb8c';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
-import { readVisitScene } from '../neighbours-mp.js?v=65a7165f';
+import { readVisitScene } from '../neighbours-mp.js?v=07b1f029';
 
 /** The orb verbs that never interrupt a meditation (players/player.js meditation_ok_verbs), plus our Stop. */
 const MEDITATION_OK_VERBS = new Set(['meditate', 'focus_energy', 'focus_mood', 'radiate', 'stop']);

@@ -9,11 +9,12 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { HIRES_DECOS, HIRES_DECOS_BIG } from '../public/js/deco-hires-list.js?v=f28d1726';
-import { decoTextureLimit, decoUrl, installHiresDecos, setDecoTextureLimit, wantsHiresDecos } from '../public/js/deco-hires.js?v=bb69728d';
+import { HIRES_DECOS, HIRES_DECOS_BIG } from '../public/js/deco-hires-list.js?v=6a55f5b0';
+import { DECO_BLEEDS } from '../public/js/deco-bleed-data.js?v=56295166';
+import { decoTextureLimit, decoUrl, installHiresDecos, setDecoTextureLimit, wantsHiresDecos } from '../public/js/deco-hires.js?v=947abcac';
 import { SMALL_GPU_DECOS } from '../public/js/deco-small-list.js?v=bcbf9c16';
 import { resolutionOfUrl } from '../public/js/textures.js?v=fd83a729';
-import { recolourBudgetBytes } from '../public/js/street-render.js?v=648e0b23';
+import { recolourBudgetBytes } from '../public/js/street-render.js?v=a6853cf3';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const decoDir = join(root, 'public/assets/decos/groddle');
@@ -42,13 +43,20 @@ function pngSize(file) {
   return [b.readUInt32BE(16), b.readUInt32BE(20)];
 }
 
+/** A deco's 2x size: its old PNG's, and what its art runs past its page (I1607, js/deco-bleed-data.js). */
+function size2x(name) {
+  const [w, h] = pngSize(join(srcDir, `${name}.png`));
+  const [l, t, r, b] = DECO_BLEEDS[name]?.slice(2) || [0, 0, 0, 0];
+  return [w + l + r, h + t + b];
+}
+
 describe('deco WebP pipeline', () => {
   it('ships a 2x WebP for every manifest deco at the old PNG size, and no PNGs', () => {
     assert.ok(manifest.length >= 2700);
     for (const name of manifest) {
       const file = join(decoDir, `${name}.webp`);
       assert.ok(existsSync(file), `${name}.webp`);
-      assert.deepEqual(webpSize(file), pngSize(join(srcDir, `${name}.png`)), `${name} 2x size`);
+      assert.deepEqual(webpSize(file), size2x(name), `${name} 2x size`);
     }
     const pngs = readdirSync(decoDir).filter((f) => f.endsWith('.png'));
     assert.deepEqual(pngs, []);
@@ -63,7 +71,7 @@ describe('deco WebP pipeline', () => {
     }
     for (const name of listed) {
       const [w, h] = webpSize(join(decoDir, `${name}@1.5x.webp`));
-      const [w2, h2] = pngSize(join(srcDir, `${name}.png`));
+      const [w2, h2] = size2x(name);
       // 1.5x the 2x size, rounded (build.py rounds half to even).
       assert.ok(Math.abs(w - w2 * 1.5) <= 0.5 && Math.abs(h - h2 * 1.5) <= 0.5, `${name} 3x is ${w}x${h}`);
       assert.equal(Math.max(w, h) > 4096, HIRES_DECOS_BIG.has(name), `${name} big flag`);

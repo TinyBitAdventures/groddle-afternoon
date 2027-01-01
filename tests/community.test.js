@@ -18,12 +18,12 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { HAS_SITE, SITE_DIR, sitePath, skipWithoutSite } from '../tools/repos.mjs';
 import { reactionsFile, reactionsJson } from '../tools/build-reactions.mjs';
-import { linkSegments } from '../public/js/chat-links.js?v=f75aaa2a';
+import { linkSegments } from '../public/js/chat-links.js?v=56097d97';
 import { NAMES_SHOWN, PICKER_COLUMNS, REACTIONS, pickerMove } from '../public/js/chat-reactions.js?v=e2534d9c';
 import { NOTICE_MAX, communityNoticeHtml, communityNoticesFrom, normalCommunityNotice } from '../public/js/community-notices.js?v=f676c372';
-import { chatLine, historyKey, keepEarlier, mergeEarlier, oldestLid } from '../public/js/groups.js?v=e27abd07';
+import { chatLine, historyKey, keepEarlier, mergeEarlier, oldestLid } from '../public/js/groups.js?v=ca6292b1';
 import { WEB_MARK, webMark } from '../public/js/name-marks.js?v=67512463';
-import { mergeEarlierIms, oldestAt } from '../public/js/player-im.js?v=4735734c';
+import { mergeEarlierIms, oldestAt } from '../public/js/player-im.js?v=25050df8';
 import { communityMpFeature, createCommunitySession } from '../public/js/features/community-mp-feature.js?v=607fcc95';
 import { HAS_PHP, PHP } from './php.js';
 
@@ -130,6 +130,11 @@ describe('the boards\' words and links (groddle-afternoon-site src/CommunityText
     assert.equal(md('```\nnot closed'), '<p>```<br />not closed</p>');
     assert.equal(md('<script>x</script> **<i>y</i>**'), '<p>&lt;script&gt;x&lt;/script&gt; <strong>&lt;i&gt;y&lt;/i&gt;</strong></p>');
     assert.equal(md('*a **b** c*'), '<p><em>a <strong>b</strong> c</em></p>');
+    // W516 (montuos): three are both, and may end two that stand inside each other.
+    assert.equal(md('***a*** and ___b___'), '<p><strong><em>a</em></strong> and <strong><em>b</em></strong></p>');
+    assert.equal(md('**a *b***'), '<p><strong>a <em>b</em></strong></p>');
+    assert.equal(md('*a **b***'), '<p><em>a <strong>b</strong></em></p>');
+    assert.equal(md('***open and *** alone'), '<p>***open and *** alone</p>');
     assert.equal(php(`T::plain(${phpString('**Bold** [map](https://x.com) `code` and _it_\n- item')})`), 'Bold map code and it\nitem');
     // Chat lines keep lineHtml: no Markdown there.
     assert.equal(php(`T::lineHtml(${phpString('**hi**')}, T::HOME_HOSTS)`), '**hi**');

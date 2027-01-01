@@ -29,8 +29,8 @@ import {
   snapEmbedSegments,
   snapHostsFor,
 } from '../public/js/snap-links.js?v=c4348ddc';
-import { closeNoteView, noteViewOpen, openNoteView } from '../public/js/note-view.js?v=8406cba4';
-import { openBindView, openBookReader } from '../public/js/book-view.js?v=8737a98e';
+import { closeNoteView, noteViewOpen, openNoteView } from '../public/js/note-view.js?v=2c43f4c5';
+import { openBindView, openBookReader } from '../public/js/book-view.js?v=8e5f6c9a';
 import { BOOK_TEXT, bindBook, readerLeaves } from '../public/js/books.js?v=fba540f4';
 import { clickChatSnap, openChatSnap } from '../public/js/features/chat-snaps-feature.js?v=bc948165';
 import { chatSnapGallery, chatSnapViewer } from '../public/js/ui/chat-snap-viewer.js?v=9fd7df49';

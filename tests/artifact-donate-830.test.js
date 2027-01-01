@@ -18,7 +18,7 @@ import { describe, it, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { MUSEUM_COPY, spareArtifactPieces } from '../public/js/artifacts.js?v=5bc0ceb9';
-import { artifactsFeature } from '../public/js/features/artifacts-feature.js?v=796350f0';
+import { artifactsFeature } from '../public/js/features/artifacts-feature.js?v=eb6c7976';
 import { createToolConditionState } from '../public/js/tools.js?v=4c56dd02';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';

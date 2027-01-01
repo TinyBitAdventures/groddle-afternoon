@@ -10,7 +10,7 @@ import { after, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { SITE_DIR } from '../tools/repos.mjs';
 import { PLACE_TEXT, createPlaces } from '../public/js/chat-places.js?v=529a564d';
-import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=98144298';
+import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=e9895f60';
 import { createNotifier } from '../public/js/notify.js?v=ad1a1b27';
 import { memoryStore, page } from './social-fake-dom.js';
 import { dbSkip, engineDir, runFixture } from './php-db.js';

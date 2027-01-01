@@ -25,7 +25,7 @@ import {
 } from '../public/js/tower-rooms.js?v=e636bd28';
 import { ROOM_15_ART } from '../public/js/tower-room-15-art.js?v=f0e847e8';
 import { inTowerSpot, towerSpotsFor } from '../public/js/home-tower.js?v=435573f9';
-import { restockGarden, towerRoomsFeature } from '../public/js/features/tower-rooms-feature.js?v=a9eaa644';
+import { restockGarden, towerRoomsFeature } from '../public/js/features/tower-rooms-feature.js?v=9aadb5c6';
 import {
   ALL_TOWER_ROOMS,
   CHALLENGE_ROOMS,
@@ -41,7 +41,7 @@ import {
   anyTowerRoomByTsid,
   anyTowerRoomStreet,
   flats,
-} from '../public/js/tower-challenge-rooms.js?v=5c0a53a8';
+} from '../public/js/tower-challenge-rooms.js?v=ed190f2e';
 import { ladderTopDeck } from '../public/js/street-model.js?v=f049b36b';
 import { GRAVITY, JUMP_SPEED, NORMAL_BUFF, TERMINAL_VY, WALK_MAX, jumpApex } from '../public/js/avatar-step.js?v=69c3b8bb';
 

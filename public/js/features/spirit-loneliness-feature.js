@@ -64,7 +64,7 @@ import { _useStreetGraph, loadStreetGraph, roadsFor, routeDistances, streetGraph
 import { STREET_SPIRIT_VARIANTS, portraitFit, portraitSheet, spiritForStreet } from '../street-spirits.js?v=4f233f1d';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
 import { denseFrame, denseSprite } from '../sprite-dense.js?v=c985ae8e';
-import { loadVectorFrames, overlayAlpha, overlayFrameAt, overlayLifeMs, overlayPlacement, trackOverlay } from '../overlay-art.js?v=4f5a2658';
+import { loadVectorFrames, overlayAlpha, overlayFrameAt, overlayLifeMs, overlayPlacement, trackOverlay } from '../overlay-art.js?v=1b604155';
 import {
   INVITE_ART,
   LONELY_RULES,
@@ -278,7 +278,7 @@ export function viewport() {
   if (insetR > 0) right = Math.min(right, Math.max(c.left, r.right - insetR));
   const pack = document.getElementById('pack-bar')?.getBoundingClientRect();
   const bottom = pack && pack.height > 0 && pack.top > c.top && pack.top < c.bottom ? pack.top : c.bottom;
-  return { left: c.left - r.left, top: c.top - r.top, width: right - c.left, height: bottom - c.top, scale };
+  return { left: c.left - r.left, top: c.top - r.top, width: right - c.left, height: bottom - c.top, scale, full: { width: c.width, height: c.height } };
 }
 
 function el(id, cls) {
@@ -561,9 +561,11 @@ export async function fireworksUnder(engine, at, vp, durationMs) {
     return false;
   }
   const { meta, imgs } = art;
-  // The viewport in logical px (the view's width), drawn at the screen's resolution.
-  const w = Math.max(1, Math.round(vp.width / vp.scale));
-  const h = Math.max(1, Math.round(vp.height / vp.scale));
+  // The whole canvas in logical px (the view's width), drawn at the screen's resolution: a burst is centred in the
+  // part clear of the drawer and the pack, and its rays go on under them (Austin 2027-01-01: they stopped at the
+  // drawer's edge, in plain sight whenever the drawer was hidden).
+  const w = Math.max(1, Math.round((vp.full?.width ?? vp.width) / vp.scale));
+  const h = Math.max(1, Math.round((vp.full?.height ?? vp.height) / vp.scale));
   const res = Math.min(2, Math.max(1, vp.scale * (globalThis.devicePixelRatio || 1)));
   const canvas = document.createElement('canvas');
   canvas.width = Math.round(w * res);
@@ -582,7 +584,7 @@ export async function fireworksUnder(engine, at, vp, durationMs) {
   sprite.width = w;
   sprite.height = h;
   layer.addChildAt(sprite, 0);
-  const place = overlayPlacement(meta, w * at.x, h * at.y, 1);
+  const place = overlayPlacement(meta, (vp.width / vp.scale) * at.x, (vp.height / vp.scale) * at.y, 1);
   const life = overlayLifeMs(durationMs);
   const t0 = performance.now();
   let shown = -1;

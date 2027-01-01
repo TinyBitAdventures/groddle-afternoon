@@ -992,6 +992,9 @@ export function createStreetMinimap(doc, host, opts = {}) {
   let street = null;
   let geom = null;
   let expanded = false;
+  // I1062: a match keeps the map open (holdOpen), until the player rolls it up with the tab.
+  let heldOpen = false;
+  let holdAsked = false;
   let tween = null;
   let containerH = 0;
   let scrollY = 0;
@@ -1234,15 +1237,16 @@ export function createStreetMinimap(doc, host, opts = {}) {
   card.addEventListener('pointerleave', () => clearTimeout(rollTimer));
   root.addEventListener('pointerleave', () => {
     clearTimeout(rollTimer);
-    if (expanded && !root.contains(doc.activeElement)) setExpanded(false);
+    if (expanded && !heldOpen && !root.contains(doc.activeElement)) setExpanded(false);
   });
   // A pointer click on the tab hands the focus back to the world (the game's focus-back rule), so a
   // focus leaving while the pointer is still over the map is not a roll-out; pointerleave closes it.
   root.addEventListener('focusout', (e) => {
-    if (expanded && !root.contains(e.relatedTarget) && !root.matches?.(':hover')) setExpanded(false);
+    if (expanded && !heldOpen && !root.contains(e.relatedTarget) && !root.matches?.(':hover')) setExpanded(false);
   });
   tab.addEventListener('click', () => {
     clearTimeout(rollTimer);
+    heldOpen = holdAsked && !expanded;
     setExpanded(!expanded);
   });
   root.addEventListener('keydown', (e) => {
@@ -1250,6 +1254,7 @@ export function createStreetMinimap(doc, host, opts = {}) {
     if (e.key === 'Enter' || e.key === ' ') e.stopPropagation();
     if (e.key === 'Escape' && expanded) {
       e.stopPropagation();
+      heldOpen = false;
       setExpanded(false);
       tab.focus?.();
     }
@@ -1366,10 +1371,10 @@ export function createStreetMinimap(doc, host, opts = {}) {
         return;
       }
       geom = mapGeometry(street, { width: widthPx() });
-      expanded = false;
-      root.dataset.expanded = 'false';
-      tab.setAttribute('aria-expanded', 'false');
-      containerH = geom.contractedH;
+      expanded = heldOpen && geom.expandable;
+      root.dataset.expanded = String(expanded);
+      tab.setAttribute('aria-expanded', String(expanded));
+      containerH = expanded ? fullHeight() : geom.contractedH;
       // SHARP MAP: the whole street at the screen's density (picturePixels), 2 at least.
       const px = picturePixels(geom, dprNow());
       picDensity = pictureDensity(dprNow());
@@ -1474,10 +1479,17 @@ export function createStreetMinimap(doc, host, opts = {}) {
     },
     /**
      * Your point and every other mark: [{ kind: 'player'|'item', id, label, x, y, colorGroup?,
-     * gameText? }] in world px. Dots come and go by id.
+     * gameText?, top? }] in world px. Dots come and go by id; `top` draws one over the others (I1062:
+     * the crown, in a crowd). `youRing`: a colour round your own dot, which stays black as in Glitch
+     * (addYou): the crown's while you wear it, your team's in Math Mayhem.
      */
-    update(youAt, rows = []) {
+    update(youAt, rows = [], { youRing = '' } = {}) {
       if (!geom) return;
+      const ring = youRing ? `0 0 0 calc(2.5px * var(--mm-u)) ${dotColor(youRing)}, 0 0 0 calc(3.5px * var(--mm-u)) var(--minimap-other-ring)` : '';
+      if (youEl.dataset.ring !== youRing) {
+        youEl.dataset.ring = youRing;
+        youEl.style.boxShadow = ring;
+      }
       you = youAt && Number.isFinite(youAt.x) && Number.isFinite(youAt.y) ? { x: youAt.x, y: youAt.y } : null;
       const seen = new Set();
       for (const row of rows) {
@@ -1491,6 +1503,7 @@ export function createStreetMinimap(doc, host, opts = {}) {
           dotsEl.append(d.el);
         }
         d.mark = { ...row };
+        if (row.top && dotsEl.lastElementChild !== d.el) dotsEl.append(d.el);
         const look = dotLook(d.mark);
         const key = `${look.fill}|${look.stroke}|${look.r}|${look.text}|${row.label}`;
         if (key !== d.key) {
@@ -1536,10 +1549,19 @@ export function createStreetMinimap(doc, host, opts = {}) {
           api.setStreet(street, { platforms: plats, keepPicture: true });
           if (pics === 'snapshot') opts.onResnap?.();
         }
+        // I1062: hidden for a moment in a match (a window over it): open again, at once.
+        if (heldOpen) setExpanded(true, { animate: false });
         layout();
         placeAll();
       }
       reportLayout();
+    },
+    /** I1062: keep the map open at its full height (a match), or let it go back to how it was. */
+    holdOpen(on) {
+      if (Boolean(on) === holdAsked) return;
+      holdAsked = Boolean(on);
+      heldOpen = holdAsked;
+      setExpanded(holdAsked, { animate: shown });
     },
     expand: (on = true) => setExpanded(Boolean(on)),
     /** The goal of the walk you started ({ x, y } world px), or null: a small ring on the map. */

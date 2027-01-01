@@ -21333,6 +21333,34 @@
       "why": "Glitch opened a stock picture of the style on the click (HouseStylesDialog.as onElementClick). Ours keeps the live preview on the click and draws your own street only when asked, one at a time, since it is heavy on a phone.",
       "ruling": "Austin 2026-12-31 (I1405)",
       "rows": []
+    },
+    {
+      "id": "click-walk-mark",
+      "title": "Click to walk: a small ring where you clicked, and a switch to turn it off",
+      "kind": "UI",
+      "status": "kept",
+      "where": [
+        {
+          "file": "public/js/click-walk.js"
+        }
+      ],
+      "why": "Glitch walked you to a click on the ground and drew nothing there; the ring says the click was heard, and the switch is for players who would rather not walk by clicking.",
+      "ruling": "Austin 2027-01-01 (I1179)",
+      "rows": []
+    },
+    {
+      "id": "stat-burst-gather",
+      "title": "Stat circles: changes within a moment of each other show as one amount",
+      "kind": "UI",
+      "status": "kept",
+      "where": [
+        {
+          "file": "public/js/stat-burst.js"
+        }
+      ],
+      "why": "Glitch popped a circle for every change; several quoins picked up at once come as one readable amount here.",
+      "ruling": "Austin 2027-01-01 (I1083)",
+      "rows": []
     }
   ]
 }

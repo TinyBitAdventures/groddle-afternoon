@@ -12,7 +12,9 @@
  *   and coloured from the 11-stop ramp (energy_mood_gradient.png), read from the ring the game
  *   already fills (#bar-energy's stroke-dasharray), so no new game hook;
  * - the mood face's state (PlayerFaceUI.as 37-45, 232-252: 90, 80, 70 and 20%) from #bar-mood;
- * - the "{cur}/{max} Energy" line from the ring's own tooltip;
+ * - the mood percent and the exact numbers the face gives way to (PlayerFaceUI.as 228-290), and the
+ *   face's expression for each mood (js/mood-face.js, I1085);
+ * - the "{cur}/{max} Energy" line from the ring's own tooltip, its number counting (js/stat-roll.js, I1084);
  * - the three-line date block (DateTimeUI.as 49-74) from #dametime-clock;
  * - the help button (GameHeaderUI.as 72-82: it shows the hotkey sheet);
  * - the volume icon's frame (AudioControl.as 214-229) from the Sound sliders and mute;
@@ -22,6 +24,11 @@
 import { uiState, onUiModeChange } from './ui-mode.js?v=87d3461d';
 import { classicArtUrl } from './classic-art.js?v=37201593';
 import { musicBusGain } from '../music-scale.js?v=b5851b1e';
+import { rollNumber } from '../stat-roll.js?v=6efb69a0';
+import { BURST_EVENT } from '../stat-burst.js?v=04a59511';
+import { moodPercent } from '../vitals.js?v=5f95ff2b';
+import { afterStreetCard } from '../screen-fx.js?v=e8bda5e1';
+import { moodFaceUrl } from '../mood-face.js?v=7ac07ffc';
 
 /** PURE: a ring's share 0..1 from its stroke-dasharray ("63.5 100"). */
 export function shareFromDash(dash) {
@@ -93,7 +100,16 @@ export function buffsLeftPx(lineRight, hostLeft) {
   return `${Math.max(0, x)}px`;
 }
 
-/** PURE: "80/100" from the energy ring's tooltip ("Energy 80/100"). */
+/** How long the face gives way to the mood's numbers after a change or an arrival (PlayerFaceUI.as 288-290). */
+export const MOOD_REVEAL_MS = 3000;
+
+/** PURE: [80, 100] from a ring's numbers ("80/100", commas or not), or null. */
+export function ratioOf(text) {
+  const m = /^(\d[\d,]*)\/(\d[\d,]*)$/.exec(String(text || ''));
+  return m ? [Number(m[1].replace(/,/g, '')), Number(m[2].replace(/,/g, ''))] : null;
+}
+
+/** PURE: "80/100" from the energy ring's tooltip ("Energy 80/100"); the mood ring's reads the same way. */
 export function energyText(tip) {
   const m = /(\d[\d,]*)\s*\/\s*(\d[\d,]*)/.exec(String(tip || ''));
   return m ? `${m[1]}/${m[2]}` : '';
@@ -146,9 +162,51 @@ export function installClassicTopbar({ doc = globalThis.document, win = globalTh
   if (energyBtn) {
     arc = svgArc(doc);
     energyLine = el(doc, 'span', { class: 'classic-energy-text', 'aria-hidden': 'true' });
+    energyLine.append(el(doc, 'span', { class: 'classic-energy-now' }), doc.createTextNode(''));
     energyBtn.append(arc, energyLine);
     added.push(arc, energyLine);
   }
+
+  // The mood's percent over its exact numbers, where the face was (I1085).
+  let moodLine = null;
+  if (moodBtn) {
+    moodLine = el(doc, 'span', { class: 'classic-mood-text', 'aria-hidden': 'true' });
+    moodLine.append(el(doc, 'b', { class: 'classic-mood-pct' }), el(doc, 'span', { class: 'classic-mood-ratio' }));
+    moodBtn.append(moodLine);
+    added.push(moodLine);
+  }
+  let faceUrl = '';
+  let faceAsk = 0;
+  let moodShown = '';
+  let revealTimer = null;
+  let revealedMood = '';
+  let revealedAt = 0;
+  const endReveal = () => {
+    win.clearTimeout(revealTimer);
+    revealTimer = null;
+    if (moodBtn) delete moodBtn.dataset.classicReveal;
+  };
+  /** The face gives way to the numbers for 3 s, then comes back (PlayerFaceUI.as 285-290). */
+  function revealMood(wait = 0) {
+    if (!moodBtn) return;
+    win.clearTimeout(revealTimer);
+    revealTimer = win.setTimeout(() => {
+      if (!classic()) return;
+      revealedMood = moodShown;
+      revealedAt = Date.now();
+      moodBtn.dataset.classicReveal = '';
+      revealTimer = win.setTimeout(endReveal, MOOD_REVEAL_MS);
+    }, wait);
+  }
+  // The white circle with the amount pops on the face (I1083): the numbers make way for it and follow
+  // it, unless the new ones had been up already (the amount flew there from a speech bubble).
+  moodBtn?.addEventListener(BURST_EVENT, (e) => {
+    const seen = revealedMood === moodShown && Date.now() - revealedAt > 1000;
+    endReveal();
+    if (!seen) revealMood(e.detail.ms);
+  });
+  // Pointing at it and away again brings the face back at once (onRollOut 368-374).
+  moodBtn?.addEventListener('pointerleave', endReveal);
 
   // The date block and the help button, in the header cluster before the sound button.
   const date = el(doc, 'div', { id: 'classic-date', class: 'classic-date', 'aria-hidden': 'true' });
@@ -220,14 +278,34 @@ export function installClassicTopbar({ doc = globalThis.document, win = globalTh
     }
     if (energyLine) {
       const t = energyText(energyBtn.dataset.tip || energyBtn.getAttribute('aria-label'));
-      if (energyLine.textContent !== t) energyLine.textContent = t;
+      if (energyLine.textContent !== t) {
+        const cut = t.indexOf('/');
+        energyLine.firstChild.textContent = t.slice(0, Math.max(0, cut));
+        energyLine.lastChild.textContent = t.slice(Math.max(0, cut));
+      }
+      const now = ratioOf(t);
+      // Counts as the ring's number is written (no commas), and the line lights up (I1084).
+      if (now) rollNumber(energyLine.firstChild, now[0], { lit: energyLine });
     }
     if (moodBtn) {
       const m = shareFromDash(doc.getElementById('bar-mood')?.getAttribute('stroke-dasharray'));
       const state = moodState(m);
-      if (moodBtn.dataset.classicMood !== state) moodBtn.dataset.classicMood = state;
-      const pct = `${Math.round(m * 100)}%`;
-      if (moodBtn.dataset.classicPct !== pct) moodBtn.dataset.classicPct = pct;
+      if (moodBtn.dataset.classicMood !== state) {
+        moodBtn.dataset.classicMood = state;
+        syncFace();
+      }
+      const t = energyText(moodBtn.dataset.tip || moodBtn.getAttribute('aria-label'));
+      const pair = ratioOf(t);
+      if (pair && t !== moodShown) {
+        moodShown = t;
+        const [pct, ratio] = moodLine.children;
+        pct.replaceChildren(String(moodPercent(...pair) ?? 0), el(doc, 'small', {}, '%'));
+        ratio.textContent = t;
+        // A few hundred over a few hundred has to fit the circle; thousands take the smaller size.
+        moodLine.toggleAttribute('data-long', t.length > 9);
+        // A moment for the circle to come first.
+        revealMood(200);
+      }
     }
   }
 
@@ -306,7 +384,18 @@ export function installClassicTopbar({ doc = globalThis.document, win = globalTh
       const n = doc.getElementById(id);
       if (n) mo.observe(n, { attributes: true, characterData: true, childList: true, subtree: true });
     }
-    if (energyBtn) mo.observe(energyBtn, { attributes: true, attributeFilter: ['data-tip', 'aria-label'] });
+    for (const n of [energyBtn, moodBtn]) if (n) mo.observe(n, { attributes: true, attributeFilter: ['data-tip', 'aria-label'] });
+    // I1085: a new street shows the mood too, once its loading card has gone (YouDisplayManager.as moveMoveEnded 852-866).
+    const street = doc.getElementById('street-name');
+    let at = street?.dataset.tsid || '';
+    if (street) {
+      new win.MutationObserver(() => {
+        const here = street.dataset.tsid || '';
+        if (here === at) return;
+        at = here;
+        afterStreetCard().then(() => { if (at === here) revealMood(); });
+      }).observe(street, { attributes: true, attributeFilter: ['data-tsid'] });
+    }
     // The game writes the count (game.js stat-img); the commas go in before the frame paints.
     if (imgStat) new win.MutationObserver(syncImg).observe(imgStat, { characterData: true, childList: true, subtree: true });
     const menu = doc.getElementById('player-menu');
@@ -319,14 +408,18 @@ export function installClassicTopbar({ doc = globalThis.document, win = globalTh
   if (strip && typeof win.MutationObserver === 'function') new win.MutationObserver(placeBuffs).observe(strip, { attributes: true, attributeFilter: ['hidden'] });
 
   // The face: your avatar (game.js ownerPortraitUrl, the still the home card draws), the head in the
-  // circle as PlayerFaceUI drew it (the avatar at .8, masked to the circle). Redrawn when the look
-  // changes (the Look builder closing) and now and then; the still is cached by look.
-  let faceUrl = '';
+  // circle as PlayerFaceUI drew it (the avatar at .8, masked to the circle), with the mood's own
+  // expression (js/mood-face.js, I1085). Redrawn when the look changes (the Look builder closing), at
+  // a new mood band and now and then; each picture is kept by look and band.
   async function syncFace() {
     if (!moodBtn || !classic() || typeof avatarPortrait !== 'function') return;
+    faceAsk += 1;
+    const ask = faceAsk;
     let url = '';
-    try { url = (await avatarPortrait()) || ''; } catch { url = ''; }
-    if (url === faceUrl) return;
+    try { url = (await moodFaceUrl(moodBtn.dataset.classicMood, doc)) || ''; } catch { url = ''; }
+    try { url ||= (await avatarPortrait()) || ''; } catch { url = ''; }
+    // Mood moved on while this one was painted: the later ask draws it.
+    if (ask !== faceAsk || url === faceUrl) return;
     faceUrl = url;
     if (url) {
       moodBtn.style.setProperty('--classic-face', `url("${url}")`);

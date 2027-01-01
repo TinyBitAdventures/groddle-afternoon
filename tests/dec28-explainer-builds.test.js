@@ -14,10 +14,10 @@ import { join } from 'node:path';
 
 import { inWallShroomContact } from '../public/js/location-events.js?v=51d98b1c';
 import { FINDER_KIND_ORDER, searchFinder } from '../public/js/finder.js?v=73beedcd';
-import { COMMAND_HELP, REMAKE_COMMANDS, slashPlan } from '../public/js/slash-commands.js?v=f015a22c';
+import { COMMAND_HELP, REMAKE_COMMANDS, slashPlan } from '../public/js/slash-commands.js?v=311e3a14';
 import { gameLinkSegments, raceAcceptChatLink } from '../public/js/chat-game-links.js?v=458cf8ed';
-import { GAME_LINK_TIPS } from '../public/js/chat-links.js?v=f75aaa2a';
-import { dotLook } from '../public/js/ui/street-minimap.js?v=debf4364';
+import { GAME_LINK_TIPS } from '../public/js/chat-links.js?v=56097d97';
+import { dotLook } from '../public/js/ui/street-minimap.js?v=ab5a217e';
 
 const ROOT = join(import.meta.dirname, '..');
 
@@ -69,12 +69,11 @@ describe('/afk slash command', () => {
 });
 
 describe('Game of Crowns live minimap gold crown-holder dot', () => {
-  it('renders custom colorGroup on kind=item markers in street-minimap.js and exposes minimapItems in crowns-feature.js', () => {
+  it('renders custom colorGroup on kind=item markers in street-minimap.js; crowns-feature colours the wearer (I1062, arena-minimap-i1062.test.js)', () => {
     const look = dotLook({ kind: 'item', colorGroup: '#ffd616' });
     assert.equal(look.fill, '#ffd616', 'expected gold dot fill');
     const crowns = readFileSync(join(ROOT, 'public/js/features/crowns-feature.js'), 'utf8');
-    assert.match(crowns, /minimapItems\(engine\)/);
-    assert.match(crowns, /colorGroup:\s*'#ffd616'/);
+    assert.ok(/minimapArena\(engine\)/.test(crowns) && /CROWN_DOT = '#ffd616'/.test(crowns));
   });
 });
 

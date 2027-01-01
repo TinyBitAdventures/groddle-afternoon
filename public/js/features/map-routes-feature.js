@@ -91,12 +91,12 @@ import { STREET_INDEX } from '../street-loader.js?v=59ab0eb2';
 import { SUBWAY_STREETS } from '../street-jobs.js?v=a45bfb57';
 import { CARD_BADGE, STATIONS, SUBWAY_LINE, TEXT as SUBWAY_TEXT, gateFor, isCarTsid, papersHint, stationByTsid, surfaceStation } from '../subway.js?v=0e5cd8a5';
 import { countItem, itemIcon } from '../inventory.js?v=f2b875a0';
-import { hellFeature } from './hell-feature.js?v=6268909e';
+import { hellFeature } from './hell-feature.js?v=dccab764';
 import { postReachY } from '../street-model.js?v=f049b36b';
 import { communityMap, travelAllowed } from '../community-map.js?v=d452f4a4';
 import { offMapStreet } from '../map-graph.js?v=e2f629f0';
 import { routeChatLink } from '../chat-game-links.js?v=458cf8ed';
-import { setRouteStreetNames } from '../chat-links.js?v=f75aaa2a';
+import { setRouteStreetNames } from '../chat-links.js?v=56097d97';
 import { namedPlace } from '../named-place.js?v=e0f0dc8d';
 import { ROUTE_CARD_TEXT, openRouteCard } from '../ui/route-card.js?v=17630c46';
 import {

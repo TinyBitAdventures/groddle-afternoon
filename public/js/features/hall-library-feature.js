@@ -30,15 +30,15 @@ import { markHomeLight } from '../home-night.js?v=3b95c056';
 import { starField } from '../sky-clock.js?v=1cff67cf';
 import { HALL_BOOK_PLACES, HALL_BOOKS_TEXT, hallBooksJob, libraryRows } from '../group-hall-books.js?v=6c695e74';
 import { bookCover, bookFromSite, bookIcon, shelvePayload } from '../books.js?v=fba540f4';
-import { bookFront } from '../ui/book-front.js?v=155e4331';
-import { closeBookView, openBookPicker, openBookcaseView } from '../book-view.js?v=8737a98e';
-import { mountNoteView } from '../note-view.js?v=8406cba4';
+import { bookFront } from '../ui/book-front.js?v=0dc97e3b';
+import { closeBookView, openBookPicker, openBookcaseView } from '../book-view.js?v=8e5f6c9a';
+import { mountNoteView } from '../note-view.js?v=2c43f4c5';
 import {
   CARD_CATALOG_TEXT,
   buildCardCatalogIndex,
   searchCardCatalog,
-} from '../library-card-catalog.js?v=355610a8';
-import { hallLive } from '../hall-demo.js?v=313dd4b4';
+} from '../library-card-catalog.js?v=07b5dbdb';
+import { hallLive } from '../hall-demo.js?v=3379514d';
 import { hallOwnerOf } from '../group-hall-street.js?v=22ed396c';
 import {
   LIBRARY_BAY_CAPACITY,
@@ -63,8 +63,8 @@ import {
   librarySkyAt,
   mayNameBays,
   shelfBookUrl,
-} from '../group-hall-library.js?v=5331aee6';
-import { giveBook, packBooks, readBook, takePackBook } from './hall-books-feature.js?v=96ab8cde';
+} from '../group-hall-library.js?v=a05d59b2';
+import { giveBook, packBooks, readBook, takePackBook } from './hall-books-feature.js?v=a5de79f2';
 
 export const HALL_LIBRARY_FEATURE_ID = 'hall-library';
 const CLASS_ANNEX_DOOR = 'hall_library_annex_door';

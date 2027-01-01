@@ -14,7 +14,7 @@ import { join, posix } from 'node:path';
 import { WORLD_MAP } from '../public/js/map-views-data.js?v=07734585';
 import { buildHubMapView, renderHubMapSvg } from '../public/js/map-graph.js?v=e2f629f0';
 import { MAP_DATA, MAP_PATH, MAP_TEXT, linkRegionSvg, mapDeepLink, regionMapFromEntry } from '../tools/encyclopedia/map.mjs';
-import { findStreets, fold, parseMapHash, regionAddress } from '../public/encyclopedia/map.js?v=cc3fcfcc';
+import { findStreets, fold, parseMapHash, regionAddress } from '../public/encyclopedia/map.js?v=e21656fb';
 
 const pub = join(import.meta.dirname, '..', 'public');
 const read = (rel) => readFileSync(join(pub, rel), 'utf8');
@@ -107,7 +107,7 @@ describe('I400 a region\'s view', () => {
         assert.ok(existsSync(join(pub, target(rel, m[1]))), m[1]);
         links += 1;
       }
-      for (const m of page.matchAll(/<li id="([^"]+)" class="wm-street[^"]*"><a href="([^"]+)">/g)) {
+      for (const m of page.matchAll(/<li id="([^"]+)" class="wm-street[^"]*"(?: data-tsid="[^"]+")?><a href="([^"]+)">/g)) {
         assert.equal(m[2], `../../../encyclopedia/streets/${m[1]}/`);
         assert.ok(existsSync(join(pub, target(rel, m[2]))), m[2]);
         listed.add(m[1]);
@@ -125,19 +125,19 @@ describe('I400 a region\'s view', () => {
 
   it('marks the streets a new world keeps closed, as their pages say', () => {
     const page = read(regionPage('groddle-forest'));
-    const closed = [...page.matchAll(/<li id="([^"]+)" class="wm-street is-closed">/g)].map((m) => m[1]);
+    const closed = [...page.matchAll(/<li id="([^"]+)" class="wm-street is-closed"(?: data-tsid="[^"]+")?>/g)].map((m) => m[1]);
     assert.ok(closed.length > 0);
     for (const slug of closed) {
       assert.match(read(`encyclopedia/streets/${slug}/index.html`), /On a new world this street is still to be built/, slug);
       assert.match(svgOf(page), new RegExp(`<a class="map-street-link" href="[^"]+" data-street="${slug}" aria-label="[^"]*${MAP_TEXT.closed}"><g class="map-street travelable building"`));
     }
-    const open = [...page.matchAll(/<li id="([^"]+)" class="wm-street">/g)].map((m) => m[1]);
+    const open = [...page.matchAll(/<li id="([^"]+)" class="wm-street"(?: data-tsid="[^"]+")?>/g)].map((m) => m[1]);
     for (const slug of open) assert.doesNotMatch(read(`encyclopedia/streets/${slug}/index.html`), /On a new world this street is still to be built/, slug);
     assert.ok(page.includes(MAP_TEXT.closedNote));
   });
 
   it('a street\'s row carries the facts its card shows (vendor, shrine, animals)', () => {
-    const row = /<li id="hechey-track" class="wm-street">([\s\S]*?)<\/li>/.exec(read(regionPage('groddle-forest')))[1];
+    const row = /<li id="hechey-track" class="wm-street"(?: data-tsid="[^"]+")?>([\s\S]*?)<\/li>/.exec(read(regionPage('groddle-forest')))[1];
     assert.match(row, /<p class="wm-facts">[^<]*Shrine to Mab[^<]*Piggy \d+/);
     assert.ok(row.includes(MAP_TEXT.starter));
   });

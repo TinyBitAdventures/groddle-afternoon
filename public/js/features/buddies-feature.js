@@ -99,7 +99,7 @@ import { AUCTION_TEXT } from '../auctions.js?v=3385e17c';
 import { BUDDY_FIND_MAX, BUDDY_FIND_TEXT, createBuddyFind, nameHeld, wholeName } from '../buddy-find.js?v=c215dd65';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { PLAYER_REPORT_TEXT, playerReportView } from '../player-report.js?v=d52afad8';
-import { openReportView } from '../note-view.js?v=8406cba4';
+import { openReportView } from '../note-view.js?v=2c43f4c5';
 import { createBuddyFaces } from '../ui/buddy-face.js?v=21ab86ac';
 import { peopleWindow, swBtn, swChip, swEl, swEmpty, swRow, swSearch, swSection, swSeg } from '../ui/social-window.js?v=71429057';
 

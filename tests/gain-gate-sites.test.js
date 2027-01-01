@@ -25,8 +25,8 @@ import { doChore, neighbourById, normalizeNeighbourState } from '../public/js/ne
 import { runVerb } from '../public/content.js?v=fb149d63';
 import { applySetFree } from '../public/js/animal-set-free.js?v=80b4607c';
 import { RESOURCE_SKILL_PACKAGES, createResourceNode, harvestResourceNode } from '../public/js/resource-nodes.js?v=d10e661e';
-import { room as topOfTree } from '../public/js/quest-rooms/top-of-tree.js?v=52cef73e';
-import { room as esquibeth } from '../public/js/quest-rooms/esquibeth.js?v=c84e3a88';
+import { room as topOfTree } from '../public/js/quest-rooms/top-of-tree.js?v=197deb67';
+import { room as esquibeth } from '../public/js/quest-rooms/esquibeth.js?v=1fa6e8de';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const pub = join(here, '../public');

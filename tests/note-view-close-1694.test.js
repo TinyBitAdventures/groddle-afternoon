@@ -62,7 +62,7 @@ describe('#1694 every card in the note window has a way out (pure)', () => {
       removeEventListener() {},
       querySelector: () => null,
     };
-    view = await import('../public/js/note-view.js?v=8406cba4');
+    view = await import('../public/js/note-view.js?v=2c43f4c5');
   });
   after(() => {
     view.closeNoteView();
