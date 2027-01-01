@@ -25,14 +25,14 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { cameraKey } from '../public/js/features/camera-mode-feature.js?v=35c722c7';
+import { cameraKey } from '../public/js/features/camera-mode-feature.js?v=55d85c2e';
 import { cameraModeFeature } from '../public/js/features/camera-mode-feature.js?fresh=g1286';
 import { snapsFeature } from '../public/js/features/snaps-feature.js?fresh=g1286';
 import { SNAP_COPY, snapFileName } from '../public/js/snaps.js?v=ef73cea3';
 import { remakeStatus, isOfferedInRemake } from '../public/js/imagination-remake.js?v=6355d529';
-import { HOUSE_FILE_SNAP_NOTE, grantPracticeSnapshottery, showHouseFileReport } from '../public/js/house-file-loader.js?v=50059f6e';
+import { HOUSE_FILE_SNAP_NOTE, grantPracticeSnapshottery, showHouseFileReport } from '../public/js/house-file-loader.js?v=ecabaad6';
 import { roomPieces } from '../public/js/home-wallpaper.js?v=95782d61';
-import { createHomeDecorState, INTERIOR } from '../public/js/home-decor.js?v=ae31ccd2';
+import { createHomeDecorState, INTERIOR } from '../public/js/home-decor.js?v=98fc17ea';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const read = (f) => readFileSync(join(here, '..', f), 'utf8');

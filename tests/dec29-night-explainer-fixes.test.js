@@ -20,19 +20,19 @@ import {
   REAL_ESTATE_DEED_2,
   abodeDeedOfferFor,
 } from '../public/js/abode-deed-quests.js?v=0d391900';
-import { declineOffer } from '../public/js/quest-offers.js?v=9f3e9825';
+import { declineOffer } from '../public/js/quest-offers.js?v=3ccb03bc';
 import { FERTILIZE_TEXT, createGarden, fertilizePlot } from '../public/js/garden.js?v=61c570c5';
 import { PLOT_CARD_TEXT } from '../public/js/garden-plot-card.js?v=b5d817fd';
-import { getVerbsFor } from '../public/content.js?v=ee8076da';
-import { babyFoodOptions, compareFeedFood } from '../public/js/animal-husbandry.js?v=dc678d62';
-import { listAnimalFeedOptions } from '../public/js/animals.js?v=c70a5075';
-import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=6ec1e780';
+import { getVerbsFor } from '../public/content.js?v=27c4b2f2';
+import { babyFoodOptions, compareFeedFood } from '../public/js/animal-husbandry.js?v=f2a9383a';
+import { listAnimalFeedOptions } from '../public/js/animals.js?v=8708db16';
+import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=f8b6d332';
 import { setMakingItemMeta, ensureMakingItems } from '../public/js/making.js?v=909c6639';
 import { setCraftybotSpecs, craftybotSpec } from '../public/js/craftybot.js?v=b6c0ba8b';
 import { fullPlaceName, isHallClubStreet, isSharedStreet, shareReason } from '../public/js/drops-mp.js?v=00aec2c5';
-import { normalizeHomeDecorState, stackSurfaceAt } from '../public/js/home-decor.js?v=ae31ccd2';
-import { hallStackHostAt } from '../public/js/features/group-hall-social-feature.js?v=6bd55258';
-import { hallLibraryFeature } from '../public/js/features/hall-library-feature.js?v=af611499';
+import { normalizeHomeDecorState, stackSurfaceAt } from '../public/js/home-decor.js?v=98fc17ea';
+import { hallStackHostAt } from '../public/js/features/group-hall-social-feature.js?v=4e636372';
+import { hallLibraryFeature } from '../public/js/features/hall-library-feature.js?v=f8a1726d';
 
 const ROOT = join(import.meta.dirname, '..');
 

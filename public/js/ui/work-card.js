@@ -7,7 +7,7 @@
  * It sits where the prompts dock (js/prompt-stack.js, so it clears the pack and a phone's buttons as they do), below
  * them, and under every window.
  */
-import { installPromptStackStyle } from '../prompt-stack.js?v=e9ca6a98';
+import { installPromptStackStyle } from '../prompt-stack.js?v=41a62a77';
 
 /**
  * PURE: the card's words and the bar's share (0 to 1). `got` of `need` is the step's own count, everyone's work in

@@ -8,8 +8,8 @@ import { join } from 'node:path';
 import { after, before, describe, it, test } from 'node:test';
 import {
   DROP_AT_ONCE, ENCUMBERED_TEXT, dropPlan, encumberedEnabled, encumberedPhysics, rockRows, setEncumberedChoice, weighsDown,
-} from '../public/js/encumbered.js?v=7511708d';
-import { encumberedFeature } from '../public/js/features/encumbered-feature.js?v=a6d1a139';
+} from '../public/js/encumbered.js?v=05def7b5';
+import { encumberedFeature } from '../public/js/features/encumbered-feature.js?v=dd65b761';
 import { bagsFeature, rockDropped } from '../public/js/features/bags-feature.js?v=bbb7479f';
 import { addItem } from '../public/js/inventory.js?v=f2b875a0';
 import { DROP_QUEUE_MAX } from '../public/js/drops-mp.js?v=00aec2c5';

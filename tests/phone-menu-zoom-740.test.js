@@ -16,7 +16,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { phoneRegions } from '../public/js/ui/phone-layout.js?v=dea39cf8';
-import { MIN_PACK_HEIGHT, dockedStage, stageFor, stageRoomBeside } from '../public/js/location-view.js?v=281ecb4d';
+import { MIN_PACK_HEIGHT, dockedStage, stageFor, stageRoomBeside } from '../public/js/location-view.js?v=8c35a89b';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const game = readFileSync(join(root, 'public/game.js'), 'utf8');

@@ -10,7 +10,7 @@
  * - QA data while in one: modelHome ('1', '' elsewhere). QA: ?streetdemo=<tsid>&timedemo=day.
  */
 import { lightFor, markHomeLight } from '../home-night.js?v=3b95c056';
-import { MODEL_HOMES, MODEL_HOME_TEXT, MODEL_STREET, isModelHome, isModelStreet, modelHome, modelHomeCard, modelHomeEcology, modelHomeNight, modelWay } from '../model-home.js?v=5c7f59dc';
+import { MODEL_HOMES, MODEL_HOME_TEXT, MODEL_STREET, isModelHome, isModelStreet, modelHome, modelHomeCard, modelHomeEcology, modelHomeNight, modelWay } from '../model-home.js?v=20ef28f2';
 import { ESTATE_CLOSET_TEXT } from '../estate-closet.js?v=74c92728';
 import { SNOW_HATCH, SNOW_LAYOUT, SNOW_ROOF_PREFIX, hasSnowHatch, snowChimney } from '../snow-homes.js?v=4369ad32';
 import { SNOW_HATCH_TEXT, battlementsAt, drawBattlementHatch, drawLoftHatch, snowHatchVerb } from '../snow-hatch.js?v=2f20bd60';

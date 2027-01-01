@@ -12,7 +12,7 @@ import {
   herdPlaceOf,
   isHerdHomeKey,
   stickPlaceState,
-} from '../public/js/animal-husbandry.js?v=dc678d62';
+} from '../public/js/animal-husbandry.js?v=f2a9383a';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 
 describe('#1686: Magic Sticks and Remote Herdkeeping work in owned Treehouses and Apartments', () => {

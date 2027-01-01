@@ -63,6 +63,8 @@ export function createRemoteIdles({ ensure, drop, own = () => null, cap = REMOTE
   const slots = new Set();
   /** The packs last seen for each slotted look (two keys of one look are two packs), to give their sheets back. */
   const packsOf = new Map();
+  /** #2293: packs for unslotted looks that hold a lightweight pose sheet (sit, lie, nap), independent of the ambient idle cap. */
+  const posePacksOf = new Map();
   /** Since when each remote has stood. */
   const stood = new WeakMap();
   let loading = null;
@@ -99,17 +101,25 @@ export function createRemoteIdles({ ensure, drop, own = () => null, cap = REMOTE
       // Now yours (you put the look on): your own Glitch keeps them.
       if (loader !== ownLoader()) giveBack(packs, ['idle4', ...PASSING_SHEETS]);
     }
+    for (const loader of [...posePacksOf.keys()]) {
+      if (inUse.has(loader) && !slots.has(loader)) continue;
+      const packs = posePacksOf.get(loader);
+      posePacksOf.delete(loader);
+      if (!slots.has(loader) && loader !== ownLoader()) giveBack(packs, POSE_SHEETS);
+    }
     for (const [loader, packs] of inUse) {
       if (!slots.has(loader)) {
         if (slots.size >= cap) {
           stats.refused += 1;
+          posePacksOf.set(loader, packs);
           continue;
         }
         slots.add(loader);
       }
       packsOf.set(loader, packs);
     }
-    // What each idling Glitch needs now: by pack (to load into) and by look (to keep).
+    // What each idling (or posing) Glitch needs now: by pack (to load into) and by look (to keep).
+    // #2293: POSE_SHEETS (sit, lie, nap) are small explicit player actions, so every non-pending remote loads them even on phones with cap = 1.
     const wantPack = new Map();
     const wantLook = new Map();
     for (const r of list) {
@@ -117,12 +127,18 @@ export function createRemoteIdles({ ensure, drop, own = () => null, cap = REMOTE
       if (st === 'stand') {
         if (!stood.has(r)) stood.set(r, now);
       } else stood.delete(r);
-      if (!idles(r)) continue;
-      const name = remoteIdleSheet(st, st === 'stand' ? now - stood.get(r) : 0, standMs);
+      const loader = r.pack.idleLoader;
+      if (!loader || r.pack.pending) continue;
+      let name = null;
+      if (idles(r)) {
+        name = remoteIdleSheet(st, st === 'stand' ? now - stood.get(r) : 0, standMs);
+      } else {
+        const pose = idleSheetFor(st);
+        if (pose && POSE_SHEETS.includes(pose)) name = pose;
+      }
       if (!name) continue;
       if (!wantPack.has(r.pack)) wantPack.set(r.pack, new Set());
       wantPack.get(r.pack).add(name);
-      const loader = r.pack.idleLoader;
       if (!wantLook.has(loader)) wantLook.set(loader, new Set());
       wantLook.get(loader).add(name);
     }
@@ -131,21 +147,31 @@ export function createRemoteIdles({ ensure, drop, own = () => null, cap = REMOTE
       const want = wantLook.get(loader) || new Set();
       giveBack(packsOf.get(loader), PASSING_SHEETS.filter((name) => !want.has(name)));
     }
+    // Give back pose sheets no one in an unslotted look plays.
+    for (const [loader, packs] of posePacksOf) {
+      const want = wantLook.get(loader) || new Set();
+      giveBack(packs, POSE_SHEETS.filter((name) => !want.has(name)));
+    }
     if (loading) return;
     // One random idle sheet at a time across the other looks.
     const randomHeld = [...slots].some((loader) => [...(packsOf.get(loader) || [])].some((pack) => RANDOM_SHEETS.some((name) => pack.sheets?.[name])));
-    for (const [pack, names] of wantPack) {
-      for (const name of names) {
-        if (pack.sheets?.[name]) continue;
-        if (RANDOM_SHEETS.includes(name) && !shared(pack) && randomHeld) continue;
-        stats.loads += 1;
-        loading = Promise.resolve(ensure(pack, name))
-          .catch(() => false)
-          .then((ok) => {
-            loading = null;
-            if (ok) onReady(pack, name);
-          });
-        return;
+    // Load explicit poses (sit, lie, nap) before heavy ambient idle sheets so sitting players settle promptly.
+    for (const posesOnly of [true, false]) {
+      for (const [pack, names] of wantPack) {
+        for (const name of names) {
+          const isPose = POSE_SHEETS.includes(name);
+          if (isPose !== posesOnly) continue;
+          if (pack.sheets?.[name]) continue;
+          if (RANDOM_SHEETS.includes(name) && !shared(pack) && randomHeld) continue;
+          stats.loads += 1;
+          loading = Promise.resolve(ensure(pack, name))
+            .catch(() => false)
+            .then((ok) => {
+              loading = null;
+              if (ok) onReady(pack, name);
+            });
+          return;
+        }
       }
     }
   }
@@ -153,8 +179,10 @@ export function createRemoteIdles({ ensure, drop, own = () => null, cap = REMOTE
   /** Every slot given back (leaving multiplayer, or the street emptied). */
   function clear() {
     for (const [loader, packs] of packsOf) if (loader !== ownLoader()) giveBack(packs, ['idle4', ...PASSING_SHEETS]);
+    for (const [loader, packs] of posePacksOf) if (loader !== ownLoader()) giveBack(packs, POSE_SHEETS);
     slots.clear();
     packsOf.clear();
+    posePacksOf.clear();
   }
 
   return {

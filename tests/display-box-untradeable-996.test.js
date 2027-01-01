@@ -11,8 +11,8 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import '../public/js/features/index.js?v=51f4679b'; // the item catalog (the Greeter Twig's name)
-import { createHomeDecorState, displayDeposit, displayRefusal, displayWithdraw, isFurniture } from '../public/js/home-decor.js?v=ae31ccd2';
+import '../public/js/features/index.js?v=5ddee97c'; // the item catalog (the Greeter Twig's name)
+import { createHomeDecorState, displayDeposit, displayRefusal, displayWithdraw, isFurniture } from '../public/js/home-decor.js?v=98fc17ea';
 import { SDB_CLASS, sdbSelling, sdbUntradeable, sdbVerbs, setSdbPrice } from '../public/js/home-storage.js?v=2365e9e0';
 import { UNTRADEABLE } from '../public/js/untradeable-data.js?v=985fbdc8';
 import { NO_BAG_CLASSES } from '../public/js/pack-slots-data.js?v=f8e7a16b';

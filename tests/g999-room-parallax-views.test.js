@@ -20,8 +20,8 @@
 import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 
-import * as kit from '../public/js/quest-rooms/kit.js?v=93df84a2';
-import { stageFor } from '../public/js/location-view.js?v=281ecb4d';
+import * as kit from '../public/js/quest-rooms/kit.js?v=65a70e7f';
+import { stageFor } from '../public/js/location-view.js?v=8c35a89b';
 import { cameraTargetY, cameraWorldHeightForGround } from '../public/js/movement.js?v=701da055';
 import { FakeEl, fakePixi } from './fake-scene.js';
 
@@ -138,7 +138,7 @@ describe('room parallax layers stand on the floor in every view (G999, #495)', (
   });
 
   it("a layer that is the sky keeps to the view's top (the Purple Journey's gradient at 0.05)", async () => {
-    const { buildVoyageScene } = await import('../public/js/purple-journey-scene.js?v=f00fb862');
+    const { buildVoyageScene } = await import('../public/js/purple-journey-scene.js?v=551a6fd5');
     const built = buildVoyageScene(fakePixi);
     const root = built.background || built;
     const sky = root.children.find((c) => c.factor === 0.05);

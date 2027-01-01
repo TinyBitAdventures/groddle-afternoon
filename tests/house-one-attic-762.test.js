@@ -32,10 +32,10 @@ const pixi = new Proxy({ Container: Display, Graphics: Display, Sprite: Display,
 globalThis.PIXI = pixi;
 globalThis.Image ??= class { set src(_) {} };
 
-const { atticDropSpot, floorAbove, housePlatforms, settleStacksOntoFloor, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=7dcfac1e');
-const { INTERIOR, createHomeDecorState } = await import('../public/js/home-decor.js?v=ae31ccd2');
-const { createFloorsState, noteDoorPlaced, addFloor, DOOR_CLASS } = await import('../public/js/home-floors.js?v=9504b987');
-const { floorRestY } = await import('../public/js/home-decor.js?v=ae31ccd2');
+const { atticDropSpot, floorAbove, housePlatforms, settleStacksOntoFloor, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=f09d3447');
+const { INTERIOR, createHomeDecorState } = await import('../public/js/home-decor.js?v=98fc17ea');
+const { createFloorsState, noteDoorPlaced, addFloor, DOOR_CLASS } = await import('../public/js/home-floors.js?v=3fa7059f');
+const { floorRestY } = await import('../public/js/home-decor.js?v=98fc17ea');
 const { roomPieces } = await import('../public/js/home-wallpaper.js?v=95782d61');
 const { restingStackYAt } = await import('../public/js/walk-surface.js?v=f6454e7e');
 

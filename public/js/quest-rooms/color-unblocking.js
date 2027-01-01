@@ -13,7 +13,7 @@
  *   door_asset_purple) and Crab (npc_crab).
  */
 
-import { COLORS, JUMP_RISE, makeSwitch, pushOutOfSolids, spawnQuoins, takeQuoins } from './puzzle-kit.js?v=72e81b99';
+import { COLORS, JUMP_RISE, makeSwitch, pushOutOfSolids, spawnQuoins, takeQuoins } from './puzzle-kit.js?v=427ef8e8';
 import { COLOR_UNBLOCKING_FILES } from '../color-unblocking-art.js?v=ea2b7e7f';
 import { runOutcome } from '../autoplay-log.js?v=55bb4823';
 import { textureFromUrl } from '../textures.js?v=fd83a729';

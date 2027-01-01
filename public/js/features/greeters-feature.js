@@ -66,9 +66,9 @@ import {
 } from '../greeters.js?v=d61e3914';
 import { createMinnAccount } from '../minn-account.js?v=d29d2312';
 import { STREET_INDEX } from '../street-loader.js?v=40f3b4b8';
-import { readHomeStreet } from '../neighbours-mp.js?v=6ba2aa27';
+import { readHomeStreet } from '../neighbours-mp.js?v=012e6b46';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
-import { giveCarriedNote } from './street-furniture-feature.js?v=91aa5117';
+import { giveCarriedNote } from './street-furniture-feature.js?v=fc4c73bd';
 import { avatarOf } from '../ui/buddy-face.js?v=21ab86ac';
 import { peopleWindow, swBtn, swEl, swIcon, swRow } from '../ui/social-window.js?v=71429057';
 
@@ -159,6 +159,11 @@ function createSession(engine, client, { account = null } = {}) {
   let resyncs = 0;
   let loading = null;
   let busy = false;
+  /** The server's last answer, or null: none yet (a server from before it never answers, and no list shows). */
+  let fresh = null;
+  let freshAsked = 0;
+  let freshRow = null;
+  let freshWanted = false;
 
   function publish() {
     engine.setData?.('greeterState', `${gr || 'none'}:${slice.muted ? 'muted' : 'on'}:${greeting ? 'greeting' : '-'}`);
@@ -409,13 +414,25 @@ function createSession(engine, client, { account = null } = {}) {
   // each one muted, so its word is never written over the save: when it differs for a greeter (full
   // or a trainee, #868), the server is told the saved setting again (a few times a socket at most).
   client.on('msg:greeter_state', (msg) => {
+    const prevGr = gr;
     gr = ['f', 't'].includes(msg?.gr) ? msg.gr : '';
     greeting = msg?.greeting === true;
     if (gr && typeof msg?.muted === 'boolean' && msg.muted !== slice.muted && resyncs < 3) {
       resyncs += 1;
       client.send('greeter_mute', { muted: slice.muted });
     }
+    if (!gr) {
+      fresh = null;
+      freshAsked = 0;
+      freshWanted = false;
+    } else if (gr !== prevGr || !fresh) {
+      freshAsked = 0;
+    }
     publish();
+    if (gr !== prevGr || (gr && !fresh)) {
+      if (gr && (freshRow?.isConnected || freshWanted)) askNew();
+      engine.query?.('groupsRender', engine);
+    }
   });
   client.on('msg:greeter_refused', (msg) => {
     slice.muted = true;
@@ -600,11 +617,6 @@ function createSession(engine, client, { account = null } = {}) {
   }
 
   // —— New players online (greeters_new.go) ——
-  /** The server's last answer, or null: none yet (a server from before it never answers, and no list shows). */
-  let fresh = null;
-  let freshAsked = 0;
-  let freshRow = null;
-
   function askNew(now = Date.now()) {
     if (!gr || !online() || now - freshAsked < NEW_PLAYERS_EVERY_MS) return;
     freshAsked = now;
@@ -614,18 +626,32 @@ function createSession(engine, client, { account = null } = {}) {
     const next = newPlayersOf(msg);
     const same = fresh && JSON.stringify(fresh) === JSON.stringify(next);
     fresh = next;
+    freshWanted = false;
     engine.setData?.('greeterNew', String(next.length));
     if (!same) engine.query?.('groupsRender', engine);
   });
   client.on('state', ({ state: s }) => {
-    if (s === 'online') return;
+    if (s === 'online') {
+      freshAsked = 0;
+      if (gr) {
+        if (freshRow?.isConnected || freshWanted) askNew();
+        engine.query?.('groupsRender', engine);
+      }
+      return;
+    }
+    if (freshRow?.isConnected) freshWanted = true;
     fresh = null;
     freshAsked = 0;
   });
 
   /** The list for People, Groups: { title, count, rows }, or null for a player who is no Greeter. */
   function newPlayers() {
-    if (!gr || !globalThis.document) return null;
+    if (!globalThis.document) return null;
+    if (!gr) {
+      freshWanted = true;
+      return null;
+    }
+    if (!fresh) freshWanted = true;
     askNew();
     if (!fresh) return null;
     const face = (name) => {
@@ -669,8 +695,8 @@ function createSession(engine, client, { account = null } = {}) {
     backup,
     section,
     newPlayers,
-    /** While the list is on screen it is kept up to date. */
-    tickNew() { if (freshRow?.isConnected) askNew(); },
+    /** While the list is on screen (or awaiting recovery after a startup/reconnect race) keep it up to date. */
+    tickNew(now = Date.now()) { if (freshRow?.isConnected || (freshWanted && !fresh)) askNew(now); },
     online,
     syncBadge: () => (state ? syncBadge(state) : ''),
     /** main.js 3661: a free Summon <name> on another online greeter, standing in a greeting location. */

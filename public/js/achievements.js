@@ -3,8 +3,8 @@
  */
 
 import { noteCurrants } from './currants-note.js?v=413baa0a';
-import { getAchievementCatalog } from './content-catalogs.js?v=6ec1e780';
-import { applyRewards } from './quests.js?v=72aff2c7';
+import { getAchievementCatalog } from './content-catalogs.js?v=f8b6d332';
+import { applyRewards } from './quests.js?v=3171db2a';
 import { achievementRewardModifier, scaleRewards } from './imagination-effects.js?v=97efb054';
 import { ACHIEVEMENT_CONDITION_WORDS } from './achievement-words.js?v=6064c689';
 import { BADGE_HUB_STREETS, BADGE_PART_GROUPS } from './badge-parts-data.js?v=7564461c';
@@ -66,12 +66,27 @@ export function isPlayerWords(text) {
 }
 
 /**
+ * #2288: server-tracked daily hi badges whose catalog entries have no static GSJS conditions.
+ * When `hiDaily` ({ saidHi, jackpot }) is passed into browseAchievementLog / getAchievementProgress,
+ * today's progress is surfaced cleanly while locked.
+ */
+export const HI_DAILY_BADGES = Object.freeze({
+  hi_and_mighty: Object.freeze({ key: 'jackpot', num: 17, label: 'Mega-His today', group: 'hi_daily', name: 'jackpot' }),
+  social_butterfly: Object.freeze({ key: 'saidHi', num: 53, label: 'Players greeted today', group: 'hi_daily', name: 'said_hi' }),
+});
+
+/**
  * One badge condition's row words. The mined data only names a counter key and an id, so the
  * words are written in achievement-words.js; an item
  * row uses the item's name. Never a key: anything unknown reads "Progress" (#863, R65).
  */
 export function achievementConditionLabel(condition = {}, catalogLabel = '') {
   const name = String(condition.name || '').trim();
+  if (String(condition.group || '').trim() === 'hi_daily') {
+    for (const spec of Object.values(HI_DAILY_BADGES)) {
+      if (spec.name === name) return spec.label;
+    }
+  }
   // has_currants: the currants held (Pennypincher, Moneybags, Lovable Skinflint).
   if (condition.type === 'has_currants') return 'Currants';
   // time_played counts seconds; achievementConditionText shows it in hours.
@@ -570,6 +585,7 @@ export function browseAchievementLog(state, {
   status = 'all',
   category = 'all',
   query = '',
+  hiDaily = null,
 } = {}) {
   const safeStatus = ['all', 'unlocked', 'progress', 'locked'].includes(status)
     ? status
@@ -586,10 +602,16 @@ export function browseAchievementLog(state, {
   const unlocked = new Set(state.unlocked || []);
   const progressing = new Set(Object.keys(state.progress || {}));
   const rows = Object.values(getAchievementCatalog()).map((def) => {
-    const progress = getAchievementProgress(state, def.classTsid);
+    const progress = getAchievementProgress(state, def.classTsid, { hiDaily });
+    const hasDailyProgress = Boolean(
+      !progress?.unlocked
+      && hiDaily
+      && HI_DAILY_BADGES[def.classTsid]
+      && (progress?.conditions || []).some((c) => c.current > 0)
+    );
     const rowStatus = progress?.unlocked
       ? 'unlocked'
-      : progressing.has(def.classTsid)
+      : progressing.has(def.classTsid) || hasDailyProgress
         ? 'progress'
         : 'locked';
     return {
@@ -619,18 +641,24 @@ export function browseAchievementLog(state, {
  * @param {ReturnType<typeof createAchievementState>} state
  * @param {string} classTsid
  */
-export function getAchievementProgress(state, classTsid) {
+export function getAchievementProgress(state, classTsid, { hiDaily = null } = {}) {
   const def = getAchievementCatalog()[classTsid];
   if (!def) return null;
   const prog = state.progress[classTsid]?.progress || {};
   const unlocked = state.unlocked.includes(classTsid);
+  let conditions = (def.conditions || []).map((c) => ({
+    ...c,
+    current: unlocked ? c.num : prog[c.name] || 0,
+  }));
+  const dailySpec = !unlocked && hiDaily && typeof hiDaily === 'object' ? HI_DAILY_BADGES[classTsid] : null;
+  if (dailySpec && !conditions.length) {
+    const current = Math.min(dailySpec.num, Math.max(0, Math.floor(Number(hiDaily[dailySpec.key]) || 0)));
+    conditions = [{ type: 'daily', group: dailySpec.group, name: dailySpec.name, num: dailySpec.num, current }];
+  }
   return {
     def,
     unlocked,
-    conditions: (def.conditions || []).map((c) => ({
-      ...c,
-      current: unlocked ? c.num : prog[c.name] || 0,
-    })),
+    conditions,
   };
 }
 

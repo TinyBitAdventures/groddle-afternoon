@@ -20,7 +20,7 @@ import { before, describe, it } from 'node:test';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { runDbFixture, skipDb } from './fixtures/mail-inbox/run.mjs';
 import { FEAT_REWARDS, PROJECT_REWARD } from './fixtures/ledger-owed/messages.mjs';
-import { appliedFrom, rewardParts as featParts } from '../public/js/feats-mp.js?v=093ab495';
+import { appliedFrom, rewardParts as featParts } from '../public/js/feats-mp.js?v=67ad32a9';
 import { listsFrom, rewardParts as projectParts, rewardPlan } from '../public/js/street-jobs-mp.js?v=0ca1646d';
 
 describe('what a player is owed waits for them', { skip: skipDb }, () => {

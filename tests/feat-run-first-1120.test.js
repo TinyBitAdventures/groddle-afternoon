@@ -10,10 +10,10 @@
 import assert from 'node:assert/strict';
 import { describe, it, before } from 'node:test';
 import { join } from 'node:path';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=6ec1e780';
-import { createQuestState, assignQuest, completeQuest } from '../public/js/quests.js?v=72aff2c7';
-import { acceptOffer, turnInQuest } from '../public/js/quest-offers.js?v=9f3e9825';
-import { soloFeatsFeature } from '../public/js/features/solo-feats-feature.js?v=b3a7f9c5';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=f8b6d332';
+import { createQuestState, assignQuest, completeQuest } from '../public/js/quests.js?v=3171db2a';
+import { acceptOffer, turnInQuest } from '../public/js/quest-offers.js?v=3ccb03bc';
+import { soloFeatsFeature } from '../public/js/features/solo-feats-feature.js?v=16d9cb1a';
 
 const PUBLIC = join(import.meta.dirname, '..', 'public');
 

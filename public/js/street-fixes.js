@@ -240,14 +240,24 @@ export const STREET_FIXES = Object.freeze({
     ]),
   }),
 
-  // Unnu Slight (live report #2269, flask / Jark / Aaor / Pandora Kouti): the dragon nose top
-  // platform plat_1305281073636 ends at screen x=1095, y=772 directly beneath one-way wall
-  // wall_1305281073629 (x=1095, y=4..772, pc_perm=1 solid from right). Without lineEndsAtWalls,
-  // the 4 px platform endpoint margin let players stand at x=1096..1099 on the right side of the
-  // wall, stuck unable to walk left onto the dragon's nose.
+  // Unnu Slight (live report #2269, flask / Jark / Aaor / Pandora Kouti; #2283 left-corner jaw slip):
+  // - #2269: the dragon nose top platform plat_1305281073636 ends at screen x=1095, y=772 directly
+  //   beneath one-way wall wall_1305281073629 (x=1095, y=4..772, pc_perm=1 solid from right).
+  //   Without lineEndsAtWalls, the 4 px platform endpoint margin let players stand at x=1096..1099.
+  // - #2283: jumping left from x=983..1083 over wall_1305279164557 (x=982, y=1414..1490) slipped
+  //   under one-way ramp plat_1305279164556 ((926,1338)->(982,1414)) into the void down to y=1600.
+  //   Seal the cavity with a one-way upper lip barrier above wall_1305279164557, a one-way back
+  //   barrier under the ramp's left end at x=926, and a floor catch at y=1414.
   GIFUNGIBHQ1243A: Object.freeze({
-    why: 'dragon nose top platform extended 4 px past one-way wall_1305281073629, trapping players on the right edge (#2269)',
+    why: 'dragon nose top platform extended past wall_1305281073629 (#2269) and jumps left slipped under plat_1305279164556 to y=1600 (#2283)',
     lineEndsAtWalls: true,
+    platforms: Object.freeze([
+      Object.freeze({ id: 'fix_2283_jaw_floor', x1: -574, y1: -186, x2: -518, y2: -186, pc_perm: -1, item_perm: -1 }),
+    ]),
+    barriers: Object.freeze([
+      Object.freeze({ id: 'fix_2283_jaw_lip', x: -518, y: -230, h: 44, pc_perm: 1 }),
+      Object.freeze({ id: 'fix_2283_jaw_back', x: -574, y: -262, h: 262, pc_perm: 1 }),
+    ]),
   }),
 });
 
@@ -272,6 +282,12 @@ export function streetFixLadders(tsid) {
 export function streetFixPlatforms(tsid) {
   const key = String(tsid || '');
   return [...(STREET_FIXES[key]?.platforms || [])];
+}
+
+/** Every supplemental barrier wall a street's hand fix adds. */
+export function streetFixBarriers(tsid) {
+  const key = String(tsid || '');
+  return [...(STREET_FIXES[key]?.barriers || [])];
 }
 
 /**
@@ -314,6 +330,15 @@ export function applyStreetFixes(street) {
     for (const plat of platforms) {
       if (street.platforms.some((p) => p && p.id === plat.id)) continue;
       street.platforms.push({ ...plat });
+      applied += 1;
+    }
+  }
+  const barriers = streetFixBarriers(street.tsid);
+  if (barriers.length) {
+    if (!Array.isArray(street.barriers)) street.barriers = [];
+    for (const barrier of barriers) {
+      if (street.barriers.some((b) => b && b.id === barrier.id)) continue;
+      street.barriers.push({ ...barrier });
       applied += 1;
     }
   }

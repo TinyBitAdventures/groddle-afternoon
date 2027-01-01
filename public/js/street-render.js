@@ -26,10 +26,10 @@ import { signWords } from './deco-sign.js?v=457c4e93';
 import { loadWorldFont, makeWorldLabel, markWorldLabel, WORLD_FONT_FAMILY } from './world-text.js?v=965e337a';
 import { buildDoorSprite } from './door-view.js?v=f43e2928';
 import { visibleDoors } from './doors.js?v=c68aff30';
-import { machineRoomLayout } from './machine-rooms.js?v=3ecbc6ef';
+import { machineRoomLayout } from './machine-rooms.js?v=2b3c55b0';
 import { MACHINE_ART_SHEETS } from './machine-art-sheets.js?v=3d207dc3';
 import { BOARD_ART, BOARD_CAPACITY, BOARD_CLASS, boardPinSeeds } from './street-furniture.js?v=c2c8a09f';
-import { HOPPER_ART, HOPPER_WORLD_X } from './hall-extras.js?v=d7d0b441';
+import { HOPPER_ART, HOPPER_WORLD_X } from './hall-extras.js?v=36462aae';
 import { hallRoomJob } from './group-hall-room.js?v=bd836a40';
 import { nearestSurfaceY } from './walk-surface.js?v=f6454e7e';
 import { itemZ } from './item-bands.js?v=ef8603a4';
@@ -38,6 +38,7 @@ import { ORB_DEPTH, ORB_SKY_H, streetSkyHorizon } from './sky-orb.js?v=002ff352'
 import { extCutsLayer, extDecosFor, extFadeSpan, isStraddlingExtLightDeco, STREET_EXT_W } from './street-ext.js?v=476c74c3';
 import { edgeReachCap } from './edge-reach-caps.js?v=8088107e';
 import { repaintOnRestore } from './canvas-restore.js?v=8da7a52e';
+import { UNDERGROUND_STREETS } from './underground-streets.js?v=cc1ea1de';
 
 const DECO_BASE = 'assets/decos/groddle/';
 /** STREET EXTENSIONS: how far (px) the clip at a layer's end runs on, up and down. */
@@ -2256,12 +2257,34 @@ function evictRecolours(cache, now) {
   }
 }
 
+const CAVE_SKY_CAP_HEX = '1d1208';
+const CAVE_SKY_CAP = 0x1d1208;
+
 /**
- * PURE (#348): the colour at the top of a street's sky, as CSS: its gradient's top colour, or the
- * painted fallback sky's top (0x8eb8d8) on a street without one. A view held under the window's
- * height (a portrait phone on a short street) paints the band above the canvas with it.
+ * PURE (#2281): underground streets (UNDERGROUND_STREETS) whose Tiny Speck gradient carries a
+ * bright outdoor-leftover top colour (luma > 120, e.g. Switchback's DDD800 yellow or Blue Mountain
+ * Bore's BDFFFC cyan) cap the space above the cave in dark cave rock rather than bright sky.
+ */
+export function caveSkyCapColour(street) {
+  const raw = String(street?.tsid || '');
+  const g = /^[GL]/.test(raw) ? `G${raw.slice(1)}` : '';
+  if (!g || !Object.prototype.hasOwnProperty.call(UNDERGROUND_STREETS, g)) return null;
+  const top = String(street?.gradient?.top || '').replace(/^(#|0x)/i, '');
+  if (!/^[0-9a-f]{6}$/i.test(top)) return null;
+  const n = parseInt(top, 16);
+  const luma = 0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255);
+  return luma > 120 ? CAVE_SKY_CAP_HEX : null;
+}
+
+/**
+ * PURE (#348 / #2281): the colour at the top of a street's sky, as CSS: dark cave rock on bright-sky
+ * underground streets, else its gradient's top colour, or the painted fallback sky's top (0x8eb8d8)
+ * on a street without one. A view held under the window's height (a portrait phone on a short
+ * street) paints the band above the canvas with it.
  */
 export function stageSkyColour(street) {
+  const caveCap = caveSkyCapColour(street);
+  if (caveCap) return `#${caveCap}`;
   const top = String(street?.gradient?.top || '').replace(/^(#|0x)/i, '');
   return /^[0-9a-f]{6}$/i.test(top) ? `#${top.toLowerCase()}` : '#8eb8d8';
 }
@@ -4631,6 +4654,33 @@ function cullLayer(lc, camX, camY, vpW, vpH, rebake, now) {
  * the sky's bottom darkened) under it. Over every layer, in the front layers' container. Returns
  * its span for QA.
  */
+/**
+ * PURE (#2279): effective right-edge sky-to-ground fade horizon for attachExtFade. On two-storey
+ * underground streets (e.g. Balcam Stacks, Camsteeple Strat) where a middleground ug_wall_* fills
+ * the lower cave at the right edge, cap groundTop at the cave wall's top so attachExtFade does not
+ * paint bright outdoor sky down across the underground rock.
+ */
+export function extFadeGroundTop(street, ext, W, sourceH) {
+  let groundTop = Math.min(sourceH, Math.max(0, Number(ext?.right?.groundTop) || sourceH * 0.75));
+  const mid = (street?.layers || []).find((l) => l?.id === 'middleground');
+  const ox = -(Number(street?.bounds?.l) || 0);
+  const oy = -(Number(street?.bounds?.t) || 0);
+  for (const d of mid?.decos || []) {
+    if (!/^ug_wall/.test(String(d?.sprite || ''))) continue;
+    const w = Math.abs(Number(d.w) || 0);
+    const h = Math.abs(Number(d.h) || 0);
+    if (!w || !h) continue;
+    const x0 = Number(d.x) + ox - w / 2;
+    const x1 = Number(d.x) + ox + w / 2;
+    const bot = Number(d.y) + oy;
+    const top = bot - h;
+    if (x1 > W - 300 && x0 < W && top > 0 && top < sourceH * 0.85 && bot > sourceH * 0.7) {
+      groundTop = Math.min(groundTop, Math.round(top));
+    }
+  }
+  return groundTop;
+}
+
 function attachExtFade(PIXI, front, street, ext, W, sourceH, groundColour) {
   if (typeof document === 'undefined') return null;
   const span = extFadeSpan(ext, W);
@@ -4639,7 +4689,7 @@ function attachExtFade(PIXI, front, street, ext, W, sourceH, groundColour) {
   const skyTop = Number.isFinite(top) ? top : 0x8eb8d8;
   const skyBottom = Number.isFinite(bottom) ? bottom : 0xb5d4a0;
   const ground = Number.isFinite(groundColour) ? groundColour : skirtFadeColour(Number.NaN, Number.isFinite(bottom) ? bottom : null, 0x6b8f3c);
-  const groundTop = Math.min(sourceH, Math.max(0, Number(ext.right.groundTop) || sourceH * 0.75));
+  const groundTop = extFadeGroundTop(street, ext, W, sourceH);
   // The colour profile from REACH_UP over the street's top to REACH_DOWN under its bottom.
   const REACH_UP = 1500;
   const REACH_DOWN = 2500;
@@ -4835,6 +4885,7 @@ export function buildStreetView(street, PIXI, opts = {}) {
   let skyView = null;
   /** @type {{ base: any, cap: any, gradient: any } | null} */
   let skyParts = null;
+  const caveCap = caveSkyCapColour(street);
   if (street.gradient?.top && street.gradient?.bottom) {
     skyView = new PIXI.Container();
     skyView.zIndex = -1100;
@@ -4846,7 +4897,7 @@ export function buildStreetView(street, PIXI, opts = {}) {
     };
     skyParts = {
       base: solid(street.gradient.bottom),
-      cap: solid(street.gradient.top),
+      cap: solid(caveCap || street.gradient.top),
       gradient: new PIXI.Sprite(gradientTexture(PIXI, street.gradient.top, street.gradient.bottom)),
     };
     skyView.addChild(skyParts.base, skyParts.cap, skyParts.gradient);
@@ -5400,7 +5451,7 @@ export function buildStreetView(street, PIXI, opts = {}) {
     // the band over a short street on an upright phone carries on up.
     root.viewSkyTop = skyLookNow
       ? gradientColourAt(skyLookNow.stops, skyLookNow.at, (camY - at.gradient.y) / Math.max(1, at.gradient.h))
-      : skyColourAt(street.gradient.top, street.gradient.bottom, at.gradient.y, at.gradient.h, camY);
+      : (caveCap && camY < at.gradient.y ? CAVE_SKY_CAP : skyColourAt(street.gradient.top, street.gradient.bottom, at.gradient.y, at.gradient.h, camY));
     if (skyStars?.visible) {
       // #1717: stars drift horizontally at ORB_DEPTH, matching the sun and moon so stars never slide past the moon
       // as you walk, while riding up and down with the gradient's layer.
@@ -5565,9 +5616,52 @@ export function buildStreetView(street, PIXI, opts = {}) {
    * it again on its next pass). Returns the function that frees the tiles baked only for it.
    */
   root.bakeForSnapshot = () => {
-    // #2019: on Lite phones/tablets, skip synchronously baking every offscreen blur tile for the
-    // minimap snapshot (Jal's 7 blurred layers spike mobile VRAM into an immediate GPU crash).
-    if (blurState.lite) return () => {};
+    // #2019 / #2292: on Lite phones/tablets, avoid synchronously baking every offscreen blur tile or
+    // recoloured texture (which spiked mobile VRAM on Jal). Instead, temporarily render any unbaked
+    // recoloured layer through its live colour filter (swapping already-baked sprites to original so
+    // nothing double-tints) and any unbaked blurred layer through its parked originals with colour
+    // only (zero extra render-texture VRAM), then restore immediately after the snapshot.
+    if (blurState.lite) {
+      const restoreFns = [];
+      for (const lc of layerContainers) {
+        if (!lc.recoloured || lc.destroyed) continue;
+        const hasUnbaked = lc.children.some((c) => !c.destroyed && c.recolour && !c.recolour.entry.texture);
+        if (!hasUnbaked) continue;
+        const swapped = [];
+        for (const c of lc.children) {
+          if (!c.destroyed && c.recolour && c.recolour.entry.texture) {
+            swapped.push([c, c.recolour.entry.texture]);
+            setDecoTexture(PIXI, c, c.recolour.original);
+          }
+        }
+        const prevFilters = lc.filters;
+        lc.filters = [lc.recoloured.colour];
+        restoreFns.push(() => {
+          if (!lc.destroyed) lc.filters = prevFilters;
+          for (const [c, tex] of swapped) if (!c.destroyed && !tex.destroyed) setDecoTexture(PIXI, c, tex);
+        });
+      }
+      for (const layer of blurState.layers) {
+        if (!layer.parked || layer.parked.destroyed || !layer.tiles.some((t) => !t.texture)) continue;
+        const prevTileVis = layer.tiles.map((t) => [t.sprite, t.sprite.visible]);
+        for (const t of layer.tiles) if (!t.sprite.destroyed) t.sprite.visible = false;
+        const prevParkedVis = layer.parked.visible;
+        const prevParkedFilters = layer.parked.filters;
+        const colourOnly = (layer.filters || []).filter((f) => f?.glitchFilters);
+        layer.parked.visible = true;
+        if (colourOnly.length) layer.parked.filters = colourOnly;
+        restoreFns.push(() => {
+          if (!layer.parked.destroyed) {
+            layer.parked.visible = prevParkedVis;
+            layer.parked.filters = prevParkedFilters;
+          }
+          for (const [spr, vis] of prevTileVis) if (!spr.destroyed) spr.visible = vis;
+        });
+      }
+      return () => {
+        for (const fn of restoreFns) fn();
+      };
+    }
     for (const entry of recolourCache.entries.values()) {
       if (entry.texture) continue;
       const user = [...entry.users].find((u) => !u.destroyed);

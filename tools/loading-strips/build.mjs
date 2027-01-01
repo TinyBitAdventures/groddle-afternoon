@@ -56,6 +56,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gpuArgs } from '../qa/browser.mjs';
 import { TOWER_RESTORES } from '../../public/js/apartment-tower-restore.js?v=a0b3924b';
+import { UNDERGROUND_STREETS } from '../../public/js/underground-streets.js?v=cc1ea1de';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, '../..');
@@ -142,18 +143,32 @@ export function skippedStreets() {
 
 const hex6 = (v) => (/^[0-9a-f]{6}$/i.test(String(v || '')) ? String(v).toLowerCase() : null);
 
+const CAVE_SKY_CAP = '1d1208';
+
 /**
  * PURE: the day sky a strip of `street` (its JSON) is drawn over: the gradient's two colours (the
  * renderer's stock blue where it has none) and where the strip's top row sits on it (t0; the strip
  * shows the bottom band of the street with the gradient stretched over the street's height, so
  * its bottom row is at 1; under 0 the strip reaches above the street, into the top colour).
+ * #2281: bright-sky underground streets (e.g. Switchback's yellow sky) use dark cave rock when
+ * the strip reaches above the cave (t0 < 0).
  */
 export function stripDaySky(street) {
-  const top = hex6(street?.gradient?.top) && hex6(street?.gradient?.bottom) ? hex6(street.gradient.top) : NO_GRADIENT_SKY;
-  const bottom = top === NO_GRADIENT_SKY && !hex6(street?.gradient?.bottom) ? NO_GRADIENT_SKY : hex6(street?.gradient?.bottom) || NO_GRADIENT_SKY;
+  let top = hex6(street?.gradient?.top) && hex6(street?.gradient?.bottom) ? hex6(street.gradient.top) : NO_GRADIENT_SKY;
+  let bottom = top === NO_GRADIENT_SKY && !hex6(street?.gradient?.bottom) ? NO_GRADIENT_SKY : hex6(street?.gradient?.bottom) || NO_GRADIENT_SKY;
   const W = street.bounds.r - street.bounds.l;
   const H = street.bounds.b - street.bounds.t;
   const t0 = W > 0 && H > 0 ? 1 - (STRIP_H / STRIP_W) * (W / H) : 0;
+  const raw = String(street?.tsid || '');
+  const g = /^[GL]/.test(raw) ? `G${raw.slice(1)}` : '';
+  if (g && Object.prototype.hasOwnProperty.call(UNDERGROUND_STREETS, g) && top !== NO_GRADIENT_SKY) {
+    const n = parseInt(top, 16);
+    const luma = 0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255);
+    if (luma > 120) {
+      top = CAVE_SKY_CAP;
+      if (t0 < 0) bottom = CAVE_SKY_CAP;
+    }
+  }
   return { top, bottom, t0: Math.round(t0 * 10000) / 10000 };
 }
 

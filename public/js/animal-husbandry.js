@@ -1400,13 +1400,82 @@ function hungerTick(subject, animals, rng, at, findFood) {
  * 1908; insideStickWindow); the remake keeps no x for a yard tree away from
  * home, so such a tree always counts.
  */
-function yardFoodFinder(food) {
+function isDecorFoodRow(row) {
+  return row.on != null || row.decor === true || row.float === true;
+}
+
+function yardFoodReachable(food, subject, row) {
+  if (!row || !(row.count > 0) || isDecorFoodRow(row) || !isFoodItem(row.classTsid)) return false;
+  const subjFloor = subject ? rowFloor(subject) : 0;
+  const stackFloor = typeof food.floorOf === 'function'
+    ? food.floorOf(row)
+    : (row.floor != null ? rowFloor(row) : subjFloor);
+  if (stackFloor !== subjFloor) return false;
+  if (!insideStickWindow(food.stick, row.x)) return false;
+  const bounds = food.bounds || null;
+  const pen = food.pen === true || bounds?.pen === true;
+  const rawWall = food.wall ?? bounds?.wall ?? null;
+  const wall = rawWall != null && Number.isFinite(Number(rawWall)) ? Number(rawWall) : null;
+  const rawLeft = food.left ?? bounds?.left ?? null;
+  const left = rawLeft != null && Number.isFinite(Number(rawLeft)) ? Number(rawLeft) : null;
+  const rawFloorY = food.yardFloorY ?? bounds?.yardFloorY ?? null;
+  const yardFloorY = rawFloorY != null && Number.isFinite(Number(rawFloorY)) ? Number(rawFloorY) : null;
+  if (pen) {
+    if (Number.isFinite(Number(row.x))) {
+      if (left != null && Number(row.x) < left) return false;
+      if (wall != null && Number(row.x) >= wall) return false;
+    }
+    if (yardFloorY != null && Number.isFinite(Number(row.y)) && Math.abs(Number(row.y) - yardFloorY) > 120) return false;
+    return true;
+  }
+  if (wall != null) {
+    const rawSide = food.stick && Number.isFinite(Number(food.stick.x))
+      ? Number(food.stick.x)
+      : (Number.isFinite(Number(subject?.homeX ?? subject?.x)) ? Number(subject.homeX ?? subject.x) : null);
+    const elevatedRoom = bounds?.roomLeft != null
+      && Number.isFinite(Number(subject?.homeY))
+      && yardFloorY != null
+      && Math.abs(Number(subject.homeY) - yardFloorY) > 150;
+    const onYardSide = !elevatedRoom && (rawSide == null || rawSide < wall);
+    if (onYardSide) {
+      if (Number.isFinite(Number(row.x))) {
+        if (Number(row.x) >= wall) return false;
+        if (left != null && Number(row.x) < left) return false;
+      }
+      if (yardFloorY != null && Number.isFinite(Number(row.y)) && Math.abs(Number(row.y) - yardFloorY) > 150) return false;
+    } else if (elevatedRoom && Number.isFinite(Number(row.y)) && Math.abs(Number(row.y) - Number(subject.homeY)) > 150) {
+      return false;
+    }
+  }
+  return true;
+}
+
+function yardFoodFinder(food, subject = null) {
   if (!food) return null;
-  return (subject) => {
+  return () => {
     const stick = food.stick;
-    const stack = (food.stacks || []).find((row) => row && row.count > 0 && isFoodItem(row.classTsid) && insideStickWindow(stick, row.x));
+    const stack = (food.stacks || []).find((row) => yardFoodReachable(food, subject, row));
     if (stack) return { kind: 'stack', row: stack };
-    const tree = (food.trees || []).find((t) => t && Number(t.fruitCount) > 0 && insideStickWindow(stick, t.x));
+    if (subject && rowFloor(subject) > 0) return null;
+    const bounds = food.bounds || null;
+    const pen = food.pen === true || bounds?.pen === true;
+    const rawWall = food.wall ?? bounds?.wall ?? null;
+    const wall = rawWall != null && Number.isFinite(Number(rawWall)) ? Number(rawWall) : null;
+    const rawLeft = food.left ?? bounds?.left ?? null;
+    const left = rawLeft != null && Number.isFinite(Number(rawLeft)) ? Number(rawLeft) : null;
+    const tree = (food.trees || []).find((t) => {
+      if (!t || !(Number(t.fruitCount) > 0) || !insideStickWindow(stick, t.x)) return false;
+      if (Number.isFinite(Number(t.x))) {
+        if (pen && left != null && Number(t.x) < left) return false;
+        if (wall != null && Number(t.x) >= wall) {
+          const rawSide = stick && Number.isFinite(Number(stick.x))
+            ? Number(stick.x)
+            : (Number.isFinite(Number(subject?.homeX ?? subject?.x)) ? Number(subject.homeX ?? subject.x) : null);
+          if (pen || rawSide == null || rawSide < wall) return false;
+        }
+      }
+      return true;
+    });
     return tree ? { kind: 'trant', state: tree } : null;
   };
 }
@@ -1473,7 +1542,7 @@ export function advanceYard(yard, now = Date.now(), { upgrades = [], rng = Math.
     }
     if (!kind || at > now) break;
     if (kind === 'hunger') {
-      const tick = hungerTick(subject, animals, deathRng, at, yardFoodFinder(food));
+      const tick = hungerTick(subject, animals, deathRng, at, yardFoodFinder(food, subject));
       for (const ev of tick) {
         if (ev.type === 'happy' || ev.type === 'croak') events.push({ type: ev.type, animal: subject, line: ev.line });
         if (ev.type === 'seek') {

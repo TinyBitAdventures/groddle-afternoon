@@ -41,11 +41,11 @@ import {
   reopenDueFeats,
   reopenText,
   reopensAt,
-} from '../public/js/solo-feats.js?v=59e4ffba';
+} from '../public/js/solo-feats.js?v=c0bd6509';
 import { DAY_NAMES, GAME_DAY_MS } from '../public/js/game-day.js?v=fbd5cf0d';
-import { soloFeatsFeature } from '../public/js/features/solo-feats-feature.js?v=b3a7f9c5';
-import { FEATURES } from '../public/js/features/index.js?v=51f4679b';
-import { createPlayerSave, parsePlayerSave, serializePlayerSave } from '../public/js/player-save.js?v=68db947a';
+import { soloFeatsFeature } from '../public/js/features/solo-feats-feature.js?v=16d9cb1a';
+import { FEATURES } from '../public/js/features/index.js?v=5ddee97c';
+import { createPlayerSave, parsePlayerSave, serializePlayerSave } from '../public/js/player-save.js?v=790afeb3';
 import { createResourceNode, harvestResourceNode } from '../public/js/resource-nodes.js?v=d10e661e';
 
 const ROOT = join(import.meta.dirname, '..');
@@ -582,20 +582,21 @@ describe('G171: Feats open again each game week', () => {
     assert.ok(first.grants.includes('quick_on_your_feat'));
     finish(state, 'qurazy_quoin_collecting', 3000);
     assert.equal(state.rocks, 1);
-    // A week on, the next increment reopens it first. Quick on Your Feat and feats:contributed sit behind the first contribution ever (inc_feats.js:52).
+    // A week on, the next increment reopens it first. #2286: feats:contributed counts once per run,
+    // while Quick on Your Feat and epics_contributed stay behind the first contribution ever.
     const again = incrementFeat(state, 'qurazy_quoin_collecting', 1, {}, 3000 + WEEK);
     assert.equal(again.reopened, true);
     assert.equal(again.counted, true);
     assert.equal(again.value, 1);
     assert.equal(again.firstContribution, false);
     assert.equal(again.vogText, '');
-    assert.deepEqual(again.counters, []);
+    assert.deepEqual(again.counters, [{ counter: 'feats:contributed', amount: 1 }]);
     assert.deepEqual(again.grants, ['down_to_the_wire']);
     const second = incrementFeat(state, 'qurazy_quoin_collecting', 2, {}, 4000 + WEEK);
     assert.equal(second.completed, true);
     assert.equal(second.run, 2);
     assert.equal(state.rocks, 2);
-    // feats_gather_rewards counts each run; feats:contributed and the epic counters do not come back.
+    // feats_gather_rewards counts each run; feats:contributed is not counted a second time in the same run, and epic counters do not come back.
     assert.deepEqual(second.counters, [{ counter: 'feats:contributed_to', amount: 1 }]);
     assert.equal(state.progress.qurazy_quoin_collecting.runs, 2);
   });
@@ -667,7 +668,7 @@ describe('G171: Feats open again each game week', () => {
     assert.equal(soloFeatsFeature.save().rocks, 2);
     assert.equal(engine.calls.data.soloFeatRuns.includes('tottlys_toys:2'), true);
     assert.ok(!engine.calls.grant.includes('quick_on_your_feat'));
-    assert.ok(!engine.calls.achievement.some(([c]) => c === 'feats:contributed'));
+    assert.deepEqual(engine.calls.achievement.filter(([c]) => c === 'feats:contributed'), [['feats:contributed', 1]]);
     assert.ok(engine.calls.achievement.some(([c]) => c === 'feats:contributed_to'));
     assert.match(engine.calls.activity.join('\n'), /opens again in a game week/);
     const reopen = Number(engine.calls.data.soloFeatReopens.split(':')[1]);

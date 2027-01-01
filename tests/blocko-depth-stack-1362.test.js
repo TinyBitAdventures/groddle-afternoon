@@ -30,8 +30,8 @@ import {
   restLines,
   styleHoldsItems,
   surfaceHeight,
-} from '../public/js/home-decor.js?v=ae31ccd2';
-import { applyUpgrade } from '../public/js/furniture-upgrades.js?v=e303c04c';
+} from '../public/js/home-decor.js?v=98fc17ea';
+import { applyUpgrade } from '../public/js/furniture-upgrades.js?v=2a8e9be1';
 
 const FLOOR = INTERIOR.floorY;
 const BLOCKO_IDS = ['373', '374', '375', '376', '377', '378'];

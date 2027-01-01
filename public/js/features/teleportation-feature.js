@@ -96,8 +96,8 @@ import {
 import { energyMax, forceMetabolic, loseEnergy, topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { COPY_TAG_RULES } from '../copy-tags.js?v=4883dc8f';
 import { openNoteView } from '../note-view.js?v=8406cba4';
-import { HOME_STREET_TSID } from '../homes.js?v=c4c316c8';
-import { readVisitScene } from '../neighbours-mp.js?v=6ba2aa27';
+import { HOME_STREET_TSID } from '../homes.js?v=0662c6b7';
+import { readVisitScene } from '../neighbours-mp.js?v=012e6b46';
 import { markOff } from '../ui/why-off.js?v=98613a13';
 
 export const TELEPORT_FEATURE_ID = 'teleportation';

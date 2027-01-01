@@ -81,8 +81,9 @@ export function vitalMenuHeading(stat) {
   return stat === 'mood' ? 'Something to lift your mood' : 'Something to eat';
 }
 
-/** What the menu says when nothing in the pack helps. */
-export function vitalMenuEmpty(stat) {
+/** What the menu says when nothing in the pack helps (or while dead in Hell). */
+export function vitalMenuEmpty(stat, { dead = false } = {}) {
+  if (dead) return 'You are dead :(';
   return stat === 'mood'
     ? 'Nothing in your pack lifts your mood. Drinks from a vendor do.'
     : 'Nothing to eat in your pack. Vendors sell food, and trees and animals give some.';

@@ -20,9 +20,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { applyStreetFixes, streetFixFor } from '../public/js/street-fixes.js?v=398278a4';
-import { streetFixesFeature } from '../public/js/features/street-fixes-feature.js?v=e5913b54';
-import { parallaxLayerOffset } from '../public/js/street-render.js?v=f5da0618';
+import { applyStreetFixes, streetFixFor } from '../public/js/street-fixes.js?v=8925ce2e';
+import { streetFixesFeature } from '../public/js/features/street-fixes-feature.js?v=f0204041';
+import { parallaxLayerOffset } from '../public/js/street-render.js?v=79bf94c4';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const TSID = 'GHV140E5N352BGF';

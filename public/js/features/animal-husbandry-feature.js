@@ -77,6 +77,7 @@
  */
 
 import { homeRoomOfKey, placeKey } from '../home-rooms.js?v=6bb87bd6';
+import { homeAnimalBoundsFor, homesFeature } from './homes-feature.js?v=f09d3447';
 import { packPickupRefused, packPickupRoom, packPickupVerb } from '../pickup-room.js?v=1acc430c';
 import { slugsFromEffects } from '../speech-slugs.js?v=2fb98575';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=fcc21d48';
@@ -85,7 +86,7 @@ import { isItemSolid } from '../street-model.js?v=df7f514c';
 import { displayTopOf, itemstackOverlayPoint, playPoofIn, playSheetOverlay, poofInSprite } from '../overlay-art.js?v=4f5a2658';
 import { SET_FREE, applySetFree, canSetFree, setFreeGoneLine, setFreePrompt } from '../animal-set-free.js?v=80b4607c';
 import { GAME_EPOCH_MS, getGameDayKey } from '../game-day.js?v=fbd5cf0d';
-import { createAnimalState, resetAnimalDay, animalStatusLabel, listAnimalFeedOptions } from '../animals.js?v=c70a5075';
+import { createAnimalState, resetAnimalDay, animalStatusLabel, listAnimalFeedOptions } from '../animals.js?v=8708db16';
 import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=71ae6b18';
 import { strippedNameNotice } from '../object-names.js?v=7bf96d88';
 import {
@@ -154,18 +155,18 @@ import {
   resetIncubation,
   stepHogtie,
   stickPlaceState,
-} from '../animal-husbandry.js?v=dc678d62';
-import { batterflyResponseFor, flierAt, flierSeed, flightFloorFor, followPath, hourlyGuanoDrops, PATH_STEP } from '../street-creatures.js?v=653b62c2';
+} from '../animal-husbandry.js?v=f2a9383a';
+import { batterflyResponseFor, flierAt, flierSeed, flightFloorFor, followPath, hourlyGuanoDrops, PATH_STEP } from '../street-creatures.js?v=a3b3796d';
 import { flightGroundFor } from '../street-ecology.js?v=0e5e2c11';
 import { loseEnergy, shiftMetabolic, topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { textureFromUrl } from '../textures.js?v=fd83a729';
 import { PIGGY_DEATH_DROPS, PIGGY_DEATH_PUFF, SAD_BABY, forcedRoll, isSadIn } from '../animal-mood.js?v=c8cc8797';
-import { animalAscends, animalCrowdChanged, animalCrowdSad, animalPlaceIsDepressing, crowdLimit, ownsPlace, smokePuff as sharedSmokePuff } from './animal-mood-feature.js?v=21dba58a';
+import { animalAscends, animalCrowdChanged, animalCrowdSad, animalPlaceIsDepressing, crowdLimit, ownsPlace, smokePuff as sharedSmokePuff } from './animal-mood-feature.js?v=fd10c16f';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { animalStretch, itemWalls } from '../item-walls.js?v=fbb5ba27';
-import { YARD_WALL_GAP, followYardPath, freeYardSpot, holdYardWalk, resolveAnimalBounds } from '../yard-wander.js?v=9ffb0b1e';
-import { HAND_OVER, handOverLine, mustWalk, startHandOver, stepHandOver } from '../chicken-hand-over.js?v=80225e52';
+import { YARD_WALL_GAP, followYardPath, freeYardSpot, holdYardWalk, resolveAnimalBounds } from '../yard-wander.js?v=6f8a053d';
+import { HAND_OVER, handOverLine, mustWalk, startHandOver, stepHandOver } from '../chicken-hand-over.js?v=fbae1f7f';
 import { chickenPose, showsChickenIdle, yardChickenPose } from '../chicken-idle-art.js?v=f6c63c38';
 import { chickenStillPose } from '../chicken-idles.js?v=cdf5ab9c';
 import { PACKED_SHEETS } from '../packed-sheets-data.js?v=192c6f15';
@@ -173,7 +174,7 @@ import { createPackedLoader } from '../packed-sheets.js?v=04c1565a';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { artOfClass } from '../ui/dialog-card.js?v=fa4bc511';
 import { ownGroundPlaces, ownGroundRows, pruneOwnGround, sharedGroundStacks } from '../ground-stacks.js?v=22792362';
-import { pickStickRadius, stickRadiusAskText, stickRadiusChoices, stickRadiusSubtitle } from '../stick-radius.js?v=6b49c509';
+import { pickStickRadius, stickRadiusAskText, stickRadiusChoices, stickRadiusSubtitle } from '../stick-radius.js?v=c2cd7aa2';
 
 export const HUSBANDRY_FEATURE_ID = 'animal-husbandry';
 export const BATTERFLY_GROUP = 'batterfly';
@@ -1568,23 +1569,81 @@ function herdGroundKeys(engine, herd) {
  * <street>): the home street's, and the back yard's under the house), and the Magic Pig Stick's
  * range for the stacks. The Tower grows no Patches.
  */
+const knownHerdBounds = new Map();
+
+function herdAnimalBounds(engine, herd) {
+  if (here(engine) === herd && atHerdHome(engine)) {
+    const live = animalBoundsFor(engine);
+    if (live) {
+      knownHerdBounds.set(herd, live);
+      return live;
+    }
+  }
+  const room = homeRoomOfKey(herd);
+  let resolved = null;
+  if (room?.kind === 'model') {
+    const saved = homesFeature.save?.();
+    const modelLayout = String(saved?.modelRooms?.[room.room]?.layout || '');
+    resolved = homeAnimalBoundsFor(herd, { modelLayout });
+  } else if (herd === HOUSE_TSID) {
+    const saved = homesFeature.save?.();
+    const houseX0 = Number(saved?.houseX) || 0;
+    resolved = homeAnimalBoundsFor(herd, { houseX0, inHouseGround: houseX0 > 0 });
+  } else if (herd === TREEHOUSE_HERD || /^RH_HOME_TREE_/.test(herd)) {
+    resolved = homeAnimalBoundsFor(TREEHOUSE_HERD);
+  } else if (herd === APARTMENT_HERD || /^RH_HOME_APT_/.test(herd)) {
+    resolved = homeAnimalBoundsFor(APARTMENT_HERD);
+  } else {
+    resolved = homeAnimalBoundsFor(herd);
+  }
+  if (resolved) knownHerdBounds.set(herd, resolved);
+  return resolved || knownHerdBounds.get(herd) || null;
+}
+
 function yardFood(engine, herd = YARD_TSID) {
-  const stacks = herdGroundKeys(engine, herd).flatMap((k) => ownGroundRows(engine, k));
+  const bounds = herdAnimalBounds(engine, herd);
+  const stackFloors = new WeakMap();
+  const stacks = [];
+  for (const k of herdGroundKeys(engine, herd)) {
+    const floor = herdPlaceOf(k)?.floor || 0;
+    for (const row of ownGroundRows(engine, k)) {
+      if (!row || !(row.count > 0)) continue;
+      if (row.on != null || row.decor === true || row.float === true) continue;
+      if (bounds?.pen === true) {
+        if (Number.isFinite(Number(row.x))) {
+          if (bounds.left != null && Number(row.x) < Number(bounds.left)) continue;
+          if (bounds.wall != null && Number(row.x) >= Number(bounds.wall)) continue;
+        }
+        if (bounds.yardFloorY != null && Number.isFinite(Number(row.y)) && Math.abs(Number(row.y) - Number(bounds.yardFloorY)) > 120) continue;
+      }
+      stackFloors.set(row, floor);
+      stacks.push(row);
+    }
+  }
   const plots = herd === TOWER_HERD ? {} : engine.streetSlot?.('patches', herd)?.plots || {};
   const trees = Object.values(plots)
     .filter((p) => p?.stage === 'tree' && p.tree?.classId && p.tree.classId !== 'wood_tree' && p.tree.state)
     .map((p) => p.tree.state);
   const pig = slot(engine, herd).sticks.find((k) => k.classTsid === 'magic_pig_stick');
-  return { stacks, trees, stick: pig ? { x: Number(pig.x) || 0, distance: Number(pig.distance) || STICK_DISTANCE } : null };
+  return {
+    stacks,
+    trees,
+    stick: pig ? { x: Number(pig.x) || 0, distance: Number(pig.distance) || STICK_DISTANCE } : null,
+    bounds,
+    wall: bounds?.wall ?? null,
+    pen: bounds?.pen === true,
+    left: bounds?.left ?? null,
+    yardFloorY: bounds?.yardFloorY ?? null,
+    floorOf: (row) => (stackFloors.has(row) ? stackFloors.get(row) : rowFloor(row)),
+  };
 }
 
 /** Drop emptied stacks and save what the herd ate. */
 function settleYardFood(engine, herd = YARD_TSID) {
-  let pruned = false;
   for (const k of herdGroundKeys(engine, herd)) {
-    if (ownGroundRows(engine, k).length && pruneOwnGround(engine, k)) pruned = true;
+    if (ownGroundRows(engine, k).length) pruneOwnGround(engine, k);
   }
-  if (pruned) engine.droppedItemsChanged?.();
+  engine.droppedItemsChanged?.();
   engine.save();
 }
 
@@ -3443,6 +3502,7 @@ export const animalHusbandryFeature = {
   },
 
   restore(slice) {
+    knownHerdBounds.clear();
     normalizeHusbandryPack(slice || {});
   },
 

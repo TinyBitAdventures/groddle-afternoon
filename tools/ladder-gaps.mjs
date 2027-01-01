@@ -21,7 +21,7 @@ import { readFileSync, writeFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
-import { STREET_FIXES } from '../public/js/street-fixes.js?v=398278a4';
+import { STREET_FIXES } from '../public/js/street-fixes.js?v=8925ce2e';
 
 /** The ladder tile pieces (the loose-piece kind; trunk, rock and vine-rope ladders are single art). */
 export const LADDER_PIECE = /^(zutto_|firebog_|arbito_|groddle_)?ladder_(tile_|int_step$|interior_\dsteps$)/;

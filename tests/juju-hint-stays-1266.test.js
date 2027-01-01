@@ -9,7 +9,7 @@
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import * as mod from '../public/js/quest-rooms/juju-camp.js?v=6dce9308';
+import * as mod from '../public/js/quest-rooms/juju-camp.js?v=68114102';
 import { normalizeInstanceSave } from '../public/js/quest-instance.js?v=93e005e8';
 import { addItem, createInventory } from '../public/js/inventory.js?v=f2b875a0';
 import { bindToolInventory, copyTags, createToolConditionState, normalizeToolConditionState, setCopyTag } from '../public/js/tools.js?v=4c56dd02';

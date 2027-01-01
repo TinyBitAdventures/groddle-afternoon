@@ -37,13 +37,13 @@
  */
 
 import { runOutcome } from '../autoplay-log.js?v=55bb4823';
-import { applyRewards } from '../quests.js?v=72aff2c7';
+import { applyRewards } from '../quests.js?v=3171db2a';
 import { ITEM_CATALOG, isToolItem } from '../inventory.js?v=f2b875a0';
 import { frameTexture, isLoaded, onLoaded, sourceFromUrl } from '../textures.js?v=fd83a729';
 import { playPoofIn } from '../overlay-art.js?v=4f5a2658';
 import { measuredView } from '../measured-room.js?v=7f9b2b6e';
 import { KIDS_ROOM } from './kids-room-art.js?v=d414f3b5';
-import { plat } from './kit.js?v=93df84a2';
+import { plat } from './kit.js?v=65a70e7f';
 import { standOnFeet } from '../sprite-feet.js?v=71ae6b18';
 
 const [W, H] = KIDS_ROOM.size;

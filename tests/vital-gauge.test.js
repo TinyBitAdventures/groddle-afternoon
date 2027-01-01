@@ -20,8 +20,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { resolveTokens } from './css-tokens.js';
 import { parseColour, oklch } from '../tools/tokens/colour.mjs';
-import { energyGaugePixel, energyGaugeStep, moodGauge, MOOD_GAUGES } from '../public/js/vitals.js?v=5efac5f3';
-import { vitalRing } from '../public/js/ui/topbar.js?v=cb617ed3';
+import { energyGaugePixel, energyGaugeStep, moodGauge, MOOD_GAUGES } from '../public/js/vitals.js?v=dc361acf';
+import { vitalRing } from '../public/js/ui/topbar.js?v=a3afc5ff';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const css = readFileSync(join(root, 'public/style.css'), 'utf8');

@@ -347,7 +347,7 @@ export function stageFor(args = {}) {
     return dockedStage(free, { width: W, height: H, packReserve: pack, sceneDrop });
   }
   if (phone && !(pinned > 0) && W > 0 && H > W) return phoneStage({ width: W, height: H, packReserve: pack, sceneWidth, sceneHeight, closeup, groundLine, topBand, minViewW, sceneDrop, wholeViewH });
-  if (phone && !(pinned > 0) && W > 0 && H > 0) return landscapePhoneStage({ width: W, height: H, packReserve: pack, sceneWidth, sceneHeight, zoom, closeup, fitViewH, fillNarrow: args.fillNarrow });
+  if (phone && !(pinned > 0) && W > 0 && H > 0) return landscapePhoneStage({ width: W, height: H, packReserve: pack, sceneWidth, sceneHeight, zoom, closeup, fitViewH, fitWhole, fillNarrow: args.fillNarrow });
   return computerStage({ width: W, height: H, packReserve: pack, sceneWidth, sceneHeight, pinnedHeight: pinned, zoom, borders: sceneBorders, fitViewH, fitWhole, fitZoom, groundFit, fillNarrow: args.fillNarrow, fillWidth: args.fillWidth, sideMargins: true });
 }
 
@@ -902,11 +902,11 @@ export const LANDSCAPE_PHONE_FIT_MIN_SHARE = 0.7;
  * the screen leaves over the pack reserve) and the camera scrolls the street up and down, as it
  * does upright. Fewer world px are drawn, never bigger textures.
  */
-export function landscapePhoneStage({ width, height, packReserve = MIN_PACK_HEIGHT, sceneWidth, sceneHeight, zoom = 0, closeup = 0, fitViewH, fillNarrow = false } = {}) {
+export function landscapePhoneStage({ width, height, packReserve = MIN_PACK_HEIGHT, sceneWidth, sceneHeight, zoom = 0, closeup = 0, fitViewH, fitWhole = false, fillNarrow = false } = {}) {
   const W = finite(width);
   const H = finite(height);
   const pack = finite(packReserve, MIN_PACK_HEIGHT);
-  const base = computerStage({ width: W, height: H, packReserve: pack, sceneWidth, sceneHeight, pinnedHeight: NaN, zoom, fitViewH, fitMinShare: LANDSCAPE_PHONE_FIT_MIN_SHARE, fillNarrow });
+  const base = computerStage({ width: W, height: H, packReserve: pack, sceneWidth, sceneHeight, pinnedHeight: NaN, zoom, fitViewH, fitWhole, fitMinShare: fitWhole ? 0 : LANDSCAPE_PHONE_FIT_MIN_SHARE, fillNarrow });
   const c = Math.min(1, Math.max(0, finite(closeup, 0)));
   const top = Math.max(W, H) / (VIEW_FLOOR_H + pack);
   if (!(c > 0) || !(top > base.scale) || !(W > 0) || !(H > 0)) return { ...base, phone: true, landscape: true };

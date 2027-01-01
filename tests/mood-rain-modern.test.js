@@ -14,9 +14,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { moodGauge } from '../public/js/vitals.js?v=5efac5f3';
+import { moodGauge } from '../public/js/vitals.js?v=dc361acf';
 import { cleanSvg } from '../tools/classic-art/build.mjs';
-import { moodState } from '../public/js/classic/classic-topbar.js?v=fffefec2';
+import { moodState } from '../public/js/classic/classic-topbar.js?v=843cbe45';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const css = readFileSync(join(root, 'public/style.css'), 'utf8');

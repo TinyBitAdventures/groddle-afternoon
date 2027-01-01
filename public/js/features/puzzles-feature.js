@@ -72,6 +72,7 @@
  */
 
 import { noteCurrants } from '../currants-note.js?v=413baa0a';
+import { isHomePlaceTsid } from '../homes.js?v=0662c6b7';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { locationEventsApi } from './location-events-feature.js?v=bc0c8dbd';
 import { TOUCH_JUMP_EVENT, hasTouchControls } from '../touch-controls.js?v=c7f6f301';
@@ -1468,13 +1469,15 @@ export const puzzlesFeature = {
     return noExitHere(engine) ? leavePuzzle(engine, opts) : null;
   },
 
-  /** #1950 / #2129: teleporting home from a no-exit puzzle street (or Map-card puzzle) keeps the pre-puzzle Ur street, never an ordinary connected street like Pusan Fathom. */
+  /** #1950 / #2129 / #2290: teleporting home from a no-exit puzzle street (or Map-card puzzle) keeps the pre-puzzle Ur street, never an ordinary connected street or an internal home TSID (RH_HOME_EXT). */
   placeReturnTo(engine) {
     const here = key(engine?.streetTsid);
     if (!here || engine?.homeContext?.().inHome) return null;
-    if (!noExitHere(engine) && !wayBack(engine)) return null;
-    const to = wayBack(engine) || wayOut(engine, here, { allowHome: false });
-    return to?.tsid && key(to.tsid) !== here ? { tsid: to.tsid, x: to.x, y: to.y } : null;
+    const wb = wayBack(engine);
+    const validWb = wb?.tsid && !isHomePlaceTsid(wb.tsid) ? wb : null;
+    if (!noExitHere(engine) && !validWb) return null;
+    const to = validWb || wayOut(engine, here, { allowHome: false });
+    return to?.tsid && !isHomePlaceTsid(to.tsid) && key(to.tsid) !== here ? { tsid: to.tsid, x: to.x, y: to.y } : null;
   },
 
   /** #1950 / #2129: heal any already-saved home returnLocation pointing into a no-exit puzzle street (never ordinary Ur streets with vents/guts). */

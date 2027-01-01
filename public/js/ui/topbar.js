@@ -22,7 +22,7 @@
  * The pure helpers below are tested without a DOM (tests/topbar.test.js).
  */
 import { LOCATION_NAME_EVENT } from '../location-name.js?v=6c24fd9d';
-import { energyGaugeStep, moodGauge, vitalLevel, vitalTitle } from '../vitals.js?v=5efac5f3';
+import { energyGaugeStep, moodGauge, vitalLevel, vitalTitle } from '../vitals.js?v=dc361acf';
 import { SOUND_GROUP_TEXT } from '../sound-groups.js?v=13805111';
 import { AUDIO_DEFAULTS, loadAudioRestore, saveAudioRestore } from '../audio-pref.js?v=02e3771f';
 import { OTHER_MUSIC_HINT, OTHER_MUSIC_LABEL } from '../other-music.js?v=5758c002';
@@ -33,9 +33,9 @@ import { NIGHT_TINT_HINT, NIGHT_TINT_LABEL } from '../night-tint.js?v=f9f7e5f2';
 import { STREET_MAP_HINT, STREET_MAP_LABEL } from './street-minimap.js?v=debf4364';
 import { focusBack } from './focus-return.js?v=da190597';
 import { applyStatColors, paintStatIcons } from '../stat-icons.js?v=bda12122';
-import { VENDOR_FINDER_TEXT } from '../vendor-finder.js?v=8c28cc0e';
+import { VENDOR_FINDER_TEXT } from '../vendor-finder.js?v=aaaf9a75';
 import { QUOIN_PANEL_TEXT, drawQuoinPanel, quoinPanelView } from './quoin-panel.js?v=94f6b087';
-import { createSettingsWindow } from './settings-window.js?v=6b4faedb';
+import { createSettingsWindow } from './settings-window.js?v=a799c53e';
 
 /** The Menu's groups, in the mock's order; Social shows only when something is in it. */
 export const MENU_GROUPS = Object.freeze([

@@ -16,7 +16,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { HOUSE_STYLE_IDS, houseLines, houseLot, lotHouse } from '../public/js/home-house.js?v=3beb44b2';
 import { ALAKOL_HOUSES, SNOW_HOUSES, MEADOW_HOUSES, QUARTER_HOUSES, LOT_HOUSE_ROOFS, lotHouseRoofLines } from '../public/js/lot-houses.js?v=7cf712c4';
-import { QUARTER_HOUSE_LINE_PREFIX, lotHouseLines, lotHouse as quarterLotHouse, quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=c015968a';
+import { QUARTER_HOUSE_LINE_PREFIX, lotHouseLines, lotHouse as quarterLotHouse, quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=aa66089a';
 import { JUMP_SPEED, NORMAL_BUFF, avatarGround, stepAvatar, steerBody } from '../public/js/avatar-step.js?v=256ba8e8';
 import { settleStackY } from '../public/js/walk-surface.js?v=f6454e7e';
 import { platformsScreen } from '../public/js/street-model.js?v=df7f514c';

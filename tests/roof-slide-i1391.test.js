@@ -8,11 +8,11 @@ import { describe, it } from 'node:test';
 import { SLIDE_ROOFS, lotHouseRoofLines } from '../public/js/lot-houses.js?v=7cf712c4';
 import { ROOF_SLIDE, slideHeading, slideUnder, startSlide, stepSlide } from '../public/js/roof-slide.js?v=38ea1833';
 import { buildEnterChoices } from '../public/js/enter-chooser.js?v=c2da94a1';
-import { castleRoofSpot } from '../public/js/features/model-home-feature.js?v=1a595837';
-import { roofSlideFeature } from '../public/js/features/roof-slide-feature.js?v=1bc45408';
+import { castleRoofSpot } from '../public/js/features/model-home-feature.js?v=f2734a3c';
+import { roofSlideFeature } from '../public/js/features/roof-slide-feature.js?v=db0ef68e';
 import { SNOW_HATCH, SNOW_ROOF_PREFIX } from '../public/js/snow-homes.js?v=4369ad32';
 import { barriersScreen, platformYAt, platformsScreen } from '../public/js/street-model.js?v=df7f514c';
-import { MODEL_HOMES, MODEL_STREET } from '../public/js/model-home.js?v=5c7f59dc';
+import { MODEL_HOMES, MODEL_STREET } from '../public/js/model-home.js?v=20ef28f2';
 
 const file = (tsid) => JSON.parse(readFileSync(new URL(`../public/assets/streets/${tsid}.json`, import.meta.url), 'utf8'));
 const street = file(MODEL_STREET.tsid);

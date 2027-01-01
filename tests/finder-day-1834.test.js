@@ -11,8 +11,8 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { GAME_DAY_MS, GAME_EPOCH_MS } from '../public/js/game-day.js?v=fbd5cf0d';
 import { FINDER_DAY_RETRY_MS, FINDER_DAY_SETTLE_MS, FINDER_DAY_SPREAD_MS, createFinderDay, finderDayFrom, gameDayIndex } from '../public/js/finder-day.js?v=530964fe';
-import { FINDER_TEXT, finderCatalogWithDay, finderCatalogWithOverrides, rankFinderStreets, searchFinder } from '../public/js/finder.js?v=6a2dd94b';
-import { finderFeature } from '../public/js/features/finder-feature.js?v=c00be137';
+import { FINDER_TEXT, finderCatalogWithDay, finderCatalogWithOverrides, rankFinderStreets, searchFinder } from '../public/js/finder.js?v=66042428';
+import { finderFeature } from '../public/js/features/finder-feature.js?v=91c426eb';
 import { SITE_DIR, sitePath, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 

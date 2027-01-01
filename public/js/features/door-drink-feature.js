@@ -191,8 +191,11 @@ function attachMp(engine, c) {
   c.on?.('msg:portal_doors', (m) => onDoors(mpEngine, m));
   c.on?.('msg:portal_poured', (m) => onPoured(mpEngine, m));
   // A street joined (or joined again after a reconnect): its doors come next, if it has any.
+  // #2287: roster frames also fire when other players join/leave the same street; keep current doors.
   c.on?.('roster', ({ street } = {}) => {
-    shared.street = String(street || '');
+    const next = String(street || '');
+    if (next && next === shared.street) return;
+    shared.street = next;
     shared.doors.clear();
     if (mpEngine) {
       syncDoors(mpEngine);
@@ -202,7 +205,10 @@ function attachMp(engine, c) {
   c.on?.('state', ({ state } = {}) => {
     if (state === 'online') retireOnline(mpEngine);
     // The answer to a pour goes to the socket that asked: with that socket gone it never comes.
-    else if (pending && !pending.answered && !pending.rolledBack) rollBack(mpEngine, '');
+    else {
+      shared.street = '';
+      if (pending && !pending.answered && !pending.rolledBack) rollBack(mpEngine, '');
+    }
   });
   if (c.state === 'online') retireOnline(engine);
 }

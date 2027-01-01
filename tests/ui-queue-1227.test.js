@@ -7,12 +7,12 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
-import { homeName } from '../public/js/home-keys.js?v=54e7d3af';
-import { groupHallSocialFeature } from '../public/js/features/group-hall-social-feature.js?v=6bd55258';
-import { groupHallStreetFeature } from '../public/js/features/group-hall-street-feature.js?v=2415981a';
-import { DOOR_TEXT } from '../public/js/home-floors.js?v=9504b987';
+import { homeName } from '../public/js/home-keys.js?v=e88af501';
+import { groupHallSocialFeature } from '../public/js/features/group-hall-social-feature.js?v=4e636372';
+import { groupHallStreetFeature } from '../public/js/features/group-hall-street-feature.js?v=5da060f9';
+import { DOOR_TEXT } from '../public/js/home-floors.js?v=3fa7059f';
 import { iPadLike, touchLift } from '../public/js/drop-targets.js?v=ccad6d32';
-import { DOOR_GNOME, DOOR_REACH, doorGnomeSpot, doorPlace, doorPlaceState, gnomesComingHome, hallDoorsOf } from '../public/js/door-gnome.js?v=15486056';
+import { DOOR_GNOME, DOOR_REACH, doorGnomeSpot, doorPlace, doorPlaceState, gnomesComingHome, hallDoorsOf } from '../public/js/door-gnome.js?v=ff13e422';
 import { PARTY_TEXT } from '../public/js/party-spaces.js?v=d3bbc51d';
 
 const root = join(import.meta.dirname, '..');

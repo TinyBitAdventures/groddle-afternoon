@@ -39,16 +39,16 @@ globalThis.fetch = async (url) => {
   }
 };
 
-const { TREEHOUSE_QUARTER, TREEHOUSE_LOTS: ALL_LOTS } = await import('../public/js/treehouse.js?v=ea0d263e');
+const { TREEHOUSE_QUARTER, TREEHOUSE_LOTS: ALL_LOTS } = await import('../public/js/treehouse.js?v=8867d4ba');
 // Lane treeq: Doon Way's three blocks (the other quarters' have tests of their own, treehouse-quarters-treeq).
 const TREEHOUSE_BLOCKS = TREEHOUSE_QUARTER.blocks;
 const TREEHOUSE_LOTS = ALL_LOTS.filter((l) => TREEHOUSE_BLOCKS.some((b) => b.tsid === l.street));
-const { floorYAt, lotDoorSpot } = await import('../public/js/treehouse-quarter.js?v=a0dbd385');
-const { treehouseFeature, resetTreehouseForTests, _treehouseOnline, buyTreehouse } = await import('../public/js/features/treehouse-feature.js?v=3b318857');
-const { LISTING_DAY_MS, LISTING_EPOCH_MS, listingDay, treehouseListing } = await import('../public/js/treehouse-listing.js?v=f2dc59a1');
+const { floorYAt, lotDoorSpot } = await import('../public/js/treehouse-quarter.js?v=f6def91b');
+const { treehouseFeature, resetTreehouseForTests, _treehouseOnline, buyTreehouse } = await import('../public/js/features/treehouse-feature.js?v=cd8d06b5');
+const { LISTING_DAY_MS, LISTING_EPOCH_MS, listingDay, treehouseListing } = await import('../public/js/treehouse-listing.js?v=bdbcace6');
 const { loadStreetData } = await import('../public/js/street-loader.js?v=40f3b4b8');
-const { gazetteFeature } = await import('../public/js/features/gazette-feature.js?v=60513d4a');
-const { GAZETTE_CLASS } = await import('../public/js/gazette.js?v=f23e92e5');
+const { gazetteFeature } = await import('../public/js/features/gazette-feature.js?v=a9f997d0');
+const { GAZETTE_CLASS } = await import('../public/js/gazette.js?v=60458107');
 const { addItem, countItem } = await import('../public/js/inventory.js?v=f2b875a0');
 const { bindToolInventory, copyTags, createToolConditionState, setCopyTag } = await import('../public/js/tools.js?v=4c56dd02');
 const { ladderTopDeck } = await import('../public/js/street-model.js?v=df7f514c');

@@ -30,7 +30,7 @@
  *   appears offline (the server tells their buddies nothing). css/classic.css draws both.
  * Everything here shows only under Classic (inline display, so Modern is untouched).
  */
-import { uiState, onUiModeChange, readUiCache, writeUiCache } from './ui-mode.js?v=6e491804';
+import { uiState, onUiModeChange, readUiCache, writeUiCache } from './ui-mode.js?v=87d3461d';
 import { classicArtUrl } from './classic-art.js?v=37201593';
 import { CHAT_MAX_CHARS, bindChatInput } from '../ui/chat-input.js?v=d0290b56';
 import { bindCommandList } from '../ui/command-list.js?v=a3b30b80';

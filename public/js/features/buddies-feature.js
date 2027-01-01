@@ -93,7 +93,7 @@ import {
   sortBuddies,
 } from '../buddies.js?v=b2348885';
 import { createBuddyTrail } from '../buddy-trail.js?v=8645fb32';
-import { namedPlace } from '../named-place.js?v=53c20284';
+import { namedPlace } from '../named-place.js?v=58a63a49';
 import { BUDDY_PIN_TEXT, BUDDY_PIN_VERBS, pinVerbs } from '../buddy-pins.js?v=c29bd31b';
 import { AUCTION_TEXT } from '../auctions.js?v=10a14f4f';
 import { BUDDY_FIND_MAX, BUDDY_FIND_TEXT, createBuddyFind, nameHeld, wholeName } from '../buddy-find.js?v=c215dd65';

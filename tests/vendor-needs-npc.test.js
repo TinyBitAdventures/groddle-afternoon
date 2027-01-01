@@ -17,7 +17,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { hotkeySections } from '../public/js/client-hotkeys.js?v=b3b9278e';
-import { MENU_ROWS, menuRowFor } from '../public/js/ui/topbar.js?v=cb617ed3';
+import { MENU_ROWS, menuRowFor } from '../public/js/ui/topbar.js?v=a3afc5ff';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const read = (p) => readFileSync(join(here, '../public', p), 'utf8');

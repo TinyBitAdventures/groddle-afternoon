@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
-import { GENTLE, snowsAllYear } from '../public/js/snow-places.js?v=4a196bbd';
+import { GENTLE, snowsAllYear } from '../public/js/snow-places.js?v=055c1b45';
 import { SNOW_MODEL_STREET, SNOW_SHOW_HOMES, withSnowHome } from '../public/js/snow-homes.js?v=4369ad32';
 import { buildSnowInteriors } from '../tools/model-home/build.mjs';
 

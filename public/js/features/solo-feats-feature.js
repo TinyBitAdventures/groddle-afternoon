@@ -131,7 +131,7 @@ import {
   streakCheck,
   takeHeldNotices,
   takePending,
-} from '../solo-feats.js?v=59e4ffba';
+} from '../solo-feats.js?v=c0bd6509';
 import { saveStore, savedThrough } from '../save-store.js?v=26cb01ad';
 import {
   capHeld,
@@ -147,11 +147,11 @@ import {
   owedSent,
   placeOwed,
   runKey,
-} from '../feat-owed.js?v=2d36d27c';
+} from '../feat-owed.js?v=264f574e';
 import { gainMetabolic } from '../metabolics.js?v=48f784bf';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
 import { FIREFLY_WHISTLE_ACHIEVEMENT } from '../resource-nodes.js?v=d10e661e';
-import { GIANTS } from '../shrines.js?v=55a44d68';
+import { GIANTS } from '../shrines.js?v=fd6dedc7';
 import {
   boardEdges,
   MP_DONATIONS,
@@ -185,7 +185,7 @@ import {
   reachLines,
   ordinal,
   showAllLine,
-} from '../feats-mp.js?v=093ab495';
+} from '../feats-mp.js?v=67ad32a9';
 
 const POLL_MS = 500;
 /** How often an open panel redraws its "Opens again in" lines. */
@@ -1038,9 +1038,14 @@ function createMp(engine, client) {
     refresh();
   });
   client.on('msg:feat_first', (msg) => applyFirst(engine, s, msg));
-  // #1120: the first count this run of a Feat put into on an earlier run: the vog_text again (no badges;
-  // those came with feat_first, once ever). Glitch ran each Feat once, so its first was each run's first.
+  // #1120 / #2286: the first count this run of a Feat put into on an earlier run. Owed deliveries carry
+  // an id (`feat-f-<run36>-<featIdx>-<player>`) with the per-run `feats:contributed` counter (and optional
+  // `quick_on_your_feat` grant); legacy deliveries without an id show the vog_text only.
   client.on('msg:feat_run_first', (msg) => {
+    if (msg?.id) {
+      applyFirst(engine, s, msg);
+      return;
+    }
     const remaining = Number(msg.remaining);
     if (!FEAT_BY_ID[msg.feat] || !Number.isFinite(remaining)) return;
     if (s.run && Number(msg.run) !== s.run.run) return;
@@ -1099,7 +1104,7 @@ function firstLine(s, msg, remaining) {
   return s.run && Number(msg.run) === s.run.run ? pastGoalLine(msg.feat, s.run) : '';
 }
 
-/** feat_first (inc_feats.js 53-84): the first contribution's badges and the vog_text, applied once. */
+/** feat_first / owed feat_run_first (inc_feats.js 53-84, #2286): the first contribution's badges and the vog_text, applied once. */
 async function applyFirst(engine, s, msg) {
   const id = String(msg.id || '');
   if (!/^feat-f-[a-z0-9-]{1,32}$/.test(id) || s.applying.has(id)) return;
@@ -1111,7 +1116,11 @@ async function applyFirst(engine, s, msg) {
   s.applying.add(id);
   const parts = rewardParts({ counters: msg.counters, grants: msg.grants });
   const remaining = Number(msg.remaining);
-  const text = FEAT_BY_ID[msg.feat] && Number.isFinite(remaining) ? firstLine(s, msg, remaining) : '';
+  const isRunFirst = msg.t === 'feat_run_first';
+  const sameRun = !s.run || Number(msg.run) === s.run.run;
+  const text = FEAT_BY_ID[msg.feat] && Number.isFinite(remaining) && (!isRunFirst || sameRun)
+    ? firstLine(s, msg, remaining)
+    : '';
   if (text) {
     engine.pushActivity?.(text);
     engine.toast?.(text, 5200);
@@ -1119,7 +1128,7 @@ async function applyFirst(engine, s, msg) {
   for (const { counter, amount } of parts.counters) engine.achievement?.(counter, amount);
   for (const g of parts.grants) engine.grantAchievement?.(g);
   remember(mpLists.applied, id);
-  engine.setData?.('mpFeatLast', 'feat_first');
+  engine.setData?.('mpFeatLast', isRunFirst ? 'feat_run_first' : 'feat_first');
   publish(engine);
   const ok = await persist(engine);
   s.applying.delete(id);

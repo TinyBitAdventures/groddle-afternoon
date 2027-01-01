@@ -50,13 +50,14 @@
  * the run's progress goes back to 0 and the Feat's own per-animal caps are
  * dropped (the source's *_for_feat maps belonged to one Feat run).
  *
- * What a repeat run counts, read from players/inc_feats.js:
- *  - feats:contributed, epics_contributed:<epic> and quick_on_your_feat sit
- *    behind feats_has_contributed(feat_id) (52-72), which stays true for good
- *    once feats.feats[feat_id] is written (feats_gather_rewards 278, checked
- *    at 286). Keyed by Feat id, so a repeat run of the same Feat never counts
- *    them again: Feat First, Quick on Your Feat and Five Feat Under ("five
- *    amazing feats", five different Feats) are not re-earned by repeats.
+ * What a repeat run counts (#2286):
+ *  - epics_contributed:<epic> and quick_on_your_feat stay behind first-ever
+ *    contribution (row.contributedAt), so repeats never double-count epics or
+ *    re-grant Quick on Your Feat.
+ *  - feats:contributed counts once per run (the first increment after opening
+ *    or reopening, when value was 0), so Feater of Glory (17), Featist of
+ *    Renown (53), Super-Featy (137) and Famous Featologist (253) are reachable
+ *    across weekly solo runs as well as rotating multiplayer runs.
  *  - feats:contributed_to is feats_gather_rewards' own counter (281), once per
  *    rewards handed out, so it counts each completed run. No badge reads it.
  *  - epics_completed:<epic> counts once, when the epic's last Feat is first
@@ -655,12 +656,16 @@ export function incrementFeat(state, featId, amount = 1, opts = {}, now = Date.n
   const counters = [];
   const grants = [];
   const firstContribution = !row.contributedAt;
+  const firstThisRun = before === 0;
   if (firstContribution) {
     row.contributedAt = int(now) || 1;
     if (!f.contributionCountedElsewhere) counters.push({ counter: 'feats:contributed', amount: 1 });
     if (f.epic_id) counters.push({ counter: `epics_contributed:${f.epic_id}`, amount: 1 });
     // inc_feats.js:72, read solo: within 30 minutes of the Feats opening to you.
     if (state.openedAt && int(now) - state.openedAt <= QUICK_MS) grants.push('quick_on_your_feat');
+  } else if (firstThisRun) {
+    // #2286: count feats:contributed once per reopened run while keeping epics_contributed first-ever.
+    counters.push({ counter: 'feats:contributed', amount: 1 });
   }
   // inc_feats.js:104-106.
   grants.push('down_to_the_wire');

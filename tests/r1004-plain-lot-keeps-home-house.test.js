@@ -6,8 +6,8 @@
 import assert from 'node:assert/strict';
 import { it } from 'node:test';
 import { shownHouse } from '../public/js/home-house.js?v=3beb44b2';
-import { createHomeState, setHomeLotHouse } from '../public/js/homes.js?v=c4c316c8';
-import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=c015968a';
+import { createHomeState, setHomeLotHouse } from '../public/js/homes.js?v=0662c6b7';
+import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=aa66089a';
 
 it('a pre-0.93 plain Marylpole lot leaves the home street\'s own house alone', () => {
   _resetQuarter();

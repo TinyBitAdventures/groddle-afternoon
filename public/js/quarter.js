@@ -271,8 +271,10 @@ const ALAKOL_FLAT = Object.freeze({
   houseSet: 'alakol',
   drop: Object.freeze(['penaltybox_cell_background', 'penaltybox_platform_left', 'heights_bandaid_2', 'heights_mound_3', 'heights_topper_2', 'heights_topper_stone_1', 'heights_face_rock_2', 'tree_dead_1', 'tree_dead_2']),
   dropIn: Object.freeze({ middleplus: Object.freeze(['heights_mound_2', 'heights_mound_3', 'heights_bandaid_1', 'heights_bandaid_2', 'crosssection_heights_underside', 'groddle_shadow_spot_1']) }),
-  ground: Object.freeze([]),
-  band: Object.freeze([]),
+  // #2284: lay continuous overlapping evenground_platform_long rows along floorY (-100) so flattening
+  // Isalan Interval's uneven slabs never opens a rectangular gap exposing buried z=16 flower_bush_7.
+  ground: Object.freeze([['evenground_platform_long', 6, 44], ['evenground_platform_long', 56, 45], ['evenground_platform_long', 100, 46]]),
+  band: Object.freeze(['evenground_platform_long']),
 });
 
 /**
@@ -430,18 +432,7 @@ export const QUARTERS = Object.freeze([
         nums: Object.freeze([8, 22, 34, 51, 64, 79, 91]),
         lotXs: Object.freeze([-2520, -1680, -960, 60, 840, 1740, 2460]),
         compose: Object.freeze({
-          base: 'GCR137T2HK123RR',
-          width: 6000,
-          floorY: -100,
-          cutX: 0,
-          houseSet: 'alakol',
-          // The cave at its left end (its penalty-box rock, cliff and ledge, whose platforms are not kept),
-          // the rock face at its right end and the fallen logs where house 34 stands: the picture shows houses end to end.
-          drop: Object.freeze(['penaltybox_cell_background', 'penaltybox_platform_left', 'heights_bandaid_2', 'heights_mound_3', 'heights_topper_2', 'heights_topper_stone_1', 'heights_face_rock_2', 'tree_dead_1', 'tree_dead_2']),
-          // The cave's front pieces in the layer before the middleground.
-          dropIn: Object.freeze({ middleplus: Object.freeze(['heights_mound_2', 'heights_mound_3', 'heights_bandaid_1', 'heights_bandaid_2', 'crosssection_heights_underside', 'groddle_shadow_spot_1']) }),
-          ground: Object.freeze([]),
-          band: Object.freeze([]),
+          ...ALAKOL_FLAT,
           // The picture's houses, left to right: Tiny Speck's Alakol house decos (pol_ext_alakol, CC0).
           houses: Object.freeze(['door_asset_alakol_1', 'door_asset_alakol_4', 'door_asset_alakol_3', 'door_asset_alakol_2', 'door_asset_alakol_5', 'door_asset_alakol_1', 'door_asset_alakol_5']),
         }),
@@ -461,15 +452,7 @@ export const QUARTERS = Object.freeze([
         nums: Object.freeze([10, 23, 35, 52, 65, 77, 90]),
         lotXs: Object.freeze([-2394, -1638, -882, 126, 882, 1638, 2394]),
         compose: Object.freeze({
-          base: 'GCR137T2HK123RR',
-          width: 6000,
-          floorY: -100,
-          cutX: 0,
-          houseSet: 'alakol',
-          drop: Object.freeze(['penaltybox_cell_background', 'penaltybox_platform_left', 'heights_bandaid_2', 'heights_mound_3', 'heights_topper_2', 'heights_topper_stone_1', 'heights_face_rock_2', 'tree_dead_1', 'tree_dead_2']),
-          dropIn: Object.freeze({ middleplus: Object.freeze(['heights_mound_2', 'heights_mound_3', 'heights_bandaid_1', 'heights_bandaid_2', 'crosssection_heights_underside', 'groddle_shadow_spot_1']) }),
-          ground: Object.freeze([]),
-          band: Object.freeze([]),
+          ...ALAKOL_FLAT,
           // All five of Tiny Speck's Alakol houses, two of them twice, in another order than the 1100 block's,
           // the large one never beside itself.
           houses: Object.freeze(['door_asset_alakol_3', 'door_asset_alakol_1', 'door_asset_alakol_4', 'door_asset_alakol_2', 'door_asset_alakol_5', 'door_asset_alakol_1', 'door_asset_alakol_4']),
@@ -489,15 +472,7 @@ export const QUARTERS = Object.freeze([
         nums: Object.freeze([10, 23, 35, 52, 65, 77, 90]),
         lotXs: Object.freeze([-2394, -1638, -882, 126, 882, 1638, 2394]),
         compose: Object.freeze({
-          base: 'GCR137T2HK123RR',
-          width: 6000,
-          floorY: -100,
-          cutX: 0,
-          houseSet: 'alakol',
-          drop: Object.freeze(['penaltybox_cell_background', 'penaltybox_platform_left', 'heights_bandaid_2', 'heights_mound_3', 'heights_topper_2', 'heights_topper_stone_1', 'heights_face_rock_2', 'tree_dead_1', 'tree_dead_2']),
-          dropIn: Object.freeze({ middleplus: Object.freeze(['heights_mound_2', 'heights_mound_3', 'heights_bandaid_1', 'heights_bandaid_2', 'crosssection_heights_underside', 'groddle_shadow_spot_1']) }),
-          ground: Object.freeze([]),
-          band: Object.freeze([]),
+          ...ALAKOL_FLAT,
           // All five Alakol houses, two of them twice, in an order neither the 1100 nor the 1200 block has,
           // the large one never beside itself.
           houses: Object.freeze(['door_asset_alakol_2', 'door_asset_alakol_5', 'door_asset_alakol_1', 'door_asset_alakol_3', 'door_asset_alakol_4', 'door_asset_alakol_1', 'door_asset_alakol_3']),

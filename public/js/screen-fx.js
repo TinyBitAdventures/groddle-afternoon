@@ -8,7 +8,7 @@
  */
 
 import { ACHIEVEMENT_DROP, ACHIEVEMENT_ROCK_WH, achievementBubbleText, easeOutBounce, mountPetRock } from './familiar.js?v=3e8b85a8';
-import { formatLoadingTime, ordinal } from './exploration.js?v=cb064148';
+import { formatLoadingTime, ordinal } from './exploration.js?v=d0c933cb';
 import { artDensity, bodyFade, bodyFit, isModernSkin, momentArt, momentArtCap, momentArtShape, momentSharpUrl, rewardChips } from './ui/moment-card.js?v=8e4030fc';
 import { decodeEntities, htmlToText } from './html-text.js?v=4835aba1';
 import { READ_PER_WORD_MS, wordCount } from './read-time.js?v=3151fb1a';

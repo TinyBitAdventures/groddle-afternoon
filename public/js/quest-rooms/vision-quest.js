@@ -108,8 +108,25 @@ function objectSprite(ctx, cls) {
 
 const keys = new Set();
 let listeners = null;
+let activeCtx = null;
+let drag = null;
+
+function clampAndApplyLook(ctx) {
+  const cam = ctx.engine?.camera;
+  if (!cam) return;
+  const minLook = -cam.x;
+  const maxLook = Math.max(0, (ctx.engine.worldW || 0) - cam.w - cam.x);
+  ctx.data.look = Math.max(minLook, Math.min(maxLook, ctx.data.look || 0));
+  ctx.engine.nudgeCamera?.(-ctx.data.look, 0);
+  const viewL = cam.x + ctx.data.look;
+  if (ctx.data.objectX > viewL + 40 && ctx.data.objectX < viewL + cam.w - 40) {
+    if (!ctx.data.seen) ctx.setData?.('visionSeen', ctx.data.object);
+    ctx.data.seen = true;
+  }
+}
 
 function attachKeys(ctx) {
+  activeCtx = ctx;
   if (listeners || typeof window === 'undefined') return;
   const down = (e) => {
     if (!ctx.run || ctx.dialogOpen() || ctx.cardOpen()) return;
@@ -137,20 +154,56 @@ function attachKeys(ctx) {
     }
   };
   const up = (e) => keys.delete(String(e.key).toLowerCase());
+  const pdown = (e) => {
+    if (!ctx.run || !ctx.data.camera || ctx.dialogOpen() || ctx.cardOpen()) return;
+    if (e.target?.closest?.('button, a, input, textarea, select')) return;
+    drag = { id: e.pointerId ?? 0, x: Number(e.clientX) || 0 };
+  };
+  const pmove = (e) => {
+    if (!drag || !ctx.data.camera || (e.pointerId ?? 0) !== drag.id) return;
+    const x = Number(e.clientX) || 0;
+    const dx = x - drag.x;
+    drag.x = x;
+    const rect = ctx.engine?.canvas?.getBoundingClientRect?.();
+    const cam = ctx.engine?.camera;
+    const scale = rect?.width > 0 && cam?.w > 0 ? cam.w / rect.width : 1;
+    ctx.data.look = (ctx.data.look || 0) - dx * scale;
+    clampAndApplyLook(ctx);
+    e.preventDefault?.();
+  };
+  const pup = (e) => {
+    if (drag && (e.pointerId ?? 0) === drag.id) drag = null;
+  };
+  const tmove = (e) => {
+    if (ctx.data.camera && drag && e.cancelable) e.preventDefault();
+  };
   window.addEventListener('keydown', down, true);
   window.addEventListener('keyup', up, true);
-  listeners = { down, up };
+  window.addEventListener('pointerdown', pdown, true);
+  window.addEventListener('pointermove', pmove, true);
+  window.addEventListener('pointerup', pup, true);
+  window.addEventListener('pointercancel', pup, true);
+  window.addEventListener('touchmove', tmove, { capture: true, passive: false });
+  listeners = { down, up, pdown, pmove, pup, tmove };
 }
 
 function detachKeys() {
+  activeCtx = null;
+  drag = null;
   if (!listeners) return;
   window.removeEventListener('keydown', listeners.down, true);
   window.removeEventListener('keyup', listeners.up, true);
+  window.removeEventListener('pointerdown', listeners.pdown, true);
+  window.removeEventListener('pointermove', listeners.pmove, true);
+  window.removeEventListener('pointerup', listeners.pup, true);
+  window.removeEventListener('pointercancel', listeners.pup, true);
+  window.removeEventListener('touchmove', listeners.tmove, { capture: true });
   listeners = null;
   keys.clear();
 }
 
 function viewfinder(ctx, on) {
+  if (ctx) activeCtx = ctx;
   if (typeof document === 'undefined') return;
   let el = document.getElementById('qi-camera-mode');
   if (!el) {
@@ -163,8 +216,22 @@ function viewfinder(ctx, on) {
       <div style="position:absolute;inset:18px 18px 150px 18px;border-radius:14px;box-shadow:0 0 0 2000px rgba(10,20,30,.28)"></div>
       ${['top:30px;left:30px;border-width:4px 0 0 4px', 'top:30px;right:30px;border-width:4px 4px 0 0', 'bottom:162px;left:30px;border-width:0 0 4px 4px', 'bottom:162px;right:30px;border-width:0 4px 4px 0']
         .map((pos) => `<i style="position:absolute;${pos};width:46px;height:46px;border-style:solid;border-color:rgba(255,255,255,.92)"></i>`).join('')}
-      <div style="position:absolute;left:50%;bottom:172px;transform:translateX(-50%);padding:6px 14px;border-radius:999px;background:rgba(20,30,40,.72);color:#fff;font-weight:800;font-size:.8rem;letter-spacing:.06em">CAMERA MODE · ← → to look · C to return</div>
       <i style="position:absolute;left:50%;top:40%;width:22px;height:22px;margin:-11px 0 0 -11px;border:2px solid rgba(255,255,255,.85);border-radius:50%"></i>`;
+    const pill = document.createElement('div');
+    pill.style.cssText = 'position:absolute;left:50%;bottom:172px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:6px 14px;border-radius:999px;background:rgba(20,30,40,.78);color:#fff;font-weight:800;font-size:.8rem;letter-spacing:.04em;white-space:nowrap';
+    const label = document.createElement('span');
+    label.textContent = 'CAMERA MODE · Drag or ← → to look · C or Done to return';
+    const doneBtn = document.createElement('button');
+    doneBtn.type = 'button';
+    doneBtn.setAttribute('data-vision-camera-done', '');
+    doneBtn.setAttribute('aria-label', 'Exit Camera Mode');
+    doneBtn.textContent = 'Done';
+    doneBtn.style.cssText = 'pointer-events:auto;padding:4px 12px;border:0;border-radius:999px;background:#fff;color:#141e28;font:inherit;font-weight:800;cursor:pointer';
+    doneBtn.addEventListener('click', () => {
+      if (activeCtx) toggleCamera(activeCtx, false);
+    });
+    pill.append(label, doneBtn);
+    el.append(pill);
     host.appendChild(el);
   }
   el.hidden = !on;
@@ -173,10 +240,14 @@ function viewfinder(ctx, on) {
 function toggleCamera(ctx, force) {
   const on = force ?? !ctx.data.camera;
   ctx.data.camera = on;
-  if (!on) ctx.data.look = 0;
+  if (!on) {
+    ctx.data.look = 0;
+    drag = null;
+  }
   viewfinder(ctx, on);
   ctx.sound(on ? 'CAMERA_MODE_ON' : 'CAMERA_MODE_OFF', { volume: 0.4 });
   ctx.setData('visionCamera', on ? '1' : '0');
+  return on;
 }
 
 /* ------------------------------------------------------------------ */
@@ -318,6 +389,10 @@ export const room = {
     });
   },
 
+  toggleCamera(ctx, force) {
+    return toggleCamera(ctx, force);
+  },
+
   clear() {
     detachKeys();
     viewfinder(null, false);
@@ -355,16 +430,7 @@ export const room = {
     if (ctx.data.camera) {
       const dir = (keys.has('arrowleft') || keys.has('a') ? -1 : 0) + (keys.has('arrowright') || keys.has('d') ? 1 : 0);
       ctx.data.look = (ctx.data.look || 0) + dir * 0.9 * Math.max(1, dtMs);
-      const cam = ctx.engine.camera;
-      const minLook = -cam.x;
-      const maxLook = Math.max(0, ctx.engine.worldW - cam.w - cam.x);
-      ctx.data.look = Math.max(minLook, Math.min(maxLook, ctx.data.look));
-      ctx.engine.nudgeCamera(-ctx.data.look, 0);
-      const viewL = cam.x + ctx.data.look;
-      if (ctx.data.objectX > viewL + 40 && ctx.data.objectX < viewL + cam.w - 40) {
-        if (!ctx.data.seen) ctx.setData('visionSeen', ctx.data.object);
-        ctx.data.seen = true;
-      }
+      clampAndApplyLook(ctx);
     }
   },
 

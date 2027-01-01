@@ -5,7 +5,7 @@
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=68e6d462';
 import {
   QUARTER_BLOCK_SIGN_ID, QUARTER_END_SIGN_IDS, QUARTER_PARENT_SIGN_ID, WAITING_QUARTERS, blockLabel, blockLots, groundYAt, quarterEnds, quarterInfo, quarterPriceField, quarterSignpost,
-} from '../public/js/quarter.js?v=a8fb8153';
+} from '../public/js/quarter.js?v=e5701197';
 import { QUARTER_HOUSES, SNOW_HOUSE_PICKS, lotHouseRoofLines } from '../public/js/lot-houses.js?v=7cf712c4';
 import { SNOW_ROOF_PREFIX } from '../public/js/snow-homes.js?v=4369ad32';
 

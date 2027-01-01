@@ -5,7 +5,7 @@
  * QA: ?autostart=1&questoffer=off&streetdemo=GTJ102GGGJK1VDO&streetx=868&streety=643 (Harbinger
  * Heath's leftmost ladder, the spot of report #161). Canvas data: streetFixes (decos added here).
  */
-import { applyStreetFixes } from '../street-fixes.js?v=398278a4';
+import { applyStreetFixes } from '../street-fixes.js?v=8925ce2e';
 
 export const STREET_FIXES_FEATURE_ID = 'street-fixes';
 

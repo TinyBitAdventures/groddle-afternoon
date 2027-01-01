@@ -32,8 +32,8 @@ import {
   setMapViewMinute,
   setMapViewWeather,
 } from '../public/js/map-view-panel.js?v=ef8a5769';
-import { WEATHER_NAMES, WEATHER_PRESETS } from '../public/js/weather.js?v=4f550102';
-import { startPanels, PHONE_PANELS_MAX } from '../public/js/builder/editor.js?v=814b4a53';
+import { WEATHER_NAMES, WEATHER_PRESETS } from '../public/js/weather.js?v=f04b4ec3';
+import { startPanels, PHONE_PANELS_MAX } from '../public/js/builder/editor.js?v=6eaa3f0c';
 import { communityMapZone, playBundle, MAP_DRAFT_ID } from './fixtures/builder/community-map.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

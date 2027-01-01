@@ -67,7 +67,7 @@
  */
 
 import { isPhoneDevice, isTabletDevice } from '../touch-controls.js?v=c7f6f301';
-import { butlerApi } from './butler-feature.js?v=f3ccaac7';
+import { butlerApi } from './butler-feature.js?v=65c9f185';
 import { gainMetabolic, metabolicGain, moodMax } from '../metabolics.js?v=48f784bf';
 import { frameTexture, sourceFromUrl } from '../textures.js?v=fd83a729';
 import { offlineLine } from '../online-request.js?v=5fa7a635';
@@ -126,7 +126,7 @@ import { pcLabel } from '../pc-label.js?v=d54da634';
 import { dailyLimitRowsFor, mountDailyLimits } from '../daily-limits.js?v=257665b5';
 import { clockDayLinesFor, mountClockDay } from '../clock-day-lines.js?v=8be0f79e';
 import { gameNow } from '../game-day.js?v=fbd5cf0d';
-import { UR_CALENDAR_TEXT, urDateLine } from '../ur-calendar.js?v=ec0e15a5';
+import { UR_CALENDAR_TEXT, urDateLine } from '../ur-calendar.js?v=8371e319';
 
 /** An art URL with its content key (js/data-urls.js groddleDataUrl); as it is in Node and on a page without the map. */
 const keyedArt = (url) => (typeof globalThis.groddleDataUrl === 'function' ? globalThis.groddleDataUrl(url) : url);
@@ -619,7 +619,23 @@ let mp = freshMp();
 let board = null;
 
 function freshMp() {
-  return { butler: '', board: normalizeBoard({}), yesterday: normalizeWinner({}), pendingButler: false, moodFrom: new Map(), last: '', polledAt: 0 };
+  return { butler: '', board: normalizeBoard({}), yesterday: normalizeWinner({}), daily: { saidHi: 0, jackpot: 0 }, dailyDay: -1, pendingButler: false, moodFrom: new Map(), last: '', polledAt: 0 };
+}
+
+function applyDaily(m, day = null) {
+  if (day != null && Number.isFinite(Number(day)) && Number(day) >= 0) {
+    const dNum = Math.floor(Number(day));
+    if (mp.dailyDay >= 0 && dNum !== mp.dailyDay) mp.daily = { saidHi: 0, jackpot: 0 };
+    mp.dailyDay = dNum;
+  } else if (mp.dailyDay < 0) {
+    mp.dailyDay = hiDay(nowMs());
+  }
+  const d = m?.daily;
+  if (!d || typeof d !== 'object') return;
+  mp.daily = {
+    saidHi: Math.max(0, Math.floor(Number(d.saidHi) || 0)),
+    jackpot: Math.max(0, Math.floor(Number(d.jackpot) || 0)),
+  };
 }
 
 function ensureMp(engine) {
@@ -696,6 +712,8 @@ function onHiState(engine, m) {
   mp.butler = st.butler;
   mp.board = st.board;
   mp.yesterday = st.yesterday;
+  applyDaily(m, st.day);
+  grants(engine, m.grant);
   if (st.held > 0) {
     // calculate_pcs_daily_evasion_record_achieves: the records you held on shared streets.
     engine.achievement?.('daily_evasion_record:held', st.held);
@@ -754,6 +772,7 @@ function onHiSaid(engine, m) {
   const variant = isHiVariant(m.variant) ? m.variant : '';
   if (!variant) return;
   mirrorVariant(variant);
+  applyDaily(m);
   if (mp.pendingButler) {
     // Your Butler at home: the solo flow, with the server's sign.
     mp.pendingButler = false;
@@ -846,6 +865,7 @@ function onHiEvaded(engine, m) {
 function onHiBonus(engine, m) {
   const variant = isHiVariant(m.variant) ? m.variant : '';
   if (!variant) return;
+  applyDaily(m);
   const other = Number(m.other?.id) || 0;
   const granted = addMood(engine, Number(m.mood) || 0);
   counters(engine, counterRows(m.counters));
@@ -1316,6 +1336,8 @@ export const hiSignsFeature = {
   onNewDay(now, engine) {
     // doNewDay: your sign goes; the tracker counts the daily records you held.
     expirePlayerHi(p, now);
+    mp.daily = { saidHi: 0, jackpot: 0 };
+    mp.dailyDay = hiDay(now);
     const held = countHeldDailyRecords(p, now);
     if (held) engine.achievement?.('daily_evasion_record:held', held);
     save(engine);
@@ -1347,6 +1369,17 @@ export const hiSignsFeature = {
     }
     autoplayStep(engine);
     publish(engine);
+  },
+
+  /** #2288: today's server-tracked hi counts for the badge browser (Hi and Mighty, Social Butterfly). */
+  hiDailyCounts(now) {
+    if (!mpc && eng?.mode !== 'multiplayer') return null;
+    const today = hiDay(typeof now === 'number' ? now : nowMs());
+    if (mp.dailyDay >= 0 && mp.dailyDay !== today) {
+      mp.daily = { saidHi: 0, jackpot: 0 };
+      mp.dailyDay = today;
+    }
+    return { saidHi: mp.daily.saidHi, jackpot: mp.daily.jackpot };
   },
 
   /** QA / tests. */

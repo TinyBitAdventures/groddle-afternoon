@@ -7,7 +7,7 @@ import {
   ballPose, byTheCat, canPick, catPose, flightX, givenPose, restState, soloDrop, soloDue, soloGive, soloPick, stateFromMsg, throwMood,
 } from '../public/js/cat-fetch.js?v=0bd67d82';
 import { CAT_PARTS, CAT_POSES, easeParts } from '../public/js/cat-fetch-view.js?v=4c42af73';
-import { catFetchFeature } from '../public/js/features/cat-fetch-feature.js?v=f6a45dc9';
+import { catFetchFeature } from '../public/js/features/cat-fetch-feature.js?v=27963782';
 import { jumpApex } from '../public/js/avatar-step.js?v=256ba8e8';
 import { nearestSurfaceY } from '../public/js/walk-surface.js?v=f6454e7e';
 

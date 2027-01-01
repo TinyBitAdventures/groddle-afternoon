@@ -16,17 +16,17 @@
  */
 
 import { LEDGER_TEXT, currantsLedgerChoice } from '../currants-ledger.js?v=e2f78e52';
-import { ENCUMBERED_TEXT, encumberedChoice } from '../encumbered.js?v=7511708d';
-import { HOME_SWAP_TEXT, homeSwapChoice } from '../home-swap.js?v=4236607e';
-import { PLACES_SIGN_TEXT, placesSignChoice } from '../places-signpost.js?v=f80aaa9f';
+import { ENCUMBERED_TEXT, encumberedChoice } from '../encumbered.js?v=05def7b5';
+import { HOME_SWAP_TEXT, homeSwapChoice } from '../home-swap.js?v=f1209f0b';
+import { PLACES_SIGN_TEXT, placesSignChoice } from '../places-signpost.js?v=36c5a8a7';
 import { madeChoice } from '../made-for-you.js?v=e58aa93b';
 import { LAB_COATS, LAB_COAT_RAIL } from '../lab-coats.js?v=96930e6d';
-import { MADE_TEXT } from './made-for-you-feature.js?v=c59bc819';
+import { MADE_TEXT } from './made-for-you-feature.js?v=d6ae8321';
 import { addItem, ensureItem, itemIcon } from '../inventory.js?v=f2b875a0';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
-import { offMapStreet } from '../map-graph.js?v=da2358ef';
-import { MODEL_STREET, isLabHome, modelHome } from '../model-home.js?v=5c7f59dc';
+import { offMapStreet } from '../map-graph.js?v=1cc69f7f';
+import { MODEL_STREET, isLabHome, modelHome } from '../model-home.js?v=20ef28f2';
 import { isRetiredSnowPlace } from '../snow-homes.js?v=4369ad32';
 import { STREET_INDEX } from '../street-loader.js?v=40f3b4b8';
 import { createMinnAccount } from '../minn-account.js?v=d29d2312';
@@ -35,18 +35,18 @@ import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=71ae6b18';
 import { sceneAnim } from '../deco-anim.js?v=97818b77';
 import { getAmbientMusicConfig } from '../ambient-music.js?v=e3e11f77';
 import { radioPlaylist } from '../vine-radio.js?v=73986513';
-import { FURNITURE_UPGRADES, TESTER_LAB_EXTRA_UPGRADES } from '../furniture-upgrades.js?v=e303c04c';
+import { FURNITURE_UPGRADES, TESTER_LAB_EXTRA_UPGRADES } from '../furniture-upgrades.js?v=2a8e9be1';
 import { INTERROGATION_FALLBACK } from '../interrogation-room.js?v=f621c3b9';
 import { mayTune, normalizeRadio, partyPick, radioSeekSec } from '../birthday-party.js?v=2505079e';
 import { APT_TEXTURES, aptSwatchUrl } from '../apartment-style.js?v=01485fb3';
 import { HALL_TEXTURES, LIBRARY_TEXTURES, hallSwatchUrl } from '../group-hall-style.js?v=d0fdbcb9';
 import { labQuarterHouseChoices } from '../home-house.js?v=3beb44b2';
 import { lotHouseArt } from '../lot-houses.js?v=7cf712c4';
-import { ownStaffPlaque } from '../staff-plaque.js?v=ed7ef5ac';
-import { enterEventRoom, openGuestInviteCard, openHostEventPlan } from './host-event-feature.js?v=cc6e40de';
+import { ownStaffPlaque } from '../staff-plaque.js?v=482b42d7';
+import { enterEventRoom, openGuestInviteCard, openHostEventPlan } from './host-event-feature.js?v=2821e9cb';
 import { hallStreetJob } from '../group-hall-street.js?v=22ed396c';
-import { hallRoomJob as hallClubJob } from '../group-hall-social.js?v=2d68e761';
-import { libraryJob } from '../group-hall-library.js?v=9d517396';
+import { hallRoomJob as hallClubJob } from '../group-hall-social.js?v=37dedad6';
+import { libraryJob } from '../group-hall-library.js?v=db4fcd90';
 import { hallRoomJob as machineRoomJob } from '../group-hall-room.js?v=bd836a40';
 import { mapsYouMadeCard } from '../tester-lab-maps.js?v=be0e7b3f';
 import {
@@ -92,7 +92,7 @@ import {
   testerLabTierInfo,
   testerLabUnlockedTier,
   weirdRoomByTsid,
-} from '../tester-lab.js?v=33906e64';
+} from '../tester-lab.js?v=239794f5';
 
 export const TESTER_LAB_FEATURE_ID = 'tester-lab';
 const HOLD = 'tester_lab';
@@ -2358,7 +2358,18 @@ export async function enterTesterLab(engine) {
     note(engine, 'denied');
     return false;
   }
-  if (here(engine)) return true;
+  if (here(engine)) {
+    weirdRoomFromLab = false;
+    return true;
+  }
+  if (!here(engine) && !inSideRoom(engine)) {
+    const gate = engine.travelGate?.(TESTER_LAB_TSID, { via: 'teleport' });
+    if (gate && gate.ok === false) {
+      engine.toast?.(gate.msg || 'You cannot travel right now.', 3200);
+      note(engine, 'blocked');
+      return false;
+    }
+  }
   keepWayBack(engine);
   weirdRoomFromLab = false;
   engine.instanceHold = HOLD;
@@ -2405,6 +2416,12 @@ export async function enterWeirdRoom(engine, tsid) {
 /** A free ride out of the Lab to a street everybody may walk (js/tester-lab.js, a card's `to`): the Lab is left as by its door. */
 export async function rideFromLab(engine, { tsid, x, y }) {
   if (!engine || leaving || !here(engine)) return false;
+  const gate = engine.travelGate?.(tsid, { via: 'teleport' });
+  if (gate && gate.ok === false) {
+    engine.toast?.(gate.msg || 'You cannot travel right now.', 3200);
+    note(engine, 'ride:blocked');
+    return false;
+  }
   leaving = true;
   const direct = directReturn;
   directReturn = null;
@@ -2413,7 +2430,7 @@ export async function rideFromLab(engine, { tsid, x, y }) {
   try {
     if (engine.instanceHold === HOLD) engine.instanceHold = null;
     engine.save?.();
-    const ok = (await engine.enter(tsid, { spawnX: x, spawnY: y, bypassFeatureGates: true, teleport: true })) !== false;
+    const ok = (await engine.enter(tsid, { spawnX: x, spawnY: y, teleport: true })) !== false;
     if (!ok) {
       // Still in the Lab: held there again, its way back as it was.
       directReturn = direct;
@@ -2453,7 +2470,6 @@ export async function enterLabHome(engine, tsid) {
 
 export async function returnFromWeirdRoom(engine) {
   if (!engine) return false;
-  weirdRoomFromLab = false;
   return enterTesterLab(engine);
 }
 

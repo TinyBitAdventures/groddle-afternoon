@@ -111,13 +111,13 @@ import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overla
 import { isInHell } from '../hell.js?v=500c9a3c';
 import { HOG_HAUL_STREET_ID } from '../hog-haul.js?v=50d2e072';
 import { TRANT_META, trantStatusLabel } from '../trants.js?v=b9577da7';
-import { animalStatusLabel } from '../animals.js?v=c70a5075';
+import { animalStatusLabel } from '../animals.js?v=8708db16';
 import { LOCAL_STATES } from '../shared-quoins.js?v=8c82ddbf';
 import { publicStreet } from '../shared-street.js?v=db8ffbbe';
 import { quoteAnimalKinship } from '../animal-kinship.js?v=b2b7e50d';
 import { VERB_RESPONSE_POOLS } from '../verb-responses-data.js?v=53e93b4b';
-import { captureVerbState, insideStickWindow, isFoodItem, itemLabel, herdHomeKey, namedAnimalLabel } from '../animal-husbandry.js?v=dc678d62';
-import { ROOK_SHEETS, rookAttackFeature } from './rook-attack-feature.js?v=24531ed5';
+import { captureVerbState, insideStickWindow, isFoodItem, itemLabel, herdHomeKey, namedAnimalLabel } from '../animal-husbandry.js?v=f2a9383a';
+import { ROOK_SHEETS, rookAttackFeature } from './rook-attack-feature.js?v=037c3466';
 import { ANIMAL_BODY, ANIMAL_PATROL, TREE_FOOTPRINT } from '../street-ecology.js?v=0e5e2c11';
 import {
   CHECK_ON_REMOVE,
@@ -165,7 +165,7 @@ import {
   satePiggy,
 } from '../animal-mood.js?v=c8cc8797';
 import { groundKey, ownGroundRows, pruneOwnGround } from '../ground-stacks.js?v=22792362';
-import { wallBetween } from '../yard-wander.js?v=9ffb0b1e';
+import { wallBetween } from '../yard-wander.js?v=6f8a053d';
 import { animalStretch, insideStretch, itemWalls, onStretch } from '../item-walls.js?v=fbb5ba27';
 
 export const ANIMAL_MOOD_FEATURE_ID = 'animal-mood';
@@ -599,8 +599,12 @@ function allStacks(engine) {
   return Array.isArray(shared) && shared.length ? [...own, ...shared] : own;
 }
 
+function isGroundFood(row) {
+  return Boolean(row && row.count > 0 && row.on == null && row.decor !== true && row.float !== true && isFoodItem(row.classTsid));
+}
+
 function foodStacks(engine) {
-  return allStacks(engine).filter((row) => row && row.count > 0 && isFoodItem(row.classTsid));
+  return allStacks(engine).filter(isGroundFood);
 }
 
 function fruitingTrants(engine) {
@@ -709,7 +713,7 @@ function eatFood(engine, food, target = null) {
       }
       return null;
     }
-    const row = streetStacks(engine).find((x) => x.id === food.id && x.count > 0);
+    const row = streetStacks(engine).find((x) => x.id === food.id && isGroundFood(x));
     if (!row) return null;
     const cls = row.classTsid;
     consumeStack(engine, row);
@@ -725,7 +729,7 @@ function eatFood(engine, food, target = null) {
 /** An offline tick's seek lands at once. */
 function eatOffline(engine, food) {
   if (food?.kind === 'stack') {
-    const row = streetStacks(engine).find((r) => r.id === food.id && r.count > 0);
+    const row = streetStacks(engine).find((r) => r.id === food.id && isGroundFood(r));
     if (!row) return false;
     consumeStack(engine, row);
     return true;
@@ -1455,7 +1459,7 @@ function watchDrops(engine) {
     seen.add(row.id);
     const before = knownStacks.get(row.id);
     if (before === undefined || row.count > before) {
-      if (isFoodItem(row.classTsid)) added.push(row);
+      if (isGroundFood(row)) added.push(row);
     }
     knownStacks.set(row.id, row.count);
   }

@@ -14,7 +14,7 @@
  * Canvas: catFetch (mode), catFetchPose, catFetchThrows, catFetchBallX, catFetchLast.
  */
 import { avatarHitBox } from '../reach.js?v=1cb48301';
-import { clockOffset } from '../street-creatures.js?v=653b62c2';
+import { clockOffset } from '../street-creatures.js?v=a3b3796d';
 import { getGameDayKey } from '../game-day.js?v=fbd5cf0d';
 import { reducedMotion } from '../furniture-anim-core.js?v=940ad4a7';
 import { shiftMetabolic } from '../metabolics.js?v=48f784bf';

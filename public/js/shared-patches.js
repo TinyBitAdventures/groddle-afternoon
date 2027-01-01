@@ -48,7 +48,7 @@ import { DEAD_TRANT_CLASSES, GROWN_TREE_LABELS, SEASONED_BEANS, SOIL_CLASSES, re
 import { TRANT_META, fruitCapacityAt } from './trants.js?v=b9577da7';
 import { ensureWoodTreeState, quoteWoodTreeHarvest, WOOD_TREE_CARE } from './woodcutting.js?v=d085f0a1';
 import { POISON_DURATION_MS } from './tree-poison.js?v=52fb465f';
-import { treeReady, treeSkill } from './street-objects.js?v=0bbcfd29';
+import { treeReady, treeSkill } from './street-objects.js?v=4b4d9388';
 import { highestLightGreenThumbRank, quoteTrantCare } from './trant-care.js?v=e1fe2fe3';
 
 /** The release switch: on since game v0.24.0 (G564; false = dark, shared Patches off for everyone but the QA flag below). */

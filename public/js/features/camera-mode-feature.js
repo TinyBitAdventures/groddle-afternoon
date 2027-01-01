@@ -483,6 +483,10 @@ function tryOpenCameraMode(engine) {
     refuse(engine);
     return { ok: false, reason: 'home_editing' };
   }
+  if (engine.query?.('roomOwnsCameraKey', engine) === true) {
+    const on = engine.query?.('toggleRoomCamera', engine);
+    return { ok: Boolean(on), roomCamera: true };
+  }
   if (blocked(engine)) {
     const why = engine.street?.noCameraMode ? 'here' : 'now';
     if (engine.query?.('roomOwnsCameraKey', engine) !== true) refuse(engine);
@@ -580,6 +584,11 @@ function placeMenuRow(engine) {
     // After the Menu has closed (it holds the avatar while open).
     setTimeout(() => {
       if (!active && !homeEditing(engine)) {
+        if (engine.query?.('roomOwnsCameraKey', engine) === true) {
+          const on = engine.query?.('toggleRoomCamera', engine);
+          engine.setData?.('cameraMenuRow', on ? 'on' : 'off');
+          return;
+        }
         if (blocked(engine)) refuse(engine);
         else setActive(engine, true);
       }

@@ -15,7 +15,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SHEET_FRAMES, animForState } from '../public/js/avatar-anims.js?v=6f84ecbc';
 import { fillPackAnims } from '../public/js/avatar-pack.js?v=94cc2eaf';
-import * as remoteIdles from '../public/js/remote-idles.js?v=25b6a423';
+import * as remoteIdles from '../public/js/remote-idles.js?v=b86df010';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const read = (rel) => readFileSync(join(here, '..', rel), 'utf8');

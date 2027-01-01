@@ -32,7 +32,7 @@ import {
   restackFurniture,
   setHomeTexture,
   snapPlacement,
-} from '../public/js/home-decor.js?v=ae31ccd2';
+} from '../public/js/home-decor.js?v=98fc17ea';
 
 const root = join(import.meta.dirname, '..', 'public');
 

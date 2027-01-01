@@ -16,9 +16,9 @@ import {
   ANIMAL_BODY, animalPatrolRange, animalPens, ecologyForStreet, planStreetPlacements, populationForStreet,
   setStreetEcologyCatalog, streetReservedSpots,
 } from '../public/js/street-ecology.js?v=0e5e2c11';
-import { createAnimalState } from '../public/js/animals.js?v=c70a5075';
-import { animalMoodFeature } from '../public/js/features/animal-mood-feature.js?v=21dba58a';
-import { chickenScareFeature } from '../public/js/features/chicken-scare-feature.js?v=12c67544';
+import { createAnimalState } from '../public/js/animals.js?v=8708db16';
+import { animalMoodFeature } from '../public/js/features/animal-mood-feature.js?v=fd10c16f';
+import { chickenScareFeature } from '../public/js/features/chicken-scare-feature.js?v=b1fb8337';
 import { placementRequests } from '../tools/build-realtime-objects.mjs';
 import { applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=40f3b4b8';
 

@@ -5,9 +5,9 @@
  * the house's pin is ours: in the sea beside the whirlpool. On a narrow screen the names are a list under the map.
  */
 import { MARK_BOX, markOf } from '../places-marks.js?v=0626b16c';
-import { PLACES_SIGN_TEXT as T } from '../places-signpost.js?v=f80aaa9f';
+import { PLACES_SIGN_TEXT as T } from '../places-signpost.js?v=36c5a8a7';
 import { WORLD_MAP } from '../map-views-data.js?v=07734585';
-import { worldCharts } from '../map-views.js?v=dfd5a2a5';
+import { worldCharts } from '../map-views.js?v=2f4cfb89';
 
 /** Where the house is, map units. */
 export const HOUSE_SPOT = Object.freeze([404, 372]);
