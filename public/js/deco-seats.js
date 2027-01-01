@@ -17,7 +17,7 @@
  * corey3_treeStump2 (all five stand in far parallax layers: nothing to reach). A deco turned (r) is
  * no seat (Mazza'la Gala's toppled stool).
  */
-import { worldToScreen } from './street-model.js?v=df7f514c';
+import { worldToScreen } from './street-model.js?v=f049b36b';
 
 export const DECO_SEATS = Object.freeze({
   // Snowed In's camp chair (LA9RLGSQ05F3Q69, behind the walk line by the fire), Austin 2026-12-13. Drawn

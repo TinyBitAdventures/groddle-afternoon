@@ -10,7 +10,7 @@ import { daylightState } from '../public/js/game-day.js?v=fbd5cf0d';
 import { EVENT_FEATS, FEAT_BY_ID, NIGHT_LIGHTS, SOLO_FEATS, vogTextFor } from '../public/js/solo-feats.js?v=c0bd6509';
 import { MP_ORDER, MP_PACE, NIGHT_WHISTLE_NOTE, RUN_EPOCH_MS, RUN_MS, eventFromServer, mpGoals, mpGoalsFor, nightAt, nightCounted, nightLine, nightReason, runAt, runFromServer } from '../public/js/feats-mp.js?v=67ad32a9';
 import { featTurns } from '../public/js/calendar.js?v=9176eed1';
-import { soloFeatsFeature } from '../public/js/features/solo-feats-feature.js?v=16d9cb1a';
+import { soloFeatsFeature } from '../public/js/features/solo-feats-feature.js?v=748f0f80';
 
 const DAY = Date.UTC(2027, 0, 6, 5); // the first run of 2027-01-06..2027-01-08
 const EVENT = { feat: NIGHT_LIGHTS, start: DAY, end: DAY + 3 * RUN_MS };

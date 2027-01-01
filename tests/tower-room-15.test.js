@@ -9,9 +9,9 @@ import { join } from 'node:path';
 import { ROOM_15, ROOM_15_TSID, towerRoomByTsid } from '../public/js/tower-rooms.js?v=e636bd28';
 import { ROOM_15_ART } from '../public/js/tower-room-15-art.js?v=f0e847e8';
 import { towerRoomsFeature } from '../public/js/features/tower-rooms-feature.js?v=a9eaa644';
-import { imaginationFeature } from '../public/js/features/imagination-feature.js?v=1b795c78';
-import { assertStreetGeometry, barriersScreen, ladderTopDeck, platformsScreen, wallsScreen } from '../public/js/street-model.js?v=df7f514c';
-import { JUMP_SPEED, NORMAL_BUFF, TERMINAL_VY, avatarGround, jumpApex, stepAvatar, steerBody } from '../public/js/avatar-step.js?v=256ba8e8';
+import { imaginationFeature } from '../public/js/features/imagination-feature.js?v=d4d7c889';
+import { assertStreetGeometry, barriersScreen, ladderTopDeck, platformsScreen, wallsScreen } from '../public/js/street-model.js?v=f049b36b';
+import { JUMP_SPEED, NORMAL_BUFF, TERMINAL_VY, avatarGround, jumpApex, stepAvatar, steerBody } from '../public/js/avatar-step.js?v=69c3b8bb';
 import { doorAt, insideBottomRect } from '../public/js/doors.js?v=c68aff30';
 import { inTowerSpot, towerSpotsFor } from '../public/js/home-tower.js?v=435573f9';
 

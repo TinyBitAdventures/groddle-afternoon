@@ -15,8 +15,8 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { HOME_MAIL_SOUND, MAILBOX_FPS, homeMailboxClip, homeMailSoundWanted } from '../public/js/mailbox-art.js?v=d64b2cb2';
-import { MAILBOX_SHEETS, createMailboxView, mailboxClip } from '../public/js/street-furniture.js?v=c2c8a09f';
+import { HOME_MAIL_SOUND, MAILBOX_FPS, homeMailboxClip, homeMailSoundWanted } from '../public/js/mailbox-art.js?v=973207cc';
+import { MAILBOX_SHEETS, createMailboxView, mailboxClip } from '../public/js/street-furniture.js?v=5276c1a4';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');

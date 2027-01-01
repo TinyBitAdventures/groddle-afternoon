@@ -9,10 +9,10 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import * as kit from '../public/js/quest-rooms/kit.js?v=65a70e7f';
-import { BLOCKS, FLOOR, LEDGES, MR_BLOCK, SPAWN, TEA, TEA_PARTY, room } from '../public/js/quest-rooms/kids-room.js?v=bbc5153c';
+import { BLOCKS, FLOOR, LEDGES, MR_BLOCK, SPAWN, TEA, TEA_PARTY, room } from '../public/js/quest-rooms/kids-room.js?v=645bc885';
 import { KIDS_ROOM } from '../public/js/quest-rooms/kids-room-art.js?v=d414f3b5';
-import { buildReachGraph } from '../public/js/builder/reach-graph.js?v=9a6c3272';
-import { NORMAL_BUFF } from '../public/js/avatar-step.js?v=256ba8e8';
+import { buildReachGraph } from '../public/js/builder/reach-graph.js?v=3bb07b06';
+import { NORMAL_BUFF } from '../public/js/avatar-step.js?v=69c3b8bb';
 import { fakePixi } from './fake-scene.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

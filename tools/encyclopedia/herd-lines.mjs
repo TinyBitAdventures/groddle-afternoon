@@ -13,7 +13,7 @@
  * Words are ours: plain, no em-dashes.
  */
 import { CROWD_CARDS, CROWD_CLASSES, POPULATION_CONTROLS } from '../../public/js/animal-crowding.js?v=e19b67ed';
-import { BABY_ANIMALS, HUSBANDRY_ITEMS } from '../../public/js/animal-husbandry.js?v=f2a9383a';
+import { BABY_ANIMALS, HUSBANDRY_ITEMS } from '../../public/js/animal-husbandry.js?v=09db64ee';
 import { SET_FREE } from '../../public/js/animal-set-free.js?v=80b4607c';
 import { andList, esc, fmt } from './parts.mjs';
 

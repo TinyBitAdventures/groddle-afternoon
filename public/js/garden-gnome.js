@@ -23,7 +23,7 @@
  *   so only the one who bumped it sees that hop.
  */
 
-import { housePlace, isHousePlace } from './home-floors.js?v=3fa7059f';
+import { housePlace, isHousePlace } from './home-floors.js?v=a38dc341';
 import { placeName, readPlaceName } from './home-rooms.js?v=6bb87bd6';
 
 export const GNOME_CLASS = 'npc_garden_gnome';

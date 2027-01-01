@@ -11,8 +11,8 @@ import test, { describe } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { LAB_COATS, LAB_COATS_FROM, LAB_COAT_RAIL, labCoat } from '../public/js/lab-coats.js?v=96930e6d';
 import { askMade, bindMade, madeFor, normalizeMade, readMade } from '../public/js/made-for-you.js?v=e58aa93b';
-import { madeForYouFeature } from '../public/js/features/made-for-you-feature.js?v=d6ae8321';
-import { TESTER_LAB_BOUNDS, TESTER_LAB_DOOR, TESTER_LAB_STATIONS, TESTER_LAB_WALLS } from '../public/js/tester-lab.js?v=239794f5';
+import { madeForYouFeature } from '../public/js/features/made-for-you-feature.js?v=985a78cc';
+import { TESTER_LAB_BOUNDS, TESTER_LAB_DOOR, TESTER_LAB_STATIONS, TESTER_LAB_WALLS } from '../public/js/tester-lab.js?v=063aa90c';
 import { SERVER_DIR, SITE_DIR, skipWithoutServer, skipWithoutSite } from '../tools/repos.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));

@@ -51,12 +51,12 @@ import { noteCurrants } from '../currants-note.js?v=413baa0a';
 import { slugsFromEffects } from '../speech-slugs.js?v=2fb98575';
 import { addItem, countItem, removeItem } from '../inventory.js?v=f2b875a0';
 import { getToolCondition } from '../tools.js?v=4c56dd02';
-import { isStandable, worldToScreen } from '../street-model.js?v=df7f514c';
-import { frontDecoCovers } from '../street-ecology.js?v=0e5e2c11';
+import { isStandable, worldToScreen } from '../street-model.js?v=f049b36b';
+import { frontDecoCovers } from '../street-ecology.js?v=9729efcc';
 import { OVERLAY_USES, playOverlay } from '../overlays.js?v=40d97713';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=fcc21d48';
-import { followFloorY, nearestSurfaceY, walkSurfaceY } from '../walk-surface.js?v=f6454e7e';
-import { loadWildlifeCatalog, wildlifeCatalog, wildlifeFor } from '../wildlife.js?v=daa90839';
+import { followFloorY, nearestSurfaceY, walkSurfaceY } from '../walk-surface.js?v=b3938bb1';
+import { loadWildlifeCatalog, wildlifeCatalog, wildlifeFor } from '../wildlife.js?v=4efbaf70';
 import {
   FIBER_ID,
   FLEET_FOXER_ACHIEVEMENT,
@@ -89,9 +89,9 @@ import {
   rangerGreeting,
   splitConversation,
   stepFox,
-} from '../foxes.js?v=5cef8922';
-import { FOX_FLURRY_COUNTER, foxLegFrom, foxOnLeg, igniteBaitXs, normalizeBaits, normalizeFoxes, preserveOverCapacity, serverId } from '../foxes-mp.js?v=25868ca9';
-import { clockOffset } from '../street-creatures.js?v=a3b3796d';
+} from '../foxes.js?v=8ca04dee';
+import { FOX_FLURRY_COUNTER, foxLegFrom, foxOnLeg, igniteBaitXs, normalizeBaits, normalizeFoxes, preserveOverCapacity, serverId } from '../foxes-mp.js?v=27d85957';
+import { clockOffset } from '../street-creatures.js?v=94d013eb';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { offlineLine, sharedOffline } from '../online-request.js?v=5fa7a635';

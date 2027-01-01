@@ -14,16 +14,16 @@ import { after, before, beforeEach, describe, it } from 'node:test';
 
 import { addItem, countItem } from '../public/js/inventory.js?v=f2b875a0';
 import { bindToolInventory, copyTags, createToolConditionState } from '../public/js/tools.js?v=4c56dd02';
-import { GUEST_STAND } from '../public/js/hall-guestbook.js?v=7450e6dd';
-import { furnitureSize } from '../public/js/home-decor.js?v=98fc17ea';
-import { normalizeHomeStreetSlice, normalizePole, polesIn } from '../public/js/home-street-mp.js?v=d138c060';
+import { GUEST_STAND } from '../public/js/hall-guestbook.js?v=12ec3c48';
+import { furnitureSize } from '../public/js/home-decor.js?v=dde7b7b5';
+import { normalizeHomeStreetSlice, normalizePole, polesIn } from '../public/js/home-street-mp.js?v=8f8feb93';
 import { TOWER_GEO } from '../public/js/home-tower.js?v=435573f9';
-import { towerBookSpot } from '../public/js/tower-guestbook.js?v=cd5fb20b';
-import { giveCarriedNote, streetFurnitureFeature } from '../public/js/features/street-furniture-feature.js?v=3e8646ec';
-import { homeStreetMpFeature } from '../public/js/features/home-street-mp-feature.js?v=6117413f';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=f09d3447';
-import { towerGuestbookFeature } from '../public/js/features/tower-guestbook-feature.js?v=4a18cc2d';
-import { visitSceneTsid } from '../public/js/neighbours-mp.js?v=012e6b46';
+import { towerBookSpot } from '../public/js/tower-guestbook.js?v=f1771a86';
+import { giveCarriedNote, streetFurnitureFeature } from '../public/js/features/street-furniture-feature.js?v=a8a3de02';
+import { homeStreetMpFeature } from '../public/js/features/home-street-mp-feature.js?v=5d0fcc75';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=5bb76b20';
+import { towerGuestbookFeature } from '../public/js/features/tower-guestbook-feature.js?v=4f81c2fc';
+import { visitSceneTsid } from '../public/js/neighbours-mp.js?v=65a7165f';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 import { runGuests, skip } from './fixtures/hall-guests/run.mjs';
 

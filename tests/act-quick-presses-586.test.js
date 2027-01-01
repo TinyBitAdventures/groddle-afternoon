@@ -15,7 +15,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { actVerbMenu, dropVerbMenuActs, focusVerbRow, makeVerbRow, settleVerbMenu, verbMenuWaiting, verbRowAttrs } from '../public/js/ui/verb-menu.js?v=b15bc77b';
-import { greyWaitingVerbs } from '../public/js/street-objects.js?v=4b4d9388';
+import { greyWaitingVerbs } from '../public/js/street-objects.js?v=78ee7d69';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const game = readFileSync(join(root, 'public/game.js'), 'utf8');

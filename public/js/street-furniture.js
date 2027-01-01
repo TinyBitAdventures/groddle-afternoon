@@ -1,4 +1,4 @@
-import { isItemFloor, platformsScreen, platformYAt, worldToScreen } from './street-model.js?v=df7f514c';
+import { isItemFloor, platformsScreen, platformYAt, worldToScreen } from './street-model.js?v=f049b36b';
 import { filterText } from './word-filter.js?v=bbb92ee0';
 import { MAILBOX_SPOTS } from './node-spots-data.js?v=97d4281c';
 import { STONE_SPOTS } from './stone-spots-data.js?v=3373caf6';

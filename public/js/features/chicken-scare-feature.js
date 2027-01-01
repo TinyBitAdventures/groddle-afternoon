@@ -36,11 +36,11 @@
  */
 
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=fcc21d48';
-import { landingY, walkSurfaceY } from '../walk-surface.js?v=f6454e7e';
-import { animalStretch, itemWalls, onStretch } from '../item-walls.js?v=fbb5ba27';
-import { ANIMAL_PATROL } from '../street-ecology.js?v=0e5e2c11';
+import { landingY, walkSurfaceY } from '../walk-surface.js?v=b3938bb1';
+import { animalStretch, itemWalls, onStretch } from '../item-walls.js?v=810ed3c5';
+import { ANIMAL_PATROL } from '../street-ecology.js?v=9729efcc';
 import { forcedRoll } from '../animal-mood.js?v=c8cc8797';
-import { animalCrowdSad } from './animal-mood-feature.js?v=fd10c16f';
+import { animalCrowdSad } from './animal-mood-feature.js?v=dad8cec5';
 import {
   CHICKEN_CLASS,
   CHICKEN_HOP,

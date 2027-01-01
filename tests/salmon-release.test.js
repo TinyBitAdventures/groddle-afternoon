@@ -21,7 +21,7 @@ import {
   tickResourceNode,
 } from '../public/js/resource-nodes.js?v=d10e661e';
 import { MOOD_XP_SOURCES } from '../public/js/mood-xp.js?v=ef83f02b';
-import { resourceNodesFeature } from '../public/js/features/resource-nodes-feature.js?v=74a8df3d';
+import { resourceNodesFeature } from '../public/js/features/resource-nodes-feature.js?v=4aa0d764';
 import { eventIncrements } from '../public/js/solo-feats.js?v=c0bd6509';
 
 const ROOT = join(import.meta.dirname, '..');

@@ -29,16 +29,16 @@ globalThis.Image ??= class { set src(_) {} };
 globalThis.document = { baseURI: 'https://groddle.localhost/', createElement: (t) => new FakeEl(t), createTextNode: (t) => ({ text: t }), head: new FakeEl('head'), body: new FakeEl('body'), getElementById: () => null, querySelector: () => null };
 
 const R = await import('../public/js/home-rooms.js?v=6bb87bd6');
-const { homesFeature, treehouseGiveBack } = await import('../public/js/features/homes-feature.js?v=f09d3447');
-const { quarterFeature, _resetQuarter, _quarterState } = await import('../public/js/features/quarter-feature.js?v=aa66089a');
-const { abodeSlotSummary, QUARTER_TSID } = await import('../public/js/quarter.js?v=e5701197');
+const { homesFeature, treehouseGiveBack } = await import('../public/js/features/homes-feature.js?v=5bb76b20');
+const { quarterFeature, _resetQuarter, _quarterState } = await import('../public/js/features/quarter-feature.js?v=af92fe79');
+const { abodeSlotSummary, QUARTER_TSID } = await import('../public/js/quarter.js?v=8c1ffb3d');
 const { homeSaleLines } = await import('../public/js/home-sale.js?v=6590b348');
-const { buybackPut, buybackTake, homeBuybackSnapshot, normalizeBuyback } = await import('../public/js/home-buyback.js?v=87504f44');
+const { buybackPut, buybackTake, homeBuybackSnapshot, normalizeBuyback } = await import('../public/js/home-buyback.js?v=d956cd18');
 const { boxPlaceOf, boxSiteUid } = await import('../public/js/home-storage.js?v=2365e9e0');
-const { isHouseAtticStack, ledgerFloorOf } = await import('../public/js/drops-mp.js?v=00aec2c5');
-const { depleteCultivation, restoreJobId } = await import('../public/js/home-cultivation.js?v=6ea850d8');
-const N = await import('../public/js/neighbours-mp.js?v=012e6b46');
-const mb = await import('../public/js/features/moving-box-feature.js?v=659aebcd');
+const { isHouseAtticStack, ledgerFloorOf } = await import('../public/js/drops-mp.js?v=d721ef72');
+const { depleteCultivation, restoreJobId } = await import('../public/js/home-cultivation.js?v=422d45e7');
+const N = await import('../public/js/neighbours-mp.js?v=65a7165f');
+const mb = await import('../public/js/features/moving-box-feature.js?v=96945dcd');
 
 const root = join(import.meta.dirname, '..');
 const streetJson = (tsid) => JSON.parse(readFileSync(join(root, `public/assets/streets/${tsid}.json`), 'utf8'));

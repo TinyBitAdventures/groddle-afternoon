@@ -11,7 +11,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { HOUSE_ART } from '../public/js/home-house-art.js?v=404470df';
 import { HOUSE_FLAMES } from '../public/js/home-house-flames.js?v=d86cc795';
-import { composeHouse, defaultHouseConfig, houseBounds, housePicture } from '../public/js/home-house.js?v=3beb44b2';
+import { composeHouse, defaultHouseConfig, houseBounds, housePicture } from '../public/js/home-house.js?v=836c4cca';
 import { EMBER_CAP, emberLook, flamePhase, flameShape, glowAlpha, spawnEmbers, stepEmbers } from '../public/js/house-flames.js?v=e2b6d42f';
 import { HOUSE_FLAMES_FILE } from '../tools/house-flames/files.mjs';
 

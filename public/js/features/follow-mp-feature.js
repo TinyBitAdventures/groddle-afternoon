@@ -77,10 +77,10 @@ import {
   teleportCounters,
   teleportKindOf,
   trailingX,
-} from '../follow-mp.js?v=345284c4';
+} from '../follow-mp.js?v=e25ed4bd';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { sharedStreet } from '../shared-street.js?v=db8ffbbe';
-import { isHallClubOrLibStreet, readAnyHomeStreet } from '../neighbours-mp.js?v=012e6b46';
+import { isHallClubOrLibStreet, readAnyHomeStreet } from '../neighbours-mp.js?v=65a7165f';
 
 export const FOLLOW_MP_FEATURE_ID = 'follow-mp';
 

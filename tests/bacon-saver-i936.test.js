@@ -8,11 +8,11 @@ import { before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { runVerb } from '../public/content.js?v=27c4b2f2';
-import { applyAchievementProgress, createAchievementState, getAchievementProgress, achievementConditionText, worldVerbAchievementCounters } from '../public/js/achievements.js?v=4a12e8a3';
-import { getAchievementCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=f8b6d332';
+import { runVerb } from '../public/content.js?v=fb149d63';
+import { applyAchievementProgress, createAchievementState, getAchievementProgress, achievementConditionText, worldVerbAchievementCounters } from '../public/js/achievements.js?v=668b7261';
+import { getAchievementCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=f5e9184c';
 import { PIGGY_TICK_MS, advancePiggies, piggyMoodLabel } from '../public/js/animal-mood.js?v=c8cc8797';
-import { BACON_SAVER, BACON_SAVER_BADGES, BACON_SAVER_COUNT, STARVING_FED, fedFromStarving, isStarving, starvingFeedCounts } from '../public/js/bacon-saver.js?v=5756fbaa';
+import { BACON_SAVER, BACON_SAVER_BADGES, BACON_SAVER_COUNT, STARVING_FED, fedFromStarving, isStarving, starvingFeedCounts } from '../public/js/bacon-saver.js?v=ae53ba60';
 import { imageSize } from '../tools/image-size.mjs';
 
 const root = join(import.meta.dirname, '..');

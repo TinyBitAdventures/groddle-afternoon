@@ -42,7 +42,7 @@ import {
   spiritCryBox,
   spiritSheetName,
   spiritStateBox,
-} from '../public/js/street-spirits.js?v=e92921ea';
+} from '../public/js/street-spirits.js?v=4f233f1d';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OGA = join(os.homedir(), 'Documents/glitch-audit/opengameart/extracted_g174/glitch-assets');

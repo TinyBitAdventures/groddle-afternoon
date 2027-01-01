@@ -8,15 +8,15 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import * as kit from '../public/js/quest-rooms/kit.js?v=65a70e7f';
-import * as club from '../public/js/quest-rooms/clubhouse.js?v=b2dfd24f';
+import * as club from '../public/js/quest-rooms/clubhouse.js?v=522feee8';
 import {
   JUMP_SPEED,
   NORMAL_BUFF,
   avatarGround,
   stepAvatar,
   steerBody,
-} from '../public/js/avatar-step.js?v=256ba8e8';
-import { avatarHeadReach, barriersScreen } from '../public/js/street-model.js?v=df7f514c';
+} from '../public/js/avatar-step.js?v=69c3b8bb';
+import { avatarHeadReach, barriersScreen } from '../public/js/street-model.js?v=f049b36b';
 
 const { CLUBHOUSE, CLUB_H, CLUB_UNDERSIDE_Y, CLUB_W, DECKS, DOOR_LOCKED_LINE, FLOOR, FRAMES, PART_1, REMINISCE, SIGNPOST, room } = club;
 

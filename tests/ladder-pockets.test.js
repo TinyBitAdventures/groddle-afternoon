@@ -13,10 +13,10 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { LADDER_POCKETS } from '../public/js/ladder-pockets-data.js?v=eb8f9176';
 import { STREET_TRAPS } from '../public/js/street-traps-data.js?v=837015a2';
-import { LADDER_POCKET_DWELL_MS, ladderPocketText, onTrapFloor, slashCommandsFeature, trapLinesOn } from '../public/js/features/slash-commands-feature.js?v=0fec8a48';
+import { LADDER_POCKET_DWELL_MS, ladderPocketText, onTrapFloor, slashCommandsFeature, trapLinesOn } from '../public/js/features/slash-commands-feature.js?v=9ea08369';
 import { STUCK_TEXT } from '../public/js/slash-commands.js?v=f015a22c';
 import { ladderMount } from '../public/js/movement.js?v=701da055';
-import { LADDER_GRAB_BELOW, platformYAt } from '../public/js/street-model.js?v=df7f514c';
+import { LADDER_GRAB_BELOW, platformYAt } from '../public/js/street-model.js?v=f049b36b';
 import { TRAP_JUMPS } from '../tools/ecology/build-street-traps.mjs';
 import { highLadders, ladderPocketsOf, renderPockets } from '../tools/ecology/build-ladder-pockets.mjs';
 

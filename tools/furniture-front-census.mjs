@@ -9,13 +9,13 @@
  */
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown, STREET_INDEX } from '../public/js/street-loader.js?v=40f3b4b8';
-import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=df7f514c';
+import { applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown, STREET_INDEX } from '../public/js/street-loader.js?v=59ab0eb2';
+import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=f049b36b';
 import {
   ecologyForStreet, frontDecoCovers, hiddenBehindFront, planStreetPlacements, populationForStreet,
   setStreetEcologyCatalog, streetReservedSpots,
-} from '../public/js/street-ecology.js?v=0e5e2c11';
-import { FURNITURE_GROUPS, clearOfDoors, treeObstacles, STONE_ART, BOARD_ART } from '../public/js/street-furniture.js?v=c2c8a09f';
+} from '../public/js/street-ecology.js?v=9729efcc';
+import { FURNITURE_GROUPS, clearOfDoors, treeObstacles, STONE_ART, BOARD_ART } from '../public/js/street-furniture.js?v=5276c1a4';
 import { creatureRequests, setCreatureEcology } from './build-realtime-objects.mjs';
 import { isZoneTsid } from '../public/js/zone-streets.js?v=b40010d5';
 

@@ -31,10 +31,10 @@ import { BAG_DEFS, isBagClass, ownBagLabel } from '../pack-slots.js?v=faee49b7';
 import { ITEM_CATALOG, itemIcon } from '../inventory.js?v=f2b875a0';
 import { itemName } from '../item-names.js?v=02574403';
 import { bagLookView } from '../bag-look.js?v=933fec04';
-import { pieceArt } from '../home-decor.js?v=98fc17ea';
+import { pieceArt } from '../home-decor.js?v=dde7b7b5';
 import { homeRoomKey as homeRoomStoreKey } from '../home-rooms.js?v=6bb87bd6';
-import { pieceLabel } from '../furniture-upgrades.js?v=2a8e9be1';
-import { openListDialog } from '../ui/storage-windows.js?v=1512e124';
+import { pieceLabel } from '../furniture-upgrades.js?v=870f4ca0';
+import { openListDialog } from '../ui/storage-windows.js?v=6f2ca05e';
 import { FINDER_LOOK_SKILL, FINDER_TEXT as T, finderCanLook, finderGoLabel, finderHitName, finderSlotNow, finderWhere } from '../item-finder.js?v=87471188';
 
 export const ITEM_FINDER_ID = 'item-finder';

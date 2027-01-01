@@ -53,13 +53,13 @@ import { gainMetabolic, loseMood, shiftMetabolic } from '../metabolics.js?v=48f7
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
 import { slugsFromEffects } from '../speech-slugs.js?v=2fb98575';
 import { getGameDayKey } from '../game-day.js?v=fbd5cf0d';
-import { cleanQuestMarkup } from '../quests.js?v=3171db2a';
-import { acceptOffer, npcQuestOffers } from '../quest-offers.js?v=3ccb03bc';
+import { cleanQuestMarkup } from '../quests.js?v=a410113b';
+import { acceptOffer, npcQuestOffers } from '../quest-offers.js?v=7e2f968d';
 import { CRAB_TUNES_COUNTER, RADIO_QUEST_ID } from '../vine-radio.js?v=73986513';
-import { followPath } from '../street-creatures.js?v=a3b3796d';
-import { followFloorY, walkSurfaceY } from '../walk-surface.js?v=f6454e7e';
-import { animalStretch, itemWalls, onStretch } from '../item-walls.js?v=fbb5ba27';
-import { isStandable } from '../street-model.js?v=df7f514c';
+import { followPath } from '../street-creatures.js?v=94d013eb';
+import { followFloorY, walkSurfaceY } from '../walk-surface.js?v=b3938bb1';
+import { animalStretch, itemWalls, onStretch } from '../item-walls.js?v=810ed3c5';
+import { isStandable } from '../street-model.js?v=f049b36b';
 import {
   CRAB_CLASS,
   CRAB_BROKE,

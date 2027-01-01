@@ -28,7 +28,7 @@ import {
 } from '../public/js/quest-rooms/picto-pattern.js?v=42dd05ed';
 
 import { LAYOUT } from '../public/js/quest-rooms/picto-pattern-art.js?v=d9e53f57';
-import { JUMP_SPEED, NORMAL_BUFF, WALK_MAX, avatarGround, stepAvatar, steerBody } from '../public/js/avatar-step.js?v=256ba8e8';
+import { JUMP_SPEED, NORMAL_BUFF, WALK_MAX, avatarGround, stepAvatar, steerBody } from '../public/js/avatar-step.js?v=69c3b8bb';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GSJS = join(homedir(), 'Documents/glitch-audit/glitch-GameServerJS/quests/picto_pattern.js');

@@ -19,9 +19,9 @@ import { _useStreetGraph, findRoute, keysNow, lockedOnTheWay, reachableStreets, 
 import { DOOR_KEYS, DOOR_TEXT, doorKeysHeld } from '../public/js/doors.js?v=c68aff30';
 import { SUBWAY_STREETS, closedStreets, normalizeStreetJobState } from '../public/js/street-jobs.js?v=a45bfb57';
 import { PAPERS_BADGE } from '../public/js/subway.js?v=0e5cd8a5';
-import { mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=9a928d64';
+import { mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=4a58db4b';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
-import { applyStreetIndex } from '../public/js/street-loader.js?v=40f3b4b8';
+import { applyStreetIndex } from '../public/js/street-loader.js?v=59ab0eb2';
 
 const root = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

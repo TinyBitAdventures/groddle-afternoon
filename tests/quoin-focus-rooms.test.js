@@ -12,7 +12,7 @@ import { join } from 'node:path';
 import { fakeClock, fakeRoomCtx } from './room-autoplay-harness.js';
 import { Display } from './fake-scene.js';
 import { EVERY_QUOIN_ROOMS } from '../public/js/quoin-focus.js?v=bbaa46fd';
-import { quoinFocusFeature } from '../public/js/features/quoin-focus-feature.js?v=e6be077d';
+import { quoinFocusFeature } from '../public/js/features/quoin-focus-feature.js?v=6fcbf126';
 import { room as light } from '../public/js/quest-rooms/light-perspective.js?v=7b7817e8';
 import { room as tile } from '../public/js/quest-rooms/tile-puzzle.js?v=ecba08ca';
 import { room as mental } from '../public/js/quest-rooms/mental-block.js?v=edfaeb1c';

@@ -10,12 +10,12 @@ import { execFileSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { STREET_FIXES, applyStreetFixes, streetFixBarriers, streetFixDecos, streetFixFor, streetFixLadders, streetFixPlatforms } from '../public/js/street-fixes.js?v=8925ce2e';
-import { ladderTopDeck, platformsScreen, wallsScreen } from '../public/js/street-model.js?v=df7f514c';
+import { ladderTopDeck, platformsScreen, wallsScreen } from '../public/js/street-model.js?v=f049b36b';
 import { LADDER_GAP_FIXES } from '../public/js/ladder-gap-fixes.js?v=6da8a701';
 import { findLadderGaps, LADDER_ART, LADDER_PIECE } from '../tools/ladder-gaps.mjs';
 import { vineTiles } from '../public/js/tower-rooms.js?v=e636bd28';
 import { STREET_FIXES_FEATURE_ID, streetFixesFeature } from '../public/js/features/street-fixes-feature.js?v=f0204041';
-import { FEATURES } from '../public/js/features/index.js?v=91abe027';
+import { FEATURES } from '../public/js/features/index.js?v=f7f9b26d';
 
 const pub = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const street = (tsid) => JSON.parse(readFileSync(join(pub, 'assets/streets', `${tsid}.json`), 'utf8'));

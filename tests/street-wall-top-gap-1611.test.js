@@ -21,8 +21,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { NORMAL_BUFF, avatarGround, stepAvatar } from '../public/js/avatar-step.js?v=256ba8e8';
-import { avatarHeadReach, barriersScreen, blockBarrierCrossing, headCeiling, platformsScreen } from '../public/js/street-model.js?v=df7f514c';
+import { NORMAL_BUFF, avatarGround, stepAvatar } from '../public/js/avatar-step.js?v=69c3b8bb';
+import { avatarHeadReach, barriersScreen, blockBarrierCrossing, headCeiling, platformsScreen } from '../public/js/street-model.js?v=f049b36b';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const street = (tsid) => JSON.parse(readFileSync(join(here, `../public/assets/streets/${tsid}.json`), 'utf8'));

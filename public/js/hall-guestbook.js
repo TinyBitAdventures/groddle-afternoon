@@ -6,7 +6,7 @@
  */
 
 /** The stand and its place in the room are with the hall's other fixtures (Decorate moves all three). */
-export { GUEST_STAND, hallBookSpot, standSpot } from './group-hall-social.js?v=37dedad6';
+export { GUEST_STAND, hallBookSpot, standSpot } from './group-hall-social.js?v=8e7e94a0';
 
 /** The most letters in a line (the site's HallGuestbook::MAX). */
 export const GUEST_MAX = 140;

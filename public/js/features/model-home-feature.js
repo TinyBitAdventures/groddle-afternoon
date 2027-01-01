@@ -10,15 +10,15 @@
  * - QA data while in one: modelHome ('1', '' elsewhere). QA: ?streetdemo=<tsid>&timedemo=day.
  */
 import { lightFor, markHomeLight } from '../home-night.js?v=3b95c056';
-import { MODEL_HOMES, MODEL_HOME_TEXT, MODEL_STREET, isModelHome, isModelStreet, modelHome, modelHomeCard, modelHomeEcology, modelHomeNight, modelWay } from '../model-home.js?v=20ef28f2';
+import { MODEL_HOMES, MODEL_HOME_TEXT, MODEL_STREET, isModelHome, isModelStreet, modelHome, modelHomeCard, modelHomeEcology, modelHomeNight, modelWay } from '../model-home.js?v=7aeb1ae1';
 import { ESTATE_CLOSET_TEXT } from '../estate-closet.js?v=74c92728';
-import { SNOW_HATCH, SNOW_LAYOUT, SNOW_ROOF_PREFIX, hasSnowHatch, snowChimney } from '../snow-homes.js?v=4369ad32';
-import { SNOW_HATCH_TEXT, battlementsAt, drawBattlementHatch, drawLoftHatch, snowHatchVerb } from '../snow-hatch.js?v=2f20bd60';
-import { dressChimney } from '../home-front.js?v=92abe15f';
+import { SNOW_HATCH, SNOW_LAYOUT, SNOW_ROOF_PREFIX, hasSnowHatch, snowChimney } from '../snow-homes.js?v=6335b8ee';
+import { SNOW_HATCH_TEXT, battlementsAt, drawBattlementHatch, drawLoftHatch, snowHatchVerb } from '../snow-hatch.js?v=fb8236b5';
+import { dressChimney } from '../home-front.js?v=f1f6b198';
 import { CHIMNEYS } from '../chimney-smoke.js?v=6c2d53f1';
 import { DOOR_Z } from '../door-view.js?v=f43e2928';
-import { loadStreetData } from '../street-loader.js?v=40f3b4b8';
-import { platformsScreen, worldToScreen } from '../street-model.js?v=df7f514c';
+import { loadStreetData } from '../street-loader.js?v=59ab0eb2';
+import { platformsScreen, worldToScreen } from '../street-model.js?v=f049b36b';
 
 export const MODEL_HOME_FEATURE_ID = 'model-home';
 

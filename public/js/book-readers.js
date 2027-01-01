@@ -7,7 +7,7 @@
  * the writers' line under how many pages it has.
  */
 
-import { BOOK_TEXT, readersLine } from './books.js?v=19bce10a';
+import { BOOK_TEXT, readersLine } from './books.js?v=fba540f4';
 
 /** The Books told of in this visit, by key. */
 const told = new Set();

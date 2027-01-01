@@ -18,11 +18,11 @@
  * QA canvas data: vendorFinder (`<key>@<street>`, `<key>@here`, `<key>:<error>`; several keys
  * joined with `+`).
  */
-import { getStreetEcologyCatalog } from '../street-ecology.js?v=0e5e2c11';
-import { STREET_INDEX } from '../street-loader.js?v=40f3b4b8';
+import { getStreetEcologyCatalog } from '../street-ecology.js?v=9729efcc';
+import { STREET_INDEX } from '../street-loader.js?v=59ab0eb2';
 import { ERRAND_TEXT } from '../map-errand.js?v=8262edbc';
 import { storeIconItem } from '../store-icons.js?v=94487095';
-import { VENDOR_FINDER_TEXT, kindsSelling, sameStreet, vendorFinderRows, vendorKinds, vendorRowWhere } from '../vendor-finder.js?v=aaaf9a75';
+import { VENDOR_FINDER_TEXT, kindsSelling, sameStreet, vendorFinderRows, vendorKinds, vendorRowWhere } from '../vendor-finder.js?v=24b618e8';
 
 export const VENDOR_FINDER_FEATURE_ID = 'vendor-finder';
 

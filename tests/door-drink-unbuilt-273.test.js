@@ -10,8 +10,8 @@
 import { after, before, describe, it, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { applyStreetIndex } from '../public/js/street-loader.js?v=40f3b4b8';
-import { streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=1de98666';
+import { applyStreetIndex } from '../public/js/street-loader.js?v=59ab0eb2';
+import { streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=cc8f8dbb';
 import {
   DOOR_DRINK,
   DOOR_DRINK_COPY,

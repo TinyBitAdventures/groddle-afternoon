@@ -22,9 +22,9 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import * as tf from '../public/js/tower-floors.js?v=f3c6975a';
-import { apartmentQuarterField } from '../public/js/quarter.js?v=e5701197';
+import { apartmentQuarterField } from '../public/js/quarter.js?v=8c1ffb3d';
 import { stageFor } from '../public/js/location-view.js?v=8c35a89b';
-import { barriersScreen, blockBarrierCrossing, worldToScreen } from '../public/js/street-model.js?v=df7f514c';
+import { barriersScreen, blockBarrierCrossing, worldToScreen } from '../public/js/street-model.js?v=f049b36b';
 import { hallEndWalls } from '../public/js/rebuilt-rooms.js?v=b4dafbff';
 
 const root = join(import.meta.dirname, '..');

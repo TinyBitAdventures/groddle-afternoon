@@ -13,10 +13,10 @@ import { join } from 'node:path';
 
 import { SIGN_WORDS_ELSEWHERE, signWords, signWordsElsewhere } from '../public/js/deco-sign.js?v=457c4e93';
 import * as tilePuzzle from '../public/js/quest-rooms/tile-puzzle.js?v=ecba08ca';
-import { roomPcScale } from '../public/js/features/quest-instances-feature.js?v=c658e06c';
-import { buildReachGraph, runArc } from '../public/js/builder/reach-graph.js?v=9a6c3272';
-import { NORMAL_BUFF } from '../public/js/avatar-step.js?v=256ba8e8';
-import { avatarHeadReach } from '../public/js/street-model.js?v=df7f514c';
+import { roomPcScale } from '../public/js/features/quest-instances-feature.js?v=851039bd';
+import { buildReachGraph, runArc } from '../public/js/builder/reach-graph.js?v=3bb07b06';
+import { NORMAL_BUFF } from '../public/js/avatar-step.js?v=69c3b8bb';
+import { avatarHeadReach } from '../public/js/street-model.js?v=f049b36b';
 import { replyFrame, threadTarget } from '../public/js/chat-threads.js?v=6357fce1';
 import { CHAT_MAX_LINES } from '../public/js/chat-lines.js?v=1b7abda1';
 import { installCanvasColourTint } from '../public/js/canvas-colour-matrix.js?v=7d97eb14';
@@ -280,7 +280,7 @@ describe('#2180: patches-feature cleans up fxLayer particles and cancels async t
     globalThis.PIXI = testPixi;
     globalThis.Image = FakeImage;
     globalThis.document = { baseURI: 'https://groddle.localhost/', createElement: (t) => new FakeEl(t), head: new FakeEl('head'), body: new FakeEl('body'), getElementById: () => null, querySelector: () => null };
-    const { patchesFeature } = await import('../public/js/features/patches-feature.js?v=13143de3');
+    const { patchesFeature } = await import('../public/js/features/patches-feature.js?v=33420283');
     patchesFeature.onStreetClear();
 
     // 1. Dig spawns 10 soil clod Graphics into fxLayer; leaving mid-animation cleans them all up.
@@ -339,7 +339,7 @@ describe('#2180: patches-feature cleans up fxLayer particles and cancels async t
     pendingLoads = [];
     globalThis.PIXI = testPixi;
     globalThis.Image = FakeImage;
-    const { patchesFeature } = await import('../public/js/features/patches-feature.js?v=13143de3');
+    const { patchesFeature } = await import('../public/js/features/patches-feature.js?v=33420283');
     patchesFeature.onStreetClear();
     const engine = makePatchEngine();
     patchesFeature.onStreetEnter(engine.street, engine);

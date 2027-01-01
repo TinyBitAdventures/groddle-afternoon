@@ -18,8 +18,8 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=40f3b4b8';
-import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=df7f514c';
+import { applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=59ab0eb2';
+import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=f049b36b';
 import {
   QUOINS_MORE,
   moreQuoinsRequest,
@@ -29,7 +29,7 @@ import {
   quoinSlotCount,
   setStreetEcologyCatalog,
   streetReservedSpots,
-} from '../public/js/street-ecology.js?v=0e5e2c11';
+} from '../public/js/street-ecology.js?v=9729efcc';
 import { QUOIN_SPOTS } from '../public/js/quoin-spots-data.js?v=f23a39a6';
 import { placementRequests, streetQuoinLayout } from '../tools/build-realtime-quoins.mjs';
 

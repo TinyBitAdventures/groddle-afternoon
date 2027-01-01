@@ -10,14 +10,14 @@ import { describe, it, before, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 
-import { ISLAND_ARRIVAL, normalizeNewxpSave, GENTLE_ISLAND, islandPauseDue } from '../public/js/newxp.js?v=b8fb0e5c';
-import { __newxpTest, newxpFeature } from '../public/js/features/newxp-feature.js?v=51742594';
+import { ISLAND_ARRIVAL, normalizeNewxpSave, GENTLE_ISLAND, islandPauseDue } from '../public/js/newxp.js?v=b19ee811';
+import { __newxpTest, newxpFeature } from '../public/js/features/newxp-feature.js?v=ec3e4ea4';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
-import { FEATURES } from '../public/js/features/index.js?v=91abe027';
-import { getQuestCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=f8b6d332';
-import { QUEST_MOVES_NOTE, acceptOffer, ensureQuestOfferState, listDeclinedOffers, pendingQuestOffers, questOfferCard, routeQuestEvent, turnInQuest } from '../public/js/quest-offers.js?v=3ccb03bc';
+import { FEATURES } from '../public/js/features/index.js?v=f7f9b26d';
+import { getQuestCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=f5e9184c';
+import { QUEST_MOVES_NOTE, acceptOffer, ensureQuestOfferState, listDeclinedOffers, pendingQuestOffers, questOfferCard, routeQuestEvent, turnInQuest } from '../public/js/quest-offers.js?v=7e2f968d';
 import { addItem, countItem, removeItem } from '../public/js/inventory.js?v=f2b875a0';
-import { createQuestState } from '../public/js/quests.js?v=3171db2a';
+import { createQuestState } from '../public/js/quests.js?v=a410113b';
 import {
   REPLAY_DONE_COUNTER,
   REPLAY_GATE,
@@ -28,7 +28,7 @@ import {
   replayGrants,
   replayOwnedCards,
   replayStage,
-} from '../public/js/newxp-replay.js?v=ea445db4';
+} from '../public/js/newxp-replay.js?v=2b0a3215';
 
 const root = join(import.meta.dirname, '..');
 const HECHEY = 'GLI2V0UN7RD1T2J';
@@ -408,8 +408,8 @@ describe('#770: an island stage left off the island is a quest to resume', () =>
 });
 
 it('Back to Gentle Island is offered before the other waiting offers (review rtutq: 16 offers ahead)', async () => {
-  const { pendingQuestOffers } = await import('../public/js/quest-offers.js?v=3ccb03bc');
-  const { REPLAY_QUEST } = await import('../public/js/newxp-replay.js?v=ea445db4');
+  const { pendingQuestOffers } = await import('../public/js/quest-offers.js?v=7e2f968d');
+  const { REPLAY_QUEST } = await import('../public/js/newxp-replay.js?v=2b0a3215');
   assert.equal(REPLAY_QUEST.offerFirst, true);
   const src = (await import('node:fs')).readFileSync(new URL('../public/js/quest-offers.js', import.meta.url), 'utf8');
   assert.match(src, /Number\(b\.emergency\) - Number\(a\.emergency\) \|\|\n\s*Number\(!!b\.def\.offerFirst\) - Number\(!!a\.def\.offerFirst\)/);

@@ -47,11 +47,11 @@ import {
   spiritCryBox,
   spiritAxis,
   spiritCrySheet,
-} from '../public/js/street-spirits.js?v=e92921ea';
-import { spiritLonelinessFeature } from '../public/js/features/spirit-loneliness-feature.js?v=8a289010';
+} from '../public/js/street-spirits.js?v=4f233f1d';
+import { spiritLonelinessFeature } from '../public/js/features/spirit-loneliness-feature.js?v=6f27a99d';
 import { ROUTE_SOURCES } from '../public/js/map-routes.js?v=980e90b2';
-import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=0e5e2c11';
-import { applyStreetIndex } from '../public/js/street-loader.js?v=40f3b4b8';
+import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=9729efcc';
+import { applyStreetIndex } from '../public/js/street-loader.js?v=59ab0eb2';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PUBLIC = join(ROOT, 'public');

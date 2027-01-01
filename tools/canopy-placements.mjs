@@ -20,8 +20,8 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { STREET_INDEX, applyStreetIndex, setZoneStreetsShown } from '../public/js/street-loader.js?v=40f3b4b8';
-import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=df7f514c';
+import { STREET_INDEX, applyStreetIndex, setZoneStreetsShown } from '../public/js/street-loader.js?v=59ab0eb2';
+import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=f049b36b';
 import {
   TREE_CANOPY,
   ecologyForStreet,
@@ -29,7 +29,7 @@ import {
   populationForStreet,
   setStreetEcologyCatalog,
   streetReservedSpots,
-} from '../public/js/street-ecology.js?v=0e5e2c11';
+} from '../public/js/street-ecology.js?v=9729efcc';
 import { isZoneTsid } from '../public/js/zone-streets.js?v=b40010d5';
 import { upgradeEcologyEntry } from '../public/js/street-jobs.js?v=a45bfb57';
 import { creatureRequests, setCreatureEcology } from './build-realtime-objects.mjs';

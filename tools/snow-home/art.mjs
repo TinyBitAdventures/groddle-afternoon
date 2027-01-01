@@ -21,6 +21,7 @@ import { mkdirSync, mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { CANDY_LADDERS, CANDY_LADDER_W } from '../../public/js/snow-homes.js?v=6335b8ee';
 import { openBrowser } from '../qa/browser.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -60,6 +61,9 @@ const TEX = {
   crust: { href: crop('k03_gingerbreadhouse_01', [775, 1005, 220, 110], 'crust', { mirror: true }), w: 330, h: 165 },
 };
 const PIC = Object.fromEntries(['k03_iceland_01', 'k03_iceland_03', 'k03_cloud_01', 'k03_planet_01', 'k03_snowflake_01', 'k03_candycane_01'].map((n) => [n, whole(n)]));
+// Two bare patches of their candy cane, its red and its white: the Gingerbread House's ladders are made of it.
+TEX.candyRed = { href: crop('k03_candycane_01', [362, 1036, 60, 22], 'candyred', { mirror: true }), w: 60, h: 22 };
+TEX.candyWhite = { href: crop('k03_candycane_01', [364, 986, 44, 24], 'candywhite', { mirror: true }), w: 44, h: 24 };
 PIC.chimney = { href: crop('k03_logcabin_01', [553, 0, 300, 280], 'chimney'), w: 150, h: 140 };
 
 let seed = 7;
@@ -406,11 +410,40 @@ function door() {
     + '<path d="M4 92C10 10 60 -2 78 2C112 4 142 30 146 92C147 104 139 106 137 96C134 84 128 84 126 92C125 100 117 100 117 90C112 50 96 24 74 24C54 24 38 44 32 78C30 90 24 90 23 82C22 76 18 78 17 98C16 110 4 108 4 92Z" fill="url(#s)"/></svg>';
 }
 
+/**
+ * A ladder of two candy canes, their crooks turned out over the floor it comes up through, with sticks of candy for rungs, 39 px
+ * apart as on the wooden one it replaces (js/snow-homes.js CANDY_LADDERS).
+ */
+function candyLadder(h) {
+  const [W0, rail, top] = [CANDY_LADDER_W, 12, 24];
+  const mid = W0 / 2;
+  const defs = ['candyRed', 'candyWhite'].map((id) => `<pattern id="${id}" width="${TEX[id].w}" height="${TEX[id].h}" patternUnits="userSpaceOnUse"><image href="${TEX[id].href}" width="${TEX[id].w}" height="${TEX[id].h}"/></pattern>`);
+  const pole = (x, out) => {
+    const crook = `M${x} ${top + 8}V${top - 2}C${x} ${top - 24} ${x + out * 26} ${top - 24} ${x + out * 24} ${top - 3}`;
+    let bands = '';
+    for (let y = top - 6; y < h + 20; y += 27) bands += `M${x - 7} ${y + 8}Q${x + 1} ${y + 7} ${x + 7} ${y}V${y + 13}Q${x + 1} ${y + 20} ${x - 7} ${y + 21}Z`;
+    defs.push(`<clipPath id="rail${out}"><path d="M${x - rail / 2} ${top + 5}H${x + rail / 2}V${h - 5}Q${x} ${h + 2} ${x - rail / 2} ${h - 5}Z"/></clipPath>`);
+    return `<path d="${crook}M${x} ${top}V${h - 5}" transform="translate(2 3)" fill="none" stroke="#5a2c0c" stroke-width="${rail}" stroke-linecap="round" opacity=".28"/>`
+      + `<path d="${crook}" fill="none" stroke="url(#candyWhite)" stroke-width="${rail}" stroke-linecap="round"/><path d="${crook}" fill="none" stroke="url(#candyRed)" stroke-width="${rail}" stroke-dasharray="12 11" stroke-dashoffset="-9"/>`
+      + `<g clip-path="url(#rail${out})"><rect x="${x - 7}" y="${top}" width="14" height="${h}" fill="url(#candyWhite)"/><path d="${bands}" fill="url(#candyRed)"/></g>`;
+  };
+  let rungs = '';
+  for (let y = h - 29; y > top + 14; y -= 39) {
+    let marks = '';
+    for (let x = mid - 19; x < mid + 14; x += 12) marks += `M${x} ${y + 4}L${x + 3} ${y - 4}H${x + 9}L${x + 6} ${y + 4}Z`;
+    rungs += `<rect x="${mid - 21}" y="${y - 1}" width="44" height="8" fill="#5a2c0c" opacity=".28"/><rect x="${mid - 22}" y="${y - 4}" width="44" height="8" fill="url(#candyWhite)"/><path d="${marks}" fill="url(#candyRed)"/>`;
+  }
+  const joints = [];
+  for (let y = h - 29; y > top + 14; y -= 39) for (const x of [mid - 23, mid + 23]) joints.push(`M${x - 5} ${y - 1}q5 -7 10 0q3 6 -5 7q-8 -1 -5 -7`);
+  const body = `${rungs}${pole(mid - 23, -1)}${pole(mid + 23, 1)}<path d="${joints.join('')}" transform="translate(1 1.5)" fill="#7a4715" opacity=".3"/><path d="${joints.join('')}" fill="#f4f8fa"/>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W0}" height="${h}" viewBox="0 0 ${W0} ${h}"><defs>${defs.join('')}</defs>${body}</svg>`;
+}
+
 /** Every house's pictures, and where they are kept: the snow rooms at the top of art/, the other two in a folder of their own. */
 const HOUSES = {
   snow: { dir: '', shell: snowHouse, door },
   cabin: { dir: 'cabin', shell: () => builtHouse('cabin'), door },
-  ginger: { dir: 'ginger', shell: () => builtHouse('ginger'), door: biscuitDoor },
+  ginger: { dir: 'ginger', shell: () => builtHouse('ginger'), door: biscuitDoor, ladders: () => CANDY_LADDERS.map(({ name, h }) => [`ladder_${name}`, candyLadder(h), CANDY_LADDER_W, h]) },
 };
 const only = process.argv.find((a) => a.startsWith('--look='))?.slice(7);
 const save = promisify(execFile);
@@ -423,7 +456,7 @@ try {
     seed = 7;
     const to = join(here, '..', '..', 'public', 'assets', 'home-interiors', 'snow-home', house.dir);
     mkdirSync(to, { recursive: true });
-    for (const [name, svg, w, h] of [['shell', house.shell(), W, H], ['door', house.door(), 150, 250]]) {
+    for (const [name, svg, w, h] of [['shell', house.shell(), W, H], ['door', house.door(), 150, 250], ...(house.ladders?.() || [])]) {
       await page.setContent(`<body style="margin:0;background:transparent">${svg}`);
       for (let i = 0; i * STRIP < w; i += 1) {
         const file = join(tmp, `${look}-${name}-${i}.png`);

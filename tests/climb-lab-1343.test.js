@@ -11,13 +11,13 @@ import { join } from 'node:path';
 import vm from 'node:vm';
 
 import { CLIMB_LAB_TSID, CLIMB_TUNING } from '../public/js/climb-lab.js?v=90d82746';
-import { startClimbLab } from '../public/js/climb-lab-boot.js?v=1e54f1d8';
+import { startClimbLab } from '../public/js/climb-lab-boot.js?v=d2d230b3';
 import { climbLabStreet } from '../public/js/climb-lab-street.js?v=31f25864';
-import { climbLabFeature, climbLabFeatureState } from '../public/js/features/climb-lab-feature.js?v=23b28ea1';
-import { canUseOnlineReports, reportContext } from '../public/js/features/bug-report-feature.js?v=97de6024';
+import { climbLabFeature, climbLabFeatureState } from '../public/js/features/climb-lab-feature.js?v=78078995';
+import { canUseOnlineReports, reportContext } from '../public/js/features/bug-report-feature.js?v=d4439640';
 import { bootMapVisit, clearMapVisit, mapVisit, mapVisitParams } from '../public/js/map-visit.js?v=258d6ccd';
 import { createBrowserSaveStore } from '../public/js/save-store.js?v=26cb01ad';
-import { TESTER_LAB_PROTOTYPES } from '../public/js/tester-lab.js?v=239794f5';
+import { TESTER_LAB_PROTOTYPES } from '../public/js/tester-lab.js?v=063aa90c';
 import { countItem } from '../public/js/inventory.js?v=f2b875a0';
 import { fakePixi } from './fake-scene.js';
 

@@ -7,9 +7,9 @@ import {
   ballPose, byTheCat, canPick, catPose, flightX, givenPose, restState, soloDrop, soloDue, soloGive, soloPick, stateFromMsg, throwMood,
 } from '../public/js/cat-fetch.js?v=0bd67d82';
 import { CAT_PARTS, CAT_POSES, easeParts } from '../public/js/cat-fetch-view.js?v=4c42af73';
-import { catFetchFeature } from '../public/js/features/cat-fetch-feature.js?v=27963782';
-import { jumpApex } from '../public/js/avatar-step.js?v=256ba8e8';
-import { nearestSurfaceY } from '../public/js/walk-surface.js?v=f6454e7e';
+import { catFetchFeature } from '../public/js/features/cat-fetch-feature.js?v=31880168';
+import { jumpApex } from '../public/js/avatar-step.js?v=69c3b8bb';
+import { nearestSurfaceY } from '../public/js/walk-surface.js?v=b3938bb1';
 
 const room = JSON.parse(readFileSync(new URL(`../public/assets/streets/${CAT_FETCH_STREET}.json`, import.meta.url), 'utf8'));
 const lines = room.platforms.map((p) => ({ ...p, x1: p.x1 - room.bounds.l, x2: p.x2 - room.bounds.l, y1: p.y1 - room.bounds.t, y2: p.y2 - room.bounds.t }));

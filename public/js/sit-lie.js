@@ -41,11 +41,11 @@
  * toward the way they faced; and two may lie head to head on a bed long enough for both (bedPair),
  * each on their own half, never drawn over each other: on a shorter bed the second has no room.
  */
-import { FURNITURE_HOLDERS, furnitureDef, furnitureHolderOf, furnitureSize, pieceScale, piecePlatRows } from './home-decor.js?v=98fc17ea';
+import { FURNITURE_HOLDERS, furnitureDef, furnitureHolderOf, furnitureSize, pieceScale, piecePlatRows } from './home-decor.js?v=dde7b7b5';
 import { POSE_STATES } from './avatar-anims.js?v=6f84ecbc';
-import { DECO_SEATS } from './deco-seats.js?v=afb69f42';
-import { blockBarrierCrossing, isStandable } from './street-model.js?v=df7f514c';
-import { walkSurfaceY } from './walk-surface.js?v=f6454e7e';
+import { DECO_SEATS } from './deco-seats.js?v=d0717f8a';
+import { blockBarrierCrossing, isStandable } from './street-model.js?v=f049b36b';
+import { walkSurfaceY } from './walk-surface.js?v=b3938bb1';
 
 /** The verbs each seat class offers, and the pose each takes. */
 export const SEAT_CLASSES = Object.freeze({

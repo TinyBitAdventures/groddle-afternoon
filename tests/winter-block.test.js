@@ -12,25 +12,25 @@ import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdir
 import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { WINTER_QUARTERS } from '../public/js/winter-block.js?v=7a9b0ce0';
-import { QUARTERS, QUARTER_BLOCKS, SNOW_HOME_POL, WAITING_QUARTERS, blockLots, blockOf, homeKind, isSnowStreet, judgeClaim, lotArrival, modelHouseOf, normalizeHoldings, normalizeQuarterSlice, pickedHouse, quarterSliceSave, quarterTextFor, lotHouseOf, lotName, normalizeHeld, quarterById, sellBack, soonSignAt } from '../public/js/quarter.js?v=e5701197';
-import { indoorReason } from '../public/js/indoors.js?v=0f1b103e';
-import { platformYAt, platformsScreen, signpostReachY, wallsScreen } from '../public/js/street-model.js?v=df7f514c';
-import { SNOW_HOUSES, SNOW_HOUSE_PICKS, LOT_HOUSE_MAX_W, MEADOW_HOUSES, isBlockOnlyHouse, lotHouseName } from '../public/js/lot-houses.js?v=7cf712c4';
-import { HOUSE_LAYOUT_LOT_STYLES, houseLines, houseLot, labQuarterHouseChoices, lotHouse } from '../public/js/home-house.js?v=3beb44b2';
-import { normalizeLotHouse } from '../public/js/homes.js?v=0662c6b7';
-import { visitLotHouse } from '../public/js/neighbours-mp.js?v=012e6b46';
-import { frontOf, lotHouseLines, pickedSpot } from '../public/js/features/quarter-feature.js?v=aa66089a';
+import { QUARTERS, QUARTER_BLOCKS, SNOW_HOME_POL, WAITING_QUARTERS, blockLots, blockOf, homeKind, isSnowStreet, judgeClaim, lotArrival, modelHouseOf, normalizeHoldings, normalizeQuarterSlice, pickedHouse, quarterSliceSave, quarterTextFor, lotHouseOf, lotName, normalizeHeld, quarterById, sellBack, soonSignAt } from '../public/js/quarter.js?v=8c1ffb3d';
+import { indoorReason } from '../public/js/indoors.js?v=e4f53931';
+import { platformYAt, platformsScreen, signpostReachY, wallsScreen } from '../public/js/street-model.js?v=f049b36b';
+import { SNOW_HOUSES, SNOW_HOUSE_PICKS, LOT_HOUSE_MAX_W, MEADOW_HOUSES, isBlockOnlyHouse, lotHouseName } from '../public/js/lot-houses.js?v=27435189';
+import { HOUSE_LAYOUT_LOT_STYLES, houseLines, houseLot, labQuarterHouseChoices, lotHouse } from '../public/js/home-house.js?v=836c4cca';
+import { normalizeLotHouse } from '../public/js/homes.js?v=7c50070d';
+import { visitLotHouse } from '../public/js/neighbours-mp.js?v=65a7165f';
+import { frontOf, lotHouseLines, pickedSpot } from '../public/js/features/quarter-feature.js?v=af92fe79';
 import { doorSaleArt } from '../public/js/door-sign-art.js?v=e9759562';
-import { NORMAL_BUFF } from '../public/js/avatar-step.js?v=256ba8e8';
-import { SNOW_ART, SNOW_SHOW_HOMES, withSnowLook } from '../public/js/snow-homes.js?v=4369ad32';
-import { normalizeModelAt } from '../public/js/model-home-scene.js?v=a086a260';
-import { LAB_HOMES, MODEL_HOMES, MODEL_STREET, isLabHome, modelHome, modelHomeEcology } from '../public/js/model-home.js?v=20ef28f2';
-import { TESTER_LAB_LABEL, TESTER_LAB_PROTOTYPES, TESTER_LAB_TSID } from '../public/js/tester-lab.js?v=239794f5';
+import { NORMAL_BUFF } from '../public/js/avatar-step.js?v=69c3b8bb';
+import { SNOW_ART, SNOW_SHOW_HOMES, withSnowLook } from '../public/js/snow-homes.js?v=6335b8ee';
+import { normalizeModelAt } from '../public/js/model-home-scene.js?v=2f45d006';
+import { LAB_HOMES, MODEL_HOMES, MODEL_STREET, isLabHome, modelHome, modelHomeEcology } from '../public/js/model-home.js?v=7aeb1ae1';
+import { TESTER_LAB_LABEL, TESTER_LAB_PROTOTYPES, TESTER_LAB_TSID } from '../public/js/tester-lab.js?v=063aa90c';
 import { jumpChain, lineYAt, walk } from './jump-sweep.js';
-import { rideFromLab, testerLabFeature } from '../public/js/features/tester-lab-feature.js?v=6120bef4';
+import { rideFromLab, testerLabFeature } from '../public/js/features/tester-lab-feature.js?v=18cc0681';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
-import { unlistedStreetWhy } from '../public/js/map-graph.js?v=1cc69f7f';
-import { isNonCountingStreet } from '../public/js/exploration.js?v=d0c933cb';
+import { unlistedStreetWhy } from '../public/js/map-graph.js?v=e2f629f0';
+import { isNonCountingStreet } from '../public/js/exploration.js?v=4722ea92';
 import { streetsData } from '../tools/build-realtime-streets.mjs';
 import { buildWinterQuarter } from '../tools/winter-block.mjs';
 import { buildWaiting, realtimeWaiting } from '../tools/waiting-streets.mjs';
@@ -320,8 +320,10 @@ describe('inside: one plan, and rooms that match the house (Austin 2026-12-31)',
     for (const id of ['igloo', 'castle', '', 'meadow', undefined]) assert.equal(withSnowLook(file, id), file);
     for (const id of ['cabin', 'ginger']) {
       const f = withSnowLook(file, id);
-      assert.deepEqual(art(f), art(file).map((s) => s.replace(SNOW_ART, `${SNOW_ART}${id}/`)));
-      assert.deepEqual(where(f), where(file), 'nothing in it moves');
+      const candy = (s) => /snow_home_ladder_/.test(s);
+      assert.deepEqual(art(f).filter((s) => !candy(s)), art(file).map((s) => s.replace(SNOW_ART, `${SNOW_ART}${id}/`)));
+      assert.deepEqual(art(f).filter(candy).map((s) => s.split('/').pop()), id === 'ginger' ? ['snow_home_ladder_loft.webp', 'snow_home_ladder_cave.webp'] : [], 'candy cane ladders in the Gingerbread House only (Austin 2027-01-01)');
+      if (id !== 'ginger') assert.deepEqual(where(f), where(file), 'nothing in it moves');
       assert.deepEqual([f.platforms, f.ladders, f.home.rooms, f.home.gardens], [file.platforms, file.ladders, file.home.rooms, file.home.gardens]);
     }
     for (const id of ['', 'cabin', 'ginger']) for (const s of art(withSnowLook(file, id))) assert.ok(existsSync(join(pub, s)), s);
@@ -427,7 +429,7 @@ describe('one switch, for the street and its houses: off unless somebody turns i
       for (const l of [...(s.quarter?.lots || []), ...(s.doors || [])]) assert.equal(isBlockOnlyHouse(l.sprite), false, `${f} ${l.sprite}`);
     }
     const hits = execFileSync('git', ['grep', '-l', '--untracked', '-e', 'Snow Castle', '--', 'public'], { cwd: GAME_DIR, encoding: 'utf8' }).trim().split('\n');
-    assert.deepEqual(hits.filter((f) => !/^public\/(assets\/(streets|content)|encyclopedia|world|restoration)\//.test(f)), ['public/js/features/model-home-feature.js', 'public/js/features/quarter-feature.js', 'public/js/lot-houses.js', 'public/js/quarter.js', 'public/js/snow-hatch.js', 'public/js/snow-homes.js', 'public/js/tester-lab.js'].filter((f) => hits.includes(f)));
+    assert.deepEqual(hits.filter((f) => f !== 'public/play/changes.json' /* What's New on the model homes */ && !/^public\/(assets\/(streets|content)|encyclopedia|world|restoration)\//.test(f)), ['public/js/features/model-home-feature.js', 'public/js/features/quarter-feature.js', 'public/js/lot-houses.js', 'public/js/quarter.js', 'public/js/snow-hatch.js', 'public/js/snow-homes.js', 'public/js/tester-lab.js'].filter((f) => hits.includes(f)));
   });
 
   const engineDir = process.env.MINN_ENGINE_DIR || join(homedir(), 'Cove/Sites/minn-engine.localhost/public/minn');

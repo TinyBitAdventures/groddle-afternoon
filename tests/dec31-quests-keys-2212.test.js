@@ -10,15 +10,15 @@ import { after, afterEach, before, describe, it } from 'node:test';
 import { join } from 'node:path';
 
 import { GAME_DIR } from '../tools/repos.mjs';
-import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=f8b6d332';
-import { createQuestState } from '../public/js/quests.js?v=3171db2a';
-import { acceptOffer, putOffOffer, tickQuestTimers } from '../public/js/quest-offers.js?v=3ccb03bc';
-import { questOffersFeature } from '../public/js/features/quest-offers-feature.js?v=4244ddbe';
-import { playerVerbsMpFeature } from '../public/js/features/player-verbs-mp-feature.js?v=9b6595cd';
+import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=f5e9184c';
+import { createQuestState } from '../public/js/quests.js?v=a410113b';
+import { acceptOffer, putOffOffer, tickQuestTimers } from '../public/js/quest-offers.js?v=7e2f968d';
+import { questOffersFeature } from '../public/js/features/quest-offers-feature.js?v=652cfa77';
+import { playerVerbsMpFeature } from '../public/js/features/player-verbs-mp-feature.js?v=35400126';
 import { doorKeysFeature, resetDoorKeysForTest, sharedKeyStacks } from '../public/js/features/door-keys-feature.js?v=ca9ce872';
 import { keySpawnsOn, keySpotId } from '../public/js/door-key-spawns.js?v=8e6b40bb';
 import { GAME_DAY_MS } from '../public/js/game-day.js?v=fbd5cf0d';
-import { NEIGHBOUR_COUNTERS } from '../public/js/neighbours-mp.js?v=012e6b46';
+import { NEIGHBOUR_COUNTERS } from '../public/js/neighbours-mp.js?v=65a7165f';
 
 const PUB = join(GAME_DIR, 'public');
 
@@ -171,7 +171,7 @@ describe('#2212a: neighbor yard resource tending counts toward good_neighbor', (
       },
     };
 
-    const { yardVerbsMpFeature } = await import('../public/js/features/yard-verbs-mp-feature.js?v=68e684a2');
+    const { yardVerbsMpFeature } = await import('../public/js/features/yard-verbs-mp-feature.js?v=257ea028');
     yardVerbsMpFeature.onTick(16, 1, engine);
     for (let i = 0; i < 40 && !globalThis.groddleYard?.visit; i += 1) await new Promise((r) => setTimeout(r, 5));
     const visit = globalThis.groddleYard.visit;

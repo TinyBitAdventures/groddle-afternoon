@@ -27,7 +27,7 @@ import { TOOL_CONDITION_CATALOG, cleanCopyTag, copyTags, leavingCopyTag, leaving
 import { scriptFromTag, scriptLabel } from './teleportation.js?v=f2b7d6a2';
 import { favorGiantName } from './potions.js?v=ddd367ee';
 import { noteTitleOf, poleLookText } from './copy-tags.js?v=4883dc8f';
-import { copyIcon } from './books.js?v=19bce10a';
+import { copyIcon } from './books.js?v=fba540f4';
 
 const sameTag = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 

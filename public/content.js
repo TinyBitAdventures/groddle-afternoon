@@ -63,14 +63,14 @@ import {
   ensureAnimalState,
   listAnimalFeedOptions,
   feedAnimal,
-} from './js/animals.js?v=8708db16';
+} from './js/animals.js?v=2e2cb9bf';
 import {
   quoteAnimalKinship,
   ANIMAL_KINSHIP_CLICK_REFUSALS,
   performAnimalKinship,
   highestAnimalKinshipRank,
 } from './js/animal-kinship.js?v=b2b7e50d';
-import { fedFromStarving } from './js/bacon-saver.js?v=5756fbaa';
+import { fedFromStarving } from './js/bacon-saver.js?v=ae53ba60';
 import { MUSICBLOCK_CATALOG } from './js/musicblocks.js?v=738a59f1';
 import { nextDialogue, formatSpokenLine } from './js/dialogue.js?v=fcfed1af';
 import {
@@ -89,7 +89,7 @@ import {
   namingVerbs,
   queuePlops,
   startIncubation,
-} from './js/animal-husbandry.js?v=f2a9383a';
+} from './js/animal-husbandry.js?v=09db64ee';
 import { loseEnergy, metabolicGain, moodMax } from './js/metabolics.js?v=48f784bf';
 import { SET_FREE, setFreeVerbState } from './js/animal-set-free.js?v=80b4607c';
 import { BUTTER_UP, SING_TO, butterUpVerbState, butterUpChicken, singToVerbState, singToButterfly } from './js/animal-flattery.js?v=00eec4db';

@@ -10,8 +10,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { AINT_THAT_DRY_TSID, CHITI_TIGA_TSID, HARRISA_HARA_TSID, SHIM_SHIRI_TSID, SNOWED_IN_TSID, TELEPORTER_CENSUS, WIRED_TELEPORTERS, YELLOW_YAWNING_TSID, collisionTeleportersOn } from '../public/js/collision-teleporters.js?v=bc9c3d63';
 import { SNOWED_IN_TSID as REBUILT_SNOWED_IN_TSID } from '../public/js/rebuilt-rooms.js?v=b4dafbff';
-import { reachStreet } from '../public/js/builder/reach-graph.js?v=9a6c3272';
-import { inTeleporter } from '../public/js/hidden-floors.js?v=f68839a7';
+import { reachStreet } from '../public/js/builder/reach-graph.js?v=3bb07b06';
+import { inTeleporter } from '../public/js/hidden-floors.js?v=b2573d6b';
 import { STREET_TRAPS } from '../public/js/street-traps-data.js?v=837015a2';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');

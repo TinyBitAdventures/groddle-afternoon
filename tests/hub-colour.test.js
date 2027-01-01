@@ -12,8 +12,8 @@ import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { hubColour, withHubColours } from '../public/js/hub-colour.js?v=51e3ad0e';
-import { cssColor, loadingCardBackgrounds } from '../public/js/screen-fx.js?v=8d89e899';
-import { buildHubMapView, goColour } from '../public/js/map-graph.js?v=1cc69f7f';
+import { cssColor, loadingCardBackgrounds } from '../public/js/screen-fx.js?v=e8bda5e1';
+import { buildHubMapView, goColour } from '../public/js/map-graph.js?v=e2f629f0';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const index = JSON.parse(readFileSync(join(root, 'assets/maps/index.json'), 'utf8'));

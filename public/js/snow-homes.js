@@ -16,21 +16,38 @@
  * day; its card now takes a tester to that street (Austin 2026-12-31: "just direct the Testers' Lab with a free transport to
  * the new public snowy street"), and a save left in one of them opens there too (RETIRED_SNOW_PLACES).
  */
-import { LAID_ROOF_PREFIX } from './lot-houses.js?v=7cf712c4';
+import { LAID_ROOF_PREFIX } from './lot-houses.js?v=27435189';
 export const SNOW_LAYOUT = 'snow-home';
 export const SNOW_ART = 'assets/home-interiors/snow-home/';
 
 /** The house (js/lot-houses.js SNOW_HOUSE_PICKS) that has rooms of its own, and the folder under SNOW_ART they are in. */
 const LOOK_DIRS = Object.freeze({ cabin: 'cabin/', ginger: 'ginger/' });
 
+/**
+ * The Gingerbread House's ladders are candy canes (Faereluth in chat, Austin 2027-01-01), one picture each (tools/snow-home/art.mjs)
+ * in place of the wooden pieces: `x` the ladder's middle and `h` the picture's height, in the layout's px.
+ */
+export const CANDY_LADDERS = Object.freeze([Object.freeze({ name: 'loft', x: 2520, h: 484 }), Object.freeze({ name: 'cave', x: 3200, h: 402 })]);
+export const CANDY_LADDER_W = 110;
+function candyLadders(decos, left) {
+  const wood = (d) => /^ladder_interior_/.test(d.sprite || '');
+  return CANDY_LADDERS.reduce((all, { name, x, h }) => {
+    const mine = all.filter((d) => wood(d) && d.x === x + left);
+    if (!mine.length) return all;
+    const sprite = `snow_home_ladder_${name}`;
+    const cane = { ...mine[0], sprite, src: `${SNOW_ART}ginger/${sprite}.webp`, y: Math.max(...mine.map((d) => d.y)), w: CANDY_LADDER_W, h };
+    return all.flatMap((d) => (d === mine[0] ? [cane] : mine.includes(d) ? [] : [d]));
+  }, decos);
+}
+
 /** PURE: a street file of the layout with the rooms of `house` in it; as it is for a house with the rooms of snow, or another layout. */
 export function withSnowLook(file, house) {
   const dir = Object.hasOwn(LOOK_DIRS, String(house)) ? LOOK_DIRS[house] : '';
   if (!dir) return file;
-  const dress = (d) => (d.src?.startsWith(SNOW_ART) ? { ...d, src: `${SNOW_ART}${dir}${d.src.slice(SNOW_ART.length)}` } : d);
+  const dress = (d) => (d.src?.startsWith(SNOW_ART) && !d.src.startsWith(`${SNOW_ART}${dir}`) ? { ...d, src: `${SNOW_ART}${dir}${d.src.slice(SNOW_ART.length)}` } : d);
   return {
     ...file,
-    layers: file.layers.map((l) => (l.decos ? { ...l, decos: l.decos.map(dress) } : l)),
+    layers: file.layers.map((l) => (l.decos ? { ...l, decos: (house === 'ginger' ? candyLadders(l.decos, file.bounds.l) : l.decos).map(dress) } : l)),
     ...(file.doors ? { doors: file.doors.map(dress) } : {}),
     ...(file.home ? { home: { ...file.home, doors: file.home.doors.map(dress) } } : {}),
   };
@@ -45,7 +62,17 @@ export function withSnowLook(file, house) {
  * where you are stopped before it ("prevent a player from falling off that other side"). Lines go by js/lot-houses.js
  * LAID_ROOF_PREFIX, so the two pitched roofs are slid down as on their street (js/roof-slide.js).
  */
-const SNOWY = Object.freeze({
+/**
+ * How far into the snow (or the icing) the feet stand, px: on the picture's very edge a Glitch on a slope hangs in the air but
+ * for its middle (Austin 2027-01-01: "the characters are floating a bit"). The lower roof's top end stays level with the balcony.
+ */
+const SINK = 9;
+const sunk = ({ low, up, ...more }) => Object.freeze({
+  ...more,
+  low: low.map(([x, y], i) => [x, i === low.length - 1 ? y : y + SINK]),
+  up: up.map(([x, y]) => [x, y + SINK]),
+});
+const SNOWY = sunk({
   low: [[1700, 1113], [1740, 1042], [1780, 1015], [1820, 1001], [1900, 989], [1940, 922], [1980, 884], [2020, 866]],
   up: [[2280, 661], [2330, 571], [2380, 525], [2420, 501], [2500, 469], [2580, 452], [2620, 448], [2780, 439], [2860, 438], [2940, 441], [3020, 447], [3100, 458], [3180, 478], [3260, 507], [3340, 540], [3420, 573], [3500, 601], [3600, 629]],
 });
@@ -54,12 +81,12 @@ const FAR_END = 3486;
 export const SNOW_ROOFS = Object.freeze({
   igloo: SNOWY,
   castle: SNOWY,
-  cabin: Object.freeze({
+  cabin: sunk({
     low: [[1660, 1096], [1700, 1069], [1780, 1016], [1860, 964], [1940, 911], [2020, 866]],
     up: [[2180, 666], [2220, 625], [2300, 574], [2380, 527], [2460, 484], [2540, 444], [2620, 409], [2700, 379], [2780, 356], [2820, 348], [2860, 347], [2900, 354], [2980, 376], [3060, 405], [3140, 440], [3220, 479], [3300, 522], [3380, 569], [3460, 618], [3500, 644]],
     end: FAR_END,
   }),
-  ginger: Object.freeze({
+  ginger: sunk({
     low: [[1660, 1092], [1700, 1066], [1780, 1013], [1860, 960], [1940, 908], [2020, 866]],
     up: [[2190, 685], [2230, 620], [2300, 581], [2380, 537], [2460, 495], [2540, 456], [2620, 419], [2700, 387], [2780, 359], [2820, 348], [2860, 346], [2900, 356], [2980, 383], [3060, 415], [3140, 452], [3220, 490], [3300, 532], [3380, 575], [3460, 621], [3500, 644]],
     end: FAR_END,
@@ -73,7 +100,7 @@ export function withSnowHome(file, house) {
   const { l, t } = file.bounds;
   const [name, roofs] = roofsOf(house);
   const lines = [roofs.low, roofs.up].flatMap((pts) => pts.slice(1).map(([x2, y2], i) => [...pts[i], x2, y2]))
-    .map(([x1, y1, x2, y2], i) => ({ id: `${SNOW_ROOF_PREFIX}${name}_${i}`, x1: x1 + l, y1: y1 + t, x2: x2 + l, y2: y2 + t, pc_perm: -1, item_perm: 0 }));
+    .map(([x1, y1, x2, y2], i) => ({ id: `${SNOW_ROOF_PREFIX}${name}_over_${i}`, x1: x1 + l, y1: y1 + t, x2: x2 + l, y2: y2 + t, pc_perm: -1, item_perm: 0 }));
   const platforms = [...file.platforms, ...lines];
   // From the sky down to the far eave: no jump on the roof clears it.
   const eave = roofs.up.at(-1)[1];

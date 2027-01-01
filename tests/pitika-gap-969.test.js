@@ -14,7 +14,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parallaxLayerOffset, parallaxSlideWidth } from '../public/js/street-render.js?v=79bf94c4';
+import { parallaxLayerOffset, parallaxSlideWidth } from '../public/js/street-render.js?v=648e0b23';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const street = JSON.parse(readFileSync(join(root, 'public/assets/streets/GHVE9CULH652BV2.json'), 'utf8'));

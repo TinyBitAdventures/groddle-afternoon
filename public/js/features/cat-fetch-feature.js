@@ -14,11 +14,11 @@
  * Canvas: catFetch (mode), catFetchPose, catFetchThrows, catFetchBallX, catFetchLast.
  */
 import { avatarHitBox } from '../reach.js?v=1cb48301';
-import { clockOffset } from '../street-creatures.js?v=a3b3796d';
+import { clockOffset } from '../street-creatures.js?v=94d013eb';
 import { getGameDayKey } from '../game-day.js?v=fbd5cf0d';
 import { reducedMotion } from '../furniture-anim-core.js?v=940ad4a7';
 import { shiftMetabolic } from '../metabolics.js?v=48f784bf';
-import { landingY, nearestSurfaceY } from '../walk-surface.js?v=f6454e7e';
+import { landingY, nearestSurfaceY } from '../walk-surface.js?v=b3938bb1';
 import { offlineLine } from '../online-request.js?v=5fa7a635';
 import { onLoaded, textureFromUrl } from '../textures.js?v=fd83a729';
 import { exposeQA } from '../qa-gate.js?v=49b01be4';

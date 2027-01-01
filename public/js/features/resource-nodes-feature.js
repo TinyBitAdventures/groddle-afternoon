@@ -79,9 +79,9 @@
 import { itemCount } from '../item-names.js?v=02574403';
 import { ITEM_CATALOG, addItem, countItem } from '../inventory.js?v=f2b875a0';
 import { setToolRemaining, toolCopies } from '../tools.js?v=4c56dd02';
-import { isItemFloor, platformYAt } from '../street-model.js?v=df7f514c';
+import { isItemFloor, platformYAt } from '../street-model.js?v=f049b36b';
 import { hiresSpriteUrl } from '../sprite-hires.js?v=96f7e608';
-import { rollResourceNodeDrop } from './drops-feature.js?v=465104f8';
+import { rollResourceNodeDrop } from './drops-feature.js?v=3a8718fa';
 import { peekToolChoice, takeToolChoice } from '../tool-choice.js?v=e0dcb60e';
 import { slugsFromEffects } from '../speech-slugs.js?v=2fb98575';
 import { resourceNodeResponseKey, verbResponse } from '../verb-responses.js?v=a6c50890';
@@ -128,14 +128,14 @@ import {
   dustTrapHit,
 } from '../resource-nodes.js?v=d10e661e';
 import { frameTexture as sheetFrameTexture, loadKeptTexture, loadTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=fd83a729';
-import { acceptOffer, markOffered, npcQuestOffers, putOffOffer, questStatus } from '../quest-offers.js?v=3ccb03bc';
+import { acceptOffer, markOffered, npcQuestOffers, putOffOffer, questStatus } from '../quest-offers.js?v=7e2f968d';
 import { OVERLAY_USES, playOverlay } from '../overlays.js?v=40d97713';
 import { OVERLAY_FADE, displayTopOf, itemstackOverlayPoint } from '../overlay-art.js?v=4f5a2658';
 import { playItemOverlay } from '../item-overlay.js?v=c8323d72';
 import { nodeToolOverlay, nodeToolSheet } from '../node-tools.js?v=47a93d54';
 import { vpSequence } from '../quest-rooms/vp-overlay.js?v=18e5306f';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
-import { salmonSwimAt } from '../street-creatures.js?v=a3b3796d';
+import { salmonSwimAt } from '../street-creatures.js?v=94d013eb';
 import { GAME_EPOCH_MS } from '../game-day.js?v=fbd5cf0d';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { anchorBottomCentre } from '../sprite-feet.js?v=71ae6b18';

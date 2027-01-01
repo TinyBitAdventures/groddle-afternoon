@@ -19,7 +19,7 @@ import {
   hallPiecesAt,
   hallPlaceAt,
   hallRoomDecor,
-} from '../public/js/group-hall-social.js?v=37dedad6';
+} from '../public/js/group-hall-social.js?v=8e7e94a0';
 import {
   INTERIOR,
   moveFurniture,
@@ -28,8 +28,8 @@ import {
   platLineY,
   restY,
   standingSets,
-} from '../public/js/home-decor.js?v=98fc17ea';
-import { moveGrabOffset } from '../public/js/features/homes-feature.js?v=f09d3447';
+} from '../public/js/home-decor.js?v=dde7b7b5';
+import { moveGrabOffset } from '../public/js/features/homes-feature.js?v=5bb76b20';
 
 describe('#1148 hall furniture depth', () => {
   it('hall pieces are allowed three depths', () => {

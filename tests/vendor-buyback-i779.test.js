@@ -17,7 +17,7 @@ import { bindToolInventory, copyTags, createToolConditionState, setCopyTag, setT
 import { vendorSell } from '../public/js/vendor.js?v=70c38908';
 import { bindCurrants, currantsRows, restoreCurrantsLedger, syncCurrants } from '../public/js/currants-ledger.js?v=e2f78e52';
 import { noteCurrants } from '../public/js/currants-note.js?v=413baa0a';
-import { questOffersFeature } from '../public/js/features/quest-offers-feature.js?v=4244ddbe';
+import { questOffersFeature } from '../public/js/features/quest-offers-feature.js?v=652cfa77';
 import { SITE_DIR, sitePath, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 

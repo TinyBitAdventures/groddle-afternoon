@@ -11,7 +11,7 @@ import { before, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=df7f514c';
+import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=f049b36b';
 import {
   TREE_CANOPY,
   UNDER_CANOPY_HEIGHTS,
@@ -24,19 +24,19 @@ import {
   populationForStreet,
   setStreetEcologyCatalog,
   streetReservedSpots,
-} from '../public/js/street-ecology.js?v=0e5e2c11';
+} from '../public/js/street-ecology.js?v=9729efcc';
 import {
   furnitureFor,
   stoneSpotRow,
   streetFurnitureSpots,
-} from '../public/js/street-furniture.js?v=c2c8a09f';
-import { groundAt } from '../public/js/street-arrival.js?v=a82006ba';
+} from '../public/js/street-furniture.js?v=5276c1a4';
+import { groundAt } from '../public/js/street-arrival.js?v=72f4d431';
 import { creatureRequests, setCreatureEcology } from '../tools/build-realtime-objects.mjs';
 
-import { indoorReason } from '../public/js/indoors.js?v=0f1b103e';
+import { indoorReason } from '../public/js/indoors.js?v=e4f53931';
 import { GAME_HOUR_MS } from '../public/js/game-day.js?v=fbd5cf0d';
 import { snowRegionKey, snowSpellAt } from '../public/js/snow-spells.js?v=ba234d24';
-import { snowFalls, snowForTests, snowHubFor } from '../public/js/features/seasons-feature.js?v=f9d1d81c';
+import { snowFalls, snowForTests, snowHubFor } from '../public/js/features/seasons-feature.js?v=78e6af66';
 import { homePlaceAt } from '../public/js/sky-clock.js?v=1cff67cf';
 
 import { TREE_BADGE, TREE_BADGE_COUNTER } from '../public/js/glitchmas-tree.js?v=0ede5ba2';
@@ -44,11 +44,11 @@ import {
   applyAchievementProgress,
   createAchievementState,
   getAchievementProgress,
-} from '../public/js/achievements.js?v=4a12e8a3';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=f8b6d332';
+} from '../public/js/achievements.js?v=668b7261';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=f5e9184c';
 import {
   maybeAwardTreeLighter,
-} from '../public/js/features/glitchmas-keepsake-feature.js?v=15a3bc26';
+} from '../public/js/features/glitchmas-keepsake-feature.js?v=68e99ef0';
 
 const root = join(import.meta.dirname, '..');
 const streetsDir = join(root, 'public/assets/streets');

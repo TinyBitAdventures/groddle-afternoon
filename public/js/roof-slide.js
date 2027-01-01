@@ -9,8 +9,11 @@
  * PURE: units are px and 60 fps frames, as js/avatar-step.js. features/roof-slide-feature.js moves the avatar.
  */
 export const ROOF_SLIDE = Object.freeze({
-  /** A line this steep or steeper (px down per px across) is a slope; a ridge is not. */
-  slope: 0.5,
+  /**
+   * A line this steep or steeper (px down per px across) is a slope; a ridge is not. It was 0.5, which most of the roofs over
+   * the winter homes' rooms are not, so Down did nothing there (Austin and players, 2027-01-01).
+   */
+  slope: 0.27,
   /** The push down the roof, a frame, times the slope's own share of straight down; and the speed it ends at. */
   accel: 0.3,
   start: 1.2,
@@ -32,6 +35,22 @@ export function slideUnder(lines, x, y) {
     if (Math.abs(k) >= ROOF_SLIDE.slope && off <= ROOF_SLIDE.near && (!best || off < best.off)) best = { line: l, dir: Math.sign(k), off };
   }
   return best && { line: best.line, dir: best.dir };
+}
+
+const LEAN_MOST = 0.75;
+/**
+ * How a Glitch sitting at (x, y) on a roof leans, radians (clockwise), so both ends of it are on the snow: the roof's own slope
+ * from one end to the other, or under the seat alone at an eave, and never so far that they seem to fall. 0 off any roof (Austin 2027-01-01: "floating ... if you /sit").
+ */
+export function roofLean(lines, x, y, half = 16) {
+  const roofs = (lines || []).filter((l) => l?.roof === true);
+  const at = (px, near) => roofs.filter((l) => px >= l.x1 && px <= l.x2 && Math.abs(yOn(l, px) - y) <= near).map((l) => ({ l, y: yOn(l, px) }))
+    .sort((a, b) => Math.abs(a.y - y) - Math.abs(b.y - y))[0];
+  const seat = at(x, 6);
+  if (!seat) return 0;
+  const [a, b] = [at(x - half, half * 1.6), at(x + half, half * 1.6)];
+  const angle = Math.atan(a && b ? (b.y - a.y) / (2 * half) : steepness(seat.l));
+  return Math.max(-LEAN_MOST, Math.min(LEAN_MOST, angle));
 }
 
 /** Set off down `under` (slideUnder's answer) from x: the slide's state { line, dir, x, y, speed }. */

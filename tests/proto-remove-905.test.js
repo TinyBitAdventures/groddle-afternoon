@@ -19,7 +19,7 @@ const docBefore = globalThis.document;
 globalThis.document = { baseURI: 'https://groddle.localhost/', createElement: (t) => new FakeEl(t), createTextNode: (t) => ({ text: t }), head: new FakeEl('head'), body: new FakeEl('body'), getElementById: () => null, querySelector: () => null };
 
 const { CULTIVATION_CLASSES } = await import('../public/js/homes-catalog.js?v=b0793a8f');
-const { homesFeature } = await import('../public/js/features/homes-feature.js?v=f09d3447');
+const { homesFeature } = await import('../public/js/features/homes-feature.js?v=5bb76b20');
 
 after(() => {
   if (docBefore === undefined) delete globalThis.document;

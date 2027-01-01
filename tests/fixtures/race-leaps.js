@@ -2,7 +2,7 @@
  * A measured race course's leaps, run with the game's own step (js/avatar-step.js) at the course's own run and gravity:
  * a plain jump, no Triple Jump.
  */
-import { JUMP_SPEED, NORMAL_BUFF, OFF_LADDER_RATIO, WALK_MAX, avatarGround, stepAvatar, steerBody } from '../../public/js/avatar-step.js?v=256ba8e8';
+import { JUMP_SPEED, NORMAL_BUFF, OFF_LADDER_RATIO, WALK_MAX, avatarGround, stepAvatar, steerBody } from '../../public/js/avatar-step.js?v=69c3b8bb';
 
 const yAt = (p, x) => p.y1 + ((x - p.x1) / Math.max(1, p.x2 - p.x1)) * (p.y2 - p.y1);
 const nameOf = (p) => (p.floor ? 'floor' : p.line);

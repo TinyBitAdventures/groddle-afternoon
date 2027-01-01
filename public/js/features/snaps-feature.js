@@ -79,7 +79,7 @@ import { exposeQA } from '../qa-gate.js?v=49b01be4';
 import { createKeptCache } from '../late-art.js?v=4b9015ba';
 import { worldCanvasFont } from '../world-text.js?v=965e337a';
 import { ITEM_CATALOG, countItem, ensureItem, itemIcon } from '../inventory.js?v=f2b875a0';
-import { STREET_INDEX, resolveIndexTsid } from '../street-loader.js?v=40f3b4b8';
+import { STREET_INDEX, resolveIndexTsid } from '../street-loader.js?v=59ab0eb2';
 import {
   CAMERA_CLASS, CAPTION_MAX, FORGET_RECHARGE_SEC, RECHARGE_BUFF, SNAP_COPY as T, SNAP_MAX_BYTES, SNAP_MAX_H, TRAVEL,
   SNAPSHOTTERY, albumSnaps, base64Bytes, canSnap, cleanCaption, isSnapDownload, isSnapUrl, jpegBase64, savedActions, snapAuthor, snapDate, snapEmptyCopy, snapLocationLabel, snapPlace,
@@ -99,7 +99,7 @@ import { analyzeSnapSubjects } from '../snap-subjects.js?v=4cfc3d46';
 import { BUDDY_SNAPS_TEXT as BT, buddySnaps, joinSnaps } from '../buddy-snaps.js?v=068dbd46';
 import { openReportView } from '../note-view.js?v=8406cba4';
 import { SNAP_FRAME_TEXT, reportAnswerText } from '../snap-frame.js?v=6b274150';
-import { readVisitScene } from '../neighbours-mp.js?v=012e6b46';
+import { readVisitScene } from '../neighbours-mp.js?v=65a7165f';
 
 export const SNAPS_FEATURE_ID = 'snaps';
 const VERB = 'take_picture';

@@ -93,18 +93,19 @@
  * 'deco_stool_wooden_ghtest') and groddleSeats.command('sit').
  */
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
-import { furnitureDef, furnitureDepthFront, furnitureDrawsInFront, furnitureSize, hasDynamicFurnitureDepth, pieceArt, placeFurniture, placedItem, pickUpFurniture, setHomeTexture } from '../home-decor.js?v=98fc17ea';
-import { pieceLabel } from '../furniture-upgrades.js?v=2a8e9be1';
-import { possessive, readVisitScene } from '../neighbours-mp.js?v=012e6b46';
+import { furnitureDef, furnitureDepthFront, furnitureDrawsInFront, furnitureSize, hasDynamicFurnitureDepth, pieceArt, placeFurniture, placedItem, pickUpFurniture, setHomeTexture } from '../home-decor.js?v=dde7b7b5';
+import { pieceLabel } from '../furniture-upgrades.js?v=870f4ca0';
+import { possessive, readVisitScene } from '../neighbours-mp.js?v=65a7165f';
 import { energyMax, gainMetabolic } from '../metabolics.js?v=48f784bf';
 import { getGameDayKey } from '../game-day.js?v=fbd5cf0d';
-import { GROUND_LIE_POSE, GROUND_POSE, REST_ENERGY_TEXT, SEATED_Z, SEAT_VERBS, SIT_LIE_TEXT, groundLie, groundSeat, groundSitBlock, hasSeat, lyingOnGround, lyingPose, napStep, normalizeNapState, pillowFor, poseFor, restEnergyStep, sameSeatPiece, seatCommand, seatFor, seatMoved, seatTaken, seatVerbs, seatedAvatarZ, sittingPose, tablesInFrontOfSeat, turnedGroundLie, turnedLie, verbForPose } from '../sit-lie.js?v=f6b5bc81';
+import { roofLean } from '../roof-slide.js?v=120b6918';
+import { GROUND_LIE_POSE, GROUND_POSE, REST_ENERGY_TEXT, SEATED_Z, SEAT_VERBS, SIT_LIE_TEXT, groundLie, groundSeat, groundSitBlock, hasSeat, lyingOnGround, lyingPose, napStep, normalizeNapState, pillowFor, poseFor, restEnergyStep, sameSeatPiece, seatCommand, seatFor, seatMoved, seatTaken, seatVerbs, seatedAvatarZ, sittingPose, tablesInFrontOfSeat, turnedGroundLie, turnedLie, verbForPose } from '../sit-lie.js?v=5640dc0e';
 import { DANCE_POSE, DANCE_TEXT, danceSeat } from '../dance.js?v=3984a4c4';
 import { ANIM_FPS, animForState, poseSheetFor } from '../avatar-anims.js?v=6f84ecbc';
-import { homesFeature } from './homes-feature.js?v=f09d3447';
+import { homesFeature } from './homes-feature.js?v=5bb76b20';
 import { STAT_PAINTS } from '../stat-icons.js?v=bda12122';
 import { CAR_BOUNDS, CAR_FLOOR, SUBWAY_LINE, carBenches, isCarTsid } from '../subway.js?v=0e5cd8a5';
-import { decoSeatIcon, decoSeatLabel, mapSeat, seatClassIcon, streetDecoSeats } from '../deco-seats.js?v=afb69f42';
+import { decoSeatIcon, decoSeatLabel, mapSeat, seatClassIcon, streetDecoSeats } from '../deco-seats.js?v=d0717f8a';
 import { rimSolidParts } from '../rim-hard.js?v=71380c5f';
 
 export const SEATS_ID = 'seats';
@@ -489,6 +490,34 @@ function dropMyZ(engine) {
   if (p && !p.destroyed && p.zIndex === liftedTo) p.zIndex = liftedFrom;
   liftedFrom = null;
   liftedTo = null;
+}
+
+/**
+ * Sitting on a sloping roof, you lean with it, and so does everyone else sitting there (js/roof-slide.js roofLean; Austin
+ * 2027-01-01). Only the picture leans: where you sit is the same for the street.
+ */
+const leaning = new Set();
+const lean = (sprite, angle) => {
+  if (!sprite || sprite.destroyed || (!angle && !leaning.has(sprite))) return;
+  sprite.rotation = angle;
+  if (angle) leaning.add(sprite);
+  else leaning.delete(sprite);
+};
+function syncLean(engine) {
+  const s = engine.playerSeat?.();
+  const want = new Map();
+  if (s?.pose === GROUND_POSE) want.set(engine.player, roofLean(engine.platforms, s.x, s.y));
+  if (mp(engine)) {
+    for (const [id, r] of remoteSeats) {
+      const root = r.pose === GROUND_POSE ? engine.query?.('remoteAvatar', id) : null;
+      if (root?._cullAnimSprite) want.set(root._cullAnimSprite, roofLean(engine.platforms, root.x, root.y));
+    }
+  }
+  for (const sprite of [...leaning]) {
+    if (sprite.destroyed) leaning.delete(sprite);
+    else if (!want.has(sprite)) lean(sprite, 0);
+  }
+  for (const [sprite, angle] of want) lean(sprite, angle);
 }
 
 /**
@@ -896,7 +925,9 @@ function sitOnGround(engine) {
   if (!p) return false;
   const mine = engine.playerSeat?.();
   const from = mine ? { x: mine.standX, y: mine.standY } : { x: p.x, y: p.y };
-  const facing = playerFacing(p) ?? 1;
+  // On a sloping roof you face the way down; /sit again turns you, as anywhere.
+  const down = roofLean(engine.platforms, from.x, from.y);
+  const facing = Math.abs(down) > 0.2 ? Math.sign(down) : playerFacing(p) ?? 1;
   if (mine) engine.standPlayer?.('walk');
   sitting = null;
   if (!engine.seatPlayer?.(groundSeat({ x: from.x, y: from.y, facing }))) return false;
@@ -1254,6 +1285,7 @@ export const seatsFeature = {
     syncBedPair(engine);
     syncMyZ(engine);
     syncRemoteZ(engine);
+    syncLean(engine);
     syncSeatedTables(engine);
     syncSeatCopies(engine);
     // The nap: a little mood back, only napping on a bed.
@@ -1278,6 +1310,7 @@ export const seatsFeature = {
   seatChanged(info, engine) {
     if (!info?.active && info?.how) engine.setData?.('napMood', String(nap.got));
     syncMyZ(engine);
+    syncLean(engine);
     syncSeatedTables(engine);
     syncSeatCopies(engine);
     sendSeat(engine);

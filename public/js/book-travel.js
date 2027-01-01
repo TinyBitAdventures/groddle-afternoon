@@ -18,7 +18,7 @@
  * changes: a Book there never leaves its player.
  */
 
-import { BOOK_CLASS, bookFromSite, cleanBookWords, shelvePayload } from './books.js?v=19bce10a';
+import { BOOK_CLASS, bookFromSite, cleanBookWords, shelvePayload } from './books.js?v=fba540f4';
 import { bookAwaitsWords } from './copy-tags.js?v=4883dc8f';
 
 export { bookAwaitsWords };

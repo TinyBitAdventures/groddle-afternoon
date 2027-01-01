@@ -14,17 +14,17 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { GAME_DAY_MS, advanceYard } from '../public/js/animal-husbandry.js?v=f2a9383a';
-import { animalHusbandryFeature } from '../public/js/features/animal-husbandry-feature.js?v=d2de7c6a';
-import { animalMoodFeature } from '../public/js/features/animal-mood-feature.js?v=fd10c16f';
+import { GAME_DAY_MS, advanceYard } from '../public/js/animal-husbandry.js?v=09db64ee';
+import { animalHusbandryFeature } from '../public/js/features/animal-husbandry-feature.js?v=eb7e431b';
+import { animalMoodFeature } from '../public/js/features/animal-mood-feature.js?v=dad8cec5';
 import { doorDrinkFeature } from '../public/js/features/door-drink-feature.js?v=a88a742c';
-import { greetersFeature } from '../public/js/features/greeters-feature.js?v=0216911b';
-import { questInstancesFeature } from '../public/js/features/quest-instances-feature.js?v=c658e06c';
+import { greetersFeature } from '../public/js/features/greeters-feature.js?v=c31b9487';
+import { questInstancesFeature } from '../public/js/features/quest-instances-feature.js?v=851039bd';
 import { room as visionQuestRoom, objectSpot } from '../public/js/quest-rooms/vision-quest.js?v=af112639';
 import { LANDSCAPE_PHONE_FIT_MIN_SHARE, landscapePhoneStage, stageFor } from '../public/js/location-view.js?v=8c35a89b';
 import { applyStreetFixes, streetFixBarriers, streetFixPlatforms } from '../public/js/street-fixes.js?v=8925ce2e';
-import { JUMP_SPEED, NORMAL_BUFF, avatarGround, steerBody, stepAvatar } from '../public/js/avatar-step.js?v=256ba8e8';
-import { barriersScreen, platformsScreen } from '../public/js/street-model.js?v=df7f514c';
+import { JUMP_SPEED, NORMAL_BUFF, avatarGround, steerBody, stepAvatar } from '../public/js/avatar-step.js?v=69c3b8bb';
+import { barriersScreen, platformsScreen } from '../public/js/street-model.js?v=f049b36b';
 import { page } from './social-fake-dom.js';
 
 const ROOT = join(import.meta.dirname, '..');

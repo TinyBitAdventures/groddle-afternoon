@@ -18,8 +18,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { NORMAL_BUFF, WALK_MAX, avatarGround, stepAvatar } from '../public/js/avatar-step.js?v=256ba8e8';
-import { barriersScreen, isSolidFromBelow, isStandable, isSteepSide, platformsScreen } from '../public/js/street-model.js?v=df7f514c';
+import { NORMAL_BUFF, WALK_MAX, avatarGround, stepAvatar } from '../public/js/avatar-step.js?v=69c3b8bb';
+import { barriersScreen, isSolidFromBelow, isStandable, isSteepSide, platformsScreen } from '../public/js/street-model.js?v=f049b36b';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GUTS = {

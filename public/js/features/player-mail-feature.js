@@ -56,7 +56,7 @@ import { ITEM_CATALOG, addItem, countItem, removeItem } from '../inventory.js?v=
 import { keptWhy } from '../kept-items.js?v=83bb7337';
 import { TOOL_CONDITION_CATALOG, leavingCopyTag, leavingToolWear, receiveToolCopy } from '../tools.js?v=4c56dd02';
 import { createMinnAccount } from '../minn-account.js?v=d29d2312';
-import { copyWire, markLeaving, packPicks, takeCopies } from '../copy-picks.js?v=0c5b722f';
+import { copyWire, markLeaving, packPicks, takeCopies } from '../copy-picks.js?v=651bb9e3';
 import { ITEM_BASE_COSTS } from '../store-catalog.js?v=45414817';
 import { saveStore, savedThrough } from '../save-store.js?v=26cb01ad';
 import {

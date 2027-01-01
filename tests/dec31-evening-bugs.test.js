@@ -4,9 +4,9 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { flashColorMatrixFilter, reachBackingRegion } from '../public/js/street-render.js?v=79bf94c4';
+import { flashColorMatrixFilter, reachBackingRegion } from '../public/js/street-render.js?v=648e0b23';
 import { applyStreetFixes } from '../public/js/street-fixes.js?v=8925ce2e';
-import { barriersScreen, isStandable, lineEndWalled, platformsScreen } from '../public/js/street-model.js?v=df7f514c';
+import { barriersScreen, isStandable, lineEndWalled, platformsScreen } from '../public/js/street-model.js?v=f049b36b';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const read = (rel) => readFileSync(join(here, '..', rel), 'utf8');

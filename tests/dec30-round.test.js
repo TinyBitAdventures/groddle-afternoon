@@ -11,7 +11,7 @@ import { describe, it } from 'node:test';
 import { phoneHiFanLayout } from '../public/js/ui/phone-hi.js?v=8564dce2';
 import { sentRow } from '../public/js/player-mail.js?v=98f9fcf9';
 import { CHAT_SNAP_TEXT } from '../public/js/ui/chat-snap-viewer.js?v=9fd7df49';
-import { TESTER_LAB_OLD_GRODDLE_VAULT } from '../public/js/tester-lab.js?v=239794f5';
+import { TESTER_LAB_OLD_GRODDLE_VAULT } from '../public/js/tester-lab.js?v=063aa90c';
 
 const read = (f) => readFileSync(new URL(`../public/${f}`, import.meta.url), 'utf8');
 

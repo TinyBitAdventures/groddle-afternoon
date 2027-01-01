@@ -188,8 +188,8 @@ describe('one key a home, in the game (js/neighbours-mp.js, js/home-keys.js)', (
   let nmp;
   let hk;
   before(async () => {
-    nmp = await import('../public/js/neighbours-mp.js?v=012e6b46');
-    hk = await import('../public/js/home-keys.js?v=e88af501');
+    nmp = await import('../public/js/neighbours-mp.js?v=65a7165f');
+    hk = await import('../public/js/home-keys.js?v=d74ea4b4');
   });
   // The first apartment sold, a second and a third kept, two treehouses and a house on no lot.
   const mine = () => nmp.normalizeKeys({

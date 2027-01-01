@@ -4,13 +4,13 @@
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { playRegion, regionLines, regionRoads } from '../public/js/map-region.js?v=dd0f054e';
-import { buildHubMapView, listHubsFromIndex, PUBLIC_HUBS } from '../public/js/map-graph.js?v=1cc69f7f';
-import { renderWorldMapSvg, worldRegionList } from '../public/js/map-views.js?v=2f4cfb89';
+import { playRegion, regionLines, regionRoads } from '../public/js/map-region.js?v=9f0bd2c5';
+import { buildHubMapView, listHubsFromIndex, PUBLIC_HUBS } from '../public/js/map-graph.js?v=e2f629f0';
+import { renderWorldMapSvg, worldRegionList } from '../public/js/map-views.js?v=0950fde0';
 import { _useStreetGraph, addVisitRoads, findRoute, loadStreetGraph, worldRoads } from '../public/js/street-graph.js?v=f8e1e050';
-import { communityMapFeature } from '../public/js/features/community-map-feature.js?v=67f95090';
+import { communityMapFeature } from '../public/js/features/community-map-feature.js?v=f099dcc6';
 import { setCommunityMap } from '../public/js/community-map.js?v=d452f4a4';
-import { playerRefusal } from '../public/js/builder/player-mode.js?v=bf52f58b';
+import { playerRefusal } from '../public/js/builder/player-mode.js?v=a28b2d9c';
 
 const A = 'GZAAAAAAAAAAAA1';
 const B = 'GZBBBBBBBBBBBB2';

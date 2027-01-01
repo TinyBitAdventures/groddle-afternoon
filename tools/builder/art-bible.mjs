@@ -32,10 +32,10 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { glitchLayerMatrix, DECO_TWINS } from '../../public/js/street-render.js?v=79bf94c4';
+import { glitchLayerMatrix, DECO_TWINS } from '../../public/js/street-render.js?v=648e0b23';
 import { layerRole } from '../../public/js/builder/layer-role.js?v=e585f610';
 import { isZoneTsid } from '../../public/js/zone-streets.js?v=b40010d5';
-import { platformsScreen, isStandable, worldToScreen } from '../../public/js/street-model.js?v=df7f514c';
+import { platformsScreen, isStandable, worldToScreen } from '../../public/js/street-model.js?v=f049b36b';
 import { hexToRgb, rgbToHex, rgbToLab, deltaE, hslToRgb } from './art-image.mjs';
 
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');

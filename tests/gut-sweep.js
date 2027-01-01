@@ -13,8 +13,8 @@
  */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { platformsScreen, barriersScreen, avatarHeadReach } from '../public/js/street-model.js?v=df7f514c';
-import { JUMP_SPEED, NORMAL_BUFF, avatarGround, steerBody, stepAvatar, streetPhysicsExtras } from '../public/js/avatar-step.js?v=256ba8e8';
+import { platformsScreen, barriersScreen, avatarHeadReach } from '../public/js/street-model.js?v=f049b36b';
+import { JUMP_SPEED, NORMAL_BUFF, avatarGround, steerBody, stepAvatar, streetPhysicsExtras } from '../public/js/avatar-step.js?v=69c3b8bb';
 import { gutBodyHeight } from '../public/js/gut-gravity.js?v=a4f3939b';
 
 const ROOT = join(import.meta.dirname, '..');
@@ -56,9 +56,9 @@ export async function gutFeatures() {
   if (typeof globalThis.window === 'undefined') globalThis.window = new EventTarget();
   // flipGravity's 300 ms gap reads performance.now(): the sweep's own clock.
   Object.defineProperty(globalThis.performance, 'now', { value: () => simMs, configurable: true, writable: true });
-  const { puzzlesFeature: puzzles } = await import('../public/js/features/puzzles-feature.js?v=250e8fab');
-  const { locationEventsFeature: events, locationEventsApi: api } = await import('../public/js/features/location-events-feature.js?v=ad5a1e8d');
-  const { applyStreetIndex } = await import('../public/js/street-loader.js?v=40f3b4b8');
+  const { puzzlesFeature: puzzles } = await import('../public/js/features/puzzles-feature.js?v=7d92e2ba');
+  const { locationEventsFeature: events, locationEventsApi: api } = await import('../public/js/features/location-events-feature.js?v=83799802');
+  const { applyStreetIndex } = await import('../public/js/street-loader.js?v=59ab0eb2');
   applyStreetIndex(JSON.parse(readFileSync(join(PUB, 'assets/streets/index.json'), 'utf8')));
   loaded = { puzzles, events, api };
   return loaded;

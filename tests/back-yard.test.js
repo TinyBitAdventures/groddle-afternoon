@@ -33,7 +33,7 @@ import {
   quoteYardExpansion,
   restoreJobId,
   yardSegments,
-} from '../public/js/home-cultivation.js?v=6ea850d8';
+} from '../public/js/home-cultivation.js?v=422d45e7';
 import { HOME_LIMITS } from '../public/js/homes-catalog.js?v=b0793a8f';
 import {
   INTERIOR_STYLES,
@@ -49,13 +49,13 @@ import {
 } from '../public/js/home-styles.js?v=b142872e';
 import { WALLPAPER_MAPS, WALLPAPER_PIECES } from '../public/js/home-wallpaper-art.js?v=a8b5d165';
 import { roomPieces } from '../public/js/home-wallpaper.js?v=95782d61';
-import { BACK_YARD_GROUND_Y, clampRowsX, homesFeature, shiftHusbandryRows, shiftInteriorRows, towerDropTsid } from '../public/js/features/homes-feature.js?v=f09d3447';
+import { BACK_YARD_GROUND_Y, clampRowsX, homesFeature, shiftHusbandryRows, shiftInteriorRows, towerDropTsid } from '../public/js/features/homes-feature.js?v=5bb76b20';
 import { getGameDayKey } from '../public/js/game-day.js?v=fbd5cf0d';
-import { towerApi } from '../public/js/features/home-tower-feature.js?v=f4359ea0';
-import { shiftBotX } from '../public/js/features/craftybot-feature.js?v=33e0ab9b';
+import { towerApi } from '../public/js/features/home-tower-feature.js?v=97412855';
+import { shiftBotX } from '../public/js/features/craftybot-feature.js?v=3e225411';
 import { normalizeDroppedItemState } from '../public/js/world-items.js?v=9387ac8e';
-import { applyAchievementProgress, createAchievementState } from '../public/js/achievements.js?v=4a12e8a3';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=f8b6d332';
+import { applyAchievementProgress, createAchievementState } from '../public/js/achievements.js?v=668b7261';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=f5e9184c';
 
 const spike = join(import.meta.dirname, '..');
 const pub = join(spike, 'public');

@@ -12,7 +12,7 @@ import {
   parsePlayerSave,
   restorePlayerSave,
   serializePlayerSave,
-} from '../public/js/player-save.js?v=790afeb3';
+} from '../public/js/player-save.js?v=7d7d6c4b';
 
 const publicRoot = join(import.meta.dirname, '..', 'public');
 

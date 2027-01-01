@@ -5,10 +5,10 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { QA_ROOFS, expandQaRoofs } from '../public/js/qa-roofs.js?v=88ff3300';
-import { blockOf, lotHouseOf } from '../public/js/quarter.js?v=e5701197';
+import { blockOf, lotHouseOf } from '../public/js/quarter.js?v=8c1ffb3d';
 import { towerRoofLines } from '../public/js/home-tower.js?v=435573f9';
-import { towerNeedsHatch } from '../public/js/roof-hatch.js?v=a530557a';
-import { LOT_HOUSE_ROOFS } from '../public/js/lot-houses.js?v=7cf712c4';
+import { towerNeedsHatch } from '../public/js/roof-hatch.js?v=dfce2f9c';
+import { LOT_HOUSE_ROOFS } from '../public/js/lot-houses.js?v=27435189';
 
 describe('?qa=roofs', () => {
   it('fills in what the link leaves out, keeps what it says, and leaves other links alone', () => {

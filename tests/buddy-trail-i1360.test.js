@@ -3,9 +3,9 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { TRAIL_WAIT_MS, createBuddyTrail } from '../public/js/buddy-trail.js?v=8645fb32';
-import { namedPlace } from '../public/js/named-place.js?v=58a63a49';
+import { namedPlace } from '../public/js/named-place.js?v=e0f0dc8d';
 import { gameLinkSegments, plainGameLinks } from '../public/js/chat-game-links.js?v=458cf8ed';
-import { ARCADE_COTTAGES } from '../public/js/model-home.js?v=20ef28f2';
+import { ARCADE_COTTAGES } from '../public/js/model-home.js?v=7aeb1ae1';
 import { PRIVATE_STREETS } from '../public/js/private-streets.js?v=e0a38930';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');

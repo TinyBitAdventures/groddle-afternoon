@@ -9,10 +9,10 @@
 import { afterEach, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { VENDOR_FINDER_TEXT, kindsSelling, vendorKinds } from '../public/js/vendor-finder.js?v=aaaf9a75';
-import { vendorFinderFeature } from '../public/js/features/vendor-finder-feature.js?v=71bb7fdc';
-import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=0e5e2c11';
-import { applyStreetIndex } from '../public/js/street-loader.js?v=40f3b4b8';
+import { VENDOR_FINDER_TEXT, kindsSelling, vendorKinds } from '../public/js/vendor-finder.js?v=24b618e8';
+import { vendorFinderFeature } from '../public/js/features/vendor-finder-feature.js?v=89aa1ca0';
+import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=9729efcc';
+import { applyStreetIndex } from '../public/js/street-loader.js?v=59ab0eb2';
 import { MAKE_COUNT_FALLBACK, clampMakeCount, haveLine, ingredientNeed, makeCountCap, makeCountFits, makeTooManyLine } from '../public/js/make-ingredients.js?v=bcbf4899';
 import { DEFAULT_TASK_LIMIT } from '../public/js/making.js?v=909c6639';
 

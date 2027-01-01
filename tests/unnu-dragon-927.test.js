@@ -26,7 +26,7 @@ import {
   streetRewardFor,
   streetRewardTransforms,
 } from '../public/js/street-rewards.js?v=7fed7a86';
-import { runStreetReward, streetRewardsFeature } from '../public/js/features/street-rewards-feature.js?v=72b50a1a';
+import { runStreetReward, streetRewardsFeature } from '../public/js/features/street-rewards-feature.js?v=03fd7f14';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 

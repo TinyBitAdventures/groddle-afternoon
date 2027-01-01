@@ -15,12 +15,12 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { QUARTERS } from '../public/js/quarter.js?v=e5701197';
-import { SNOW_HOUSES, QUARTER_HOUSES, lotHouseRoofLines } from '../public/js/lot-houses.js?v=7cf712c4';
-import { houseLines, lotHouse as homeLotHouse } from '../public/js/home-house.js?v=3beb44b2';
-import { lotHouse, lotHouseLines } from '../public/js/features/quarter-feature.js?v=aa66089a';
-import { isSolidFromBelow, isStandable, isSteepSide, platformsScreen } from '../public/js/street-model.js?v=df7f514c';
-import { NORMAL_BUFF } from '../public/js/avatar-step.js?v=256ba8e8';
+import { QUARTERS } from '../public/js/quarter.js?v=8c1ffb3d';
+import { LOT_HOUSE_LOW_ROOFS, SNOW_HOUSES, QUARTER_HOUSES, lotHouseRoofLines } from '../public/js/lot-houses.js?v=27435189';
+import { houseLines, lotHouse as homeLotHouse } from '../public/js/home-house.js?v=836c4cca';
+import { lotHouse, lotHouseLines } from '../public/js/features/quarter-feature.js?v=af92fe79';
+import { isSolidFromBelow, isStandable, isSteepSide, platformsScreen } from '../public/js/street-model.js?v=f049b36b';
+import { NORMAL_BUFF } from '../public/js/avatar-step.js?v=69c3b8bb';
 import { jumpChain, lineYAt, strandedRuns, sweepJumps, walk } from './jump-sweep.js';
 
 const root = join(import.meta.dirname, '..');
@@ -58,8 +58,13 @@ describe('I367: every Quarter house front stands roof lines on its art', () => {
   it('inside the art box, one-way from below, walkable, joined end to end, turned with the house', () => {
     for (const s of sprites) {
       const [w, h] = QUARTER_HOUSES[s];
-      const lines = lotHouseRoofLines(s, w, h, { x: 1000, y: 800 });
+      const all = lotHouseRoofLines(s, w, h, { x: 1000, y: 800 });
       const turned = lotHouseRoofLines(s, w, h, { x: 1000, y: 800, mirrored: true });
+      // A low roof (the igloo's tunnel) comes after the house's own, its lines joined to each other.
+      const lines = all.slice(0, all.length - Math.max(0, (LOT_HOUSE_LOW_ROOFS[s]?.length || 0) - 1));
+      const low = all.slice(lines.length);
+      for (let i = 1; i < low.length; i += 1) assert.deepEqual([low[i].x1, low[i].y1], [low[i - 1].x2, low[i - 1].y2], `${s}: the low roof's ${i - 1} and ${i} joined`);
+      for (const l of low) assert.ok(isStandable(l) && !isSteepSide(l) && l.roof === true && l.y1 < 800 && l.x1 >= 1000 - w / 2, l.id);
       for (const l of lines) {
         for (const [x, y] of [[l.x1, l.y1], [l.x2, l.y2]]) {
           assert.ok(x >= 1000 - w / 2 && x <= 1000 + w / 2 && y >= 800 - h && y < 800 - h / 2, `${s}: ${JSON.stringify(l)} in the roof half of its ${w} x ${h} box`);
@@ -79,9 +84,9 @@ describe('I367: every Quarter house front stands roof lines on its art', () => {
         assert.ok(top <= 800 - (s === 'k03_logcabin_01' ? 0.8 : 0.95) * h, `${s}: the line climbs to the peak (${800 - top} of ${h})`);
         assert.ok(Math.min(lines[0].y1, lines.at(-1).y2) > 800 - lowest * h, `${s}: from eave to eave`);
       }
-      assert.equal(turned.length, lines.length, `${s} turned`);
+      assert.equal(turned.length, all.length, `${s} turned`);
       const xs = (ls) => ls.flatMap((l) => [l.x1, l.x2]).sort((a, b) => a - b);
-      assert.deepEqual(xs(turned), xs(lines).map((x) => 2000 - x).sort((a, b) => a - b), `${s}: mirrored about its middle`);
+      assert.deepEqual(xs(turned), xs(all).map((x) => 2000 - x).sort((a, b) => a - b), `${s}: mirrored about its middle`);
     }
   });
 

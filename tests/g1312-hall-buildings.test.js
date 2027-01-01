@@ -16,10 +16,10 @@ import { join } from 'node:path';
 import { FOREST_HALL_BUILDINGS, HALL_BUILDINGS, HALL_ENTRY_DX, HALL_SETBACK, hallBuildingFor, hallStreetAt, isForestHall, MEADOW_HALL_BUILDINGS, isMeadowHall } from '../public/js/group-hall-upgrades.js?v=39c307d6';
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=22ed396c';
 import { hallRoomTsid } from '../public/js/group-hall-room.js?v=bd836a40';
-import { groupHallStreetFeature as F, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=5da060f9';
+import { groupHallStreetFeature as F, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=b498b668';
 import { doorDestination } from '../public/js/doors.js?v=c68aff30';
-import { platformsScreen } from '../public/js/street-model.js?v=df7f514c';
-import { nearestSurfaceY } from '../public/js/walk-surface.js?v=f6454e7e';
+import { platformsScreen } from '../public/js/street-model.js?v=f049b36b';
+import { nearestSurfaceY } from '../public/js/walk-surface.js?v=b3938bb1';
 import { setHallFeatures } from '../public/js/group-hall-lot.js?v=69600f67';
 
 // The group hall work is held back for players (js/group-hall-lot.js HALL_FEATURES, Austin 2026-12-02); these tests turn it on.

@@ -33,8 +33,8 @@ import {
   edgeMirrorWidths,
   layerDrawsInFront,
   layerIsDrawn,
-} from '../public/js/street-render.js?v=79bf94c4';
-import { platformsScreen } from '../public/js/street-model.js?v=df7f514c';
+} from '../public/js/street-render.js?v=648e0b23';
+import { platformsScreen } from '../public/js/street-model.js?v=f049b36b';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const STREETS = join(root, 'public', 'assets', 'streets');

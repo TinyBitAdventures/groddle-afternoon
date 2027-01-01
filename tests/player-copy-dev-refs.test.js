@@ -31,12 +31,12 @@ import { ensureMusicblockItems } from '../public/js/musicblocks.js?v=738a59f1';
 import { ensureSpinningWheelItems } from '../public/js/spinning-wheel.js?v=a59a2152';
 import { ensureCubimalItems } from '../public/js/cubimals.js?v=82649e36';
 import { ensureHellItems } from '../public/js/hell.js?v=500c9a3c';
-import { ensureFoxItems } from '../public/js/foxes.js?v=5cef8922';
+import { ensureFoxItems } from '../public/js/foxes.js?v=8ca04dee';
 import { STORE_CATALOG } from '../public/js/store-catalog.js?v=45414817';
 import { IMAGINATION_UPGRADES } from '../public/js/imagination-data.js?v=97e742bd';
 import { remakeStatus } from '../public/js/imagination-remake.js?v=6355d529';
 import { HOTKEYS_FOOTER, HOTKEYS_TITLE, hotkeySections } from '../public/js/client-hotkeys.js?v=b3b9278e';
-import { SKILL_REMAKE_NOTES } from '../public/js/skill-tree.js?v=cac23510';
+import { SKILL_REMAKE_NOTES } from '../public/js/skill-tree.js?v=4d29ea15';
 
 /**
  * Strings the AST scan finds that no player reads, each with why. Keep this

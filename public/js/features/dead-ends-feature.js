@@ -26,7 +26,7 @@
  */
 
 import { DEAD_END_EXIT, DEAD_END_TEXT, deadEndExitSpot, isDeadEndTsid, urReach } from '../dead-ends.js?v=f0348b73';
-import { STREET_INDEX, isDraftStreet, resolveIndexTsid } from '../street-loader.js?v=40f3b4b8';
+import { STREET_INDEX, isDraftStreet, resolveIndexTsid } from '../street-loader.js?v=59ab0eb2';
 import { strayWayOut } from '../quest-instance.js?v=93e005e8';
 import { loadStreetGraph, worldRoads } from '../street-graph.js?v=f8e1e050';
 import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=fd83a729';

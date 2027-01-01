@@ -17,7 +17,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { waitForSceneTextures } from '../public/js/start-backdrop.js?v=e69844d6';
-import { jumpLanding, landingDecoNames, towerStreetExit } from '../public/js/balcony-jump.js?v=6e09bf1c';
+import { jumpLanding, landingDecoNames, towerStreetExit } from '../public/js/balcony-jump.js?v=768410dc';
 import { TOWERS } from '../public/js/tower-floors.js?v=f3c6975a';
 
 const root = join(import.meta.dirname, '..');

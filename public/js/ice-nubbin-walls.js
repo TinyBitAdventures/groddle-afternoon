@@ -32,10 +32,10 @@
  * The floor itself must be one a Glitch walks or jumps to from the street's signposts and doors
  * (reachableFloors: a plain jump's rise up, any drop down).
  */
-import { isStandable, platformsScreen, worldToScreen } from './street-model.js?v=df7f514c';
+import { isStandable, platformsScreen, worldToScreen } from './street-model.js?v=f049b36b';
 import { AVATAR_HIT_BOX } from './reach.js?v=1cb48301';
-import { jumpApex } from './avatar-step.js?v=256ba8e8';
-import { decoCovers } from './barnacle-walls.js?v=7ad85be7';
+import { jumpApex } from './avatar-step.js?v=69c3b8bb';
+import { decoCovers } from './barnacle-walls.js?v=893c0d62';
 
 /** The icy wall art the measured nubbins sit on (sprite stems), tier 1. */
 export const ICE_WALL_DECO = /^snow_skirt_/;

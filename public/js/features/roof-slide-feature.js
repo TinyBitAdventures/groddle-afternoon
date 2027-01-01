@@ -6,15 +6,20 @@
  *
  * QA: canvas data roofSlide ('on', 'off:<px a second>' at the eave, 'jump', 'stopped' at a wall, 'landed').
  */
-import { GROUND_POSE } from '../sit-lie.js?v=f6b5bc81';
+import { hasTouchControls } from '../touch-controls.js?v=c7f6f301';
+import { GROUND_POSE } from '../sit-lie.js?v=5640dc0e';
 import { poseSheetFor } from '../avatar-anims.js?v=6f84ecbc';
-import { shortOf, slideHeading, slideUnder, startSlide, stepSlide, wallAhead } from '../roof-slide.js?v=38ea1833';
+import { shortOf, slideHeading, slideUnder, startSlide, stepSlide, wallAhead } from '../roof-slide.js?v=120b6918';
 
 export const ROOF_SLIDE_FEATURE_ID = 'roof-slide';
 
 /** The slide under way, and whether a fall off a roof has yet to land. */
 let slide = null;
 let falling = false;
+/** Said once a visit, standing on a slope: nobody found it (Faereluth and Femke asked for a slide on a roof that had one). */
+let hinted = false;
+export const SLIDE_HINT = 'Hold Down to slide.';
+export const SLIDE_HINT_TOUCH = 'Hold the stick down to slide.';
 /** Flakes in the air: { g, vx, vy, left }. */
 let flakes = [];
 let sprayIn = 0;
@@ -134,6 +139,7 @@ export const roofSlideFeature = {
     if (!under || wallAhead(engine.barriers, { x: p.x, y: p.y, dir: under.dir }, 2)) return null;
     slide = startSlide(under, p.x);
     falling = false;
+    hinted = true;
     sprayIn = 0;
     engine.setData?.('roofSlide', 'on');
     return owner;
@@ -141,6 +147,14 @@ export const roofSlideFeature = {
 
   onTick(dtMs, now, engine) {
     stepFlakes((Math.min(100, Number(dtMs) || 0) * 60) / 1000);
+    const p = engine.player;
+    if (!hinted && !slide && p?.onGround === true && Math.abs(p.vx) < 0.5 && !engine.playerSeat?.() && !engine.acting?.()) {
+      const under = slideUnder(engine.platforms, p.x, p.y);
+      if (under && !wallAhead(engine.barriers, { x: p.x, y: p.y, dir: under.dir }, 2)) {
+        hinted = true;
+        engine.toast?.(typeof window !== 'undefined' && hasTouchControls(window) ? SLIDE_HINT_TOUCH : SLIDE_HINT, 3200);
+      }
+    }
     if (!falling || slide || engine.player?.onGround !== true) return;
     falling = false;
     spray(engine, engine.player.x, engine.player.y, 14);

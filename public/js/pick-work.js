@@ -16,7 +16,7 @@
  *
  * Pure: no Pixi, no DOM. game.js pickInteractableAt gives js/pick.js the two tests.
  */
-import { ANIMAL_CLASS_IDS } from './animals.js?v=8708db16';
+import { ANIMAL_CLASS_IDS } from './animals.js?v=2e2cb9bf';
 
 /** The work in the ground, by class, and the verb that is its work (its Talk to and Inspect are not). */
 const WORK_VERBS = Object.freeze({ dirt_pile: 'dig', peat_1: 'harvest', peat_2: 'harvest', peat_3: 'harvest' });

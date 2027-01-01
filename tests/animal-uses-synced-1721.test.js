@@ -6,11 +6,11 @@
  */
 import assert from 'node:assert/strict';
 import { it } from 'node:test';
-import { streetObjectsFeature as F } from '../public/js/features/street-objects-feature.js?v=4bcbc286';
-import { createAnimalState } from '../public/js/animals.js?v=8708db16';
+import { streetObjectsFeature as F } from '../public/js/features/street-objects-feature.js?v=e382337c';
+import { createAnimalState } from '../public/js/animals.js?v=2e2cb9bf';
 import { applyKinshipUses, performAnimalKinship, quoteAnimalKinship } from '../public/js/animal-kinship.js?v=b2b7e50d';
-import { createPlayerSave } from '../public/js/player-save.js?v=790afeb3';
-import { createStreetCopy, gameDayIndex, noteAnswerUses, takeObjs, usedToday } from '../public/js/street-objects.js?v=4b4d9388';
+import { createPlayerSave } from '../public/js/player-save.js?v=7d7d6c4b';
+import { createStreetCopy, gameDayIndex, noteAnswerUses, takeObjs, usedToday } from '../public/js/street-objects.js?v=78ee7d69';
 
 const SKILLS = [1, 2, 3, 4, 5, 6, 7].map((n) => `animalkinship_${n}`);
 const LINE = 'You can only squeeze this Chicken 5 times per game day.';

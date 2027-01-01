@@ -5,7 +5,7 @@
  * Glitch location coords: x left→right, y up is more negative (b≈0 ground, t≈-1000 top).
  * Screen: origin at street top-left (bounds.l, bounds.t), y increases downward.
  */
-import { laidRoofMarks } from './lot-houses.js?v=7cf712c4';
+import { laidRoofMarks } from './lot-houses.js?v=27435189';
 
 /**
  * @typedef {{ x1:number,y1:number,x2:number,y2:number,id?:string }} Platform

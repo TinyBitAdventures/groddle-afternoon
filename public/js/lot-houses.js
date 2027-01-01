@@ -167,7 +167,9 @@ export const LOT_HOUSE_ROOFS = Object.freeze({
   // The plank lid, its back edge 0.01, its front 0.16.
   door_asset_house_small_05: Object.freeze([Object.freeze([0.23, 0.95, 0.085])]),
   // The ice castle's battlements, where the gaps between the teeth end: the keep's, and the near tower's a little lower.
-  k03_snowcastle_01: Object.freeze([Object.freeze([0.29, 0.72, 0.07]), Object.freeze([0.725, 0.915, 0.11])]),
+  // After them the way up for any Triple Jump (Austin 2027-01-01: "don't think I can jump on top of all of the homes"): the near
+  // tower's snowy window sill, and the far tower's battlements.
+  k03_snowcastle_01: Object.freeze([Object.freeze([0.29, 0.72, 0.07]), Object.freeze([0.725, 0.915, 0.11]), Object.freeze([0.732, 0.792, 0.392]), Object.freeze([0.188, 0.285, 0.19])]),
 });
 
 /** Deep-freezes a table of number rows. */
@@ -210,6 +212,14 @@ export const LOT_HOUSE_PITCHED_ROOFS = deepFreeze({
 });
 
 /**
+ * A second roof, lower down, of a house with a pitched one: the top of the igloo's tunnel, the step up to its dome
+ * (Austin 2027-01-01). Points as LOT_HOUSE_PITCHED_ROOFS, its lines numbered on from that roof's.
+ */
+export const LOT_HOUSE_LOW_ROOFS = deepFreeze({
+  k03_igloo_01: [[0.03, 0.66], [0.19, 0.588], [0.29, 0.58], [0.37, 0.61]],
+});
+
+/**
  * The two roofs in the snow you can slide down (I1391; ours, inventions roof-slide; js/roof-slide.js): the
  * gingerbread house's iced one and the log cabin's under its snow. The igloo's dome and the castle's battlements are for standing on.
  */
@@ -220,9 +230,10 @@ export const LAID_ROOF_PREFIX = 'plat_snowroof_';
 
 /** PURE: what lotHouseRoofLines would mark such a line with, by its id; null for any other line. */
 export function laidRoofMarks(id) {
-  const word = String(id || '').startsWith(LAID_ROOF_PREFIX) ? String(id).slice(LAID_ROOF_PREFIX.length).replace(/_\d+$/, '') : '';
+  const [, word, over] = (String(id || '').startsWith(LAID_ROOF_PREFIX) && /^([a-z]+?)(_over)?_\d+$/.exec(String(id).slice(LAID_ROOF_PREFIX.length))) || [];
   const pick = Object.prototype.hasOwnProperty.call(SNOW_HOUSE_PICKS, word) ? SNOW_HOUSE_PICKS[word] : null;
-  return pick && { roof: true, reachOpen: true, ...(SLIDE_ROOFS.includes(pick.sprite) ? { slide: true } : {}) };
+  // Over a home's own rooms (`_over`, js/snow-homes.js) it is a real ceiling: no bed is sat on through it.
+  return pick && { roof: true, ...(over ? {} : { reachOpen: true }), ...(SLIDE_ROOFS.includes(pick.sprite) ? { slide: true } : {}) };
 }
 
 /**
@@ -267,7 +278,11 @@ export function lotHouseRoofLines(sprite, w, h, { x = 0, y = 0, mirrored = false
     });
   }
   // Turned, the polyline runs right to left: read it backwards so each segment still runs left to right.
-  const pts = pitched.map(([s, t]) => [px(s), py(t)]);
-  if (mirrored) pts.reverse();
-  return pts.slice(1).map(([x2, y2], i) => line(i, pts[i][0], pts[i][1], x2, y2));
+  const out = [];
+  for (const roof of [pitched, LOT_HOUSE_LOW_ROOFS[sprite] || []]) {
+    const pts = roof.map(([s, t]) => [px(s), py(t)]);
+    if (mirrored) pts.reverse();
+    for (let i = 1; i < pts.length; i += 1) out.push(line(out.length, ...pts[i - 1], ...pts[i]));
+  }
+  return out;
 }
