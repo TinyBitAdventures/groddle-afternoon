@@ -81,7 +81,8 @@ export function withSnowHome(file, house) {
   const stats = { ...file.stats, platformCount: platforms.length, barrierCount: barriers.length };
   return withSnowLook({ ...file, platforms, barriers, stats }, house);
 }
-const isSnowFile = (file) => (file?.layers || []).some((y) => y.decos?.some((d) => d.src?.startsWith(SNOW_ART)));
+/** PURE: whether a street's file is a home with rooms of this layout, whichever house (its art's folder). */
+export const isSnowFile = (file) => (file?.layers || []).some((y) => y.decos?.some((d) => d.src?.startsWith(SNOW_ART)));
 
 /**
  * The chimney over a snow home's rooms, { x, y, wide } its opening in the layout's px, or null: Tiny Speck's stocking chimney

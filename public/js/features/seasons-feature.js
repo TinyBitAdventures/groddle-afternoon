@@ -110,13 +110,14 @@ import { landingY, nearestSurfaceY } from '../walk-surface.js?v=f6454e7e';
 import { isStandable } from '../street-model.js?v=df7f514c';
 import { indoorReason } from '../indoors.js?v=b7e094e3';
 import { SNOW_BANDS, SNOW_REDUCED_SPEED, cameraStep, shiftAgainstCamera, snowBandCounts, wrapParticle } from '../world-particles.js?v=fe800e0e';
+import { GENTLE, snowsAllYear } from '../snow-places.js?v=3116d88c';
 import { snowDensity, snowFlag, snowLevelWith, snowSpellAt } from '../snow-spells.js?v=ba234d24';
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
-import { emblemCostFor } from '../shrines.js?v=c6750f5d';
+import { emblemCostFor } from '../shrines.js?v=9729d86c';
 import { createDropResult, rollDropTable } from '../drop-tables.js?v=e2bd83de';
 import { openNoteView, noteViewOpen } from '../note-view.js?v=8406cba4';
-import { payDrop } from './drops-feature.js?v=24878fa8';
-import { fireflyJarCounts, setFireflyJar } from './resource-nodes-feature.js?v=b81bc074';
+import { payDrop } from './drops-feature.js?v=643eb933';
+import { fireflyJarCounts, setFireflyJar } from './resource-nodes-feature.js?v=c4a3954e';
 import { SEASON_DATA } from '../seasons-data.js?v=b5174bc9';
 import { partySpaceForStreet } from '../party-spaces.js?v=d3bbc51d';
 import { forceMetabolic, shiftMetabolic, topUpMetabolic } from '../metabolics.js?v=48f784bf';
@@ -175,12 +176,12 @@ import {
   yetiQuote,
 } from '../seasons.js?v=69e99682';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=fd83a729';
-import { playOverlay } from '../overlays.js?v=924ecd7a';
+import { playOverlay } from '../overlays.js?v=40d97713';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { MAIL_POST_SENDER } from '../mailbox.js?v=5629e4f6';
 import { filterText } from '../word-filter.js?v=bbb92ee0';
 import { giveTrophy, trophyGotText, trophyOwned } from '../home-trophies.js?v=32b2753f';
-import { modelHomeSnow } from '../model-home.js?v=9696b0ba';
+import { modelHomeSnow } from '../model-home.js?v=d7faf7f3';
 import { dollPackVerbs, dollQuote, dollShareLine, dollSpeakLine, isPhilosopherDoll } from '../dolls.js?v=cc9c07bf';
 
 export const SEASONS_FEATURE_ID = 'seasons';
@@ -367,6 +368,9 @@ export function snowHubFor(street) {
   return street.hubId ?? '';
 }
 
+/** Whether snow spells come to this street now: everywhere while Glitchmas is on, and all year where it is winter (js/snow-places.js). */
+const snowing = (engine) => isOn('glitchmas') || snowsAllYear(engine?.street);
+
 /**
  * SNOW IN SPELLS (ours, Austin 2026-12-12: "It shouldn't always be on"; js/snow-spells.js): the level of the snow
  * over this street now, 0 to 1, from the shared game clock and the street's region, the same for everyone on it.
@@ -375,7 +379,7 @@ export function snowHubFor(street) {
 function snowLevelNow(engine, now = Date.now()) {
   const at = snowSpellAt(snowHubFor(engine?.street), now);
   const flag = engine?.mode === 'multiplayer' ? null : snowFlag(engine?.param?.('snow'));
-  const level = snowLevelWith(at.level, flag);
+  const level = snowLevelWith(!isOn('glitchmas') && snowsAllYear(engine?.street) ? at.level * GENTLE : at.level, flag);
   engine?.setData?.('seasonSnowLevel', level.toFixed(2));
   engine?.setData?.('seasonSnowSpell', `${flag === null ? 'clock' : `flag ${flag}`}|${at.spell ? at.spell.intensity : 'clear'}|${Math.round(at.until)}`);
   return level;
@@ -388,7 +392,7 @@ function snowLevelNow(engine, now = Date.now()) {
  */
 function syncSnow(engine) {
   const clip = snowOutdoorClip(engine);
-  const outdoors = isOn('glitchmas') && (Boolean(clip) || snowFalls(engine));
+  const outdoors = snowing(engine) && (Boolean(clip) || snowFalls(engine));
   const level = outdoors ? snowLevelNow(engine) : 0;
   if (!outdoors) {
     if (!snow) return;
@@ -857,7 +861,7 @@ function snowDrained() {
  * Between spells none starts; syncSnow starts it when a spell comes.
  */
 function arriveSnow(engine) {
-  if (!isOn('glitchmas') || (!snowOutdoorClip(engine) && !snowFalls(engine))) return;
+  if (!snowing(engine) || (!snowOutdoorClip(engine) && !snowFalls(engine))) return;
   const level = snowLevelNow(engine);
   if (level > 0) startSnow(engine, level);
 }
