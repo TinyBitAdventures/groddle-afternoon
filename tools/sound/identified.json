@@ -1,0 +1,384 @@
+{
+ "about": [
+  "What is known about sounds the catalogue has no recording for (Austin 2027-01-01). Read by tools/encyclopedia/sounds.mjs.",
+  "shared: it had the recording another key has (the key's alias, or via). found: its recording survives, and the remake plays something else. none: the original never played it. clue: still missing, with what we know.",
+  "say is for players; proof is for us. Evidence: research/hunts/2027-01-01-sounds/findings.md."
+ ],
+ "keys": {
+  "ACE_OF_SPADES": {
+   "kind": "clue",
+   "say": "The upgraded tool only played a sound of its own during street projects and a few lessons, and no video we know of shows one.",
+   "proof": "include/jobs.js:308, inc_skill_packages.js:388"
+  },
+  "BUTTERFLY_NET": {
+   "kind": "none",
+   "say": "Tiny Speck’s code names this sound only to stop it. Nothing ever starts it, so there was never anything to hear.",
+   "proof": "announce_sound_stop only; in none of the code that starts a tool by name (crafty_tasker.js:388, inc_making.js:678, inc_skill_packages.js:388, include/jobs.js:308, rook_egg.js:119)"
+  },
+  "CLASSIC_AXE": {
+   "kind": "none",
+   "say": "Tiny Speck’s code names this sound only to stop it. Nothing ever starts it, so there was never anything to hear.",
+   "proof": "announce_sound_stop only; in none of the code that starts a tool by name (crafty_tasker.js:388, inc_making.js:678, inc_skill_packages.js:388, include/jobs.js:308, rook_egg.js:119)"
+  },
+  "CLASS_AXE": {
+   "kind": "clue",
+   "say": "The upgraded tool only played a sound of its own during street projects and a few lessons, and no video we know of shows one.",
+   "proof": "include/jobs.js:308, inc_skill_packages.js:388"
+  },
+  "CLOSE_HUB_MAP": {
+   "kind": "shared",
+   "say": "Players’ videos from 2012 play this recording each time the map closes.",
+   "proof": "Map_2 in u93BSqMeF9E 2342 s and others"
+  },
+  "DANCER_POSE_FROG": {
+   "kind": "shared",
+   "say": "The composer’s own clip of the frog’s Dancer pose plays this recording.",
+   "proof": "Thingy-Doer Yoga Frog clip, 6.0 to 7.3 s, Yoga_Pose_4"
+  },
+  "DUSTY_STICK": {
+   "kind": "none",
+   "say": "Tiny Speck’s code names this sound only to stop it. Nothing ever starts it, so there was never anything to hear.",
+   "proof": "announce_sound_stop only; in none of the code that starts a tool by name (crafty_tasker.js:388, inc_making.js:678, inc_skill_packages.js:388, include/jobs.js:308, rook_egg.js:119)"
+  },
+  "EGG_SEASONER": {
+   "kind": "shared",
+   "say": "The composer’s own clip of the Egg Seasoner at work plays this recording.",
+   "proof": "Thingy-Doer Egg Seasoner clip, 0.99 against bean seasoner"
+  },
+  "ENCHANTED_WOOD": {
+   "kind": "found",
+   "file": "Ethereal Theme Variation 2.1",
+   "say": "Players’ videos from Abbasid play the Ethereal Theme, variation 2, on this street. The remake plays the longer version Tiny Speck published later.",
+   "proof": "1334180657-Ethereal_Theme_Variation_2.1.mp3, 0.977, Abbasid Jail, Walkway and River; Austin 2026-11-09 kept the remaster"
+  },
+  "ENCHANTED_WOOD_III": {
+   "kind": "clue",
+   "say": "A player’s video of May Soup has this tune: the same phrases as the other Enchanted Wood music in a different order, coming round every 192 seconds.",
+   "proof": "LpP4dyHN6I0 940, 1132 and 1324 s"
+  },
+  "FANCY_PICK": {
+   "kind": "clue",
+   "say": "The upgraded tool only played a sound of its own during street projects and a few lessons, and no video we know of shows one.",
+   "proof": "include/jobs.js:308, inc_skill_packages.js:388"
+  },
+  "FOCUSING_ORB": {
+   "kind": "clue",
+   "say": "The composer’s own clip of the orb plays the meditation music, and so did the game.",
+   "proof": "Thingy-Doer Focusing Orb clip, 1.00; focusing_orb.js"
+  },
+  "FOX_BRUSH": {
+   "kind": "shared",
+   "say": "Brushing a fox plays this recording when the brush lands. The composer’s own clip of the Fox Brush uses it too.",
+   "proof": "Thingy-Doer Fox Brush clip; npc_fox plays FOX_BRUSH_HIT"
+  },
+  "FUELMAKER_ENGINE1": {
+   "kind": "shared",
+   "say": "The composer’s own clip of the Fuelmaker plays this recording as the engine comes off.",
+   "proof": "Thingy-Doer Fuelmaker clip, engine1_30 at 3.2 s, 0.93"
+  },
+  "GRAND_OL_GRINDER": {
+   "kind": "clue",
+   "say": "The upgraded tool only played a sound of its own during street projects and a few lessons, and no video we know of shows one.",
+   "proof": "include/jobs.js:308, inc_skill_packages.js:388"
+  },
+  "HIGH_CLASS_HOE": {
+   "kind": "clue",
+   "say": "The upgraded tool only played a sound of its own during street projects and a few lessons, and no video we know of shows one.",
+   "proof": "include/jobs.js:308, inc_skill_packages.js:388"
+  },
+  "HOME_STREET_GRODDLE_WHISTLE": {
+   "kind": "shared",
+   "say": "Tiny Speck uploaded this tune twice under the same file name. This is the earlier upload.",
+   "proof": "2011-09 and 2012-08 uploads of Snappy_w_and_wo_whistle_Loop.mp3"
+  },
+  "IDLE_FROG": {
+   "kind": "found",
+   "file": "the composer’s Yoga Frog clip",
+   "say": "It can be heard in the composer’s own clip of the frog, under nothing else, but not yet as a recording by itself.",
+   "proof": "Thingy-Doer Yoga Frog clip: flying 0 to 1.9 s, hovering 1.9 to 2.7 s and 7.5 to 8.8 s"
+  },
+  "IRRIGATOR_9000": {
+   "kind": "clue",
+   "say": "The upgraded tool only played a sound of its own during street projects and a few lessons, and no video we know of shows one.",
+   "proof": "include/jobs.js:308, inc_skill_packages.js:388"
+  },
+  "ITEM_GIVE": {
+   "kind": "shared",
+   "say": "Players’ videos from 2011 and 2012 play this recording when someone hands them something, and no other.",
+   "proof": "here_you_go_lighter at 12 gifts on film, 0.93 and up; takeable.js:279 and :281 play both keys at once"
+  },
+  "KISS_RECV": {
+   "kind": "shared",
+   "say": "Players’ videos play this recording as an Emotional Bear’s kiss arrives.",
+   "proof": "kiss.mp3 (0.997 against the shipped file) at 10 kisses on film"
+  },
+  "MB_F2": {
+   "kind": "found",
+   "say": "Tiny Speck’s recording of this note survives. Nothing in the remake plays it yet.",
+   "proof": "Sounds.zip held rows",
+   "file": "mb_f2"
+  },
+  "MOVE_FROG": {
+   "kind": "found",
+   "file": "the composer’s Yoga Frog clip",
+   "say": "It can be heard in the composer’s own clip of the frog, under nothing else, but not yet as a recording by itself.",
+   "proof": "Thingy-Doer Yoga Frog clip: flying 0 to 1.9 s, hovering 1.9 to 2.7 s and 7.5 to 8.8 s"
+  },
+  "PAY_50_CURRANTS": {
+   "kind": "shared",
+   "say": "Tiny Speck’s code spells this sound two ways. It is the same one.",
+   "proof": "game_teleporter.js:227 and inc_transit.js:71; album file pay fifty currants.mp3"
+  },
+  "POTION_ALPHABET_SAUCE": {
+   "kind": "shared",
+   "say": "No potion had a pouring sound of its own: Tiny Speck’s game played this one recording for all of them.",
+   "proof": "items/potion_*.js: every potion announces POTION_GENERIC; its class key appears only in announce_sound_stop"
+  },
+  "POTION_AMOROUS_PHILTRE": {
+   "kind": "shared",
+   "say": "No potion had a pouring sound of its own: Tiny Speck’s game played this one recording for all of them.",
+   "proof": "items/potion_*.js: every potion announces POTION_GENERIC; its class key appears only in announce_sound_stop"
+  },
+  "POTION_ANCESTRAL_SPIRITS": {
+   "kind": "shared",
+   "say": "No potion had a pouring sound of its own: Tiny Speck’s game played this one recording for all of them.",
+   "proof": "items/potion_*.js: every potion announces POTION_GENERIC; its class key appears only in announce_sound_stop"
+  },
+  "POTION_ANIMAL_YOUTH": {
+   "kind": "shared",
+   "say": "No potion had a pouring sound of its own: Tiny Speck’s game played this one recording for all of them.",
+   "proof": "items/potion_*.js: every potion announces POTION_GENERIC; its class key appears only in announce_sound_stop"
+  },
+  "POTION_AVATAR_LARGE": {
+   "kind": "shared",
+   "via": "POTION_GENERIC",
+   "say": "No potion had a pouring sound of its own: Tiny Speck’s game played this one recording for all of them.",
+   "proof": "items/potion_avatar_large.js announces POTION_GENERIC; its class key appears only in announce_sound_stop"
+  },
+  "POTION_AVATAR_MIXUP": {
+   "kind": "shared",
+   "say": "No potion had a pouring sound of its own: Tiny Speck’s game played this one recording for all of them.",
+   "proof": "items/potion_*.js: every potion announces POTION_GENERIC; its class key appears only in announce_sound_stop"
+  },
+  "POTION_CHARADES": {
+   "kind": "shared",
+   "say": "No potion had a pouring sound of its own: Tiny Speck’s game played this one recording for all of them.",
+   "proof": "items/potion_*.js: every potion announces POTION_GENERIC; its class key appears only in announce_sound_stop"
+  },
+  "POTION_CHRIS": {
+   "kind": "shared",
+   "say": "No potion had a pouring sound of its own: Tiny Speck’s game played this one recording for all of them.",
+   "proof": "items/potion_*.js: every potion announces POTION_GENERIC; its class key appears only in announce_sound_stop"
+  },
+  "POTION_DRAUGHT_OF_GIANT_AMICABILITY": {
+   "kind": "shared",
+   "say": "No potion had a pouring sound of its own: Tiny Speck’s game played this one recording for all of them.",
+   "proof": "items/potion_*.js: every potion announces POTION_GENERIC; its class key appears only in announce_sound_stop"
+  },
+  "POTION_ELIXIR_OF_AVARICE": {
+   "kind": "shared",
+   "say": "No potion had a pouring sound of its own: Tiny Speck’s game played this one recording for all of them.",
+   "proof": "items/potion_*.js: every potion announces POTION_GENERIC; its class key appears only in announce_sound_stop"
+  },
+  "POTION_FAVOR": {
+   "kind": "shared",
+   "say": "No potion had a pouring sound of its own: Tiny Speck’s game played this one recording for all of them.",
+   "proof": "items/potion_*.js: every potion announces POTION_GENERIC; its class key appears only in announce_sound_stop"
+  },
+  "POTION_GARDEN_CLEAR": {
+   "kind": "shared",
+   "say": "No potion had a pouring sound of its own: Tiny Speck’s game played this one recording for all of them.",
+   "proof": "items/potion_*.js: every potion announces POTION_GENERIC; its class key appears only in announce_sound_stop"
+  },
+  "POTION_GARDEN_FERTILIZE": {
+   "kind": "shared",
+   "say": "No potion had a pouring sound of its own: Tiny Speck’s game played this one recording for all of them.",
+   "proof": "items/potion_*.js: every potion announces POTION_GENERIC; its class key appears only in announce_sound_stop"
+  },
+  "POTION_GARDEN_HARVEST": {
+   "kind": "shared",
+   "say": "No potion had a pouring sound of its own: Tiny Speck’s game played this one recording for all of them.",
+   "proof": "items/potion_*.js: every potion announces POTION_GENERIC; its class key appears only in announce_sound_stop"
+  },
+  "POTION_GARDEN_PLANT": {
+   "kind": "shared",
+   "say": "No potion had a pouring sound of its own: Tiny Speck’s game played this one recording for all of them.",
+   "proof": "items/potion_*.js: every potion announces POTION_GENERIC; its class key appears only in announce_sound_stop"
+  },
+  "POTION_GARDEN_WATER": {
+   "kind": "shared",
+   "say": "No potion had a pouring sound of its own: Tiny Speck’s game played this one recording for all of them.",
+   "proof": "items/potion_*.js: every potion announces POTION_GENERIC; its class key appears only in announce_sound_stop"
+  },
+  "POTION_KEYCUTTER_TONIC": {
+   "kind": "shared",
+   "say": "No potion had a pouring sound of its own: Tiny Speck’s game played this one recording for all of them.",
+   "proof": "items/potion_*.js: every potion announces POTION_GENERIC; its class key appears only in announce_sound_stop"
+  },
+  "POTION_RAINBOW_JUICE": {
+   "kind": "shared",
+   "say": "No potion had a pouring sound of its own: Tiny Speck’s game played this one recording for all of them.",
+   "proof": "items/potion_*.js: every potion announces POTION_GENERIC; its class key appears only in announce_sound_stop"
+  },
+  "POTION_ROCKY_REGENERATION_SOLUTION": {
+   "kind": "shared",
+   "say": "No potion had a pouring sound of its own: Tiny Speck’s game played this one recording for all of them.",
+   "proof": "items/potion_*.js: every potion announces POTION_GENERIC; its class key appears only in announce_sound_stop"
+  },
+  "POTION_ROOK_BALM": {
+   "kind": "shared",
+   "say": "No potion had a pouring sound of its own: Tiny Speck’s game played this one recording for all of them.",
+   "proof": "items/potion_*.js: every potion announces POTION_GENERIC; its class key appears only in announce_sound_stop"
+  },
+  "POTION_TRANTSFORMATION_FLUID": {
+   "kind": "shared",
+   "say": "No potion had a pouring sound of its own: Tiny Speck’s game played this one recording for all of them.",
+   "proof": "items/potion_*.js: every potion announces POTION_GENERIC; its class key appears only in announce_sound_stop"
+  },
+  "POTION_TREE_POISON": {
+   "kind": "shared",
+   "say": "No potion had a pouring sound of its own: Tiny Speck’s game played this one recording for all of them.",
+   "proof": "items/potion_*.js: every potion announces POTION_GENERIC; its class key appears only in announce_sound_stop"
+  },
+  "POTION_TREE_POISON_ANTIDOTE": {
+   "kind": "shared",
+   "say": "No potion had a pouring sound of its own: Tiny Speck’s game played this one recording for all of them.",
+   "proof": "items/potion_*.js: every potion announces POTION_GENERIC; its class key appears only in announce_sound_stop"
+  },
+  "POTION_XP": {
+   "kind": "shared",
+   "say": "No potion had a pouring sound of its own: Tiny Speck’s game played this one recording for all of them.",
+   "proof": "items/potion_*.js: every potion announces POTION_GENERIC; its class key appears only in announce_sound_stop"
+  },
+  "QUEST_DIALOGUE_BOX_CLOSE": {
+   "kind": "shared",
+   "say": "Players’ videos from 2012 play this recording when the quest log closes.",
+   "proof": "Quest_Dialog_Box_Close_1.1 (0.98 against the shipped quest dialogue box.mp3); KFjgqf9hTIM 667 s, LpP4dyHN6I0 1977 s"
+  },
+  "QUILL": {
+   "kind": "clue",
+   "say": "The Quill only played a sound during street projects, and no video we know of shows one.",
+   "proof": "include/jobs.js:308"
+  },
+  "QUOIN_SHARD_6": {
+   "kind": "shared",
+   "say": "This is the recording Tiny Speck’s server kept for six players. The remake plays it for five as well.",
+   "proof": "QS_six = archive.org quoin shard-5"
+  },
+  "QUOIN_SHARD_7": {
+   "kind": "found",
+   "file": "QS_seven",
+   "say": "Tiny Speck’s recording for seven players survives. The remake keeps to the sounds players already know.",
+   "proof": "Sounds.zip QS_seven; Austin 2026-12-03 kept what the game plays (#966)"
+  },
+  "QUOIN_SHARD_8": {
+   "kind": "found",
+   "file": "QS_eight",
+   "say": "Tiny Speck’s recording for eight players survives. The remake keeps to the sounds players already know.",
+   "proof": "Sounds.zip QS_eight; Austin 2026-12-03 kept what the game plays (#966)"
+  },
+  "QUOIN_SHARD_9": {
+   "kind": "found",
+   "file": "QS_nine",
+   "say": "Tiny Speck’s recording for nine players survives. The remake keeps to the sounds players already know.",
+   "proof": "Sounds.zip QS_nine; Austin 2026-12-03 kept what the game plays (#966)"
+  },
+  "RAINBOW_100COINSTODAY": {
+   "kind": "found",
+   "file": "rainbow_70f",
+   "say": "Every rainbow in players’ videos plays one of two recordings. This one plays the shorter, and the remake plays a third take Tiny Speck published later.",
+   "proof": "rainbow_70f on film: 100 Coins Today plEV42hVUaQ 24.7 s (0.97); Winner nine times, 6ruMDWrHNa0, feBQ5kjPzfk, Ox_Tdn8tdd0 (1.00) and others. The shipped rainbow.mp3 is never heard."
+  },
+  "RAINBOW_FULLYREVIVED": {
+   "kind": "found",
+   "file": "rainbow_75f",
+   "say": "Every rainbow in players’ videos plays one of two recordings. This one plays the longer, and the remake plays a third take Tiny Speck published later.",
+   "proof": "rainbow_75f on film, 67 times in 22 films (0.75 to 1.00): Random Kindness jH4mh3Cr2E8 59 s, -KRcIfhMCTU 64 s; revivals Sl-u2U4JWwI 2573 s, 5yDUo41IQls 142 s; the Rook beaten cr91v7eaUt0 101 s. Super Harvest plays it too: plEV42hVUaQ 116 s, gG7digj_uUI 255 s."
+  },
+  "RAINBOW_GOODJOB": {
+   "kind": "none",
+   "say": "Tiny Speck drew a Good Job rainbow and named a sound for it, but nothing in the game ever shows that rainbow.",
+   "proof": "show_rainbow is never called with rainbow_goodjob; player.js:3041 is the only mention"
+  },
+  "RAINBOW_MAXRELAX": {
+   "kind": "clue",
+   "say": "Every rainbow in players’ videos plays one of two recordings we have. Nobody seems to have filmed this one, so we can’t tell which it had.",
+   "proof": "rainbow_70f or rainbow_75f"
+  },
+  "RAINBOW_RANDOMKINDNESS": {
+   "kind": "found",
+   "file": "rainbow_75f",
+   "say": "Every rainbow in players’ videos plays one of two recordings. This one plays the longer, and the remake plays a third take Tiny Speck published later.",
+   "proof": "rainbow_75f on film, 67 times in 22 films (0.75 to 1.00): Random Kindness jH4mh3Cr2E8 59 s, -KRcIfhMCTU 64 s; revivals Sl-u2U4JWwI 2573 s, 5yDUo41IQls 142 s; the Rook beaten cr91v7eaUt0 101 s. Super Harvest plays it too: plEV42hVUaQ 116 s, gG7digj_uUI 255 s."
+  },
+  "RAINBOW_SECRETSPOT": {
+   "kind": "clue",
+   "say": "Every rainbow in players’ videos plays one of two recordings we have. Nobody seems to have filmed this one, so we can’t tell which it had.",
+   "proof": "rainbow_70f or rainbow_75f"
+  },
+  "RAINBOW_SPINDOCTOR": {
+   "kind": "clue",
+   "say": "Every rainbow in players’ videos plays one of two recordings we have. Nobody seems to have filmed this one, so we can’t tell which it had.",
+   "proof": "rainbow_70f or rainbow_75f"
+  },
+  "RAINBOW_WINNER": {
+   "kind": "found",
+   "file": "rainbow_70f",
+   "say": "Every rainbow in players’ videos plays one of two recordings. This one plays the shorter, and the remake plays a third take Tiny Speck published later.",
+   "proof": "rainbow_70f on film: 100 Coins Today plEV42hVUaQ 24.7 s (0.97); Winner nine times, 6ruMDWrHNa0, feBQ5kjPzfk, Ox_Tdn8tdd0 (1.00) and others. The shipped rainbow.mp3 is never heard."
+  },
+  "RAINBOW_YOUDIDIT": {
+   "kind": "found",
+   "file": "rainbow_75f",
+   "say": "Every rainbow in players’ videos plays one of two recordings. This one plays the longer, and the remake plays a third take Tiny Speck published later.",
+   "proof": "rainbow_75f on film, 67 times in 22 films (0.75 to 1.00): Random Kindness jH4mh3Cr2E8 59 s, -KRcIfhMCTU 64 s; revivals Sl-u2U4JWwI 2573 s, 5yDUo41IQls 142 s; the Rook beaten cr91v7eaUt0 101 s. Super Harvest plays it too: plEV42hVUaQ 116 s, gG7digj_uUI 255 s."
+  },
+  "RANDOM_KINDNESS": {
+   "kind": "none",
+   "say": "Tiny Speck’s code names this sound only to stop it. Nothing ever starts it, so there was never anything to hear.",
+   "proof": "announce_sound_stop only; in none of the code that starts a tool by name (crafty_tasker.js:388, inc_making.js:678, inc_skill_packages.js:388, include/jobs.js:308, rook_egg.js:119)"
+  },
+  "SPIGOT": {
+   "kind": "none",
+   "say": "Tiny Speck’s code names this sound only to stop it. Nothing ever starts it, so there was never anything to hear.",
+   "proof": "announce_sound_stop only; in none of the code that starts a tool by name (crafty_tasker.js:388, inc_making.js:678, inc_skill_packages.js:388, include/jobs.js:308, rook_egg.js:119)"
+  },
+  "SPLENDID_SPINDLE": {
+   "kind": "clue",
+   "say": "The upgraded tool only played a sound of its own during street projects and a few lessons, and no video we know of shows one.",
+   "proof": "include/jobs.js:308, inc_skill_packages.js:388"
+  },
+  "SUBWAY_CAR_HUM": {
+   "kind": "clue",
+   "say": "In players’ videos the trains play the subway loop and the Groddle Forest theme, and no hum can be heard under them.",
+   "proof": "subway_loop3"
+  },
+  "SUBWAY_STATION_HUM": {
+   "kind": "clue",
+   "say": "In players’ videos the stations play their region’s music, and no hum can be heard under it.",
+   "proof": "Somewhat Sump, Thiruvan Thrive, Torpan Cleft"
+  },
+  "SUPER_SCRAPER": {
+   "kind": "clue",
+   "say": "The upgraded tool only played a sound of its own during street projects and a few lessons, and no video we know of shows one.",
+   "proof": "include/jobs.js:308, inc_skill_packages.js:388"
+  },
+  "TREE_POSE_FROG": {
+   "kind": "shared",
+   "say": "Tiny Speck’s file is called Yoga Pose, and the composer’s own clip plays it for another of the frog’s poses, so this is almost certainly the one.",
+   "proof": "Yoga_Pose_4 is the only pose file; proved for the Dancer pose, not seen for this one"
+  },
+  "WM_B2": {
+   "kind": "found",
+   "say": "Tiny Speck’s recording of this note survives. Nothing in the remake plays it yet.",
+   "proof": "Sounds.zip held rows",
+   "file": "wm_b2"
+  },
+  "WM_G1": {
+   "kind": "found",
+   "say": "Tiny Speck’s recording of this note survives. Nothing in the remake plays it yet.",
+   "proof": "Sounds.zip held rows",
+   "file": "wm_g1"
+  }
+ }
+}

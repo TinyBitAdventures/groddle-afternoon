@@ -968,7 +968,7 @@ ${remakeBand(e, ACHIEVEMENT_TIPS[e.id] ? `<p>${esc(ACHIEVEMENT_TIPS[e.id])}</p>`
 
 const STILL_MISSING = 'still-missing';
 /** A sound of the original whose recording is still missing (the Still missing page and its counts). */
-export const stillMissing = (e) => e.section === 'sounds' && !e.sound.remakeOnly && !e.sound.original && e.status !== 'snd_silent' && !e.sound.withheld;
+export const stillMissing = (e) => e.section === 'sounds' && !e.sound.remakeOnly && !e.sound.original && e.status !== 'snd_silent' && !e.sound.withheld && e.sound.known?.kind !== 'found';
 const SOUND_LICENCE = 'Every recording here is Tiny Speck’s own: the sounds as their game played them, and the music they published for everyone to download. A synth stand-in is a short tone the remake makes itself.';
 const SOUND_MEANS = {
   snd_original: 'Tiny Speck’s own recording plays.',
@@ -1028,11 +1028,13 @@ function soundPage(e, P, { info, d }) {
   const link = (key) => (info(key) ? `<a href="${P.href(key)}">${esc(info(key).name)}</a>` : esc(d.nameOf(key) || key));
   // One stand-in by name; a set of them (a music set the remake picks one of) as the players below.
   const standins = s.standins.length === 1 ? standinWords(s.standins[0], P, info) : 'one of these recordings';
+  const found = s.known?.kind === 'found';
+  const lost = found ? 'The original recording survives, but' : 'The original recording is still missing, so';
   const NOW = {
     snd_original: s.remakeOnly ? 'New in Groddle, it plays one of Tiny Speck’s own recordings.' : 'The remake plays Tiny Speck’s own recording.',
-    snd_standin: s.remakeOnly ? `New in Groddle, it borrows ${standins}.` : `The original recording is still missing, so the remake plays ${standins} in its place.`,
-    snd_synth: s.remakeOnly ? 'New in Groddle: a short tone the remake makes itself.' : 'The original recording is still missing, so the remake plays a short tone it makes itself.',
-    snd_silent: s.dead ? 'Silent, as in the original: Tiny Speck’s final game no longer played this sound.' : 'Silent, as in the original: the street is meant to be quiet.',
+    snd_standin: s.remakeOnly ? `New in Groddle, it borrows ${standins}.` : `${lost} the remake plays ${standins} in its place.`,
+    snd_synth: s.remakeOnly ? 'New in Groddle: a short tone the remake makes itself.' : `${lost} the remake plays a short tone it makes itself.`,
+    snd_silent: s.known?.kind === 'none' ? 'Silent, as in the original: nothing in Tiny Speck’s game ever played this sound.' : s.dead ? 'Silent, as in the original: Tiny Speck’s final game no longer played this sound.' : 'Silent, as in the original: the street is meant to be quiet.',
     snd_missing: 'Nothing plays yet: the original recording is still missing, and the remake has no stand-in for it.',
   };
   // A recording left out on purpose (sounds.mjs WITHHELD) says why, with no stand-in to play and no ask for it.
@@ -1046,11 +1048,14 @@ function soundPage(e, P, { info, d }) {
     const from = s.original.from ? `, from ${esc(s.original.from)}${s.original.bestFit ? ', the closest match by name' : ''}` : '';
     orig.push(`<p>The original recording: ${s.original.name ? `<strong>${esc(s.original.name)}</strong>` : 'Tiny Speck’s own'}${from}.</p>`);
     if (s.original.shared) orig.push(`<p>It is the same recording as ${link(`sounds:${s.original.shared.toLowerCase()}`)}.</p>`);
+    if (s.known) orig.push(`<p>${esc(s.known.say)}</p>`);
   } else if (s.withheld) orig.push(...s.withheld.about.map((t) => `<p>${esc(t)}</p>`));
+  else if (found) orig.push(`<p>The original recording: <strong>${esc(s.known.file)}</strong>.</p><p>${esc(s.known.say)}</p>`);
+  else if (s.known?.kind === 'none') orig.push(`<p>${esc(s.known.say)}</p>`);
   else if (s.dead) orig.push('<p>Tiny Speck’s code still names this sound, but the line that played it was switched off before the game closed.</p>');
   else if (e.status === 'snd_silent') orig.push('<p>Tiny Speck’s streets name it for a street that plays no music.</p>');
   else {
-    orig.push(`<p>The original recording has not been found yet. ${s.lostName ? `Tiny Speck’s file was called <strong class="snd-miss-file">${esc(s.lostName)}</strong>.` : 'Its file name is not known.'}</p>${askBox(p)}`);
+    orig.push(`<p>The original recording has not been found yet. ${s.lostName ? `Tiny Speck’s file was called <strong class="snd-miss-file">${esc(s.lostName)}</strong>.` : 'Its file name is not known.'}</p>${s.known ? `<p>${esc(s.known.say)}</p>` : ''}${askBox(p)}`);
   }
   orig.push(`<p class="cat-source">${SOUND_LICENCE}</p>`);
 
@@ -1089,7 +1094,7 @@ export function soundCounts(list) {
   return {
     all: list.length, total: orig.length, original: n(orig, 'snd_original'), silent: n(orig, 'snd_silent'),
     still: miss.length, stillStandin: n(miss, 'snd_standin'), stillSynth: n(miss, 'snd_synth'), stillNothing: n(miss, 'snd_missing'),
-    back: orig.filter((e) => e.sound.original && e.status !== 'snd_original').length, remake: list.length - orig.length,
+    back: orig.filter((e) => (e.sound.original || e.sound.known?.kind === 'found') && e.status !== 'snd_original').length, remake: list.length - orig.length,
     byStatus: Object.fromEntries(SOUND_STATUSES.map((st) => [st, n(list, st)])),
   };
 }
@@ -1127,7 +1132,7 @@ function soundsIndex(sec, list, info, nameOf) {
       <h1>${esc(sec.label)}</h1>
       <p class="lead">Every tune and sound Tiny Speck’s game played, what the remake plays for it today, and where it plays. If you are here to help, the <a href="${STILL_MISSING}/">Still missing</a> list shows what we are still looking for.</p>
       <p class="cat-score"><strong>${fmt(c.original)}</strong> of ${fmt(c.total)} sounds and tunes from the original game play Tiny Speck’s own recording.</p>
-      <p class="cat-note">${fmt(c.still)} are still missing their recording: ${stillWords(c)}. ${c.back ? `${plural(c.back, 'has', 'have')} its recording back but ${c.back === 1 ? 'plays' : 'play'} another for now. ` : ''}${plural(c.silent, 'is', 'are')} silent, as in the original. ${plural(c.remake, 'more is', 'more are')} new in Groddle.</p>
+      <p class="cat-note">${fmt(c.still)} are still missing their recording: ${stillWords(c)}. ${c.back ? `${c.back === 1 ? '1 has its recording back but plays' : `${fmt(c.back)} have their recordings back but play`} another for now. ` : ''}${plural(c.silent, 'is', 'are')} silent, as in the original. ${plural(c.remake, 'more is', 'more are')} new in Groddle.</p>
       <ul class="snd-status" role="group" aria-label="Status">${chips}</ul>
     </div>
   </header>

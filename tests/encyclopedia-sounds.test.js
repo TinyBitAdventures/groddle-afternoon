@@ -15,7 +15,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { INVENTORY_DB } from '../tools/catalog/build.mjs';
 import { STATUS } from '../tools/encyclopedia/parts.mjs';
-import { SOUND_STATUS, WITHHELD, plainName, playerMoment } from '../tools/encyclopedia/sounds.mjs';
+import { IDENTIFIED, SOUND_STATUS, WITHHELD, plainName, playerMoment } from '../tools/encyclopedia/sounds.mjs';
 import { keyState, loadSoundData, originalOf, streetMusicKeys } from '../tools/sound/sound-model.mjs';
 import { denied, pageText } from './player-copy-dev-refs.js';
 
@@ -40,6 +40,8 @@ function expectedMissing() {
   for (const [key, row] of Object.entries(keys)) {
     // A recording left out on purpose (sounds.mjs WITHHELD: someone else's record) is not asked for.
     if (row.category === 'remake' || row.dead || key === 'NO_MUSIC' || WITHHELD[key]) continue;
+    // Named by hand with its proof (identified.json): only a clue leaves it missing.
+    if (IDENTIFIED[key] && IDENTIFIED[key].kind !== 'clue') continue;
     if (!originalOf(keys, key)) out.add(key.toLowerCase());
   }
   // Keys a music set names that the catalog does not list are Tiny Speck's, and none has a file.
@@ -65,6 +67,8 @@ describe('encyclopedia: music and sounds', { skip: built ? false : 'run node too
       const s = keyState(keys, key);
       const id = key.toLowerCase();
       if (row.dead) assert.equal(st.get(id), 'snd_silent', key);
+      else if (!s.file && !s.recipe && !IDENTIFIED[key]) continue;
+      else if (['shared', 'none'].includes(IDENTIFIED[key]?.kind)) assert.equal(st.get(id), IDENTIFIED[key].kind === 'shared' ? 'snd_original' : 'snd_silent', key);
       else if (s.status === 'original') assert.equal(st.get(id), 'snd_original', key);
       else if (s.status === 'synth' && !streets.has(key) && !themeKeys.has(key)) assert.equal(st.get(id), 'snd_synth', key);
       else continue;
@@ -126,6 +130,20 @@ describe('encyclopedia: music and sounds', { skip: built ? false : 'run node too
     assert.ok(!read('encyclopedia/sounds/still-missing/index.html').includes('id="prisencolinensinainciusol"'));
   });
 
+  it('a sound identified by hand says what is known, and only names keys the catalogue has no recording for', () => {
+    for (const [key, k] of Object.entries(IDENTIFIED)) {
+      assert.ok(keys[key], key);
+      assert.ok(['shared', 'found', 'none', 'clue'].includes(k.kind) && k.say && k.proof, key);
+      assert.ok(!/[—–]/.test(k.say), `${key}: no dashes`);
+      assert.equal(originalOf(keys, key), null, `${key}: the catalogue has its recording now, so drop it from identified.json`);
+      if (k.kind === 'shared') assert.ok(originalOf(keys, k.via || keys[key].alias), `${key}: the recording it shares`);
+      if (k.kind === 'found') assert.ok(k.file, `${key}: which recording`);
+      const html = page(key.toLowerCase());
+      assert.ok(html.includes(k.say), `${key}: says so`);
+      assert.equal(html.includes('has not been found yet'), k.kind === 'clue', key);
+    }
+  });
+
   it('plays the game’s own files, lazily, and the synth stand-ins through the game’s recipes', () => {
     let audio = 0;
     let synth = 0;
@@ -145,8 +163,9 @@ describe('encyclopedia: music and sounds', { skip: built ? false : 'run node too
       }
     }
     // The synth floor drops as recordings come back (report #824's Symphonious Maximus files took it from 51 to 47; W262's
-    // five, Choose Rod, Crusher Collision, Hand Pull Down, Hand Swipe and Newxp You, from 41 to 36).
-    assert.ok(audio > 600 && synth > 35, `${audio} players, ${synth} synth buttons`);
+    // five, Choose Rod, Crusher Collision, Hand Pull Down, Hand Swipe and Newxp You, from 41 to 36; the four tools nothing ever
+    // started a sound for, 36 to 32, W559).
+    assert.ok(audio > 600 && synth > 30, `${audio} players, ${synth} synth buttons`);
     const index = read('encyclopedia/sounds/index.html');
     assert.ok(!index.includes('<audio'), 'the index stays light: players are on the pages');
     const js = read('encyclopedia/encyclopedia.js');

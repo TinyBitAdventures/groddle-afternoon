@@ -227,6 +227,12 @@ and every count follows.
 - **Still missing**: every sound of the original with no recording found,
   with Tiny Speck's file name where known, what it was for and what plays
   now, and the ask (hello@groddleafternoon.com, the Contribute page).
+- **Identified by hand** (`tools/sound/identified.json`, Austin 2027-01-01): what
+  is known of a key the catalog has no recording for, with a sentence for
+  players and its proof. `shared` (it played another key's recording: Original),
+  `found` (its recording survives, the remake plays something else), `none` (the
+  original never played it: Silent) leave the Still missing list; `clue` stays
+  on it and its page says what is known. Drop a row once the catalog has the file.
 - **Words**: the catalog's moments only when they are player words
   (`playerMoment`: no file names, street tsids or music_map rows); the
   licence line says the recordings are Tiny Speck's own and the music what

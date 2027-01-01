@@ -33,6 +33,14 @@ const FROM_MODEL = { original: 'snd_original', 'stand-in': 'snd_standin', synth:
  *   played it when you typed the word in chat, to you alone (RightSideManager.as chatUpdate 202-204).
  */
 export const WITHHELD = Object.freeze({
+  MUSICBLOCK_TRUMPETS: Object.freeze({
+    now: 'Nothing plays it. The remake leaves this recording out, because it was never Tiny Speck’s to give away.',
+    about: ['The recording survives, but Tiny Speck bought it from a sound library, so it isn’t theirs to share and the remake can’t use it.'],
+  }),
+  PLEASE_LET_ME_GO_BACK_TO_GRODDLE: Object.freeze({
+    now: 'Nothing plays it. The song belongs to the player who wrote it, so the remake would need their permission.',
+    about: ['This is a song about Groddle by Theremina Lute, a Glitch player, which Tiny Speck put in the game. All its rights are still theirs.'],
+  }),
   Prisencolinensinainciusol: Object.freeze({
     now: 'Nothing plays it. Typing the word in Groddle does nothing yet: the clip was cut from someone else’s record, so it can’t come back. The remake keeps only a short tone of its own for this key, and nothing uses it.',
     about: [
@@ -42,6 +50,13 @@ export const WITHHELD = Object.freeze({
     ],
   }),
 });
+
+/**
+ * What is known of the keys the catalogue has no recording for (Austin 2027-01-01): tools/sound/identified.json, by key,
+ * { kind, say, proof, file?, via? }. kind: shared (it had another key's recording), found (its recording survives and the
+ * remake plays something else), none (the original never played it), clue (still missing, with what is known).
+ */
+export const IDENTIFIED = JSON.parse(readFileSync(join(root, 'tools/sound/identified.json'), 'utf8')).keys;
 
 /** The groups, in the index's order. */
 export const SOUND_GROUPS = [
@@ -243,7 +258,9 @@ export function addSounds(d, { picture }) {
     const street = streets.get(key) || null;
     // A key the catalog does not list is Tiny Speck's when a music set names it, else the remake's own (PARTY_LIVELY).
     const remakeOnly = row ? row.category === 'remake' : !themeOf.has(key);
-    const orig = row ? originalOf(keys, key) : null;
+    const own = row ? originalOf(keys, key) : null;
+    const known = own || WITHHELD[key] ? null : IDENTIFIED[key] || null;
+    const orig = own || (known?.kind === 'shared' ? originalOf(keys, known.via || row.alias) : null);
     const origRow = orig ? keys[orig.via] : null;
     const region = regionTheme(key);
     // The Musicblocks set lists every block's tune: no stand-in for one block.
@@ -252,6 +269,8 @@ export function addSounds(d, { picture }) {
     // What plays now. A street's music_file is what the street plays; a key in a
     // music set the remake plays the set's track in its place.
     let state = row ? keyState(keys, key) : { status: 'absent', file: null };
+    if (known?.kind === 'shared') state = { status: 'original', file: orig.file };
+    if (known?.kind === 'none') state = { status: 'silent', file: null };
     let files = state.file ? [state.file] : [];
     let via = 'key';
     if (state.status !== 'original' && state.status !== 'silent') {
@@ -308,7 +327,7 @@ export function addSounds(d, { picture }) {
         original: orig ? { file: orig.file, from: ORIGIN_WORDS[orig.origin] || '', name: originalName(origRow), bestFit: orig.origin === 'downloads-best-fit', shared: orig.via !== key ? orig.via : null } : null,
         lostName: !orig && row?.url ? base(row.url) : '',
         files, standins, recipe: status === 'snd_synth' ? state.recipe : null, via, dead: Boolean(row?.dead),
-        withheld: WITHHELD[key] || null,
+        withheld: WITHHELD[key] || null, known,
         where, streetCount: street?.n || 0,
       },
     };
