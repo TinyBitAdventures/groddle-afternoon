@@ -2734,6 +2734,7 @@
       "play/whats-new/buyback.webp": "0ad4a47b",
       "play/whats-new/chat.webp": "3f363d3f",
       "play/whats-new/creations.webp": "10cf85e1",
+      "play/whats-new/dialog-cards.webp": "f4e052b5",
       "play/whats-new/disco.webp": "80a7314b",
       "play/whats-new/glasses.webp": "8d801950",
       "play/whats-new/hearts.webp": "1537a277",
