@@ -2716,7 +2716,7 @@
       "encyclopedia/facts/sounds.json": "bfd894cd",
       "encyclopedia/facts/sounds.rows.json": "753f111f",
       "encyclopedia/facts/stores.json": "543e186c",
-      "encyclopedia/facts/streets.json": "51dfdfd5",
+      "encyclopedia/facts/streets.json": "49677d9a",
       "encyclopedia/facts/wardrobe.json": "449f2154",
       "encyclopedia/facts/wardrobe.rows.json": "31454e48",
       "encyclopedia/items/data.json": "8f8e51a2",

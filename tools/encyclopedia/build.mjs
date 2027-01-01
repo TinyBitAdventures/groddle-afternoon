@@ -61,6 +61,7 @@ import { FOODS_PATH, FOODS_TEXT, foodRows, foodsPage, foodsSearch } from './food
 import { herdLinesHtml } from './herd-lines.mjs';
 import { CUBIMAL_LIKENESS, CUBIMAL_QUEST } from '../../public/js/features/quest-verbs-feature.js?v=87cdffae';
 import { CRAB_MAX_BLOCKS, MAKE_A_CRAB_HAPPY } from '../../public/js/crabs.js?v=b830ce0f';
+import { CAT_FETCH, GOOD_FETCH } from '../../public/js/cat-fetch.js?v=2a538264';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const OUT = 'encyclopedia';
@@ -894,6 +895,7 @@ ${remakeBand(e)}
  */
 const ACHIEVEMENT_TIPS = Object.freeze({
   [MAKE_A_CRAB_HAPPY]: `Tip: the same crab first has to remember at least ${CRAB_MAX_BLOCKS - 1} different Musicblocks. After that, play it the one it heard longest ago. Each crab only counts the tunes you play it yourself, and any Musicblocks will do: you never need Musicblock SB-1 or GNG. A crab gives its big gift at most once a game day.`,
+  [GOOD_FETCH]: `How to get it: in the Giant Living Room, carry the tennis ball up to the giant cat. It bats the ball away ${CAT_FETCH.throws} times. Bring it back once more and the cat naps on it: everyone who gave it the ball in that round gets the badge.`,
 });
 
 function achievementPage(e, P, { linkFor, backOf, uniqBy, info, d }) {

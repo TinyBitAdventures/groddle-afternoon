@@ -36,6 +36,7 @@ import { regionMapFromEntry } from './map.mjs';
 import { LOST_TEXT } from './lost-streets.mjs';
 import { hallUnlisted, HALL_STREETS } from '../../public/js/group-hall-lot.js?v=69600f67';
 import { hallStreetJob } from '../../public/js/group-hall-street.js?v=22ed396c';
+import { CAT_FETCH, CAT_FETCH_MOOD, CAT_FETCH_STREET, GOOD_FETCH } from '../../public/js/cat-fetch.js?v=2a538264';
 import { BALL_NANDU_NOTE, BALL_NANDU_OURS } from '../../public/js/small-items.js?v=55744f88';
 
 /**
@@ -44,6 +45,25 @@ import { BALL_NANDU_NOTE, BALL_NANDU_OURS } from '../../public/js/small-items.js
  */
 export const STREET_ARCHIVE_NOTES = Object.freeze({
   GA9DURMSIAA2S1T: Object.freeze([BALL_NANDU_NOTE, BALL_NANDU_OURS]),
+});
+
+const COUNT = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+/**
+ * A game to play on the street itself (ours), with the badge it gives. The numbers are the game's own.
+ */
+export const STREET_GAMES = Object.freeze({
+  [CAT_FETCH_STREET]: Object.freeze({
+    title: 'Play fetch with the giant cat',
+    badge: GOOD_FETCH,
+    lines: Object.freeze([
+      'A giant cat sleeps on the sofa, and a tennis ball as big as your head lies on the floor under the side table.',
+      'Pick up the ball, climb to the sofa or the coffee table, and give it to the cat. Start with the box on the rug and go over the white sofa and the side table. High Jumper I and II make your jump high enough.',
+      `The cat bats the ball away ${COUNT[CAT_FETCH.throws]} times, farther each time. Bring it back once more and the cat naps on it. After ${COUNT[CAT_FETCH.napMs / 60_000]} minutes the ball rolls out again.`,
+      `Each throw gives you ${CAT_FETCH_MOOD.mood} mood, for your first ${COUNT[CAT_FETCH_MOOD.perDay]} throws a day.`,
+      'Online, everyone on the street shares one ball and one cat, so you can take turns. You can pet the cat too, once you are up there.',
+      'New in Groddle: in Tiny Speck’s game the cat and the ball were only scenery.',
+    ]),
+  }),
 });
 
 const root = join(import.meta.dirname, '..', '..');
@@ -486,6 +506,10 @@ export function streetPage(e, P, { info, d, backOf, kit }) {
   const hereHtml = hereParts.join('\n        ');
   const hereLead = st.empty ? 'Its file in Tiny Speck’s archive holds nothing to place, so nothing lives here.' : st.interiorWhy ? 'Indoors: only what its own file holds.' : st.animalSource ? `As the remake places them, from the street’s own file. No record of its animals was saved: ${animalSourceText(st.animalSource)}` : 'As the remake places them, from the street’s own file.';
 
+  const game = STREET_GAMES[st.tsid];
+  const gameBadge = game && info(`achievements:${game.badge}`) ? sub('Achievements', P.tiles([P.tile(`achievements:${game.badge}`, { sub: 'when it naps on the ball' })])) : '';
+  const gameHtml = game ? `<ul class="cat-list">${game.lines.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>${gameBadge}` : '';
+
   // Quests and achievements.
   const questTiles = st.quests.filter((k) => info(k)).map((k) => P.tile(k, { sub: 'happens here' }));
   const achTiles = st.achievement && info(st.achievement) ? [P.tile(st.achievement, { sub: `visit every street of ${esc(place.name)}` })] : [];
@@ -530,7 +554,7 @@ export function streetPage(e, P, { info, d, backOf, kit }) {
   return `${kit.entryHead(e, P, { subline: esc(`Street in ${place.name}`) })}
   <main>
 ${band('about-h', 'About this street', about)}
-${band('roads-h', 'Roads from here', roads.join('\n        '), { alt: true, lead: 'Where its signposts and doors lead.' })}
+${game ? band('game-h', game.title, gameHtml) : ''}${band('roads-h', 'Roads from here', roads.join('\n        '), { alt: true, lead: 'Where its signposts and doors lead.' })}
 ${band('here-h', 'What is here', hereHtml || `<p class="cat-muted">${hereLead}</p>`, { lead: hereHtml ? hereLead : '' })}
 ${band('rel-h', 'Quests and achievements', [sub('Quests', P.tiles(questTiles)), sub('Achievements', P.tiles(achTiles))].filter(Boolean).join('\n        '), { alt: true })}
 ${band('remake-h', 'In the remake', remake)}

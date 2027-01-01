@@ -191,3 +191,16 @@ test('the Encyclopedia says whose badge it is', () => {
     assert.ok(!html(id).includes('From Tiny Speck’s game code'), id);
   }
 });
+
+test('the Encyclopedia says how to play, with the game\'s own numbers', () => {
+  const html = (p) => readFileSync(new URL(`../public/encyclopedia/${p}/index.html`, import.meta.url), 'utf8');
+  const street = html('streets/giant-living-room');
+  const words = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven'];
+  assert.match(street, /Play fetch with the giant cat/);
+  assert.ok(street.includes(`${words[CAT_FETCH.throws]} times, farther each time`));
+  assert.ok(street.includes(`After ${words[CAT_FETCH.napMs / 60_000]} minutes`));
+  assert.ok(street.includes(`${CAT_FETCH_MOOD.mood} mood, for your first ${words[CAT_FETCH_MOOD.perDay]} throws`));
+  assert.match(street, /achievements\/good_fetch\//);
+  assert.match(html('achievements/good_fetch'), /How to get it: in the Giant Living Room/);
+  assert.ok(!/Play fetch with the giant cat/.test(html('streets/giant-kitchen')));
+});
