@@ -22,10 +22,12 @@
  *   the open chats, a divider, the buddies online with their green dots, "Offline contacts (N)",
  *   Add Friends; solo, the client's empty state. The world gives up the room, as the client's did
  *   (RightSideView.as 1166). The choice is kept on this device; it is closed by default.
- * - A buddy who has just come online lights up pale yellow three times (I1423,
+ * - The strip's unread counts throb to white and back every 5 s (I1422, ContactListActivityCounter.as:
+ *   throb_timer 5000, .3 s each way), each from when its own count began; a muted chat's grey count
+ *   stays still. A buddy who has just come online lights up pale yellow three times (I1423,
  *   ContactElement.as alert(), 320-357), on the server's word that says it aloud: so not the buddies
  *   already on when you arrive, not the rush after your own connection comes back, and nobody who
- *   appears offline (the server tells their buddies nothing). css/classic.css draws it.
+ *   appears offline (the server tells their buddies nothing). css/classic.css draws both.
  * Everything here shows only under Classic (inline display, so Modern is untouched).
  */
 import { uiState, onUiModeChange, readUiCache, writeUiCache } from './ui-mode.js?v=6e491804';
@@ -34,7 +36,7 @@ import { CHAT_MAX_CHARS, bindChatInput } from '../ui/chat-input.js?v=d0290b56';
 import { bindCommandList } from '../ui/command-list.js?v=80b4252b';
 import { bindChatPicker } from '../ui/chat-picker.js?v=3d4b04e5';
 import { knownNames } from '../chat-mentions.js?v=3adc784d';
-import { handleChatHoverFocus } from '../ui/social-drawer.js?v=7255f7b0';
+import { handleChatHoverFocus } from '../ui/social-drawer.js?v=871ad84a';
 import { pressLeavesKeys, reconcileChildren } from '../ui/keyed-nodes.js?v=9ab4de5c';
 
 /** The tabs that are the bottom pane, not a pane above it. */
@@ -58,10 +60,28 @@ export function nameSlot(seen, name, n = NAME_COLOURS) {
   return seen.get(k);
 }
 
+/** I1422: a contact's unread count throbs this often (ContactListActivityCounter.as throb_timer). */
+export const THROB_EVERY_MS = 5000;
 /** I1423: three flashes, .3 s in and .3 s out each (ContactElement.as ALERT_FLASH_COUNT, ALERT_ANIMATION_TIME). */
 export const ARRIVE_MS = 1800;
 /** I1423, ours: after your own connection comes back, buddies returning with you light nothing for this long. */
 export const ARRIVE_QUIET_MS = 30000;
+
+/**
+ * PURE: the animation-delay of each throbbing count, so a strip drawn again (every chat line draws it
+ * again) goes on where it was. `since` is a Map key -> when its count began, kept between calls; a key
+ * with no count is forgotten. Returns a Map key -> ms.
+ */
+export function throbDelays(since, keys, now) {
+  const has = new Set(keys);
+  for (const k of [...since.keys()]) if (!has.has(k)) since.delete(k);
+  const out = new Map();
+  for (const k of has) {
+    if (!since.has(k)) since.set(k, now);
+    out.set(k, Math.round(THROB_EVERY_MS - (now - since.get(k))));
+  }
+  return out;
+}
 
 /**
  * PURE: who has just come online (I1423). hello(now) for each connection made, came(msg, now) for each
@@ -294,6 +314,17 @@ export function installClassicPanes({ doc = globalThis.document, win = globalThi
       if (arrivals.came(msg, clock()) && root.dataset.classicStrip === 'open') renderContacts();
     });
   }
+  const throbSince = new Map();
+  /** I1422: each unread count on the strip throbs from when it began. */
+  function throb() {
+    const badges = new Map();
+    for (const b of rail?.querySelectorAll('.social-rail-btn[data-social-rail-tab] .sd-badge:not(.is-quiet)') || []) badges.set(b.parentElement.dataset.socialRailTab, b);
+    for (const [k, ms] of throbDelays(throbSince, badges.keys(), clock())) {
+      const b = badges.get(k);
+      // A count already throbbing keeps its own time: only one just drawn is placed.
+      if (!b.style.animationDelay) b.style.animationDelay = `${ms}ms`;
+    }
+  }
   function renderContacts() {
     const rows = [];
     const data = (() => { try { return win.groddleBuddies?.drawerView?.() || null; } catch { return null; } })();
@@ -370,6 +401,7 @@ export function installClassicPanes({ doc = globalThis.document, win = globalThi
       colourNames(log);
       if (layout.lowerOwn) colourNames(lowerLog);
       hearBuddies();
+      throb();
       if (root.dataset.classicStrip === 'open') renderContacts();
     } finally {
       busy = false;

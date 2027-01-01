@@ -1743,6 +1743,12 @@
 :root[data-ui="classic"] .social-drawer .social-rail-btn:is([data-social-rail-tab="activity"], [data-social-rail-tab="local"]) { background-image: none; }
 :root[data-ui="classic"] .social-drawer .social-rail-btn:is([data-social-rail-tab="activity"], [data-social-rail-tab="local"]) svg { visibility: visible; width: calc(16 * var(--cu)); height: calc(16 * var(--cu)); }
 :root[data-ui="classic"] .social-drawer .social-rail-btn[data-social-rail-tab] .sd-badge { top: 50%; right: calc(3 * var(--cu)); min-width: 15px; height: 15px; padding: 0 3px; transform: translateY(-50%); line-height: 15px; }
+/* I1422: a count throbs to white with a red number and back, .3 s each way, every 5 s (ContactListActivityCounter.as);
+   classic-panes.js sets the delay, so a strip drawn again goes on where it was. A muted chat's grey count stays still. */
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-ui="classic"] .social-drawer .social-rail-btn[data-social-rail-tab]:not([data-muted]) .sd-badge:not(.is-quiet) { animation: classic-count-throb 5s linear infinite; }
+}
+@keyframes classic-count-throb { 6% { background: var(--c-classic-panel); color: var(--c-classic-unread); } 12% { background: var(--c-classic-unread); color: var(--c-classic-panel); } }
 :root[data-ui="classic"][data-classic-strip="open"] .social-drawer .social-rail-btn[data-social-rail-tab] { justify-content: flex-start; padding-left: calc(22 * var(--cu)); background-position: calc(6 * var(--cu)) center; }
 :root[data-ui="classic"][data-classic-strip="open"] .social-drawer .social-rail-btn[data-social-rail-tab]::after { content: attr(title); }
 :root[data-ui="classic"][data-classic-strip="open"] .social-drawer .social-rail-btn:is([data-social-rail-tab="activity"], [data-social-rail-tab="local"]) { padding-left: calc(6 * var(--cu)); }

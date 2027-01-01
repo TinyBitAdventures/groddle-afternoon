@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { pillText, paneLayout, LOCAL_TABS, nameSlot, NAME_COLOURS, STRIP_OPEN_MIN_W, dividerHeight, PANE_MIN_H, ARRIVE_MS, ARRIVE_QUIET_MS, createArrivals } from '../public/js/classic/classic-panes.js?v=d173a9ae';
+import { pillText, paneLayout, LOCAL_TABS, nameSlot, NAME_COLOURS, STRIP_OPEN_MIN_W, dividerHeight, PANE_MIN_H, THROB_EVERY_MS, ARRIVE_MS, ARRIVE_QUIET_MS, throbDelays, createArrivals } from '../public/js/classic/classic-panes.js?v=49d44f13';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');
@@ -88,6 +88,18 @@ describe('Classic panes', () => {
     assert.match(css, /\.social-rail-btn\[data-social-rail-tab\]::after \{ content: none; \}/);
     assert.match(css, /\[data-classic-strip="open"\] \.social-drawer \.social-rail-btn\[data-social-rail-tab\]::after \{ content: attr\(title\); \}/);
     assert.match(css, /\.social-rail-btn\[data-social-rail-tab\] \.sd-badge \{ top: 50%; right: calc\(3 \* var\(--cu\)\);/);
+  });
+
+  it('I1422: an unread count throbs every 5 s from when it began, and a strip drawn again keeps its time', () => {
+    assert.equal(THROB_EVERY_MS, 5000);
+    const since = new Map();
+    assert.deepEqual([...throbDelays(since, ['global'], 1000)], [['global', 5000]], 'still for the first 5 s');
+    assert.deepEqual([...throbDelays(since, ['global', 'chats'], 4000)], [['global', 2000], ['chats', 5000]], 'each from its own start');
+    assert.deepEqual([...throbDelays(since, ['global'], 13000)], [['global', -7000]]);
+    assert.deepEqual([...throbDelays(since, [], 14000)], []);
+    assert.deepEqual([...throbDelays(since, ['global'], 15000)], [['global', 5000]], 'read, then new again: from the start');
+    const css = read('public/css/classic.css');
+    assert.match(css, /no-preference\) \{\n  :root\[data-ui="classic"\] \.social-drawer \.social-rail-btn\[data-social-rail-tab\]:not\(\[data-muted\]\) \.sd-badge:not\(\.is-quiet\) \{ animation: classic-count-throb 5s linear infinite; \}/, 'never for reduced motion or a muted chat');
   });
 
   it('I1423: a buddy who has just come online lights up for 1.8 s, and only on the server\'s word said aloud', () => {
