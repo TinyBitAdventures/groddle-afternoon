@@ -10,7 +10,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
-import { mountLowEnergy } from '../public/js/ui/low-energy.js?v=1a106a60';
+import { mountLowEnergy } from '../public/js/ui/low-energy.js?v=a4fa7592';
 
 const css = readFileSync(new URL('../public/style.css', import.meta.url), 'utf8');
 const lowEnergySrc = readFileSync(new URL('../public/js/ui/low-energy.js', import.meta.url), 'utf8');

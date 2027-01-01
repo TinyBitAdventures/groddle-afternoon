@@ -3,7 +3,8 @@
  * bags. Glitch's only warning was a line of chat a minute under 10% (inc_metabolics.js 158-164), which stays, and the game's
  * other one is a ring at the top of the screen.
  *
- * - Under 20% (js/vitals.js) a button stands over the pack, or over the bag open above it: Low energy, Eat (F).
+ * - Under 20% (js/vitals.js) a button stands beside the pack: Low energy, Eat (F). It stays there as bags open and close
+ *   (W532, Austin 2027-01-01: it jumped to the top of each bag); with no room beside, over the pack's right end (pillSpot).
  * - Under 10% it is red, and the edges of the screen glow red, slowly in and out (still, with less motion). The glow is
  *   under every button and window and takes no click.
  * - The first one is a word in passing (#2127: on a phone it stood there for good, over windows too): it goes by itself after
@@ -31,6 +32,26 @@ export function lowEnergyState({ now = 0, max = 0, busy = false, away = null, sa
   if (busy || (level === 'low' && said)) return { show: '', away, said };
   if (away != null && now > away - Math.max(1, max * DROP_SHARE)) return { show: '', away, said };
   return { show: level, away: null, said };
+}
+
+const SIDE_GAP = 10;
+const EDGE = 8;
+
+/**
+ * PURE (W532): where the button stands, { left, bottom } in px in the game's box. All rects are page px ({ left, top, right,
+ * bottom }); `tray` the open bag's or null, `blocks` what else may stand beside the pack (the Social drawer). Beside the
+ * pack row when it fits there: no bag opens that far. Else over the row's right end, lifted straight up only by a bag that
+ * would cover it. A phone keeps it at `mid` (between the stick and Jump), over the open bag.
+ */
+export function pillSpot({ box, row, tray = null, blocks = [], width = 0, height = 34, mid = null, beside = true }) {
+  const at = (left, bottom) => ({ left: Math.round(Math.max(EDGE, Math.min(box.right - box.left - width - EDGE, left - box.left))), bottom: Math.round(box.bottom - bottom) });
+  if (mid != null) return at(mid - width / 2, (tray ? Math.min(row.top, tray.top) : row.top) - EDGE);
+  const hits = (r, s) => r && r.right > r.left && r.bottom > r.top && r.left < s.right && r.right > s.left && r.top < s.bottom && r.bottom > s.top;
+  const centre = (row.top + row.bottom) / 2;
+  const side = { left: row.right + SIDE_GAP, right: row.right + SIDE_GAP + width, top: centre - height / 2, bottom: centre + height / 2 };
+  if (beside && side.right + EDGE <= box.right && !blocks.some((b) => hits(b, side))) return at(side.left, side.bottom);
+  const over = { left: row.right - 4 - width, right: row.right - 4, top: row.top - EDGE - height, bottom: row.top - EDGE };
+  return at(over.left, hits(tray, over) ? tray.top - EDGE : over.bottom);
 }
 
 /**
@@ -73,8 +94,7 @@ export function mountLowEnergy({ root, eat, busy = () => false, mark = () => {},
   const win = doc.defaultView || globalThis.window;
 
   /**
-   * Over the right end of the pack row, or of the open bag's tray, whichever is higher: a slot's tip opens over the left. On a
-   * phone in the middle, between the stick and Jump. The glow keeps to the world: Classic's frame round it stays clean.
+   * Where pillSpot says. The glow keeps to the world: Classic's frame round it stays clean.
    *
    * #2225: batch all DOM geometry reads before any style writes and cache written strings so unchanged layout never triggers
    * forced synchronous layout or style invalidation.
@@ -90,17 +110,18 @@ export function mountLowEnergy({ root, eat, busy = () => false, mark = () => {},
     const isClassic = doc.documentElement?.dataset?.ui === 'classic';
     const stick = isPhone ? doc.querySelector('.touch-stick-base')?.getBoundingClientRect() : null;
     const jump = isPhone ? doc.querySelector('.touch-jump')?.getBoundingClientRect() : null;
-    const pillWidth = pill.offsetWidth || 0;
+    const drawer = isPhone || isClassic ? null : doc.getElementById('local-chat-dock')?.getBoundingClientRect();
+    const width = pill.offsetWidth || 0;
+    const height = pill.offsetHeight || 34;
     const world = show === 'critical' ? root.querySelector('canvas')?.getBoundingClientRect() : null;
 
     // Phase 2: compute target positions from the snapshot.
     const top = tray?.height ? Math.min(row.top, tray.top) : row.top;
-    const nextBottom = `${Math.round(box.bottom - top + 8)}px`;
-    const under = tray?.height ? tray : row;
     // Between the stick's ring (its box is wider) and Jump.
-    const mid = stick?.width && jump?.width ? (stick.right + jump.left) / 2 : box.left + box.width / 2;
-    const left = isPhone ? mid - pillWidth / 2 : under.right - 4 - pillWidth;
-    const nextLeft = `${Math.round(Math.max(8, Math.min(box.width - pillWidth - 8, left - box.left)))}px`;
+    const mid = !isPhone ? null : stick?.width && jump?.width ? (stick.right + jump.left) / 2 : box.left + box.width / 2;
+    const spot = pillSpot({ box, row, tray: tray?.height ? tray : null, blocks: [drawer], width, height, mid, beside: !isClassic });
+    const nextBottom = `${spot.bottom}px`;
+    const nextLeft = `${spot.left}px`;
     // Classic's pack stands on a panel of its own, over the world's foot.
     const foot = isClassic ? Math.min(world?.bottom ?? 0, top - 6) : world?.bottom;
     const nextInset = world?.width
