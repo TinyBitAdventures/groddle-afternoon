@@ -21199,6 +21199,21 @@
       "why": "Glitch's Cursor.showTip (Cursor.as 54-85) put it right of the picture, for a mouse; a finger would cover it.",
       "ruling": "Austin 2026-12-31 (I1409)",
       "rows": []
+    },
+    {
+      "id": "chicken-hand-over-show",
+      "title": "A Chicken's walk over with a hatched baby is a show: the baby is in the pack from the hatch, the Chicken hurries, gives up after 6 seconds, and goes back to its own spot",
+      "kind": "behaviour",
+      "status": "kept",
+      "where": [
+        {
+          "file": "public/js/chicken-hand-over.js",
+          "symbol": "HAND_OVER, stepHandOver"
+        }
+      ],
+      "why": "Glitch gave the baby only on arrival and tried again for as long as it took (npc_chicken.js 1049-1112), so a player it could not reach, or who closed the page, could lose it. The 100 px reach and the line are Glitch's.",
+      "ruling": "Austin 2026-12-31 (I1408)",
+      "rows": []
     }
   ]
 }

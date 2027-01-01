@@ -80,7 +80,7 @@ import { homeRoomOfKey, placeKey } from '../home-rooms.js?v=6bb87bd6';
 import { packPickupRefused, packPickupRoom, packPickupVerb } from '../pickup-room.js?v=1acc430c';
 import { slugsFromEffects } from '../speech-slugs.js?v=2fb98575';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=fcc21d48';
-import { animalFloorY, nearestSurfaceY, stackRestY, underFloorRestY } from '../walk-surface.js?v=f6454e7e';
+import { animalFloorY, nearestSurfaceY, stackRestY, underFloorRestY, walkSurfaceY } from '../walk-surface.js?v=f6454e7e';
 import { isItemSolid } from '../street-model.js?v=df7f514c';
 import { displayTopOf, itemstackOverlayPoint, playPoofIn, playSheetOverlay, poofInSprite } from '../overlay-art.js?v=4f5a2658';
 import { SET_FREE, applySetFree, canSetFree, setFreeGoneLine, setFreePrompt } from '../animal-set-free.js?v=80b4607c';
@@ -165,7 +165,8 @@ import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { animalStretch, itemWalls } from '../item-walls.js?v=fbb5ba27';
 import { YARD_WALL_GAP, followYardPath, freeYardSpot, holdYardWalk, resolveAnimalBounds } from '../yard-wander.js?v=9ffb0b1e';
-import { showsChickenIdle, yardChickenPose } from '../chicken-idle-art.js?v=f6c63c38';
+import { HAND_OVER, handOverLine, mustWalk, startHandOver, stepHandOver } from '../chicken-hand-over.js';
+import { chickenPose, showsChickenIdle, yardChickenPose } from '../chicken-idle-art.js?v=f6c63c38';
 import { chickenStillPose } from '../chicken-idles.js?v=cdf5ab9c';
 import { PACKED_SHEETS } from '../packed-sheets-data.js?v=192c6f15';
 import { createPackedLoader } from '../packed-sheets.js?v=04c1565a';
@@ -248,10 +249,14 @@ let spawnedFor = null;
 let inPlaceRebuild = false;
 let pendingEnter = false;
 let generation = 0;
+/** The walk clip's speed (game.js spawnChickens, js/chicken-idle-art.js). */
+const WALK_ANIMATION = 0.12;
 let batterflies = []; // { key, sprite, target, state, baseX, baseY, phase, chewUntil }
 let piles = []; // { kind: 'guano'|'plop', row, sprite, target }
 let sharedPiles = new Map(); // online: the Guano under a street Batterfly, everyone's (key -> { key, count, sprite, target })
 let sharedGuanoAt = 0;
+/** I1408: Chickens walking over to hand you a baby: target -> { walk, res, lo, hi }. */
+const handOvers = new Map();
 let extras = []; // { row, sprite, target, drive } (their walks: js/yard-wander.js)
 let placed = []; // { kind: 'stick'|'machine', row, sprite, target }
 let placedFor = null; // the herd key whose sticks and machines `placed` holds (set once spawnStreet drew them)
@@ -2050,6 +2055,63 @@ function flyHatchling(engine, { itemClass, count }, sprite) {
   engine.floatText(engine.player.x, engine.player.y - 100, `+${count} ${itemLabel(itemClass, count)}`, 0x7dcea0);
 }
 
+/** I1408: the Chicken walks over with the hatchling when you are not beside it (js/chicken-hand-over.js). False: it gives from where it is. */
+function startGiving(engine, target, res) {
+  const spr = target.sprite;
+  if (!spr || spr.destroyed || target.yardVisit || target._ascending || spr._moodHold || spr._scareFlight || !mustWalk(spr, engine.player)) return false;
+  if (animalCrowdSad(target) || engine.query?.('targetRooked', target, engine)) return false;
+  // The walls that keep it in: one of yours keeps to the ground its own walk does.
+  const own = extras.find((e) => e.target === target);
+  const ground = own ? extraWalk(engine, own) : null;
+  const wall = ground?.wall != null && spr.x < ground.wall ? ground.wall - YARD_WALL_GAP : Infinity;
+  const side = own ? { lo: ground.worldLeft, hi: Math.min(ground.worldW, wall) } : sideOfWalls(engine, spr.x, spr.y);
+  handOvers.set(target, { walk: startHandOver(spr), res, lo: side?.lo, hi: side?.hi });
+  // The flag every Chicken mover already stands aside for (a scared one's flight sets it too).
+  spr._scareFlight = true;
+  return true;
+}
+
+function stepGiving(engine, dtMs) {
+  for (const [target, give] of handOvers) {
+    const { walk } = give;
+    const spr = target.sprite;
+    const hand = () => {
+      if (!give.given) flyHatchling(engine, give.res, spr);
+      give.given = true;
+    };
+    const gone = !spr || spr.destroyed;
+    // Taken off its walk (scared into the air, struck by the Rook, its life over): whoever has it keeps it.
+    if (gone || target._ascending || spr.x !== walk.x || spr.y !== walk.y || engine.query?.('targetRooked', target, engine)) {
+      if (!gone && spr.x === walk.x && spr.y === walk.y) delete spr._scareFlight;
+      hand();
+      handOvers.delete(target);
+      continue;
+    }
+    // You are at it (its menu, a verb): it gives now, and stays until you are done.
+    const acting = Boolean(engine.actingOn?.(target));
+    if (acting) hand();
+    const event = acting ? '' : stepHandOver(walk, engine.player, dtMs, {
+      floorAt: (x, y) => walkSurfaceY(engine.platforms, x, y, { up: 24, down: 24 }, isItemSolid),
+      lo: give.lo,
+      hi: give.hi,
+    });
+    spr.x = walk.x;
+    spr.y = walk.y;
+    chickenPose(engine.PIXI, engine.textures, spr, !acting && walk.moving ? 'walk' : 'stand');
+    if (spr.loop) spr.animationSpeed = WALK_ANIMATION * (walk.moving ? 2 : 1);
+    if (spr.scale) spr.scale.x = Math.abs(spr.baseScale ?? spr.scale.x) * walk.dir;
+    if (event === 'give' && !give.given) {
+      engine.say(target, handOverLine(engine.query?.('playerChatName', engine) || 'you'), HAND_OVER.lineMs);
+      hand();
+    }
+    if (event === 'done') {
+      if (spr.loop) spr.animationSpeed = WALK_ANIMATION;
+      delete spr._scareFlight;
+      handOvers.delete(target);
+    }
+  }
+}
+
 function watchIncubations(engine) {
   const t = now();
   const timing = incubationTiming(engine);
@@ -2078,7 +2140,8 @@ function watchIncubations(engine) {
       // W147: ten of its life (npc_chicken.js 926). A shared Chicken's is the server's (sharedHatchAscends).
       if (!engine.query?.('sharedStreetAnimal', target, engine) && spendLife(engine, target, 'hatch')) ascendNow(engine, target, { verb: 'hatch' });
       engine.updateHud();
-      flyHatchling(engine, res, target.sprite);
+      // In the pack and the save now, whatever becomes of the walk (I1408).
+      if (!startGiving(engine, target, res)) flyHatchling(engine, res, target.sprite);
       engine.save();
       publish(engine, true);
     }
@@ -2731,6 +2794,7 @@ export const animalHusbandryFeature = {
     batterflies = [];
     piles = [];
     sharedPiles = new Map();
+    handOvers.clear();
     extras = [];
     placed = [];
     placedFor = null;
@@ -2749,6 +2813,7 @@ export const animalHusbandryFeature = {
     }
     for (const b of batterflies) stepBatterfly(engine, b, dtMs);
     for (const e of extras) stepExtra(engine, e, dtMs);
+    if (handOvers.size) stepGiving(engine, dtMs);
     // Piggy Plop queue (doPlop every 5 s).
     for (const plop of drainPlops(now())) {
       const spr = plop.target?.sprite;
@@ -3390,6 +3455,10 @@ export const animalHusbandryFeature = {
   /** Tests: run one incubation check now. */
   _watchIncubations(engine) {
     watchIncubations(engine);
+  },
+
+  _stepGiving(engine, dtMs) {
+    stepGiving(engine, dtMs);
   },
 
   /** QA / tests. */

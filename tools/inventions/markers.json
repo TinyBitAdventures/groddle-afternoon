@@ -549,6 +549,9 @@
     "ours: // R5, ours: a reply refused because its line is not there": "thread-reply-send-global",
     "remake-own: * Threads on chat lines (the remake's own addition, Austin 2026-11-04: \"Is it possible to": "chat-threads"
   },
+  "public/js/chicken-hand-over.js": {
+    "ours: 1075-1112: \"I have something for <name>\"). Ours: the baby is in the pack from": "chicken-hand-over-show"
+  },
   "public/js/chicken-scare.js": {
     "not-source: * Not in the source (Tiny Speck's engine is not": "chicken-hop-online",
     "not-source: /** px/s2, from footage (see the header): not in the source.": "chicken-hop-online",
