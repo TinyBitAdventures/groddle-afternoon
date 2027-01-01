@@ -9,10 +9,10 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ROUTE_TEXT } from '../public/js/map-routes.js?v=980e90b2';
-import { mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=40dd96b2';
+import { mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=a2210efa';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
 import { applyStreetIndex } from '../public/js/street-loader.js?v=af8c5e02';
-import { findCurrentStreet, homeDoorMapSpot, pickMapSpot } from '../public/js/map-graph.js?v=e30c320d';
+import { findCurrentStreet, homeDoorMapSpot, pickMapSpot } from '../public/js/map-graph.js?v=d1d5b6b0';
 
 const PUBLIC = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const readJson = (rel) => JSON.parse(readFileSync(join(PUBLIC, rel), 'utf8'));

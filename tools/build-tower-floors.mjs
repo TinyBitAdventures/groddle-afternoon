@@ -28,7 +28,7 @@ import {
   towerFloorStreet,
   towerLiftDeco,
 } from '../public/js/tower-floors.js?v=f3c6975a';
-import { apartmentDoorDecos, apartmentQuarterField } from '../public/js/quarter.js?v=ff72be2a';
+import { apartmentDoorDecos, apartmentQuarterField } from '../public/js/quarter.js?v=47b0a150';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const streetsDir = join(root, 'public/assets/streets');

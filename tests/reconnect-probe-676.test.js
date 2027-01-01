@@ -13,7 +13,7 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { CLOSE_QUIET, PROBE_TIMEOUT_MS, QUIET_MS, createRealtimeClient } from '../public/js/realtime-client.js?v=bc203f39';
+import { CLOSE_QUIET, PROBE_TIMEOUT_MS, QUIET_MS, createRealtimeClient } from '../public/js/realtime-client.js?v=a8922de0';
 import { PROBE_AFTER_MS, RECONNECTING_LINE, createOnlineRequests, waitLine } from '../public/js/online-request.js?v=5fa7a635';
 import { COPY } from '../public/js/street-objects.js?v=31e7285e';
 import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=c30c7233';

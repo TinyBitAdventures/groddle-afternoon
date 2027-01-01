@@ -57,10 +57,10 @@
  */
 
 import { noteCurrants } from '../currants-note.js?v=413baa0a';
-import { anchorBottomCentre } from '../sprite-feet.js?v=29899463';
+import { anchorBottomCentre } from '../sprite-feet.js?v=236c05d2';
 import { doorSaleArt } from '../door-sign-art.js?v=e9759562';
-import { hasSnowHatch } from '../snow-homes.js?v=efcb809c';
-import { SNOW_HATCH_TEXT, battlementsAt, drawBattlementHatch, snowHatchVerb } from '../snow-hatch.js?v=bdd672c2';
+import { hasSnowHatch } from '../snow-homes.js?v=f9a1ab9c';
+import { SNOW_HATCH_TEXT, battlementsAt, drawBattlementHatch, snowHatchVerb } from '../snow-hatch.js?v=33f2c863';
 import { SNOW_HOUSES, SNOW_HOUSE_PICKS, lotHouseName, lotHouseRoofLines, snowHouseId, snowHouseSprite } from '../lot-houses.js?v=54249699';
 import { textureFromUrl, isLoaded, onLoaded } from '../textures.js?v=fd83a729';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
@@ -68,29 +68,29 @@ import { createMinnAccount } from '../minn-account.js?v=ff61d470';
 import { hallDoorsOf } from '../door-gnome.js?v=ed52ffa7';
 import { saveStore, savedThrough } from '../save-store.js?v=26cb01ad';
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
-import { closedHomeQuarterOf, closedQuarterGate, closedQuarterLine, closedRoadText } from '../home-quarter-road.js?v=ce3bdcf1';
+import { closedHomeQuarterOf, closedQuarterGate, closedQuarterLine, closedRoadText } from '../home-quarter-road.js?v=e6cfe113';
 import { ROOM_KINDS, isRoomOf } from '../home-kinds.js?v=c82a73fb';
 import { cleanRoomNo, freeRoomNo, homeRoomKey, homeRoomOfKey, placeName } from '../home-rooms.js?v=6bb87bd6';
-import { doorAccessVerb } from '../door-access.js?v=32f3ae3f';
-import { HOME_APARTMENT_TSID } from '../homes.js?v=ba464e7b';
+import { doorAccessVerb } from '../door-access.js?v=d1da9e65';
+import { HOME_APARTMENT_TSID } from '../homes.js?v=77d87237';
 import { abodeReturnStillValid, snapshotAbodeOrigin } from '../abode-return.js?v=a1236db2';
 import { HOUSE_STYLES, houseLines, houseLot } from '../home-house.js?v=e884a5db';
-import { dressDeco, dressHouse } from '../home-front.js?v=382d3455';
-import { openHouseCustomize, STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=abdb792f';
-import { SIGN_FIRST_ARM_Y, SIGN_POST_H, addQuarterBoard, addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=37b1e828';
-import { homeStreetLayout } from '../home-cultivation.js?v=11b98c0e';
+import { dressDeco, dressHouse } from '../home-front.js?v=c3657df1';
+import { openHouseCustomize, STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=220318f0';
+import { SIGN_FIRST_ARM_Y, SIGN_POST_H, addQuarterBoard, addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=905a8abf';
+import { homeStreetLayout } from '../home-cultivation.js?v=d65b6948';
 import { signpostX } from '../home-street-fixtures.js?v=db14c1f3';
 import { loadStreetData } from '../street-loader.js?v=af8c5e02';
 import { openNamePrompt } from '../ui/name-prompt.js?v=49f41661';
 import { HOMESTEADER, furnishedText } from '../old-house-storage.js?v=6b1142ab';
-import { APARTMENT, APARTMENT_ROOM_TEXT } from '../apartment.js?v=145ebd0a';
+import { APARTMENT, APARTMENT_ROOM_TEXT } from '../apartment.js?v=1185aecd';
 import { aptPieceUrl } from '../apartment-style.js?v=01485fb3';
-import { wantsHiresDecos } from '../deco-hires.js?v=1781825f';
+import { wantsHiresDecos } from '../deco-hires.js?v=bb69728d';
 import { isBogApartmentStreet, bogBoardWords } from '../bog-apartments.js?v=1f5b2a60';
-import { APARTMENT_PLATE_TEXT, NAME_PLATE, apartmentPlateBox, apartmentPlateVerb, apartmentPlateWords } from '../apartment-name-plate.js?v=e79e590c';
-import { ownerIsStaff, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=8a9d0ee5';
+import { APARTMENT_PLATE_TEXT, NAME_PLATE, apartmentPlateBox, apartmentPlateVerb, apartmentPlateWords } from '../apartment-name-plate.js?v=6e252906';
+import { ownerIsStaff, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=0e1bc14f';
 import { walkFloorAt } from '../group-hall-lot.js?v=69600f67';
-import { openTreehousePicker } from '../ui/treehouse-picker.js?v=3a44054a';
+import { openTreehousePicker } from '../ui/treehouse-picker.js?v=31c93f04';
 import { refreshHousePicker } from '../ui/house-picker.js?v=6a1ec3b1';
 import {
   LOT_LOOK_TEXT,
@@ -153,7 +153,7 @@ import {
   abodeSlotSummary,
   normalizeHoldings,
   normalizeSlots,
-} from '../quarter.js?v=ff72be2a';
+} from '../quarter.js?v=47b0a150';
 import {
   ABODE_DEED_EVENTS,
   ABODE_DEED_TIERS,
@@ -161,14 +161,14 @@ import {
   REAL_ESTATE_DEED_2,
   abodeDeedOfferFor,
 } from '../abode-deed-quests.js?v=0d391900';
-import { acceptOffer, declineOffer } from '../quest-offers.js?v=f4fd6cb0';
-import { parseQuestConversation } from '../quests.js?v=6c201188';
-import { towerApi } from './home-tower-feature.js?v=eef92f25';
-import { TREEHOUSE_STYLES, TREEHOUSE_TEXT, isTreehouseBlock, treehouseLotName } from '../treehouse.js?v=73e714ac';
+import { acceptOffer, declineOffer } from '../quest-offers.js?v=c1160103';
+import { parseQuestConversation } from '../quests.js?v=5246641f';
+import { towerApi } from './home-tower-feature.js?v=95192720';
+import { TREEHOUSE_STYLES, TREEHOUSE_TEXT, isTreehouseBlock, treehouseLotName } from '../treehouse.js?v=69d9bea0';
 import { abodeDeedHint, abodeDeedModel, abodeRows } from '../ui/abode-slots.js?v=6583e136';
 import { homeSaleDialog } from '../home-sale.js?v=c64933a4';
-import { buybackLine } from '../home-buyback.js?v=4b80e23a';
-import { MOVE_TEXT, canMove, moveChangesHouse, moveCost, moveKind, moveText, moveWhy } from '../home-move.js?v=f5ca4647';
+import { buybackLine } from '../home-buyback.js?v=362d7675';
+import { MOVE_TEXT, canMove, moveChangesHouse, moveCost, moveKind, moveText, moveWhy } from '../home-move.js?v=a381ffe6';
 
 export const QUARTER_FEATURE_ID = 'quarter';
 const DECO_BASE = 'assets/decos/groddle/';
@@ -701,7 +701,7 @@ function lotView(engine, at, pre = null) {
   art.zIndex = HOUSE_Z;
   engine.entityLayer.addChild(art);
   // I766, I417 (js/home-front.js): a held lot's chimney smokes while its owner is signed in, its windows glow while a
-  // lamp is on inside. A lot for sale has neither.
+  // lamp is on inside. A lot for sale has neither, but for a winter house's smoke.
   if (row) {
     const who = row.owner.id === myId(engine) ? { own: true } : { street: engine.street?.tsid, lot: spot.lot, lamp: row.lampOn === true };
     // A model home's or extra Quarter lot's windows are its own lamps', never the starter house's.
@@ -714,6 +714,9 @@ function lotView(engine, at, pre = null) {
     }
     if (own.house) dressHouse(PIXI, art, own.house, who);
     else dressDeco(PIXI, art, { name: spot.sprite, w: spot.w, h: spot.h, mirror: lotMirrored(row) }, who);
+  } else if (!unknown && snowHouseId(spot.sprite)) {
+    // A winter house for sale is kept warm for whoever comes to look (Austin 2026-12-31: "make sure smoke comes from the chimney").
+    dressDeco(PIXI, art, { name: spot.sprite, w: spot.w, h: spot.h }, { own: true, lamp: false });
   }
   // The Staff plaque (js/staff-plaque.js): an administrator's lot showing its own house says Staff on its
   // plaque, where Glitch's showNumber put a number; one showing the owner's house, on that house's plaque.

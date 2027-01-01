@@ -22,16 +22,16 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=289bb045';
-import { worldVerbAchievementCounters } from '../public/js/achievements.js?v=85cc5197';
+import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=d195f209';
+import { worldVerbAchievementCounters } from '../public/js/achievements.js?v=3958e850';
 import { createAnimalState, resetAnimalDay } from '../public/js/animals.js?v=b2757647';
-import { createQuestState } from '../public/js/quests.js?v=6c201188';
-import { acceptOffer, routeQuestEvent } from '../public/js/quest-offers.js?v=f4fd6cb0';
-import { applyBuff, createBuffState } from '../public/js/buffs.js?v=6811e3ca';
+import { createQuestState } from '../public/js/quests.js?v=5246641f';
+import { acceptOffer, routeQuestEvent } from '../public/js/quest-offers.js?v=c1160103';
+import { applyBuff, createBuffState } from '../public/js/buffs.js?v=3fd8248a';
 import { BUFF_ICONS, QUEST_TIMER_BUFFS } from '../public/js/buff-triggers.js?v=161df41b';
-import { EMERGENCY_RETRY_MS } from '../public/js/features/quest-offers-feature.js?v=cecbe1cc';
+import { EMERGENCY_RETRY_MS } from '../public/js/features/quest-offers-feature.js?v=e0ef9dca';
 import { QUOIN_CLASSES, quoinClassAmount, quoinRespawnMs } from '../public/js/quoins.js?v=73c94511';
-import { COIN_BACK_MS, COIN_CLASS, COIN_TYPE, room as rainbowRoom } from '../public/js/quest-rooms/rainbow-run.js?v=200441a3';
+import { COIN_BACK_MS, COIN_CLASS, COIN_TYPE, room as rainbowRoom } from '../public/js/quest-rooms/rainbow-run.js?v=53ebed48';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PUBLIC = join(ROOT, 'public');

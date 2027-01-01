@@ -21,7 +21,7 @@ import { fileURLToPath } from 'node:url';
 import { fakeRoomCtx } from './room-autoplay-harness.js';
 import { MIN_PACK_HEIGHT, reachableFloorY, stageFor } from '../public/js/location-view.js?v=68229b53';
 import { cameraHoldsStillY, cameraPinnedY, MIN_GROUND_CLEARANCE } from '../public/js/movement.js?v=701da055';
-import { FIT_VIEW_H, levelGeometry, room } from '../public/js/quest-rooms/mental-block.js?v=44e99622';
+import { FIT_VIEW_H, levelGeometry, room } from '../public/js/quest-rooms/mental-block.js?v=d5ed7595';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 let chromium = null;

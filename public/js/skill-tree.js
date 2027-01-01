@@ -15,9 +15,9 @@
  *   studied as 1,000 favor would (shrines.js quoteEmblemSpend).
  */
 
-import { getSkillCatalog } from './content-catalogs.js?v=289bb045';
-import { SKILL_POINTS_PER_SECOND, canLearnSkill, getStudyStatus, studySecondsForSkill } from './skills.js?v=6bcc2510';
-import { cardBadgeLock, upgradeCardName } from './upgrade-badge-locks.js?v=4a8b9b85';
+import { getSkillCatalog } from './content-catalogs.js?v=d195f209';
+import { SKILL_POINTS_PER_SECOND, canLearnSkill, getStudyStatus, studySecondsForSkill } from './skills.js?v=1e0d75c5';
+import { cardBadgeLock, upgradeCardName } from './upgrade-badge-locks.js?v=3ee0814a';
 
 export const SKILL_CATEGORIES = Object.freeze({
   6: 'Alchemy',

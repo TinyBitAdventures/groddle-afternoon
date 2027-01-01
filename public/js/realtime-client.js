@@ -45,8 +45,15 @@ export const CLOSE_OTHER_CHARACTER = 4012;
 /** Our own close for a socket that went quiet (no frame for QUIET_MS). */
 export const CLOSE_QUIET = 4000;
 
-/** Moves go out at most this often (the server drops beyond 20/s). */
+/** Moves go out at most this often on normal streets (the server drops beyond 20/s). */
 export const MOVE_EVERY_MS = 100;
+/** Adaptive move cadence on crowded streets cuts O(N^2) broadcast fanout while keeping forced stops instant. */
+export function moveEveryForCrowd(others) {
+  const n = Number(others) || 0;
+  if (n >= 25) return 175;
+  if (n >= 15) return 140;
+  return MOVE_EVERY_MS;
+}
 export const PING_EVERY_MS = 20000;
 /** No frame at all for this long: the socket is dead even if it never closed. */
 export const QUIET_MS = 50000;
@@ -553,6 +560,8 @@ export function createRealtimeClient({
         p.y = Number(msg.y) || 0;
         p.dir = msg.dir < 0 ? -1 : 1;
         p.anim = decodeAnim(msg.anim);
+        const ts = Number(msg.ts);
+        p.ts = Number.isFinite(ts) && ts > 0 ? ts : 0;
         // Ticket 71: a triple jump's rise (a follower takes the same step).
         if (msg.anim === TRIPLE_LIFT_WORD) p.triple = true;
         else delete p.triple;
@@ -679,7 +688,7 @@ export function createRealtimeClient({
       return false;
     }
     const immediate = Boolean(force || forceOpt);
-    const wait = lastMoveAt + MOVE_EVERY_MS - now();
+    const wait = lastMoveAt + moveEveryForCrowd(players.size) - now();
     if (immediate || (wait <= 0 && moveTimer == null)) {
       if (moveTimer != null) cancel?.(moveTimer);
       moveTimer = null;
@@ -923,35 +932,67 @@ export function createRealtimeClient({
 }
 
 /**
- * Smooth motion for another player: samples stamped with the local receive
- * time, drawn INTERP_DELAY_MS behind so there is always a pair to blend.
+ * Smooth motion for another player: samples aligned with server timestamps when
+ * available (else local receive time), drawn INTERP_DELAY_MS behind (adapting up
+ * to INTERP_DELAY_MAX_MS under network/server jitter) so there is always a pair to blend.
  */
 export const INTERP_DELAY_MS = 150;
+export const INTERP_DELAY_MAX_MS = 240;
 /** A move this far from the last one is a teleport: no sliding across the street. */
 export const SNAP_DISTANCE = 600;
 
+const STATIONARY_ANIM_RE = /^(stand|idle\d|sit|lie|nap|sleep|happy|angry|surprise)/;
+function isStationaryAnim(anim) {
+  return !anim || STATIONARY_ANIM_RE.test(String(anim));
+}
+
 export function createTrack(sample, t) {
-  return { samples: [{ ...sample, t }] };
+  return { samples: [{ ...sample, t }], delayMs: INTERP_DELAY_MS, clockOffset: null, lastRecvAt: t };
 }
 
 /**
- * Add a sample. After a pause (the sender stopped sending while standing)
- * the last sample is re-stamped just behind this one, so the walk starts
- * from where they stood instead of jumping.
+ * Add a sample. After a genuine standing pause (the sender stopped sending while
+ * stationary, or silent for >1.5 s) the last sample is re-stamped just behind this
+ * one so the walk starts from where they stood instead of jumping. A brief jitter
+ * gap while already mid-walk is interpolated directly instead of injecting a fake pause.
  */
-export function pushSample(track, sample, t) {
+export function pushSample(track, sample, t, { serverTs = 0 } = {}) {
   const list = track.samples;
   const last = list[list.length - 1];
-  if (last && t - last.t > MOVE_EVERY_MS * 2.5) list.push({ ...last, t: t - MOVE_EVERY_MS });
-  list.push({ ...sample, t });
-  // Keep a second of history (and always the last two).
-  while (list.length > 2 && list[1].t < t - 1000) list.shift();
+  let sampleT = t;
+  const ts = Number(serverTs);
+  if (Number.isFinite(ts) && ts > 0) {
+    const rawOffset = t - ts;
+    if (track.clockOffset == null || rawOffset < track.clockOffset) track.clockOffset = rawOffset;
+    else track.clockOffset += (rawOffset - track.clockOffset) * 0.05;
+    const est = ts + track.clockOffset;
+    sampleT = Math.min(t + 100, Math.max(t - 350, est));
+    if (last && sampleT <= last.t) sampleT = last.t + 1;
+  }
+  const prevRecv = track.lastRecvAt ?? last?.t;
+  if (last && prevRecv != null && !isStationaryAnim(last.anim)) {
+    const recvGap = t - prevRecv;
+    if (recvGap > 0 && recvGap < 1500) {
+      const target = recvGap > 160 ? Math.min(INTERP_DELAY_MAX_MS, Math.max(INTERP_DELAY_MS, recvGap + 40)) : INTERP_DELAY_MS;
+      const cur = Number.isFinite(track.delayMs) ? track.delayMs : INTERP_DELAY_MS;
+      track.delayMs = cur + (target - cur) * (target > cur ? 0.4 : 0.08);
+    }
+  }
+  track.lastRecvAt = t;
+  const gap = last ? sampleT - last.t : 0;
+  if (last && gap > MOVE_EVERY_MS * 2.5 && (isStationaryAnim(last.anim) || gap > 1500)) {
+    list.push({ ...last, t: sampleT - MOVE_EVERY_MS });
+  }
+  list.push({ ...sample, t: sampleT });
+  // Keep 1.2 s of history (and always the last two).
+  while (list.length > 2 && list[1].t < sampleT - 1200) list.shift();
 }
 
 /** Where to draw at `t` (local ms): { x, y, dir, anim }. */
 export function sampleTrack(track, t) {
   const list = track.samples;
-  const at = t - INTERP_DELAY_MS;
+  const delay = Number.isFinite(track?.delayMs) ? track.delayMs : INTERP_DELAY_MS;
+  const at = t - delay;
   if (!list.length) return null;
   if (at <= list[0].t) return { ...list[0] };
   for (let i = 1; i < list.length; i++) {

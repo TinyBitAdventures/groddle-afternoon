@@ -13,16 +13,16 @@
  */
 import {
   PLACES_SIGNPOST_ID, PLACES_SIGN_SCALE, PLACES_SIGN_TEXT as T, PLACE_DOORS, placePlanks, placesSignChoice, placesSignEnabled, setPlacesSignChoice,
-} from '../places-signpost.js?v=5df5724f';
+} from '../places-signpost.js?v=68186d9a';
 import { towerMark } from '../apartment-tower-look.js?v=3f16e591';
 import { HOUSE_ART_DIR, housePicture } from '../home-house.js?v=e884a5db';
 import { placeName } from '../home-rooms.js?v=6bb87bd6';
 import {
   SIGNPOST, SIGN_ARM_H, SIGN_FIRST_ARM_Y, addSignBoard, signArmWidth, signLabel,
-} from '../street-render.js?v=37b1e828';
-import { anchorBottomCentre } from '../sprite-feet.js?v=29899463';
+} from '../street-render.js?v=905a8abf';
+import { anchorBottomCentre } from '../sprite-feet.js?v=236c05d2';
 import { textureFromUrl } from '../textures.js?v=fd83a729';
-import { HOME_DOOR_PICTURE } from './homes-feature.js?v=abdb792f';
+import { HOME_DOOR_PICTURE } from './homes-feature.js?v=220318f0';
 
 const CLASS = 'places_signpost';
 const LOOK_MS = 300;

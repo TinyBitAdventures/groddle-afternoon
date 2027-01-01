@@ -48,7 +48,7 @@ import {
   testerLabTierInfo,
   testerLabUnlockedTier,
   testerTierForPoints,
-} from '../public/js/tester-lab.js?v=572b5022';
+} from '../public/js/tester-lab.js?v=0a7c8036';
 import {
   claimKeepsake,
   enterWeirdRoom,
@@ -57,7 +57,7 @@ import {
   testerLabFeature,
   toggleWallJumpLab,
   unlockEligibleStyles,
-} from '../public/js/features/tester-lab-feature.js?v=96d5e04d';
+} from '../public/js/features/tester-lab-feature.js?v=6ddff8b2';
 import { INTERROGATION_FLOOR_Y } from '../public/js/interrogation-room.js?v=f621c3b9';
 import {
   FURNITURE_UPGRADES,
@@ -65,7 +65,7 @@ import {
   applyUpgrade,
   cleanUpgradeId,
   listUpgrades,
-} from '../public/js/furniture-upgrades.js?v=d903fb06';
+} from '../public/js/furniture-upgrades.js?v=64c3719e';
 import { FURNITURE_UPGRADE_COUNTS } from '../public/js/furniture-upgrades-data.js?v=73f8e49c';
 import {
   createHomeDecorState,
@@ -73,15 +73,15 @@ import {
   normalizeHomeDecorState,
   setHomeFrameStyle,
   setHomeTexture,
-} from '../public/js/home-decor.js?v=4291f3fa';
+} from '../public/js/home-decor.js?v=84ce1abb';
 import { pieceUrl, roomPieces } from '../public/js/home-wallpaper.js?v=95782d61';
 import { labQuarterHouseAllowed, labQuarterHouseChoices, shownHouse } from '../public/js/home-house.js?v=e884a5db';
-import { createHomeState, normalizeLotHouse, setHomeLotHouse } from '../public/js/homes.js?v=ba464e7b';
-import { ARCHITECT_PLAQUE, ownArchitectPlaque, ownStaffPlaque, staffPlaqueView } from '../public/js/staff-plaque.js?v=8a9d0ee5';
-import { codeAllowed } from '../public/js/code-mode.js?v=415069e4';
-import { createPlayerSave, restorePlayerSave } from '../public/js/player-save.js?v=9ce70756';
+import { createHomeState, normalizeLotHouse, setHomeLotHouse } from '../public/js/homes.js?v=77d87237';
+import { ARCHITECT_PLAQUE, ownArchitectPlaque, ownStaffPlaque, staffPlaqueView } from '../public/js/staff-plaque.js?v=0e1bc14f';
+import { codeAllowed } from '../public/js/code-mode.js?v=264a9e10';
+import { createPlayerSave, restorePlayerSave } from '../public/js/player-save.js?v=d9c197e0';
 import { bootDataFrom } from '../public/js/online-boot.js?v=ada3f514';
-import { itemVerbsMoreFeature, runMoreVerb } from '../public/js/features/item-verbs-more-feature.js?v=087b0d45';
+import { itemVerbsMoreFeature, runMoreVerb } from '../public/js/features/item-verbs-more-feature.js?v=d3d1df10';
 import { HUB_MAP_STREETS } from '../public/js/hub-maps-data.js?v=ffe222f1';
 import { joinableStreet } from '../public/js/shared-street.js?v=db8ffbbe';
 

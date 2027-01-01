@@ -32,10 +32,10 @@ import {
   machineRoomPlace,
   machineRoomSlug,
   normalizeFixedMachine,
-} from '../public/js/machine-rooms.js?v=7fa4924f';
+} from '../public/js/machine-rooms.js?v=e9dcc6f9';
 import { HALL_ROOM_TSIDS } from '../public/js/group-hall-room.js?v=bd836a40';
-import { machineRoomsFeature } from '../public/js/features/machine-rooms-feature.js?v=3089093b';
-import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=62c1dcf2';
+import { machineRoomsFeature } from '../public/js/features/machine-rooms-feature.js?v=50311656';
+import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=27a21502';
 import { RECIPE_CATALOG, ensureMakingItems, loadRecipeCatalogFromFile } from '../public/js/making.js?v=909c6639';
 import { platformsScreen } from '../public/js/street-model.js?v=d92cdb5d';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath, skipWithoutSite } from '../tools/repos.mjs';

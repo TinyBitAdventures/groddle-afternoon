@@ -5,14 +5,18 @@
  * - Night: a home's lamps light its rooms, with a player's own rooms' light (js/home-night.js; ours).
  * - The storage doors of the glass houses say what is behind them: an estate's own closet (js/estate-closet.js; ours).
  * - The Snow Castle's roof hatch (js/snow-hatch.js): from its loft out onto its battlements on the street of model houses, and back in.
+ * - The chimneys smoke: the log cabin's on that street, and those over the rooms of three of the snow homes (js/home-front.js).
  * - The Map: a card in the region's Shortcuts naming its model homes, with the way to each (ours; no map drew them).
  * - QA data while in one: modelHome ('1', '' elsewhere). QA: ?streetdemo=<tsid>&timedemo=day.
  */
 import { lightFor, markHomeLight } from '../home-night.js?v=3b95c056';
-import { MODEL_HOMES, MODEL_HOME_TEXT, MODEL_STREET, isModelHome, isModelStreet, modelHome, modelHomeCard, modelHomeEcology, modelHomeNight, modelWay } from '../model-home.js?v=2026cc31';
+import { MODEL_HOMES, MODEL_HOME_TEXT, MODEL_STREET, isModelHome, isModelStreet, modelHome, modelHomeCard, modelHomeEcology, modelHomeNight, modelWay } from '../model-home.js?v=ace98645';
 import { ESTATE_CLOSET_TEXT } from '../estate-closet.js?v=74c92728';
-import { SNOW_HATCH, SNOW_ROOF_PREFIX, hasSnowHatch } from '../snow-homes.js?v=efcb809c';
-import { SNOW_HATCH_TEXT, battlementsAt, drawBattlementHatch, drawLoftHatch, snowHatchVerb } from '../snow-hatch.js?v=bdd672c2';
+import { SNOW_HATCH, SNOW_LAYOUT, SNOW_ROOF_PREFIX, hasSnowHatch, snowChimney } from '../snow-homes.js?v=f9a1ab9c';
+import { SNOW_HATCH_TEXT, battlementsAt, drawBattlementHatch, drawLoftHatch, snowHatchVerb } from '../snow-hatch.js?v=33f2c863';
+import { dressChimney } from '../home-front.js?v=c3657df1';
+import { CHIMNEYS } from '../chimney-smoke.js?v=6c2d53f1';
+import { DOOR_Z } from '../door-view.js?v=3fd64ff7';
 import { loadStreetData } from '../street-loader.js?v=af8c5e02';
 import { platformsScreen, worldToScreen } from '../street-model.js?v=d92cdb5d';
 
@@ -165,6 +169,19 @@ async function throughHatch(engine, inside) {
   if (ok !== false) engine.setData?.('roofHatchOut', inside ? `${at.x},${at.y}` : '');
 }
 
+// ~~ The chimneys ~~
+
+/**
+ * PURE: the openings of the chimneys to see from `street`: over the rooms of a snow home, or on the houses of their street
+ * (its front doors): [{ x, y (px of the street), wide }]. A show home is always lived in, so they always smoke.
+ */
+export function modelChimneys(street) {
+  const home = modelHome(street?.tsid);
+  if (home) return [home.layout === SNOW_LAYOUT && snowChimney(home.house)].filter(Boolean);
+  if (!isModelStreet(street?.tsid)) return [];
+  return (street.doors || []).flatMap((d) => (CHIMNEYS[d.sprite] || []).map(([x, y, wide]) => ({ x: Math.round(d.x - d.w / 2 + x), y: Math.round(d.y - d.h + y), wide })));
+}
+
 export const modelHomeFeature = {
   id: MODEL_HOME_FEATURE_ID,
 
@@ -177,6 +194,7 @@ export const modelHomeFeature = {
     lightLamps(street, engine);
     hangCloset(street, engine);
     hangHatch(street, engine);
+    for (const at of modelChimneys(street)) dressChimney(engine.PIXI, engine.entityLayer, { ...at, z: DOOR_Z + 0.001 }, { own: true });
   },
 
   onStreetClear() {

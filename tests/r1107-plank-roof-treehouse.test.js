@@ -43,9 +43,9 @@ after(() => {
   globalThis.fetch = fetchBefore;
 });
 
-const { TREEHOUSE_BLOCKS, TREEHOUSE_PICKS, TREEHOUSE_STYLES } = await import('../public/js/treehouse.js?v=73e714ac');
-const { HANG_ART, PORCH_DOOR_FOOT, TREEHOUSE_ROOFS, TREEHOUSE_ROOF_LINE_PREFIX, lotLayout, lotStyled, treehouseHasRoof, treehouseRoofLines } = await import('../public/js/treehouse-quarter.js?v=0961d14f');
-const { treehouseFeature, resetTreehouseForTests, setTreehouseStyle, _treehouseOnline } = await import('../public/js/features/treehouse-feature.js?v=d21763a0');
+const { TREEHOUSE_BLOCKS, TREEHOUSE_PICKS, TREEHOUSE_STYLES } = await import('../public/js/treehouse.js?v=69d9bea0');
+const { HANG_ART, PORCH_DOOR_FOOT, TREEHOUSE_ROOFS, TREEHOUSE_ROOF_LINE_PREFIX, lotLayout, lotStyled, treehouseHasRoof, treehouseRoofLines } = await import('../public/js/treehouse-quarter.js?v=1b2e7356');
+const { treehouseFeature, resetTreehouseForTests, setTreehouseStyle, _treehouseOnline } = await import('../public/js/features/treehouse-feature.js?v=c997f7c0');
 const { JUMP_SPEED, NORMAL_BUFF, avatarGround, stepAvatar, steerBody } = await import('../public/js/avatar-step.js?v=7d051e08');
 const { lotHouseHasRoof } = await import('../public/js/lot-houses.js?v=54249699');
 

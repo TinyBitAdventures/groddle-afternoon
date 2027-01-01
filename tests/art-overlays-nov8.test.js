@@ -13,7 +13,7 @@ import { loadFla } from '../tools/overlay-art/xfl-svg.mjs';
 import { SHRINE_SHEETS, shrineClassFor, shrineRegionForHub, shrineSheet, shrineVariantFor } from '../public/js/shrine-variants.js?v=df1c65cd';
 import { checkVariants, variantFiles } from '../tools/shrine-variants/build.mjs';
 import { SLATHER_VERB, SPLATTER_STAGE_SIDE, splatterDy, slatherVerb } from '../public/js/features/quest-verbs-feature.js?v=87cdffae';
-import { OVERLAY_EMOTES, EMOTES } from '../public/js/realtime-client.js?v=bc203f39';
+import { OVERLAY_EMOTES, EMOTES } from '../public/js/realtime-client.js?v=a8922de0';
 import {
   GAME_TELEPORTER_DECO,
   GAME_TELEPORTER_PRICE,
@@ -22,7 +22,7 @@ import {
   gameTeleporterFeature,
   payForCrowns,
   teleporterPoint,
-} from '../public/js/features/game-teleporter-feature.js?v=a661f4cc';
+} from '../public/js/features/game-teleporter-feature.js?v=63e1e6b1';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pub = join(root, 'public');

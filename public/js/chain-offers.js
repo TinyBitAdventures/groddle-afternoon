@@ -19,8 +19,8 @@
  * (quest-instances-feature offerInRoom); repairLostChainOffers mends saves already stuck, on load
  * (inventions ours-room-chain-offers).
  */
-import { getQuestCatalog } from './content-catalogs.js?v=289bb045';
-import { ensureQuestOfferState, offerCanWait, putOffOffer, questStatus } from './quest-offers.js?v=f4fd6cb0';
+import { getQuestCatalog } from './content-catalogs.js?v=d195f209';
+import { ensureQuestOfferState, offerCanWait, putOffOffer, questStatus } from './quest-offers.js?v=c1160103';
 
 /**
  * The chains whose next part is offered only inside a room: `after` done, `next` offered there.

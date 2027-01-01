@@ -22,9 +22,9 @@ import { Worker, isMainThread, parentPort, workerData } from 'node:worker_thread
 import { fileURLToPath } from 'node:url';
 import { GAME_DIR } from '../repos.mjs';
 import { shippedStreetFiles } from './validator-context.mjs';
-import { validateShippedStreet } from '../../public/js/builder/validate.js?v=3e961c54';
-import { streetBuff, REACH_LIMITS } from '../../public/js/builder/reach-graph.js?v=238541e5';
-import { plainApex } from '../../public/js/builder/validate.js?v=3e961c54';
+import { validateShippedStreet } from '../../public/js/builder/validate.js?v=8a192afe';
+import { streetBuff, REACH_LIMITS } from '../../public/js/builder/reach-graph.js?v=5901380a';
+import { plainApex } from '../../public/js/builder/validate.js?v=8a192afe';
 
 /**
  * The 2012 client's plain jump: 143 px (AvatarPhysicsHandler.as at its 17 ms steps). Since

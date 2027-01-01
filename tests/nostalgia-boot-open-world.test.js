@@ -25,11 +25,11 @@ import { closedForEveryone, freeWays, openWorld } from '../public/js/open-roads.
 import { TELEPORTERS } from '../public/js/hidden-floors.js?v=b6c6ff5c';
 import { WINTRY_PORTAL_TELEPORTERS } from '../public/js/wintry-portal.js?v=1437deda';
 import { applyStreetIndex } from '../public/js/street-loader.js?v=af8c5e02';
-import { streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=d0dbc97a';
+import { streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=a8520f8e';
 import { STARTER_LANDING, openBootTarget } from '../public/js/ancestral-nostalgia.js?v=7c972d9f';
 import { NOSTALGIA_BOOT_STREETS } from '../public/js/ancestral-nostalgia-data.js?v=0adb9184';
-import { FEATURES } from '../public/js/features/index.js?v=25be298a';
-import { createBuffState, applyBuff, hasBuff, removeBuff } from '../public/js/buffs.js?v=6811e3ca';
+import { FEATURES } from '../public/js/features/index.js?v=e2916066';
+import { createBuffState, applyBuff, hasBuff, removeBuff } from '../public/js/buffs.js?v=3fd8248a';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');

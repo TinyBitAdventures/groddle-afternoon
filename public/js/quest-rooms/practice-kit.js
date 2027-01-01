@@ -9,7 +9,7 @@
 import { packPickupRefused, packPickupRoom, packPickupVerb } from '../pickup-room.js?v=1acc430c';
 import { itemName as nameOfItem } from '../item-names.js?v=02574403';
 import { inPracticeBox, practiceScreen } from '../practice-streets.js?v=35465121';
-import { standOnFeet } from '../sprite-feet.js?v=29899463';
+import { standOnFeet } from '../sprite-feet.js?v=236c05d2';
 
 const FLAMINGO_ART = 'assets/sprites/newxp/';
 /** features/newxp-feature.js SHEETS.flamingo: the npc_flamingo x1 sheets. */

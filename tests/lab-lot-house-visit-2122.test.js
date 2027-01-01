@@ -17,12 +17,12 @@ import { fileURLToPath } from 'node:url';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 import { changedHomeKinds, homeLiveParts, homeLivePrints } from '../public/js/home-live.js?v=40923b85';
-import { visitLotHouse } from '../public/js/neighbours-mp.js?v=95582ca3';
+import { visitLotHouse } from '../public/js/neighbours-mp.js?v=dfb161f8';
 import { houseLot, shownHouse } from '../public/js/home-house.js?v=e884a5db';
 import { openHousePicker } from '../public/js/ui/house-picker.js?v=6a1ec3b1';
-import { APT_MARK_CLASS, homeStreetMpFeature } from '../public/js/features/home-street-mp-feature.js?v=2581dc48';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=abdb792f';
-import { visitSceneTsid } from '../public/js/neighbours-mp.js?v=95582ca3';
+import { APT_MARK_CLASS, homeStreetMpFeature } from '../public/js/features/home-street-mp-feature.js?v=8b1040f5';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=220318f0';
+import { visitSceneTsid } from '../public/js/neighbours-mp.js?v=dfb161f8';
 import { pointInHitBox, spriteWorldHitBox } from '../public/js/pick.js?v=0402aa8c';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 

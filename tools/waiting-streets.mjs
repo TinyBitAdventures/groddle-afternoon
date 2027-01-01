@@ -19,7 +19,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { QUARTERS, WAITING_QUARTERS, quarterIndexEntry } from '../public/js/quarter.js?v=ff72be2a';
+import { QUARTERS, WAITING_QUARTERS, quarterIndexEntry } from '../public/js/quarter.js?v=47b0a150';
 import { buildModelHomes, buildSnowInteriors } from './model-home/build.mjs';
 import { buildQuarter } from './quarter-streets.mjs';
 import { quartersData } from './build-realtime-quarters.mjs';

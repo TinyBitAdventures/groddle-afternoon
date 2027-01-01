@@ -52,7 +52,7 @@ import { OVERLAY_USES, locationRect, playCountdownArt, playWindowOverlay } from 
 import { textureFromUrl } from '../textures.js?v=fd83a729';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
 import { saveStore, savedThrough } from '../save-store.js?v=26cb01ad';
-import { standOnFeet } from '../sprite-feet.js?v=29899463';
+import { standOnFeet } from '../sprite-feet.js?v=236c05d2';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 
 /** G738: whether this page may carry the Mayhem QA levers. */

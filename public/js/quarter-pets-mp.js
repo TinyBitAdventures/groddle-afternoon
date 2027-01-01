@@ -31,11 +31,11 @@
  */
 
 import { createAnimalState, resetAnimalDay } from './animals.js?v=b2757647';
-import { allowedVerbs } from './yard-verbs-mp.js?v=1bfc8e7f';
+import { allowedVerbs } from './yard-verbs-mp.js?v=d4da1ca1';
 import { rowFloor } from './animal-husbandry.js?v=a4aba1f4';
 import { OBJECT_NAME_MAX, validObjectName } from './object-names.js?v=7bf96d88';
-import { QUARTER_BLOCKS, homeKind, isModelStreet, isQuarterTsid } from './quarter.js?v=ff72be2a';
-import { TREEHOUSE_BLOCKS, treehouseBlockOf } from './treehouse.js?v=73e714ac';
+import { QUARTER_BLOCKS, homeKind, isModelStreet, isQuarterTsid } from './quarter.js?v=47b0a150';
+import { TREEHOUSE_BLOCKS, treehouseBlockOf } from './treehouse.js?v=69d9bea0';
 
 export const PETS_MP_ID = 'quarter-pets-mp';
 export const PET_CLASSES = Object.freeze(['npc_piggy', 'npc_chicken', 'npc_butterfly']);

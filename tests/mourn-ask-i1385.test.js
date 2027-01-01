@@ -3,9 +3,9 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { MOURN_ASK_WAIT_MS, MOURN_TEXT, createMournAsk, croakPrompt } from '../public/js/mourn-ask.js?v=f03f9dd1';
-import { namedPlace } from '../public/js/named-place.js?v=1c80416e';
-import { gravesMpFeature } from '../public/js/features/graves-mp-feature.js?v=1149c165';
-import { hellFeature } from '../public/js/features/hell-feature.js?v=de0374b0';
+import { namedPlace } from '../public/js/named-place.js?v=d7ed26a3';
+import { gravesMpFeature } from '../public/js/features/graves-mp-feature.js?v=54a42983';
+import { hellFeature } from '../public/js/features/hell-feature.js?v=7269e8b4';
 import { STREET_INDEX, applyStreetIndex } from '../public/js/street-loader.js?v=af8c5e02';
 import { gameLinkSegments } from '../public/js/chat-game-links.js?v=458cf8ed';
 

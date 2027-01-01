@@ -11,13 +11,13 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { arrivalInTarget } from '../../public/js/location-navigation.js?v=68e6d462';
-import { LAB_HOMES, MODEL_HOMES, MODEL_STREET, homeRow, leadsRow, modelHomeRows, nextHome } from '../../public/js/model-home.js?v=2026cc31';
-import { QUARTER_END_SIGN_IDS, QUARTER_ENDS_OPEN, QUARTER_PARENT_SIGN_ID, WAITING_QUARTERS, blockChoice, quarterById, soonSignpost } from '../../public/js/quarter.js?v=ff72be2a';
-import { TESTER_LAB_ARRIVE, TESTER_LAB_ARRIVE_SCREEN } from '../../public/js/tester-lab.js?v=572b5022';
+import { LAB_HOMES, MODEL_HOMES, MODEL_STREET, homeRow, leadsRow, modelHomeRows, nextHome } from '../../public/js/model-home.js?v=ace98645';
+import { QUARTER_END_SIGN_IDS, QUARTER_ENDS_OPEN, QUARTER_PARENT_SIGN_ID, WAITING_QUARTERS, blockChoice, quarterById, soonSignpost } from '../../public/js/quarter.js?v=47b0a150';
+import { TESTER_LAB_ARRIVE, TESTER_LAB_ARRIVE_SCREEN } from '../../public/js/tester-lab.js?v=0a7c8036';
 import { WINTER_QUARTERS } from '../../public/js/winter-block.js?v=b63b6c01';
 import { beside, modelWinterStreet } from '../winter-block.mjs';
 import { cottageLayout } from './cottages.mjs';
-import { withSnowLook } from '../../public/js/snow-homes.js?v=efcb809c';
+import { withSnowHome } from '../../public/js/snow-homes.js?v=f9a1ab9c';
 import { INTERIORS, WAITING_INTERIORS, homeInterior } from './interior.mjs';
 import { arriveSpot, boundsOf, modelHomeIndexEntry, modelHomeStreet, wayArm } from './street.mjs';
 
@@ -90,7 +90,7 @@ export function buildModelHomes({ dir = streetsDir, raw = (file) => readFileSync
       ...homeRow(home, all).filter((h) => h !== home).map((h) => wayArm(h, readLayout(h))),
     ] : [];
     if (sign.length > MOST_ARMS) throw new Error(`${home.label}'s own sign is full`);
-    const street = withSnowLook(modelHomeStreet(home, layout, { wayOut: next ? onTo(next) : home.onward ? onToStreet(home.onward, raw) : out, sign }), home.house);
+    const street = withSnowHome(modelHomeStreet(home, layout, { wayOut: next ? onTo(next) : home.onward ? onToStreet(home.onward, raw) : out, sign }), home.house);
     const arm = wayArm(home, layout, home.row);
     const landing = arrivalInTarget(street, arm.arrive.x + street.bounds.l, arm.arrive.y + street.bounds.t);
     if (!landing?.snapped || Math.abs(landing.y - arm.arrive.y) > 1) throw new Error(`${home.label}: the arm lands off its floor`);
@@ -169,7 +169,7 @@ function snowStreet(ways, raw, show, laid) {
     const out = { x: d.x + street.bounds.l, y: d.y + street.bounds.t, arrive: { x: at.x, y: at.y } };
     // The signpost in the yard, by where you come in, leads the same way as the front door at the far end.
     const sign = [{ tsid: MODEL_STREET.source, label: MODEL_STREET.arm, hub_id: home.hubId, arrive: out.arrive }];
-    return { home, layout, street: withSnowLook(modelHomeStreet(home, layout, { wayOut: out, sign }), home.house) };
+    return { home, layout, street: withSnowHome(modelHomeStreet(home, layout, { wayOut: out, sign }), home.house) };
   });
   return { street, files, homes };
 }
@@ -177,7 +177,7 @@ function snowStreet(ways, raw, show, laid) {
 const labHome = (home) => {
   const layout = readLayout(home);
   const street = modelHomeStreet(home, layout, { wayOut: { ...TESTER_LAB_ARRIVE, arrive: { ...TESTER_LAB_ARRIVE_SCREEN } } });
-  return { home, layout, street: withSnowLook(street, home.house) };
+  return { home, layout, street: withSnowHome(street, home.house) };
 };
 
 /** The empty home behind the snow street's doors, which waits with its lots (tools/waiting-streets.mjs), by its path under public/. */

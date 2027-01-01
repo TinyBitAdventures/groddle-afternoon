@@ -27,7 +27,7 @@ import { buildPlatformCandidates, planStreetPlacements } from '../public/js/stre
 import { landingY, nearestSurfaceY, walkSurfaceY } from '../public/js/walk-surface.js?v=e5eacad7';
 import { parseLocationEvents, runLocationEvent, createEventRuntime } from '../public/js/location-events.js?v=51d98b1c';
 import { convertLocationXml } from '../public/js/location-xml.js?v=cf8168ae';
-import { ARCADE_COTTAGES, LAB_HOMES, MODEL_HOMES } from '../public/js/model-home.js?v=2026cc31';
+import { ARCADE_COTTAGES, LAB_HOMES, MODEL_HOMES } from '../public/js/model-home.js?v=ace98645';
 
 const root = join(import.meta.dirname, '..');
 const streetsDir = join(root, 'public/assets/streets');
@@ -267,12 +267,13 @@ describe('the other lines the rule changes', () => {
     // - 1 line and its street: Room 15 has no ceiling to bump a jump on since it was measured from its picture (2026-12-29, tests/tower-room-15.test.js).
     // + 2: Party Hall (GIEVENTHALL0001) and Event Room (GIEVENTSTAFF001) ceilings (5a30a3806ac7).
     // + 22 and a street: the four roofs of the winter model houses, players' alone (2026-12-31).
-    assert.equal(soft, 2412 + ceilings.reduce((n, q) => n + q, 0)); // + Gregarious Towers' floor 4's ceiling (2026-12-31), + 4 in Vuos Bosca Treehouses 1200 block (W237), + 29 each in Amerran, Oulanka and Coci Villas (2026-12-21), + 29 soft lines in Froughtful Villa Apartments (GQF0100000001); hallstreets: + the eight template halls' machine rooms' ceilings. hall1203: + the two Group Halls' machine rooms' ceilings (the Meadow room's). R5: Room 23 gets a roof over its new upper floor; G371: Louise Pasture Villa's ceiling (Gregarious Towers')
-    assert.equal(softStreets, 305 + ceilings.filter(Boolean).length);
+    // + 104 on the four model homes: the roofs over their rooms (js/snow-homes.js SNOW_ROOFS, 24 or 28 a house).
+    assert.equal(soft, 2516 + ceilings.reduce((n, q) => n + q, 0)); // + Gregarious Towers' floor 4's ceiling (2026-12-31), + 4 in Vuos Bosca Treehouses 1200 block (W237), + 29 each in Amerran, Oulanka and Coci Villas (2026-12-21), + 29 soft lines in Froughtful Villa Apartments (GQF0100000001); hallstreets: + the eight template halls' machine rooms' ceilings. hall1203: + the two Group Halls' machine rooms' ceilings (the Meadow room's). R5: Room 23 gets a roof over its new upper floor; G371: Louise Pasture Villa's ceiling (Gregarious Towers')
+    assert.equal(softStreets, 309 + ceilings.filter(Boolean).length);
     // G682: + EZ Cookin's four table tops (item shelves: items rest, the avatar walks through).
     // + 22 on one street: those same roofs.
-    assert.equal(disagree, 96);
-    assert.equal(disagreeStreets.size, 34);
+    assert.equal(disagree, 200); // + the 104 over the model homes' rooms, on four streets
+    assert.equal(disagreeStreets.size, 38);
   });
 });
 

@@ -2883,9 +2883,24 @@
   "deployed": "2026-12-31"
  },
  "git": {
-  "commits": 8253,
+  "commits": 8257,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-31",
+    "kind": "fix",
+    "text": "The large Social stays put while the game opens windows, and logs keep to their newest line (W463)"
+   },
+   {
+    "date": "2026-12-31",
+    "kind": "improve",
+    "text": "The large Social uses the design tokens and the shared device store, and has its What's New picture"
+   },
+   {
+    "date": "2026-12-31",
+    "kind": "new",
+    "text": "Slide down the winter model houses' roofs, and a hatch to the castle's battlements (I1390, I1391)"
+   },
    {
     "date": "2026-12-31",
     "kind": "new",
@@ -2990,24 +3005,9 @@
     "date": "2026-12-31",
     "kind": "improve",
     "text": "The croak message says plainly what Ask to be mourned does (I1385)"
-   },
-   {
-    "date": "2026-12-31",
-    "kind": "new",
-    "text": "Draw a box or a line on a report's picture (I1319)"
-   },
-   {
-    "date": "2026-12-31",
-    "kind": "new",
-    "text": "The clock's window says the time to the new day and what today came to (I971)"
-   },
-   {
-    "date": "2026-12-31",
-    "kind": "new",
-    "text": "Sit on the waiting room chairs in the Bureaucratic Halls (I1373)"
    }
   ]
  },
- "tests": 3238,
+ "tests": 3240,
  "generatedAt": "2026-12-31"
 }

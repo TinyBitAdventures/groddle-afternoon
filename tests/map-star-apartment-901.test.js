@@ -8,8 +8,8 @@
 import { it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { createHomeState, imagineHome, beginHomeVisit, homeFromApartment, apartmentReturn } from '../public/js/homes.js?v=ba464e7b';
-import { findCurrentStreet, homeDoorMapSpot, pickMapSpot, towerMapStreet } from '../public/js/map-graph.js?v=e30c320d';
+import { createHomeState, imagineHome, beginHomeVisit, homeFromApartment, apartmentReturn } from '../public/js/homes.js?v=77d87237';
+import { findCurrentStreet, homeDoorMapSpot, pickMapSpot, towerMapStreet } from '../public/js/map-graph.js?v=d1d5b6b0';
 import { TOWERS, TOWER_FLOORS } from '../public/js/tower-floors.js?v=f3c6975a';
 
 const PUBLIC = new URL('../public/', import.meta.url);

@@ -1,20 +1,19 @@
 /**
  * Sliding down a snowy roof (I1391; js/roof-slide.js has the rule and the numbers): hold Down on the slope of the gingerbread
- * house's or the log cabin's roof, on the street of winter model houses and on the Quarter's own. The slide has the avatar
+ * house's or the log cabin's roof, on the street of winter model houses, on the Quarter's own, and over the rooms of a home in one (js/snow-homes.js SNOW_ROOFS). The slide has the avatar
  * while it lasts (game.js `ownsAvatarMove`), seated as on the ground and tipped to the roof, and lets go over the eave: from
  * there it is an ordinary fall. Snow comes up behind and where you land. The other players see where you are, as ever.
  *
  * QA: canvas data roofSlide ('on', 'off:<px a second>' at the eave, 'jump', 'landed').
  */
-import { GROUND_POSE } from '../sit-lie.js?v=8af034e8';
+import { GROUND_POSE } from '../sit-lie.js?v=d3b9e1fa';
 import { poseSheetFor } from '../avatar-anims.js?v=6f84ecbc';
 import { slideHeading, slideUnder, startSlide, stepSlide } from '../roof-slide.js?v=f454d860';
 
 export const ROOF_SLIDE_FEATURE_ID = 'roof-slide';
 
-/** The slide under way, its street, and whether a fall off a roof has yet to land. */
+/** The slide under way, and whether a fall off a roof has yet to land. */
 let slide = null;
-let street = '';
 let falling = false;
 /** Flakes in the air: { g, vx, vy, left }. */
 let flakes = [];
@@ -111,22 +110,17 @@ const owner = {
 export const roofSlideFeature = {
   id: ROOF_SLIDE_FEATURE_ID,
 
-  onStreetEnter(next) {
-    street = next?.tsid || '';
-  },
-
   onStreetClear(engine) {
     if (slide && engine?.player) letGo(engine, '');
     slide = null;
     falling = false;
-    street = '';
     clearFlakes();
   },
 
   ownsAvatarMove(engine) {
     if (slide) return owner;
     const p = engine.player;
-    if (!street || engine.holdingDown !== true || !p || p.climbing || !(p.vy >= 0) || engine.acting?.()) return null;
+    if (engine.holdingDown !== true || !p || p.climbing || !(p.vy >= 0) || engine.acting?.()) return null;
     const under = slideUnder(engine.platforms, p.x, p.y);
     if (!under) return null;
     slide = startSlide(under, p.x);

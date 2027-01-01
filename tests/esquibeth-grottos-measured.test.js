@@ -8,13 +8,13 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import * as kit from '../public/js/quest-rooms/kit.js?v=62868608';
+import * as kit from '../public/js/quest-rooms/kit.js?v=f59f3d22';
 import { LAYOUT as EAST } from '../public/js/quest-rooms/esquibeth-east-art.js?v=9e046b91';
 import { LAYOUT as WEST } from '../public/js/quest-rooms/esquibeth-west-art.js?v=705bd4d1';
 import { LAYOUT as CLIMB } from '../public/js/quest-rooms/esquibeth-climb-art.js?v=6a7260b0';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const mod = await import('../public/js/quest-rooms/esquibeth.js?v=8df7a650');
+const mod = await import('../public/js/quest-rooms/esquibeth.js?v=52e5d49a');
 const src = readFileSync(join(root, 'public/js/quest-rooms/esquibeth.js'), 'utf8');
 const pieces = (layout) => layout.layers.flatMap((l) => l.decos);
 const WET = [['waterfall_01', EAST], ['waterfall_02', WEST]];

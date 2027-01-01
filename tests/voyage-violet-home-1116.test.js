@@ -14,11 +14,11 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fakePixi, FakeEl } from './fake-scene.js';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=289bb045';
-import { purpleJourneyFeature as F, VOYAGE_SCENE } from '../public/js/features/purple-journey-feature.js?v=cc6ee192';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=d195f209';
+import { purpleJourneyFeature as F, VOYAGE_SCENE } from '../public/js/features/purple-journey-feature.js?v=9db104c7';
 import { JOURNEY_BUFF, PURPLED_OUT_BUFF, purpleTimeline } from '../public/js/purple-journey.js?v=5e078ed8';
-import { sharedHomeStreet } from '../public/js/neighbours-mp.js?v=95582ca3';
-import { neighboursMpFeature } from '../public/js/features/neighbours-mp-feature.js?v=157e1390';
+import { sharedHomeStreet } from '../public/js/neighbours-mp.js?v=dfb161f8';
+import { neighboursMpFeature } from '../public/js/features/neighbours-mp-feature.js?v=23cf2b34';
 
 const SPIKE = join(import.meta.dirname, '..');
 const GSJS = join(SPIKE, '..', 'glitch-GameServerJS');

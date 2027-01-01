@@ -21,9 +21,9 @@
  *   research/art-briefs/devlook-2026-12-12/drop/) and accepted by Austin on 2026-12-12, cut to CODE_ART's sizes
  *   (alpha-trimmed, Lanczos); swapping it is a file drop (same names and sizes).
  */
-import { GROUND_POSE, groundSeat, groundSitBlock } from './sit-lie.js?v=8af034e8';
+import { GROUND_POSE, groundSeat, groundSitBlock } from './sit-lie.js?v=d3b9e1fa';
 import { isLocalHost } from './qa-gate.js?v=49b01be4';
-import { testerLabPreview } from './tester-lab.js?v=572b5022';
+import { testerLabPreview } from './tester-lab.js?v=0a7c8036';
 
 /** The QA switch (solo, this machine only): ?teamlook=1. */
 export const TEAM_LOOK_PARAM = 'teamlook';

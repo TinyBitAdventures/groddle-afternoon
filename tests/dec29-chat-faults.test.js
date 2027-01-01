@@ -9,7 +9,7 @@ import { join } from 'node:path';
 import { describe, it } from 'node:test';
 
 import { HOUSE_RADIO_TEXT } from '../public/js/house-radio.js?v=38b3635f';
-import { HOME_MACHINE_TEXT, placeCheck } from '../public/js/home-machines.js?v=681381b2';
+import { HOME_MACHINE_TEXT, placeCheck } from '../public/js/home-machines.js?v=bb1e1d0f';
 import { SNAP_COPY } from '../public/js/snaps.js?v=5a95a853';
 
 const read = (p) => readFileSync(join(import.meta.dirname, '..', p), 'utf8');

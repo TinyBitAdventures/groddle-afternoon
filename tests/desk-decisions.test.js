@@ -34,7 +34,7 @@ function fnBody(src, name) {
 
 describe('ORBERA: the orb just above the name labels', () => {
   it('stands its ball just clear of a name plate, the count on the orb', async () => {
-    const { ORB_ART } = await import('../public/js/features/rook-attack-feature.js?v=a00a6477');
+    const { ORB_ART } = await import('../public/js/features/rook-attack-feature.js?v=fc6fc6bb');
     const plateY = Number(read('js/features/realtime-feature.js').match(/const PLATE_Y = (-\d+);/)[1]);
     // The plate's text bottom is PLATE_Y; 12 px text plus its 4 px pad puts the top about 20 px higher.
     const plateTop = -plateY + 20;
@@ -118,7 +118,7 @@ describe('FOOTWORDS: footage words', () => {
   it("An Autumn Day: GSJS's name for the rooms, the footage's words (Austin 2026-12-30)", { skip: !haveGsjs && 'no GSJS' }, async () => {
     const lines = gsjs('inc_data_maps_prod.js').split('\n');
     assert.match(lines[17951], /"LUVCL0STDIB37HE"\s*: "This feeling of …",/);
-    const mod = await import('../public/js/quest-rooms/an-autumn-day.js?v=3b90f41d');
+    const mod = await import('../public/js/quest-rooms/an-autumn-day.js?v=f499ed98');
     assert.equal(mod.CAPTION, 'Almost forgot this feeling of …');
     assert.equal(mod.feelingCaption('comfort'), 'Almost forgot this feeling of comfort.');
     assert.equal(mod.FEELING_LABEL, 'This feeling of …');

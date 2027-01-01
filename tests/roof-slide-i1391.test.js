@@ -8,11 +8,11 @@ import { describe, it } from 'node:test';
 import { SLIDE_ROOFS, lotHouseRoofLines } from '../public/js/lot-houses.js?v=54249699';
 import { ROOF_SLIDE, slideHeading, slideUnder, startSlide, stepSlide } from '../public/js/roof-slide.js?v=f454d860';
 import { buildEnterChoices } from '../public/js/enter-chooser.js?v=c2da94a1';
-import { castleRoofSpot } from '../public/js/features/model-home-feature.js?v=73d2e523';
-import { roofSlideFeature } from '../public/js/features/roof-slide-feature.js?v=1c89c21f';
-import { SNOW_HATCH, SNOW_ROOF_PREFIX } from '../public/js/snow-homes.js?v=efcb809c';
+import { castleRoofSpot } from '../public/js/features/model-home-feature.js?v=9f958d3a';
+import { roofSlideFeature } from '../public/js/features/roof-slide-feature.js?v=1e76bfe9';
+import { SNOW_HATCH, SNOW_ROOF_PREFIX } from '../public/js/snow-homes.js?v=f9a1ab9c';
 import { platformYAt, platformsScreen } from '../public/js/street-model.js?v=d92cdb5d';
-import { MODEL_HOMES, MODEL_STREET } from '../public/js/model-home.js?v=2026cc31';
+import { MODEL_HOMES, MODEL_STREET } from '../public/js/model-home.js?v=ace98645';
 
 const file = (tsid) => JSON.parse(readFileSync(new URL(`../public/assets/streets/${tsid}.json`, import.meta.url), 'utf8'));
 const street = file(MODEL_STREET.tsid);
@@ -65,7 +65,6 @@ describe('sliding down a snowy roof (I1391)', () => {
   it('only while Down is held, and never while you climb, rise or are busy; Jump lets go with your speed', () => {
     const at = mid(steepest('ginger', 1));
     const engine = { platforms: lines, holdingDown: false, player: { ...at, vx: 0, vy: 0, onGround: true, rotation: 0 }, acting: () => false, setData() {}, setPlayerAnim() {}, setPlayerGlitchState() {}, applyPlayerFacing() {} };
-    roofSlideFeature.onStreetEnter({ tsid: MODEL_STREET.tsid }, engine);
     assert.equal(roofSlideFeature.ownsAvatarMove(engine), null);
     engine.holdingDown = true;
     for (const no of [{ climbing: true }, { vy: -4 }]) assert.equal(roofSlideFeature.ownsAvatarMove({ ...engine, player: { ...engine.player, ...no } }), null);

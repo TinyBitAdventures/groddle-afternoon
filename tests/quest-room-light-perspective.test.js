@@ -34,7 +34,7 @@ import {
   standingWalls,
   touchOrb,
   room,
-} from '../public/js/quest-rooms/light-perspective.js?v=ad4904b1';
+} from '../public/js/quest-rooms/light-perspective.js?v=3daf1bf4';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const { JUMP_RISE, BODY_H } = LIGHT_ROOM_FACTS;

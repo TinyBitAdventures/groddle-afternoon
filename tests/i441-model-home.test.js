@@ -23,10 +23,11 @@ import { arrivalInTarget } from '../public/js/location-navigation.js?v=68e6d462'
 import { checkDoorEntry, doorAt, doorDestination } from '../public/js/doors.js?v=c68aff30';
 import { exemptForEveryone } from '../public/js/open-roads.js?v=47e24943';
 import { populationForStreet } from '../public/js/street-ecology.js?v=f53b39f5';
-import { isNonCountingStreet } from '../public/js/exploration.js?v=c5e017c1';
+import { isNonCountingStreet } from '../public/js/exploration.js?v=6c5574a2';
 import { DECO_SEAT_FACES, decoSeatLabel, streetDecoSeats } from '../public/js/deco-seats.js?v=df7bc42c';
-import { hasSeat, seatFor, seatVerbs } from '../public/js/sit-lie.js?v=8af034e8';
-import { LAB_HOMES, MODEL_HOMES, MODEL_HOME_TEXT, MODEL_STREET, homeRow, isModelHome, leadsRow, modelHome, modelHomeCard, modelHomeEcology, modelHomeSnow, nextHome } from '../public/js/model-home.js?v=2026cc31';
+import { hasSeat, seatFor, seatVerbs } from '../public/js/sit-lie.js?v=d3b9e1fa';
+import { LAB_HOMES, MODEL_HOMES, MODEL_HOME_TEXT, MODEL_STREET, homeRow, isModelHome, leadsRow, modelHome, modelHomeCard, modelHomeEcology, modelHomeSnow, nextHome } from '../public/js/model-home.js?v=ace98645';
+import { SNOW_ROOFS } from '../public/js/snow-homes.js?v=f9a1ab9c';
 import { buildModelHomes, readLayout } from '../tools/model-home/build.mjs';
 import { ENTER_REACH, arriveSpot, doorId, doorSpot, floorAt, frontDoor } from '../tools/model-home/street.mjs';
 
@@ -39,6 +40,12 @@ const EVERY_HOME = [...MODEL_HOMES, ...LAB_HOMES];
 /** A foot past a line's end still holds (js/avatar-step.js avatarGround, 8 px and a step); a ledge ends that far inside its drawn corner. */
 const LEDGE_END = 10;
 /** A home's ledges (layout `ledges`), named apart from its floors. */
+/** A snow home's roofs are said by house (js/snow-homes.js SNOW_ROOFS; tests/snow-home-roofs-w464.test.js walks them): ledges too, to whoever comes down on one. */
+const layoutOf = (home) => {
+  const layout = readLayout(home);
+  const roofs = home.house && SNOW_ROOFS[home.house];
+  return roofs ? { ...layout, roofs: true, ledges: { ...layout.ledges, ...roofs } } : layout;
+};
 const ledgesOf = (layout) => Object.fromEntries(Object.entries(layout.ledges || {}).map(([k, v]) => [`ledge ${k}`, v]));
 
 /** The game's own walking on one home: drive a body, settle, name the floor the feet are on. */
@@ -172,7 +179,7 @@ describe('I441: the registry', () => {
 
 for (const home of EVERY_HOME) {
   const street = read(home.tsid);
-  const layout = readLayout(home);
+  const layout = layoutOf(home);
   const way = read(home.way.tsid);
   const post = home.lab ? null : way.signposts.find((s) => s.id === home.way.post);
   const { W, H, drive, floorOf, walk, settle } = walker(street, layout);
@@ -267,7 +274,7 @@ for (const home of EVERY_HOME) {
 
     /** A ledge no floor starts beside is a low roof, over the floor this gives: a triple jump reaches it, where a balcony's rim takes a plain one. */
     const lowRoof = (pts) => !Object.values(layout.floors).some((f) => f[0][0] > pts[0][0] && f[0][0] < pts.at(-1)[0]) && Object.values(layout.floors).find((f) => f[0][0] <= pts[0][0] && f.at(-1)[0] >= pts.at(-1)[0] && f[0][1] > pts[0][1]);
-    for (const [name, pts] of Object.entries(layout.ledges || {}).filter(([n, q]) => n !== 'roof_path' && lowRoof(q))) {
+    for (const [name, pts] of Object.entries(layout.roofs ? {} : layout.ledges || {}).filter(([n, q]) => n !== 'roof_path' && lowRoof(q))) {
       it(`the ${name}, a low roof: a triple jump up onto it, along it both ways, and off its end to the floor under it (Austin 2026-12-25)`, () => {
         const id = `ledge ${name}`;
         const floor = lowRoof(pts);
@@ -303,7 +310,7 @@ for (const home of EVERY_HOME) {
         }
       });
     }
-    for (const [name, pts] of Object.entries(layout.ledges || {}).filter(([n, q]) => !lowRoof(q) && !(n === 'balcony' && layout.ledges.handrail))) {
+    for (const [name, pts] of Object.entries(layout.roofs ? {} : layout.ledges || {}).filter(([n, q]) => !lowRoof(q) && !(n === 'balcony' && layout.ledges.handrail))) {
       it(`the ${name} ledge, as the apartment's: a plain jump up onto it, along it both ways, and off its end (Austin 2026-12-25)`, () => {
         const id = `ledge ${name}`;
         const [x1, x2] = [pts[0][0], pts.at(-1)[0]];

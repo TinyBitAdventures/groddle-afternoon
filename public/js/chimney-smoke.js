@@ -31,7 +31,7 @@ export const PUFFS = Math.ceil(WISP.life / WISP.gap) + 1;
  * The chimneys, by picture (a house piece's file, js/home-house-art.js; a Tower's, js/home-tower-art; a lot house's or
  * a treehouse's deco): [x, y, wide], the middle of the opening and how wide a puff starts, in 1x art px from the
  * picture's top-left corner. Five of the Cottage's seven chimneys (not the tree branch, nor none), the Adobe Tower's curved
- * one, the Stone Tower's three slate roofs, three treehouses and two lot houses (the five large ones have a dormer window there and
+ * one, the Stone Tower's three slate roofs, three treehouses, two lot houses and the log cabin in the snow, whose chimney is a stocking (the five large ones have a dormer window there and
  * no chimney: Austin 2026-12-31, "Looks like it's on fire"); and the stone chimney that closes the
  * Cottage's roof top, over its rooms (js/house-roof-top.js; no other style's ends in a chimney).
  */
@@ -51,6 +51,7 @@ export const CHIMNEYS = Object.freeze({
   door_asset_house_medium_04: [[104, 12, 20]],
   door_asset_house_small_01: [[88, 13, 13]],
   roof_top_cottage_right: [[115, 4, 26]],
+  k03_logcabin_01: [[366, 5, 26]],
 });
 
 /** PURE: a picture's name without its folder, density and extension. */

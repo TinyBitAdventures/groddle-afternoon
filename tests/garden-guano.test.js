@@ -26,8 +26,8 @@ import { GARDEN_SPEEDUP,
 } from '../public/js/garden.js?v=61c570c5';
 import { getVerbsFor, runVerb } from '../public/content.js?v=ca5e9b08';
 import { actionDurationFor, actionLabelFor } from '../public/js/action-timing.js?v=bc8ea39a';
-import { gardenPlotEvents } from '../public/js/quest-offers.js?v=f4fd6cb0';
-import { applyTendAct, normalizeTendActs, plotsSnapshot, tendAct, tendedText } from '../public/js/neighbours-mp.js?v=95582ca3';
+import { gardenPlotEvents } from '../public/js/quest-offers.js?v=c1160103';
+import { applyTendAct, normalizeTendActs, plotsSnapshot, tendAct, tendedText } from '../public/js/neighbours-mp.js?v=dfb161f8';
 import { guanoOver, plotHit } from '../public/js/features/garden-guano-feature.js?v=702cfbe2';
 import { HAS_PHP, PHP } from './php.js';
 

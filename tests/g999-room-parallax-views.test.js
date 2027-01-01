@@ -20,7 +20,7 @@
 import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 
-import * as kit from '../public/js/quest-rooms/kit.js?v=62868608';
+import * as kit from '../public/js/quest-rooms/kit.js?v=f59f3d22';
 import { stageFor } from '../public/js/location-view.js?v=68229b53';
 import { cameraTargetY, cameraWorldHeightForGround } from '../public/js/movement.js?v=701da055';
 import { FakeEl, fakePixi } from './fake-scene.js';
@@ -91,7 +91,7 @@ describe('room parallax layers stand on the floor in every view (G999, #495)', (
   });
 
   it("Esquibeth's three measured grottos are drawn whole by the street renderer, whose layers keep to a street's rule (tests/parallax-past-bottom.test.js)", async () => {
-    const { room } = await import('../public/js/quest-rooms/esquibeth.js?v=8df7a650');
+    const { room } = await import('../public/js/quest-rooms/esquibeth.js?v=52e5d49a');
     for (const stage of ['waterfall_01', 'waterfall_02', 'waterfall_03']) {
       const streets = [];
       const view = new fakePixi.Container();
@@ -138,7 +138,7 @@ describe('room parallax layers stand on the floor in every view (G999, #495)', (
   });
 
   it("a layer that is the sky keeps to the view's top (the Purple Journey's gradient at 0.05)", async () => {
-    const { buildVoyageScene } = await import('../public/js/purple-journey-scene.js?v=2817e020');
+    const { buildVoyageScene } = await import('../public/js/purple-journey-scene.js?v=fab50b3a');
     const built = buildVoyageScene(fakePixi);
     const root = built.background || built;
     const sky = root.children.find((c) => c.factor === 0.05);

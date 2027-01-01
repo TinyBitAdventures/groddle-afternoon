@@ -14,7 +14,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { reachStreet, streetBuff } from '../public/js/builder/reach-graph.js?v=238541e5';
+import { reachStreet, streetBuff } from '../public/js/builder/reach-graph.js?v=5901380a';
 import { CAVE_PIT_TELEPORTERS, LEVEL_3_WEST_TELEPORTER, LEVEL_3_WEST_TSID, cavePitTeleportersOn } from '../public/js/cave-pit.js?v=85aad63f';
 import { inTeleporter } from '../public/js/hidden-floors.js?v=b6c6ff5c';
 import { hiddenFloorsFeature } from '../public/js/features/hidden-floors-feature.js?v=42dbcd50';

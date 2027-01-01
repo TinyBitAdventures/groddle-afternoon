@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Race course lab · Groddle</title>
   <!-- Content keys for data and art URLs (js/data-urls.js): before every other script. -->
-  <script src="js/data-versions.js?v=c3fd5110"></script>
+  <script src="js/data-versions.js?v=dd58df8d"></script>
   <script src="js/data-urls.js?v=679ebe7e"></script>
   <script src="vendor/pixi/pixi-8.23.0.min.js"></script>
   <style>
@@ -26,10 +26,10 @@
   <div id="stage"></div>
   <script type="module">
     import { raceCourse, RACE_COURSE_IDS } from './js/race-courses.js?v=cf27faf7';
-    import { renderRaceCourse, drawFinishGate, drawCheckpointFlag } from './js/race-render.js?v=131830a9';
+    import { renderRaceCourse, drawFinishGate, drawCheckpointFlag } from './js/race-render.js?v=6af85a61';
     import { RACES, routeDurationMs, formatRaceTime } from './js/races.js?v=060fe935';
     import * as textureUrls from './js/textures.js?v=fd83a729';
-    import { installHiresDecos } from './js/deco-hires.js?v=1781825f';
+    import { installHiresDecos } from './js/deco-hires.js?v=bb69728d';
 
     // Decos ship as WebP; route the .png deco URLs the renderer asks for, as the game does.
     installHiresDecos(textureUrls);

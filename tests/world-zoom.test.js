@@ -215,7 +215,7 @@ test('the controls: Menu Settings and the Sound popover (topbar), Preferences, a
   // #681: measureStage builds the args once (zoom with them) and every stage it returns comes from them.
   const measure = game.slice(game.indexOf('function measureStage('), game.indexOf('function phoneCloseup('));
   // #1854: a home street's own level is set from those args before the zoom is read.
-  assert.match(measure, /const args = (?:\{ \.\.\.stageArgs\(\), zoom: worldZoom\(\) \};|stageArgs\(\);\n[^\n]*\n\s*setHouseZoom\([^\n]*\n\s*args\.zoom = worldZoom\(\);)\n\s*const stage = stageFor\(args\);/);
+  assert.match(measure, /const args = (?:\{ \.\.\.stageArgs\(\), zoom: worldZoom\(\) \};|stageArgs\(\);\n(?:[^\n]*\n\s*if \(socialBig\?\.shape\(\)[^\n]*return socialStage\(args\);\n)?[^\n]*\n\s*setHouseZoom\([^\n]*\n\s*args\.zoom = worldZoom\(\);)\n\s*const stage = stageFor\(args\);/);
   assert.match(measure, /return sceneDrop > 0 \? stageFor\(\{ \.\.\.args, sceneDrop \}\) : stage;/);
   assert.equal((measure.match(/stageFor\(/g) || []).length, 2, 'no stage without the zoom');
   assert.match(game, /onZoomChange\(\(\) => applyWorldZoom\(\)\);/);

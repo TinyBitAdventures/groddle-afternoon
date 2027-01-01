@@ -10,7 +10,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { ALL_MACHINE_ROOM_TSIDS, machineRoomLayout } from '../public/js/machine-rooms.js?v=7fa4924f';
+import { ALL_MACHINE_ROOM_TSIDS, machineRoomLayout } from '../public/js/machine-rooms.js?v=e9dcc6f9';
 import { hallRoomJob } from '../public/js/group-hall-room.js?v=bd836a40';
 
 const RELEASED = {

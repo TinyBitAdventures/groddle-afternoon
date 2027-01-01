@@ -17,7 +17,7 @@ import { join } from 'node:path';
 import vm from 'node:vm';
 
 import { resolveGameMode } from '../public/js/game-mode.js?v=3c344dd8';
-import { createRealtimeClient } from '../public/js/realtime-client.js?v=bc203f39';
+import { createRealtimeClient } from '../public/js/realtime-client.js?v=a8922de0';
 import { createMinnAccount } from '../public/js/minn-account.js?v=ff61d470';
 import { normalizeListing, normalizeReceipt } from '../public/js/auctions.js?v=059abcbb';
 import { letterRow } from '../public/js/player-mail.js?v=98f9fcf9';

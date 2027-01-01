@@ -21,7 +21,7 @@
  * signs, number plates and buttons.
  */
 
-import { CHIMNEYS, chimneySmoke, pictureName, WISP } from './chimney-smoke.js?v=9ad3039c';
+import { CHIMNEYS, chimneySmoke, pictureName, WISP } from './chimney-smoke.js?v=6c2d53f1';
 import { furnitureAnimAllowed } from './furniture-anim-core.js?v=940ad4a7';
 import { daylightState } from './game-day.js?v=fbd5cf0d';
 import { composeHouse } from './home-house.js?v=e884a5db';
@@ -114,8 +114,7 @@ function seedOf(who, pieces) {
   return ((((who?.lot || who?.owner || 0) * 7.31 + x * 1.7 + y * 0.9) % 60) + 60) % 60;
 }
 
-function addFront(PIXI, { box, pieces, who, glassOver = null, with: art = null }) {
-  const mouths = mouthsOf(pieces);
+function addFront(PIXI, { box, pieces, who, glassOver = null, with: art = null, mouths = mouthsOf(pieces) }) {
   const lights = who === null ? [] : pieces.map(({ name, op, over }) => ({ over, ...(windowLight(PIXI, name, op) || {}) })).filter((l) => l.glass);
   if (!mouths.length && !lights.length) return null;
   const f = {
@@ -225,6 +224,22 @@ export function dressRoofTop(PIXI, room, spr, row, who) {
   const f = addFront(PIXI, { box, pieces: [{ name: row.piece, op }], who, with: spr });
   room.addChild(box);
   return f;
+}
+
+/**
+ * A chimney painted in a place's own picture (a snow home's, js/snow-homes.js snowChimney): smoke from its opening at (x, y) of
+ * `host`, `wide` across, until the host lets it go.
+ */
+export function dressChimney(PIXI, host, { x, y, wide, z = 0 }, who) {
+  if (!PIXI?.Container || !host) return null;
+  const box = new PIXI.Container();
+  Object.assign(box, { label: 'home-front', eventMode: 'none', noRim: true, x, y, zIndex: z });
+  // Where it is, for the look whether it is on the screen (onScreen): the smoke itself comes and goes.
+  const mark = new PIXI.Graphics();
+  mark.rect(-wide / 2, -2, wide, 4).fill({ color: 0xffffff, alpha: 0.001 });
+  box.addChild(mark);
+  host.addChild(box);
+  return addFront(PIXI, { box, pieces: [], who, with: box, mouths: [{ x: 0, y: 0, wide }] });
 }
 
 function drop(f) {

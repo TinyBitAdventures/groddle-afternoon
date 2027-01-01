@@ -13,11 +13,11 @@
  *   door_asset_purple) and Crab (npc_crab).
  */
 
-import { COLORS, JUMP_RISE, makeSwitch, pushOutOfSolids, spawnQuoins, takeQuoins } from './puzzle-kit.js?v=1fa8787c';
+import { COLORS, JUMP_RISE, makeSwitch, pushOutOfSolids, spawnQuoins, takeQuoins } from './puzzle-kit.js?v=7749d50b';
 import { COLOR_UNBLOCKING_FILES } from '../color-unblocking-art.js?v=ea2b7e7f';
 import { runOutcome } from '../autoplay-log.js?v=55bb4823';
 import { textureFromUrl } from '../textures.js?v=fd83a729';
-import { anchorBottomCentre } from '../sprite-feet.js?v=29899463';
+import { anchorBottomCentre } from '../sprite-feet.js?v=236c05d2';
 
 export const GRID_COLS = 14;
 export const GRID_ROWS = 11;

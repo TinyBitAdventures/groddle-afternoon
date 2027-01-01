@@ -15,7 +15,7 @@ import { describe, it } from 'node:test';
 import { bagsFeature } from '../public/js/features/bags-feature.js?v=4dca39da';
 import { countStart } from '../public/js/ui/count-chooser.js?v=2c09f704';
 import { disperseElements } from '../public/js/item-verbs-more.js?v=a6635aa4';
-import { itemVerbsMoreFeature } from '../public/js/features/item-verbs-more-feature.js?v=087b0d45';
+import { itemVerbsMoreFeature } from '../public/js/features/item-verbs-more-feature.js?v=d3d1df10';
 
 function start({ pack = [], inv = {} } = {}) {
   const e = {

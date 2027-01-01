@@ -11,7 +11,7 @@ import { CRAB_GIFT, CRAB_COPY, crabCanPlayTune, crabHearBlock, giftToday, hadGif
 import { getGameDayKey } from '../public/js/game-day.js?v=fbd5cf0d';
 import { resetServerClock, syncServerClock } from '../public/js/server-clock.js?v=ba574e50';
 import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=c30c7233';
-import { crabsFeature } from '../public/js/features/crabs-feature.js?v=5f7018fc';
+import { crabsFeature } from '../public/js/features/crabs-feature.js?v=10642a19';
 import { setWildlifeCatalog } from '../public/js/wildlife.js?v=d43f64c7';
 import { MUSICBLOCK_CATALOG } from '../public/js/musicblocks.js?v=738a59f1';
 import { createInventory } from '../public/js/inventory.js?v=f2b875a0';

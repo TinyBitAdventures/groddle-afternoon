@@ -19,7 +19,7 @@
  * and OUR_COINS puts quoins on them.
  */
 
-import { ladder, plat } from './kit.js?v=62868608';
+import { ladder, plat } from './kit.js?v=f59f3d22';
 
 export const W = 8000;
 export const H = 2000;

@@ -14,9 +14,9 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { applyOps } from '../public/js/builder/ops.js?v=636eba53';
+import { applyOps } from '../public/js/builder/ops.js?v=60410174';
 import { forkOps, forkStreet, forkGapList } from '../public/js/builder/zone.js?v=65a45e1d';
-import { validateZone } from '../public/js/builder/validate.js?v=3e961c54';
+import { validateZone } from '../public/js/builder/validate.js?v=8a192afe';
 import { loadValidatorContext } from '../tools/builder/validator-context.mjs';
 
 const root = join(import.meta.dirname, '..');
@@ -139,7 +139,7 @@ async function build(tsid) {
       setTimeout(() => this.onload?.(), 0);
     }
   };
-  const { buildStreetView } = await import('../public/js/street-render.js?v=37b1e828');
+  const { buildStreetView } = await import('../public/js/street-render.js?v=905a8abf');
   // Colour and blur filters need a GPU; what is drawn where does not depend on them.
   const raw = street(tsid);
   const s = { ...raw, gradient: null, signposts: [], layers: raw.layers.map(({ filters, ...layer }) => layer) };

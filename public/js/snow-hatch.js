@@ -4,7 +4,8 @@
  * (js/model-home-scene.js), a visited one (features/neighbours-mp-feature.js) and its lot (features/quarter-feature.js).
  */
 import { ROOF_HATCH, ROOF_HATCH_TEXT, roofHatchExit, roofHatchUrl } from './roof-hatch.js?v=f522bd64';
-import { SNOW_HATCH } from './snow-homes.js?v=efcb809c';
+import { SNOW_HATCH } from './snow-homes.js?v=f9a1ab9c';
+import { anchorBottomCentre } from './sprite-feet.js?v=236c05d2';
 import { textureFromUrl } from './textures.js?v=fd83a729';
 
 export const SNOW_HATCH_TEXT = Object.freeze({ label: ROOF_HATCH_TEXT.label, out: 'Out onto the battlements', back: 'Back down into the loft' });
@@ -15,7 +16,7 @@ const ON_ROOF = Object.freeze({ w: 60, h: 10, reach: 60 });
 
 function hatch(engine, x, y, { w, h, up, down }) {
   const sprite = new engine.PIXI.Sprite(textureFromUrl(roofHatchUrl(GLASS, (engine.resolution || 1) > 1.5)));
-  sprite.anchor.set(0.5, 1);
+  anchorBottomCentre(sprite, 'deco');
   sprite.width = w;
   sprite.height = h;
   sprite.x = x;

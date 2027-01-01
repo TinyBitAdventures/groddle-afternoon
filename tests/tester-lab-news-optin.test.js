@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 import { itemIcon } from '../public/js/inventory.js?v=f2b875a0';
-import { TESTER_LAB_GUIDE, TESTER_LAB_TEXT, normalizeTesterLabState } from '../public/js/tester-lab.js?v=572b5022';
+import { TESTER_LAB_GUIDE, TESTER_LAB_TEXT, normalizeTesterLabState } from '../public/js/tester-lab.js?v=0a7c8036';
 
 const source = readFileSync(new URL('../public/js/features/tester-lab-feature.js', import.meta.url), 'utf8');
 const php = readFileSync(new URL('../../groddle-afternoon-site/src/MultiplayerSave.php', import.meta.url), 'utf8');

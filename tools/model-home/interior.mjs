@@ -16,6 +16,7 @@
  *              the front door, the way in and out. A garden's `y` is the walk line under it unless the layout gives one (a bed
  *              drawn on the roof), and `tall` says whether a tree has open sky over it there
  *   doors      the art of the stairs and the front door, as a street's `doors` have it but with nowhere to lead
+ *   gate       { x, y }: where the show home's own signpost stands, an owner's Back Gate (a layout's `sign`)
  *   closet     { x, y }: the foot of the double doors of the show home's storage, Glitch's own there (js/estate-closet.js)
  *   night      { rooms }: the outlines the lamps' light keeps inside (js/model-home.js `night`)
  *   openAir    where snow falls, [[x1, y1, x2, y2], ..] (js/model-home.js `openAir`)
@@ -80,6 +81,7 @@ export function homeInterior(name, home, layout) {
       doors: doors.map(({ connect, ...art }) => art),
       gardens: H.gardens.map(({ y, ...g }) => ({ ...g, y: y ?? Math.round(floorAt(layout.floors.yard, g.x)) })),
       pen: { ...H.pen },
+      ...(layout.sign ? { gate: { x: layout.sign.x, y: layout.sign.b } } : {}),
       closet: closetOf(layout),
       night: { rooms: (H.night || home.night?.rooms).map((p) => [...p]) },
       openAir: home.openAir.map((r) => [...r]),

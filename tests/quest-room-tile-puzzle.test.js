@@ -9,8 +9,8 @@ import { readFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import * as mod from '../public/js/quest-rooms/tile-puzzle.js?v=c8f4a6df';
-import { buildReachGraph, runArc } from '../public/js/builder/reach-graph.js?v=238541e5';
+import * as mod from '../public/js/quest-rooms/tile-puzzle.js?v=95964540';
+import { buildReachGraph, runArc } from '../public/js/builder/reach-graph.js?v=5901380a';
 import { JUMP_SPEED, NORMAL_BUFF, avatarGround, steerBody, stepAvatar } from '../public/js/avatar-step.js?v=7d051e08';
 import { barriersScreen } from '../public/js/street-model.js?v=d92cdb5d';
 

@@ -60,9 +60,9 @@ import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } fr
 import { canUseTool, getToolCondition, setToolRemaining, toolCopies } from '../tools.js?v=4c56dd02';
 import { MAKING_TOOL_SKILLS, listRecipes, recipeKnown, TOOL_CATALOG } from '../making.js?v=909c6639';
 import { listDroppedStacks } from '../world-items.js?v=9387ac8e';
-import { BACK_YARD_GROUND_Y, homesFeature, towerDropTsid } from './homes-feature.js?v=abdb792f';
+import { BACK_YARD_GROUND_Y, homesFeature, towerDropTsid } from './homes-feature.js?v=220318f0';
 import { readPlaceName } from '../home-rooms.js?v=6bb87bd6';
-import { towerApi } from './home-tower-feature.js?v=eef92f25';
+import { towerApi } from './home-tower-feature.js?v=95192720';
 import { cabinetTake, isCabinetClass } from '../home-storage.js?v=2365e9e0';
 import {
   CRAFTYBOT,
@@ -116,12 +116,12 @@ import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=1acc430c';
 import { countFromField, typedCount } from '../ui/count-chooser.js?v=2c09f704';
 import { markOff } from '../ui/why-off.js?v=98613a13';
-import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=29899463';
+import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=236c05d2';
 import { OVERLAY_BUBBLE_URL, overlayBubbleBox } from '../overlays.js?v=924ecd7a';
 import { ownGroundRows, ownGroundState, pruneOwnGround } from '../ground-stacks.js?v=22792362';
 import { CRAFTY_QUESTS, CRAFTY_QUEST_EVENTS, craftyQuestToOffer } from '../crafty-bot-quests.js?v=b3122661';
-import { acceptOffer } from '../quest-offers.js?v=f4fd6cb0';
-import { parseQuestConversation } from '../quests.js?v=6c201188';
+import { acceptOffer } from '../quest-offers.js?v=c1160103';
+import { parseQuestConversation } from '../quests.js?v=5246641f';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT } from '../item-info.js?v=8b4f86e9';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { saveStore, savedThrough } from '../save-store.js?v=26cb01ad';

@@ -15,7 +15,7 @@ import { spawnSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { LAB_HOMES, MODEL_HOMES } from '../../public/js/model-home.js?v=2026cc31';
+import { LAB_HOMES, MODEL_HOMES } from '../../public/js/model-home.js?v=ace98645';
 import { streetDecoSeats } from '../../public/js/deco-seats.js?v=df7bc42c';
 import { openBrowser } from '../qa/browser.mjs';
 import { startServer } from '../qa/serve.mjs';

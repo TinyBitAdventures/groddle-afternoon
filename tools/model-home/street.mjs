@@ -112,7 +112,7 @@ export function modelHomeStreet(home, layout, { wayOut = null, sign = [] } = {})
   const ladders = (layout.ladders || []).map((l) => ({ id: `ladder_model_home_${l.id}`, x: world.x(l.x), y: world.y(l.b), w: l.w, h: l.h }));
   const layers = layout.layers.map((def) => layerOf(def, layout, world));
   const s = layout.sign;
-  const signposts = s && sign.length ? [{ id: 'signpost_model_home', x: world.x(s.x), y: world.y(s.b), w: s.w, h: s.h, connects: sign }] : [];
+  const signposts = s && sign.length ? [{ id: s.id || 'signpost_model_home', x: world.x(s.x), y: world.y(s.b), w: s.w, h: s.h, connects: sign }] : [];
   return {
     source: layout.source,
     reconstructed: true,

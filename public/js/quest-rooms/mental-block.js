@@ -52,10 +52,10 @@
  */
 
 import { noteCurrants } from '../currants-note.js?v=413baa0a';
-import { pushOutOfSolids, spawnQuoins, takeQuoins, BODY_H } from './puzzle-kit.js?v=1fa8787c';
-import { anchorBottomCentre } from '../sprite-feet.js?v=29899463';
+import { pushOutOfSolids, spawnQuoins, takeQuoins, BODY_H } from './puzzle-kit.js?v=7749d50b';
+import { anchorBottomCentre } from '../sprite-feet.js?v=236c05d2';
 import { textureFromUrl } from '../textures.js?v=fd83a729';
-import { deco } from './kit.js?v=62868608';
+import { deco } from './kit.js?v=f59f3d22';
 import { isPhoneDevice } from '../touch-controls.js?v=c7f6f301';
 import { measuredView } from '../measured-room.js?v=7f9b2b6e';
 import { LAYOUT as MB1_LAYOUT } from './mental-block-art.js?v=fe54a92d';

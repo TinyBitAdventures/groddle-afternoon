@@ -60,7 +60,7 @@
 
 import { chatBubbleText, putSlash } from '../ui/chat-input.js?v=d0290b56';
 import { createMinnAccount } from '../minn-account.js?v=ff61d470';
-import { EMOTES, bindPageLifecycle, createRealtimeClient, createTrack, pushSample, sampleTrack } from '../realtime-client.js?v=bc203f39';
+import { EMOTES, bindPageLifecycle, createRealtimeClient, createTrack, pushSample, sampleTrack } from '../realtime-client.js?v=a8922de0';
 import { DANCE_POSE, danceStep, danceStill } from '../dance.js?v=3984a4c4';
 import { ANIM_FPS, EMOTION_MS, animForState, crowdScaleX, poseSheetFor } from '../avatar-anims.js?v=6f84ecbc';
 import { redrawFrame } from '../avatar-pack.js?v=94cc2eaf';
@@ -69,16 +69,16 @@ import { ADMIN_TEXT, applyAdminGive, applyAdminRefill, showAdminMessage, showBoo
 import { savedThrough, saveStore } from '../save-store.js?v=26cb01ad';
 import { createOwedBook } from '../owed-book.js?v=fbbefb52';
 import { STREET_INDEX } from '../street-loader.js?v=af8c5e02';
-import { HOME_APARTMENT_TSID, HOME_INTERIOR_TSID, HOME_STREET_TSID, HOME_TREEHOUSE_TSID, isHomePlaceTsid } from '../homes.js?v=ba464e7b';
+import { HOME_APARTMENT_TSID, HOME_INTERIOR_TSID, HOME_STREET_TSID, HOME_TREEHOUSE_TSID, isHomePlaceTsid } from '../homes.js?v=77d87237';
 import { homeRoomKey, readRoomStreet } from '../home-rooms.js?v=6bb87bd6';
 import { HALL_STREET_JOBS } from '../group-hall-street.js?v=22ed396c';
-import { hallRoomJob } from '../group-hall-social.js?v=6dc4a4b1';
+import { hallRoomJob } from '../group-hall-social.js?v=2e83bf2b';
 import { appendLinkedText } from '../chat-links.js?v=f75aaa2a';
 import { lineKey } from '../chat-reactions.js?v=e2534d9c';
 import { isPhoneDevice, isTabletDevice } from '../touch-controls.js?v=c7f6f301';
 import { playOverlay } from '../overlays.js?v=924ecd7a';
 import { sharedStreet } from '../shared-street.js?v=db8ffbbe';
-import { anchorBottomCentre } from '../sprite-feet.js?v=29899463';
+import { anchorBottomCentre } from '../sprite-feet.js?v=236c05d2';
 import { NAMEPLATE_STYLE } from '../world-text.js?v=965e337a';
 import { PUBLIC_HIDE } from '../public-picture.js?v=1a0b03fa';
 import { PLAY_HERE_STATES } from '../online-request.js?v=5fa7a635';
@@ -532,15 +532,31 @@ function createSession(engine) {
   }
 
   // —— Other players' Glitches ——
+  const CROWD_1X_THRESHOLD = 12;
+  const IDLE_STEP_EVERY_MS = 250;
+  let idleStepAt = 0;
+
+  function remotePackOpts(p) {
+    const crowd = (client.players?.length || remotes.size) >= CROWD_1X_THRESHOLD;
+    let priority = 1;
+    if (crowd && engine.player) {
+      const dist = Math.hypot((Number(p.x) || 0) - (Number(engine.player.x) || 0), (Number(p.y) || 0) - (Number(engine.player.y) || 0));
+      priority = dist > 900 ? 2 : 1;
+    }
+    return { player: p.id, crowd, priority };
+  }
+
   function makeRemote(p) {
     const PIXI = engine.PIXI;
-    const pack = engine.glitchPack(p.look, { player: p.id });
+    const pack = engine.glitchPack(p.look, remotePackOpts(p));
     const root = new PIXI.Container();
     const body = new PIXI.AnimatedSprite(pack.anims?.idle0?.length ? pack.anims.idle0 : [pack.idleFrame]);
     body.updateAnchor = true;
     body.animationSpeed = ANIM_FPS / 60;
     body.autoUpdate = true;
     body.gotoAndStop(0);
+    // game.js setCulledAnimSleep detaches off-screen looping sprites from PIXI.Ticker.shared.
+    root._cullAnimSprite = body;
     const name = new PIXI.Text({ text: p.name, style: NAMEPLATE_STYLE });
     anchorBottomCentre(name, 'text');
     name.y = PLATE_Y;
@@ -584,15 +600,17 @@ function createSession(engine) {
   }
 
   const REMOTE_PACK_CAP_LITE = 6;
+  const REMOTE_PACK_CAP_DESKTOP = 24;
   function holdPacks() {
     let list = [...remotes.values()];
-    // #2020: on Lite tablets/phones, cap pinned remote custom-look vectorBakes to the 6 nearest players
-    // so a crowded 20-player Rook street never pins 200-350 MB of remote avatar sheets into WebKit Jetsam.
-    if (engine.liteMemory && list.length > REMOTE_PACK_CAP_LITE && engine.player) {
+    const cap = engine.liteMemory ? REMOTE_PACK_CAP_LITE : REMOTE_PACK_CAP_DESKTOP;
+    // #2020 + crowd perf: cap pinned remote custom-look vectorBakes to the nearest players
+    // (6 on Lite devices, 24 on desktop) so mega-party streets don't pin unbounded VRAM.
+    if (list.length > cap && engine.player) {
       const px = Number(engine.player.x) || 0;
       const py = Number(engine.player.y) || 0;
       list.sort((a, b) => Math.hypot((a.root?.x || 0) - px, (a.root?.y || 0) - py) - Math.hypot((b.root?.x || 0) - px, (b.root?.y || 0) - py));
-      list = list.slice(0, REMOTE_PACK_CAP_LITE);
+      list = list.slice(0, cap);
     }
     engine.holdGlitchPacks?.(list.map((r) => r.pack));
   }
@@ -681,7 +699,7 @@ function createSession(engine) {
       // I838: a piece made for them came since they were drawn (js/made-for-you.js).
       if ((r.pack.pending || (madeId(r.look?.made) && r.madeAt !== madeVersion())) && t >= r.packCheckAt) {
         r.packCheckAt = t + 400;
-        const next = engine.glitchPack(r.look, { player: r.id });
+        const next = engine.glitchPack(r.look, remotePackOpts({ id: r.id, x: r.root.x, y: r.root.y }));
         if (!next.pending) {
           r.madeAt = madeVersion();
           r.pack = next;
@@ -725,7 +743,10 @@ function createSession(engine) {
         typingChanged = true;
       }
     }
-    idleSheets.step(remotes.values(), t);
+    if (swapped || t >= idleStepAt) {
+      idleStepAt = t + IDLE_STEP_EVERY_MS;
+      idleSheets.step(remotes.values(), t);
+    }
     if (typingChanged) {
       typingChanged = false;
       engine.setData?.('realtimeTyping', [...remotes.values()].filter((r) => r.typing).map((r) => r.id).join(','));
@@ -836,7 +857,7 @@ function createSession(engine) {
     const r = remotes.get(p.id);
     if (!r) return;
     r.look = p.look;
-    r.pack = engine.glitchPack(p.look, { player: p.id });
+    r.pack = engine.glitchPack(p.look, remotePackOpts(p));
     r.madeAt = -1;
     r.packCheckAt = 0;
     r.st = null;
@@ -845,7 +866,7 @@ function createSession(engine) {
   });
   client.on('moved', (p) => {
     const r = remotes.get(p.id);
-    if (r) pushSample(r.track, { x: p.x, y: p.y, dir: p.dir, anim: p.anim }, performance.now());
+    if (r) pushSample(r.track, { x: p.x, y: p.y, dir: p.dir, anim: p.anim }, performance.now(), { serverTs: p.ts || 0 });
   });
   client.on('said', ({ id, name, text, mine, lid }) => {
     // A blocked player's words never reach you (buddies-feature: the source's buddy_ignore).

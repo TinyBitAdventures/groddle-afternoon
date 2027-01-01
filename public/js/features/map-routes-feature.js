@@ -91,13 +91,13 @@ import { STREET_INDEX } from '../street-loader.js?v=af8c5e02';
 import { SUBWAY_STREETS } from '../street-jobs.js?v=a45bfb57';
 import { CARD_BADGE, STATIONS, SUBWAY_LINE, TEXT as SUBWAY_TEXT, gateFor, isCarTsid, papersHint, stationByTsid, surfaceStation } from '../subway.js?v=0e5cd8a5';
 import { countItem, itemIcon } from '../inventory.js?v=f2b875a0';
-import { hellFeature } from './hell-feature.js?v=de0374b0';
+import { hellFeature } from './hell-feature.js?v=7269e8b4';
 import { postReachY } from '../street-model.js?v=d92cdb5d';
 import { communityMap, travelAllowed } from '../community-map.js?v=d452f4a4';
-import { offMapStreet } from '../map-graph.js?v=e30c320d';
+import { offMapStreet } from '../map-graph.js?v=d1d5b6b0';
 import { routeChatLink } from '../chat-game-links.js?v=458cf8ed';
 import { setRouteStreetNames } from '../chat-links.js?v=f75aaa2a';
-import { namedPlace } from '../named-place.js?v=1c80416e';
+import { namedPlace } from '../named-place.js?v=d7ed26a3';
 import { ROUTE_CARD_TEXT, openRouteCard } from '../ui/route-card.js?v=17630c46';
 import {
   ROUTE_COLOR,
@@ -149,7 +149,7 @@ import {
   upsertSavedRoute,
 } from '../map-routes.js?v=980e90b2';
 import { ERRAND_MAX, ERRAND_TEXT, GOAL_NEAR_Y, besideGoal, errandOf, findGoal, goalElsewhere, goalOf, normalizeGoal, withErrand } from '../map-errand.js?v=8262edbc';
-import { getQuestCatalog } from '../content-catalogs.js?v=289bb045';
+import { getQuestCatalog } from '../content-catalogs.js?v=d195f209';
 import { ROUTE_PREF_CHOICES, ROUTE_PREF_SHORTEST, ROUTE_PREF_STREETS, parseRoutePref, routePref } from '../route-pref.js?v=3db01881';
 import { _useStreetGraph, isClosed, loadStreetGraph, roadsFor, streetGraphLoaded, worldRoads } from '../street-graph.js?v=f8e1e050';
 
