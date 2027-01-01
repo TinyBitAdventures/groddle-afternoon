@@ -350,9 +350,9 @@ export const catFetchFeature = {
     const mineVerbs = [verb('give', target === view.ballTarget ? LINES.giveBall : LINES.give, LINES.giveTip, ready && up, wait || LINES.climb), verb('drop', LINES.drop, LINES.dropTip, ready, wait)];
     if (target === view.ballTarget) {
       if (mine(engine)) return mineVerbs;
-      if (state.mode !== 'free') return [verb('pick', LINES.pick, LINES.pickTip, false, state.mode === 'held' ? LINES.other(state.name) : LINES.busy)];
+      if (state.mode !== 'free') return [verb('pick', LINES.pickBall, LINES.pickTip, false, state.mode === 'held' ? LINES.other(state.name) : LINES.busy)];
       const near = Boolean(p && canPick(state, clockNow(engine), p.x, p.y, view.ball.y));
-      return [verb('pick', LINES.pick, LINES.pickTip, ready && near, wait || LINES.far)];
+      return [verb('pick', LINES.pickBall, LINES.pickTip, ready && near, wait || LINES.far)];
     }
     const pet = verb('pet', LINES.pet, LINES.petTip, up, LINES.climb);
     return mine(engine) ? [...mineVerbs, pet] : [pet];

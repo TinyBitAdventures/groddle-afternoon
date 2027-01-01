@@ -68,7 +68,7 @@ export const CAT_FETCH_BADGES = Object.freeze({
 export const CAT_FETCH_LINES = Object.freeze({
   ball: 'Tennis Ball',
   cat: 'Giant Cat',
-  pick: 'Pick up',
+  pickBall: 'Pick up',
   pickTip: 'It is bigger than your head',
   drop: 'Put it down',
   dropTip: 'The cat can wait',

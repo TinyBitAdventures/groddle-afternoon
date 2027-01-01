@@ -7,12 +7,12 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
-import { homeName } from '../public/js/home-keys.js?v=0535c41d';
-import { groupHallSocialFeature } from '../public/js/features/group-hall-social-feature.js?v=57eb40ff';
-import { groupHallStreetFeature } from '../public/js/features/group-hall-street-feature.js?v=0d789af6';
-import { DOOR_TEXT } from '../public/js/home-floors.js?v=50d0b6aa';
+import { homeName } from '../public/js/home-keys.js?v=54e7d3af';
+import { groupHallSocialFeature } from '../public/js/features/group-hall-social-feature.js?v=5b61646b';
+import { groupHallStreetFeature } from '../public/js/features/group-hall-street-feature.js?v=0c63ea4d';
+import { DOOR_TEXT } from '../public/js/home-floors.js?v=773c73a4';
 import { iPadLike, touchLift } from '../public/js/drop-targets.js?v=ccad6d32';
-import { DOOR_GNOME, DOOR_REACH, doorGnomeSpot, doorPlace, doorPlaceState, gnomesComingHome, hallDoorsOf } from '../public/js/door-gnome.js?v=ed52ffa7';
+import { DOOR_GNOME, DOOR_REACH, doorGnomeSpot, doorPlace, doorPlaceState, gnomesComingHome, hallDoorsOf } from '../public/js/door-gnome.js?v=84749cec';
 import { PARTY_TEXT } from '../public/js/party-spaces.js?v=d3bbc51d';
 
 const root = join(import.meta.dirname, '..');
@@ -134,6 +134,6 @@ describe('a Garden Gnome on a treehouse porch', () => {
     const g = { id: 'g1', place: doorPlace(s.tsid, d.lot) };
     assert.deepEqual(gnomesComingHome([g], [{ street: s.tsid, lot: d.lot }]), []);
     assert.deepEqual(gnomesComingHome([g], []), [g]);
-    assert.match(src('js/features/quarter-feature.js'), /\['apartment', 'treehouse'\]\.flatMap\(\(kind\) => holdingsOfKind\(engine, kind\)\)/, 'the held list has both, or it would come home at once');
+    assert.match(src('js/features/quarter-feature.js'), /\['apartment', 'treehouse', 'model'\]\.flatMap\(\(kind\) => holdingsOfKind\(engine, kind\)\)/, 'the held list has them all, or it would come home at once');
   });
 });

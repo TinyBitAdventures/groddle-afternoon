@@ -34,6 +34,13 @@ const { countItem } = await import('../public/js/inventory.js?v=f2b875a0');
  */
 const EXEMPT = [
   {
+    file: 'public/js/features/cat-fetch-feature.js',
+    at: 'LINES.pickBall',
+    why: 'the giant cat\'s Tennis Ball is carried over your head, never in the pack',
+    menu: true,
+    action: true,
+  },
+  {
     file: 'public/js/yard-fixtures-mp.js',
     at: 'export const STICK_PICKUP',
     why: 'someone else\'s Magic Stick on a visit: always off, "belongs to somebody else" (magic_pig_stick.js verbs.pickup 137-158)',
@@ -311,7 +318,7 @@ describe('R64 the features', () => {
   });
 
   it('placed machines: the machine and the folded stand check the pack, a loose part does not (as Glitch)', async () => {
-    const { placedMachineVerbs, standPickupClass } = await import('../public/js/home-machines.js?v=4bc19c83');
+    const { placedMachineVerbs, standPickupClass } = await import('../public/js/home-machines.js?v=cf9fcd75');
     const engine = fakeEngine(fullPack());
     const packFull = (cls) => packPickupFull(engine, cls);
     const ctx = { me: 'you', mayTake: true, learned: ['engineering_1'], energy: 100, packFull, now: 0 };
