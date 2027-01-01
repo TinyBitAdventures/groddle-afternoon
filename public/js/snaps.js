@@ -132,6 +132,8 @@ export const SNAP_COPY = Object.freeze({
   wonky: 'Your camera seems to have gone all wonky. Give it another try soon.',
   hintSnap: 'Arrows to look, Enter to snap · C to return',
   hintSnapStreet: 'Arrows to look, Enter to snap · C to return · Eyeballery lets you look across the whole street',
+  /** #2339 (Austin 2027-01-01): the card and its level (snapshotting, imagination-data.js), for a player without it. Ours. */
+  hintUnlock: 'Get Snapshottery at level 5 to take Snaps',
   hintNoCard: 'Arrows to look · C to return · Purchase the Snapshottery upgrade so you can take photos.',
   // G1286: solo keeps no album, so its Snap goes to the device (snaps-feature openDownload).
   hintDevice: 'Arrows to look, Enter saves a snap to your device · C to return',

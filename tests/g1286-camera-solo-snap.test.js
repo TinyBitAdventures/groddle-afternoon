@@ -25,12 +25,12 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { cameraKey } from '../public/js/features/camera-mode-feature.js?v=c411047a';
+import { cameraKey } from '../public/js/features/camera-mode-feature.js?v=35dc707a';
 import { cameraModeFeature } from '../public/js/features/camera-mode-feature.js?fresh=g1286';
 import { snapsFeature } from '../public/js/features/snaps-feature.js?fresh=g1286';
-import { SNAP_COPY, snapFileName } from '../public/js/snaps.js?v=ef73cea3';
+import { SNAP_COPY, snapFileName } from '../public/js/snaps.js?v=5b533962';
 import { remakeStatus, isOfferedInRemake } from '../public/js/imagination-remake.js?v=6355d529';
-import { HOUSE_FILE_SNAP_NOTE, grantPracticeSnapshottery, showHouseFileReport } from '../public/js/house-file-loader.js?v=2f51ee08';
+import { HOUSE_FILE_SNAP_NOTE, grantPracticeSnapshottery, showHouseFileReport } from '../public/js/house-file-loader.js?v=7e510727';
 import { roomPieces } from '../public/js/home-wallpaper.js?v=95782d61';
 import { createHomeDecorState, INTERIOR } from '../public/js/home-decor.js?v=a0946168';
 
@@ -330,7 +330,9 @@ describe('solo snaps save to the device (fake page)', () => {
       assert.equal(snapsFeature.cameraSnapHint(engine, 400), SNAP_COPY.hintDeviceStreet);
       const none = soloEngine({ card: false }).engine;
       assert.equal(snapsFeature.cameraSnapHint(none, Infinity), SNAP_COPY.hintNoCard, 'the same card rule as online');
-      assert.equal(snapsFeature.cameraSnapHint(none, 400), null);
+      assert.match(snapsFeature.cameraSnapHint(none, 400), /Get Snapshottery at level 5/); // #2339
+      assert.equal(snapsFeature.cameraUnlockHint(none), SNAP_COPY.hintUnlock);
+      assert.equal(snapsFeature.cameraUnlockHint(engine), null);
       // The Camera item and its travel stay online.
       assert.deepEqual(snapsFeature.packVerbs('camera', { ...engine, inv: { camera: 1 } }), []);
       assert.equal(snapsFeature.vendorProfile({ key: 'toys', offers: [] }, engine), null);

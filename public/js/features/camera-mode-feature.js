@@ -375,7 +375,7 @@ function snapTap(engine) {
   engine.setData?.('cameraSnapTaps', String(snapTaps));
 }
 
-function showOverlay(on, range, snapHint = null) {
+function showOverlay(on, range, snapHint = null, unlockHint = null) {
   if (typeof document === 'undefined') return;
   if (!overlay) {
     overlay = document.createElement('div');
@@ -415,7 +415,8 @@ function showOverlay(on, range, snapHint = null) {
   const hint = overlay.querySelector('[data-camera-hint]');
   if (hint && touch) {
     // #271: no keys on a touch device (G1314: the Snap button takes a Snap, so the line keeps to the look).
-    hint.textContent = Number.isFinite(range) ? CAMERA_PHONE_COPY.hintRange : CAMERA_PHONE_COPY.hint;
+    // #2339: without the Snapshottery card it says how to get one, as there is no Snap button to see.
+    hint.textContent = unlockHint ? `${CAMERA_PHONE_COPY.hint} · ${unlockHint}` : Number.isFinite(range) ? CAMERA_PHONE_COPY.hintRange : CAMERA_PHONE_COPY.hint;
   } else if (hint && typeof snapHint === 'string' && snapHint) {
     hint.textContent = snapHint;
   } else if (hint) {
@@ -459,7 +460,7 @@ function setActive(engine, on) {
     engine.setCameraLook(0, 0);
   }
   const range = cameraRange(engine.learnedSkills);
-  showOverlay(on, range, on ? engine.query?.('cameraSnapHint', engine, range) : null);
+  showOverlay(on, range, on ? engine.query?.('cameraSnapHint', engine, range) : null, on ? engine.query?.('cameraUnlockHint', engine) : null);
   showWhole(on ? engine.query?.('cameraWholeLabel', engine) : null);
   showSnap(on ? engine.query?.('cameraSnapReady', engine) : null);
   if (on) fitFrame(engine);

@@ -18,9 +18,9 @@ import { join } from 'node:path';
 import {
   CAMERA_OFFER, FORGET_RECHARGE_SEC, RECHARGE_BUFF, SNAP_COPY, SNAPSHOTTERY, TRAVEL,
   canSnap, cleanCaption, isSnapStreet, isSnapUrl, snapAuthor, snapPlace, snapStreet, takePictureState, withCamera,
-} from '../public/js/snaps.js?v=ef73cea3';
-import { snapsFeature } from '../public/js/features/snaps-feature.js?v=2943c474';
-import { FEATURES } from '../public/js/features/index.js?v=9bfe479d';
+} from '../public/js/snaps.js?v=5b533962';
+import { snapsFeature } from '../public/js/features/snaps-feature.js?v=d9ae3641';
+import { FEATURES } from '../public/js/features/index.js?v=edc00420';
 import { HAS_SITE, SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { PHP, phpSkip } from './php.js';
 
@@ -365,7 +365,7 @@ describe('snaps feature: multiplayer', () => {
     snapsFeature.init(engine);
     assert.equal(snapsFeature.cameraSnap(engine, {}), true);
     assert.deepEqual(log.toasts, ['Get the Snapshottery upgrade first.']);
-    assert.equal(snapsFeature.cameraSnapHint(engine, 400), null, 'without Eyeballery its own line stays');
+    assert.match(snapsFeature.cameraSnapHint(engine, 400), /Get Snapshottery at level 5/, '#2339: without the card the way to Snaps comes first, Eyeballery\'s after it');
     assert.match(snapsFeature.cameraSnapHint(engine, Infinity), /Purchase the Snapshottery upgrade/);
     engine.pc.imaginationUpgrades = ['snapshotting'];
     assert.match(snapsFeature.cameraSnapHint(engine, 400), /Enter to snap/);

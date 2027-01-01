@@ -14,6 +14,8 @@ export const QUOIN_PANEL_TEXT = Object.freeze({
   title: 'Quoins today',
   none: 'None yet today.',
   multiplier: 'Quoin multiplier',
+  /** #2339 (Austin 2027-01-01): for a player without the card (imagination-remake-cards.js quoin_focus, level 10). */
+  focusLocked: 'Get Quoin Focus at level 10 to choose which kinds you collect.',
   limit: 'That is all for today. More after the new day.',
 });
 
@@ -93,6 +95,7 @@ export function drawQuoinPanel(doc, pop, view, { focus = false } = {}) {
     ...(view.rows.length ? [list] : []),
     el('div', 'qp-line qp-mult', '', [el('span', '', QUOIN_PANEL_TEXT.multiplier), el('b', '', view.multiplier)]),
     foot,
+    ...(focus ? [] : [el('p', 'qp-note qp-locked', QUOIN_PANEL_TEXT.focusLocked)]),
   );
   if (had) btn?.focus();
   return true;

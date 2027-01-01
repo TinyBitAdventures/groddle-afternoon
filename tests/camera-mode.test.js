@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CAMERA_MENU_ID, CAMERA_PHONE_COPY, CAMERA_RANGE, EYEBALLERY_SKILL, cameraRange, dragLook, stepLook } from '../public/js/features/camera-mode-feature.js?v=c411047a';
+import { CAMERA_MENU_ID, CAMERA_PHONE_COPY, CAMERA_RANGE, EYEBALLERY_SKILL, cameraRange, dragLook, stepLook } from '../public/js/features/camera-mode-feature.js?v=35dc707a';
 
 const here = dirname(fileURLToPath(import.meta.url));
 
@@ -71,7 +71,7 @@ describe('#271: Camera Mode on a phone, without a keyboard', () => {
     assert.deepEqual(dragLook({ x: 1, y: 2 }, 0, 0, 0, 400), { x: 1, y: 2 });
   });
   it('the phone Menu has a Camera Mode row in World, before Snaps', async () => {
-    const { MENU_ROWS, menuRowFor } = await import('../public/js/ui/topbar.js?v=48d73b96');
+    const { MENU_ROWS, menuRowFor } = await import('../public/js/ui/topbar.js?v=6e0d0b16');
     assert.equal(CAMERA_MENU_ID, 'menu-camera-btn');
     assert.deepEqual(menuRowFor(CAMERA_MENU_ID, { phone: true }), { group: 'world', rank: 2.5 });
     assert.ok(MENU_ROWS[CAMERA_MENU_ID].rank < MENU_ROWS['snaps-btn'].rank);
@@ -88,5 +88,18 @@ describe('#271: Camera Mode on a phone, without a keyboard', () => {
     assert.match(game, /\n    if \(features\.query\('cameraModeActive', engine\) === true\) return;/);
     const css = readFileSync(join(here, '../public/style.css'), 'utf8');
     assert.match(css, /:root:is\(\.touch-phone, \.touch-tablet\)\.camera-mode-on \.touch-controls \{ display: none; \}/);
+  });
+});
+
+// #2339 (Austin 2027-01-01): a new character sees how Snaps and Quoin Focus are unlocked; their cards' own levels.
+describe('#2339: unlock hints', () => {
+  it('name the levels the cards really have', async () => {
+    const { SNAPS_TEXT } = await import('../public/js/snaps.js?v=5b533962').then((m) => ({ SNAPS_TEXT: Object.values(m).find((v) => v?.hintUnlock) }));
+    const { QUOIN_PANEL_TEXT } = await import('../public/js/ui/quoin-panel.js?v=0726c63d');
+    const { REMAKE_CARDS } = await import('../public/js/imagination-remake-cards.js?v=8c645e6a').then((m) => ({ REMAKE_CARDS: Object.values(m).find((v) => v?.quoin_focus) }));
+    const data = await import('../public/js/imagination-data.js?v=97e742bd').then((m) => Object.values(m).find((v) => v?.snapshotting));
+    const level = (card) => card.conditions.find((c) => c.type === 2).level;
+    assert.match(SNAPS_TEXT.hintUnlock, new RegExp(`level ${level(data.snapshotting)} `));
+    assert.match(QUOIN_PANEL_TEXT.focusLocked, new RegExp(`level ${level(REMAKE_CARDS.quoin_focus)} `));
   });
 });
