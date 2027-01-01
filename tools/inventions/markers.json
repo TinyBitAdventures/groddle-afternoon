@@ -2191,6 +2191,9 @@
   "public/js/home-layout.js": {
     "not-source: New art (gz_ decos, made animals) is not Tiny Speck's: it never goes on a profile.": "ours-home-layout"
   },
+  "public/js/home-life-tags.js": {
+    "ours: * Ours: the worn out ones keep the Restore project's": "life-tags-short"
+  },
   "public/js/home-light-switch.js": {
     "invented: * Ours (inventions": "light-switch",
     "ours: * I644 (ours): where a switch may hang on a room's side wall,": "switch-on-side-wall",
@@ -2314,7 +2317,8 @@
     "ours: flip (dev builds only there). Edit and take are ours: Glitch's owner wrote on the": "note-pole-owner"
   },
   "public/js/home-styles.js": {
-    "ours: // #1046 (ours): Change Style is the street's look; the house": "lot-change-house"
+    "ours: // #1046 (ours): Change Style is the street's look; the house": "lot-change-house",
+    "ours: here, so the styles you own come second (ours), then the rest; each group keeps": "owned-styles-second"
   },
   "public/js/home-swap.js": {
     "glitch-had-none: * players need it on. Ours: Glitch had no": "home-swap",
@@ -4068,6 +4072,9 @@
     "remake-own: // G1232 (#645): the doors out beside them (the remake's own, as the subway": "minimap-exit-doors",
     "remake-own: the subway entrances beside the signposts (the remake's own).": "minimap-subway-stations",
     "stand-in: * at all got a fogged stand-in until the snap (MiniMapView.show": "ours-street-minimap"
+  },
+  "public/js/ui/style-shot-window.js": {
+    "ours: its buttons Cancel and \"Change for N\"). Ours is your own": "style-whole-street"
   },
   "public/js/ui/topbar.js": {
     "ours: // #745 (ours, Austin 2026-11-27): What's new opens its window": "whats-new-loading-card"

@@ -21288,6 +21288,51 @@
       "rows": [
         "I1402"
       ]
+    },
+    {
+      "id": "life-tags-short",
+      "title": "Cultivate's name and lifespan tags shrink to their number where they would lie over each other, and on a phone; worn out things keep the Restore project's progress",
+      "kind": "UI",
+      "status": "kept",
+      "where": [
+        {
+          "file": "public/js/home-life-tags.js",
+          "symbol": "layoutLifeTags, lifeTagText"
+        }
+      ],
+      "why": "Glitch (CultLifespanIndicator.as) drew every tag whole, and none on a worn out thing. A crowded yard would become a wall of tags, and a phone has no room for them.",
+      "ruling": "Austin 2026-12-31 (I1404)",
+      "rows": []
+    },
+    {
+      "id": "owned-styles-second",
+      "title": "Change Style lists your current style first (as Glitch), then the ones you own, then the rest",
+      "kind": "UI",
+      "status": "kept",
+      "where": [
+        {
+          "file": "public/js/home-styles.js",
+          "symbol": "sortStyleChoices"
+        }
+      ],
+      "why": "Glitch put the current style first and the subscriber ones after it; there are no subscriptions here, and owned styles are free to go back to (I485).",
+      "ruling": "Austin 2026-12-31 (I1413)",
+      "rows": []
+    },
+    {
+      "id": "style-whole-street",
+      "title": "See the whole street: a button that draws your own street, end to end, in the picked style",
+      "kind": "UI",
+      "status": "kept",
+      "where": [
+        {
+          "file": "public/js/ui/style-shot-window.js",
+          "symbol": "openStyleShot"
+        }
+      ],
+      "why": "Glitch opened a stock picture of the style on the click (HouseStylesDialog.as onElementClick). Ours keeps the live preview on the click and draws your own street only when asked, one at a time, since it is heavy on a phone.",
+      "ruling": "Austin 2026-12-31 (I1405)",
+      "rows": []
     }
   ]
 }
