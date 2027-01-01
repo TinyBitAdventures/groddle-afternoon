@@ -116,22 +116,32 @@ export function streetLook(key) {
 }
 
 /**
+ * I1413: HouseStylesDialog.as 172-181 sorted its pictures by is_current first, then is_subscriber. There are
+ * no subscriptions here, so the styles you own come second (ours), then the rest; each group keeps the
+ * table's order. PURE.
+ */
+export function sortStyleChoices(rows) {
+  const rank = (row) => (row.isCurrent ? 0 : row.owned ? 1 : 2);
+  return [...rows].sort((a, b) => rank(a) - rank(b));
+}
+
+/**
  * houses_style_choices: every offered street style with is_current, plus the
- * cost. Styles whose art is lost are left out (`missing` lists them).
+ * cost, your own first (sortStyleChoices). Styles whose art is lost are left out (`missing` lists them).
  */
 export function styleChoices(current, level, owned = []) {
   const cost = styleSwitchCost(level);
   const ownedSet = new Set(normalizeOwnedStyles(owned, current, false));
   return {
     cost,
-    choices: EXTERIOR_STYLES.filter((row) => row.built).map((row) => ({
+    choices: sortStyleChoices(EXTERIOR_STYLES.filter((row) => row.built).map((row) => ({
       key: row.key,
       label: row.label,
       isCurrent: row.key === current,
       owned: ownedSet.has(row.key),
       cost: ownedSet.has(row.key) ? 0 : cost,
       look: row.look,
-    })),
+    }))),
     missing: EXTERIOR_STYLES.filter((row) => !row.built).map((row) => ({ key: row.key, label: row.label, reason: row.reason })),
   };
 }
@@ -183,14 +193,14 @@ export function yardStyleChoices(current, level, owned = []) {
   const ownedSet = new Set(normalizeOwnedStyles(owned, current, true));
   return {
     cost,
-    choices: INTERIOR_STYLES.filter((row) => row.built).map((row) => ({
+    choices: sortStyleChoices(INTERIOR_STYLES.filter((row) => row.built).map((row) => ({
       key: row.key,
       label: row.label,
       isCurrent: row.key === current,
       owned: ownedSet.has(row.key),
       cost: ownedSet.has(row.key) ? 0 : cost,
       look: yardLook(row.key),
-    })),
+    }))),
     missing: INTERIOR_STYLES.filter((row) => !row.built).map((row) => ({ key: row.key, label: row.label, reason: row.reason })),
   };
 }
