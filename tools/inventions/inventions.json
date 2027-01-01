@@ -21229,6 +21229,21 @@
       "why": "Glitch's JobDialog stayed open while you worked and thanked you in it (JobDialog.as 757, JobWorkUI.as 227). Here the window steps aside so the work is seen on the street.",
       "ruling": "Austin 2026-12-31 (I1421)",
       "rows": []
+    },
+    {
+      "id": "contact-arrival-quiet",
+      "title": "For 30 seconds after your own connection comes back, a buddy coming online does not light up in the Classic contact list",
+      "kind": "behaviour",
+      "status": "kept",
+      "where": [
+        {
+          "file": "public/js/classic/classic-panes.js",
+          "symbol": "ARRIVE_QUIET_MS, createArrivals"
+        }
+      ],
+      "why": "Glitch lit a contact's row three times as they came online (ContactElement.as 320-357). Here everybody's connection drops together when the server restarts, and the whole list would flash as they return.",
+      "ruling": "Austin 2026-12-31 (I1423)",
+      "rows": []
     }
   ]
 }

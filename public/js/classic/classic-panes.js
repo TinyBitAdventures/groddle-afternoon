@@ -22,9 +22,13 @@
  *   the open chats, a divider, the buddies online with their green dots, "Offline contacts (N)",
  *   Add Friends; solo, the client's empty state. The world gives up the room, as the client's did
  *   (RightSideView.as 1166). The choice is kept on this device; it is closed by default.
+ * - A buddy who has just come online lights up pale yellow three times (I1423,
+ *   ContactElement.as alert(), 320-357), on the server's word that says it aloud: so not the buddies
+ *   already on when you arrive, not the rush after your own connection comes back, and nobody who
+ *   appears offline (the server tells their buddies nothing). css/classic.css draws it.
  * Everything here shows only under Classic (inline display, so Modern is untouched).
  */
-import { uiState, onUiModeChange, readUiCache, writeUiCache } from './ui-mode.js?v=8a5a38e9';
+import { uiState, onUiModeChange, readUiCache, writeUiCache } from './ui-mode.js?v=6e491804';
 import { classicArtUrl } from './classic-art.js?v=37201593';
 import { CHAT_MAX_CHARS, bindChatInput } from '../ui/chat-input.js?v=d0290b56';
 import { bindCommandList } from '../ui/command-list.js?v=80b4252b';
@@ -52,6 +56,41 @@ export function nameSlot(seen, name, n = NAME_COLOURS) {
   const k = String(name || '');
   if (!seen.has(k)) seen.set(k, seen.size % n);
   return seen.get(k);
+}
+
+/** I1423: three flashes, .3 s in and .3 s out each (ContactElement.as ALERT_FLASH_COUNT, ALERT_ANIMATION_TIME). */
+export const ARRIVE_MS = 1800;
+/** I1423, ours: after your own connection comes back, buddies returning with you light nothing for this long. */
+export const ARRIVE_QUIET_MS = 30000;
+
+/**
+ * PURE: who has just come online (I1423). hello(now) for each connection made, came(msg, now) for each
+ * buddy_online, age(id, now) the ms since they lit up, or -1. `connected`: the first hello was missed.
+ */
+export function createArrivals({ connected = false } = {}) {
+  const lit = new Map();
+  let met = connected;
+  let quietUntil = -Infinity;
+  return {
+    hello(now) {
+      if (met) quietUntil = now + ARRIVE_QUIET_MS;
+      met = true;
+    },
+    came(msg, now) {
+      const id = Number(msg?.id) || 0;
+      // "quiet": somebody going on and off, or un-blocked: the list changes and nothing is said (buddies.go).
+      if (!id || msg.quiet === true || now < quietUntil) return false;
+      lit.set(id, now);
+      return true;
+    },
+    age(id, now) {
+      const at = lit.get(Number(id));
+      if (at === undefined) return -1;
+      if (now - at < ARRIVE_MS) return now - at;
+      lit.delete(Number(id));
+      return -1;
+    },
+  };
 }
 
 /** The client's smallest pane (ChatArea.as 64; RightSideView.as 1195-1235). */
@@ -241,6 +280,20 @@ export function installClassicPanes({ doc = globalThis.document, win = globalThi
     applyStrip();
   });
   win.addEventListener?.('resize', () => { if (classic()) applyStrip(); });
+  const clock = () => win.performance?.now?.() ?? Date.now();
+  let arrivals = null;
+  let heard = null;
+  /** I1423: hear the buddies come online, once the session is there (js/features/buddies-feature.js). */
+  function hearBuddies() {
+    const client = win.groddleBuddies?.client;
+    if (!client?.on || client === heard) return;
+    heard = client;
+    arrivals = createArrivals({ connected: client.state === 'online' });
+    client.on('hello', () => arrivals.hello(clock()));
+    client.on('msg:buddy_online', (msg) => {
+      if (arrivals.came(msg, clock()) && root.dataset.classicStrip === 'open') renderContacts();
+    });
+  }
   function renderContacts() {
     const rows = [];
     const data = (() => { try { return win.groddleBuddies?.drawerView?.() || null; } catch { return null; } })();
@@ -255,6 +308,11 @@ export function installClassicPanes({ doc = globalThis.document, win = globalThi
       const ul = el(doc, 'ul', { class: 'classic-contacts-list' });
       for (const r of on) {
         const li = el(doc, 'li', { class: r.afk ? 'is-online is-afk' : 'is-online', title: r.where });
+        const age = arrivals ? arrivals.age(r.id, clock()) : -1;
+        if (age >= 0) {
+          li.classList.add('is-arriving');
+          li.style.animationDelay = `${-Math.round(age)}ms`;
+        }
         const label = r.name.length > 15 ? `${r.name.slice(0, 15)}...` : r.name;
         const b = el(doc, 'button', { type: 'button' }, r.afk ? `${label} (AFK)` : label);
         b.addEventListener('click', () => d.select('buddies'));
@@ -311,6 +369,7 @@ export function installClassicPanes({ doc = globalThis.document, win = globalThi
       // them through setLogSource below, so its log is drawn once a change, keeping a selection).
       colourNames(log);
       if (layout.lowerOwn) colourNames(lowerLog);
+      hearBuddies();
       if (root.dataset.classicStrip === 'open') renderContacts();
     } finally {
       busy = false;

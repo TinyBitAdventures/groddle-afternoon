@@ -563,6 +563,9 @@
   "public/js/chimney-smoke.js": {
     "ours: * Chimney smoke (idea I766, #1791, ours; Austin 2026-12-24, the mockup in": "chimney-smoke"
   },
+  "public/js/classic/classic-panes.js": {
+    "ours: I1423, ours: after your own connection comes back, buddies": "contact-arrival-quiet"
+  },
   "public/js/classic/classic-prefs.js": {
     "ours: // The sun and moon (ours): the same switch as Settings'": "sky-orb",
     "ours: 2012 client had none), Sun and moon in the sky (ours,": "sky-orb",

@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { pillText, paneLayout, LOCAL_TABS, nameSlot, NAME_COLOURS, STRIP_OPEN_MIN_W, dividerHeight, PANE_MIN_H } from '../public/js/classic/classic-panes.js?v=1eb4d709';
+import { pillText, paneLayout, LOCAL_TABS, nameSlot, NAME_COLOURS, STRIP_OPEN_MIN_W, dividerHeight, PANE_MIN_H, ARRIVE_MS, ARRIVE_QUIET_MS, createArrivals } from '../public/js/classic/classic-panes.js?v=d173a9ae';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');
@@ -88,5 +88,24 @@ describe('Classic panes', () => {
     assert.match(css, /\.social-rail-btn\[data-social-rail-tab\]::after \{ content: none; \}/);
     assert.match(css, /\[data-classic-strip="open"\] \.social-drawer \.social-rail-btn\[data-social-rail-tab\]::after \{ content: attr\(title\); \}/);
     assert.match(css, /\.social-rail-btn\[data-social-rail-tab\] \.sd-badge \{ top: 50%; right: calc\(3 \* var\(--cu\)\);/);
+  });
+
+  it('I1423: a buddy who has just come online lights up for 1.8 s, and only on the server\'s word said aloud', () => {
+    const a = createArrivals();
+    a.hello(0);
+    assert.equal(a.age(7, 10), -1, 'not the ones already there');
+    assert.equal(a.came({ id: 7 }, 100), true);
+    assert.equal(a.age(7, 100), 0);
+    assert.equal(a.age('7', 1000), 900, 'a list drawn again goes on where it was');
+    assert.equal(a.age(7, 100 + ARRIVE_MS), -1);
+    assert.equal(a.came({ id: 8, quiet: true }, 200), false, 'going on and off is quiet');
+    assert.equal(a.came({}, 200), false);
+    // Your own connection drops and comes back: everybody's return lights nothing for a while.
+    a.hello(50000);
+    assert.equal(a.came({ id: 9 }, 50100), false);
+    assert.equal(a.came({ id: 9 }, 50000 + ARRIVE_QUIET_MS), true);
+    const late = createArrivals({ connected: true });
+    late.hello(0);
+    assert.equal(late.came({ id: 1 }, 5), false, 'the first hello was before it listened');
   });
 });
