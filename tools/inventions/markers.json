@@ -1677,6 +1677,7 @@
     "ours: // The hall's name sign on its posts (ours, Grok Bot's hall pack): the @3x file draws at": "group-hall-interior-art",
     "ours: A cancelled Tower floor's refund line (ours, project_refund).": "tower-floor-cancel",
     "ours: A hall upgrade's completion line (ours).": "group-hall-upgrades",
+    "ours: Ours: the window steps aside while you work, so the": "project-thanks-kept",
     "ours: `resting`: the spirit's rest countdown (ours).": "street-spirit-rest-countdown",
     "ours: it outside in front?\"): a tower's restoration (ours) is given": "apt-tower-restore",
     "ours: street's (game.js clears it); only its bubble is ours.": "ours-street-jobs",

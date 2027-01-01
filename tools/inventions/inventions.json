@@ -21214,6 +21214,21 @@
       "why": "Glitch gave the baby only on arrival and tried again for as long as it took (npc_chicken.js 1049-1112), so a player it could not reach, or who closed the page, could lose it. The 100 px reach and the line are Glitch's.",
       "ruling": "Austin 2026-12-31 (I1408)",
       "rows": []
+    },
+    {
+      "id": "project-thanks-kept",
+      "title": "The thank you bar for a run of project work waits up to a minute for the project's window to be opened again",
+      "kind": "UI",
+      "status": "kept",
+      "where": [
+        {
+          "file": "public/js/features/street-jobs-feature.js",
+          "symbol": "THANKS_KEEP_MS, thank"
+        }
+      ],
+      "why": "Glitch's JobDialog stayed open while you worked and thanked you in it (JobDialog.as 757, JobWorkUI.as 227). Here the window steps aside so the work is seen on the street.",
+      "ruling": "Austin 2026-12-31 (I1421)",
+      "rows": []
     }
   ]
 }

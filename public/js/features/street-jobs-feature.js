@@ -62,13 +62,13 @@ import { ecologyForStreet, streetReservedSpots, vendorPaceBlock } from '../stree
 import { LOT_BLOCK_KEYS, lotBlocks } from '../group-hall-lot-blocks.js?v=30f4b23f';
 import { floorRun } from '../street-spirits.js?v=e92921ea';
 import { worldToScreen } from '../street-model.js?v=df7f514c';
-import { signArmWidth } from '../street-render.js?v=a3f45870';
+import { signArmWidth } from '../street-render.js?v=6c21cd61';
 import { makeWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
-import { getSkillCatalog } from '../content-catalogs.js?v=3a47804e';
+import { getSkillCatalog } from '../content-catalogs.js?v=90492a91';
 import { listRecipesProducing } from '../making.js?v=909c6639';
-import { GIANTS } from '../shrines.js?v=c6750f5d';
+import { GIANTS } from '../shrines.js?v=9729d86c';
 import { giantDisplayName } from '../giant-names.js?v=0e295891';
-import { teleportationFeature } from './teleportation-feature.js?v=19206cf6';
+import { teleportationFeature } from './teleportation-feature.js?v=86b84926';
 import {
   SOLO_DIVISOR,
   WORK_UNIT_MS,
@@ -133,12 +133,12 @@ import {
 import { gateTerms } from '../subway.js?v=0e5cd8a5';
 import { engineCollectionOwnedCounter } from '../collection-trophies.js?v=a67c4657';
 import { forceMetabolic, gainMetabolic, loseEnergy } from '../metabolics.js?v=48f784bf';
-import { holdNote, placeIndex, questHold, questStoryKey } from '../quest-reach.js?v=58ac4d8d';
+import { holdNote, placeIndex, questHold, questStoryKey } from '../quest-reach.js?v=79219190';
 import { fewestClosures, loadStreetGraph, reachableStreets, roadJoins, streetGraph, worldRoads } from '../street-graph.js?v=f8e1e050';
 import { doorKeysHeld } from '../doors.js?v=c68aff30';
 import { openWorld } from '../open-roads.js?v=47e24943';
 import { NEW_UR_PARTY, bitAt, burstBits } from '../new-ur-party.js?v=fe83c9fc';
-import { getQuestCatalog as questCatalog } from '../content-catalogs.js?v=3a47804e';
+import { getQuestCatalog as questCatalog } from '../content-catalogs.js?v=90492a91';
 import { saveStore, savedThrough } from '../save-store.js?v=26cb01ad';
 import {
   HALL_CLAIM_TEXT,
@@ -180,13 +180,13 @@ import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=fd83a729';
 import { createJobIndicator, jobIndicatorTip, jobIndicatorView, jobPerc } from '../job-indicator.js?v=2e3a3f90';
 import { HALL_ICON_SIZE, LOT_ART, LOT_CLASS, LOT_PLOT_FRONT, hallIconUrl, LOT_STAGES, lotStage, lotStageUrls, LOT_NAME_SIGN, LOT_OWNER_PLATE, LOT_PLACEMENT, LOT_SIGN_BLOCKERS, LOT_SIGN_X, LOT_SIGNPOST, LOT_TEXT, OWNED_TEXT, ownerLabel, orphanDays, floorYAt, walkFloorAt, hallStreetName, lotBuilding, lotBuildingTop, lotFit, lotFitScale, lotHeadline, lotRun, lotJobIds, lotLayout, lotOwner, lotShopXs, lotSignpostDestinations, lotSignpostHitArm, lotSignpostKey, lotSignpostLayout, lotVerb, ownedVerb, hallFeatures, hallStreetOpen } from '../group-hall-lot.js?v=69600f67';
 import { HALL_ART_BUILDINGS, HALL_LIBRARY, HALL_UPGRADE_TEXT, hallArt, hallLevel, hallUpgradeBegun, hallUpgradeId } from '../group-hall-upgrades.js?v=39c307d6';
-import { hallDemo, hallDemoRows } from '../hall-demo.js?v=511b27f6';
+import { hallDemo, hallDemoRows } from '../hall-demo.js?v=d29e748a';
 import { HALL_STREET_TEXT, hallStreetOf, hallStreetJob, memberHallGroup } from '../group-hall-street.js?v=22ed396c';
-import { hallBoardPlanned, hallBoardSpot } from '../group-hall-board.js?v=aa6cd025';
-import { enterBackyard, enterBackyardVerb, enterHall, enterLibraryVerb, enterVerb, hallLevelOf } from './group-hall-street-feature.js?v=0d789af6';
+import { hallBoardPlanned, hallBoardSpot } from '../group-hall-board.js?v=48dc941f';
+import { enterBackyard, enterBackyardVerb, enterHall, enterLibraryVerb, enterVerb, hallLevelOf } from './group-hall-street-feature.js?v=1a593fb8';
 import { decoUrl, wantsHiresDecos } from '../deco-hires.js?v=bb69728d';
 import { signWords } from '../deco-sign.js?v=457c4e93';
-import { JOB_WORK_REMOTE_BUBBLE_DY, avatarDrawnHeight, buildJobWorkBubble, jobWorkBubbleY, jobWorkFloatPoint, jobWorkSoundKey, jobWorkToolSheet } from '../job-work-fx.js?v=60f1e192';
+import { JOB_WORK_REMOTE_BUBBLE_DY, avatarDrawnHeight, buildJobWorkBubble, jobWorkBubbleY, jobWorkFloatPoint, jobWorkSoundKey, jobWorkToolSheet } from '../job-work-fx.js?v=f6954bbd';
 import { WORLD_LABEL_Z, itemZ } from '../item-bands.js?v=ef8603a4';
 import { SIGN_ARMS } from '../map-routes.js?v=980e90b2';
 import { TELEPORTERS } from '../hidden-floors.js?v=f68839a7';
@@ -203,12 +203,12 @@ import { markOff, markWhyRow, WHY_HOST, WHY_NOTE } from '../ui/why-off.js?v=9861
 import { JOB_ASK_TEXT, askOffReason, itemAskSubject, itemAskWords, itemGetHref, itemMakeNote, phaseDelayNotice, phasePageSubject, showAskRule, skillRankLabel, workSkillMissing, workSkillNote } from '../street-job-asks.js?v=f57a918e';
 import { applySoloScale, hopsFromStart, soloAmountsLine } from '../street-jobs-solo.js?v=60465b24';
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=71ae6b18';
-import { syncWorkCard } from '../ui/work-card.js?v=758e8f58';
+import { syncWorkCard } from '../ui/work-card.js?v=defd555d';
 import { sitePageWhere } from '../site-pages.js?v=639cc988';
 import { streetUpgradePayload, upgradeChangedHere } from '../street-upgrade-screen.js?v=d7cf39a2';
 import { mergeTowerRestores, onTowerProjects, restoreForJob, setTowerProjects, towerBoardSpot } from '../apartment-tower-restore.js?v=a0b3924b';
 import { isUpkeepJob, mergeUpkeep, onUpkeep, setUpkeepRunning, UPKEEP_CLASSES, UPKEEP_JOBS, upkeepJob, upkeepRunning } from '../upkeep.js?v=47d3c0bc';
-import { readWireId } from '../home-street-mp.js?v=80b8026c';
+import { readWireId } from '../home-street-mp.js?v=1b45b781';
 import { readTowerFloorWire, towerFloorClass, towerFloorProject } from '../home-tower.js?v=435573f9';
 
 export const STREET_JOBS_FEATURE_ID = 'street-jobs';
@@ -2198,6 +2198,7 @@ function stopWork(engine, reason, left = null, { quiet = false } = {}) {
     );
   }
   renderPanel(engine);
+  if (w.units) thank(w.jobId, thanksWords({ n: w.units, tool: itemLabel(w.tool) }), itemIcon(w.tool), { keep: true });
 }
 
 function tickWork(engine, now) {
@@ -2347,6 +2348,13 @@ const PANEL_CSS = `
 .sj-board ol{margin:.15rem 0 0;padding-left:var(--sp-9)}
 .sj-board li.is-me,.sj-board p.is-me{font-weight:700;color:var(--c-umber-41)}
 .sj-board p{margin:.15rem 0 0}
+/* I1421: the thank you bar over the window's foot (Toast.as: up in .6 s, 3 s, down). Presses go through it. */
+.sj-thanks{position:absolute;overflow:hidden;pointer-events:none;box-sizing:border-box;border-radius:0 0 var(--radius-lg) var(--radius-lg)}
+.sj-thanks>p{display:flex;align-items:center;justify-content:center;gap:var(--sp-4);margin:0;padding:var(--sp-5) var(--sp-7);border-top:1px solid var(--c-lime-83);background:var(--c-sage-95);color:var(--text);font-size:var(--fs-lg);line-height:var(--lh-snug);transform:translateY(100%);transition:transform .6s ease-out}
+.sj-thanks.is-up>p{transform:none}
+.sj-thanks img{width:36px;height:36px;object-fit:contain;flex:none}
+.sj-thanks>p:empty{display:none}
+@media (prefers-reduced-motion:reduce){.sj-thanks>p{transition:none}}
 @media (max-width:480px){.sj-phase-ency a{display:inline-block;padding:.3rem 0}.sj-options{grid-template-columns:1fr}.sj-req .sj-acts{flex-basis:100%}}
 `;
 
@@ -2379,7 +2387,7 @@ function ensurePanel() {
     <p class="sj-status" data-sj-status></p>
     <div class="sj-extra" data-sj-extra hidden></div>
     <div class="sj-others" data-sj-others hidden></div>
-  </div>`;
+  </div><div class="sj-thanks" data-sj-thanks role="status"><p data-sj-thanks-line></p></div>`;
   const host = document.getElementById('make-panel')?.parentElement || document.body;
   host.appendChild(panel);
   panel.addEventListener('click', (e) => {
@@ -2396,6 +2404,76 @@ function ensurePanel() {
 
 let engineRef = null;
 
+/* ---- I1421: the thank you bar (JobDialog.as 523-531 and 757, JobWorkUI.as 227-236) ---- */
+
+const CURRANTS_ART = 'assets/sprites/street-jobs/pile_of_currants.webp';
+/** Toast.as DEFAULT_OPEN_TIME and animation_time. */
+export const THANKS_MS = 3000;
+const THANKS_MOVE_MS = 600;
+/** Ours: the window steps aside while you work, so the thanks for a run wait this long for it to be opened again. */
+export const THANKS_KEEP_MS = 60000;
+
+/** PURE: the bar's words, { lead, b, tail }: `what` in bold ("11 Boards"), the tool named for work. */
+export function thanksWords({ n = 0, label = '', tool = '' } = {}) {
+  if (tool) return { lead: 'You contributed ', b: `${n.toLocaleString('en-US')} work ${n === 1 ? 'unit' : 'units'}`, tail: ` with your ${tool}. Thanks.` };
+  return { lead: 'You contributed ', b: `${n.toLocaleString('en-US')} ${label}`, tail: '. Thanks.' };
+}
+
+let thanksTimers = [];
+let thanksShown = false;
+/** A run's thanks, kept for the window: { jobId, words, icon, until }. */
+let thanksKept = null;
+const thanksEl = (part = '') => panel.querySelector(`[data-sj-thanks${part}]`);
+
+/** The bar sits beside the card, not in it: the card scrolls, and its height changes as its rows do. */
+function thanksPlace() {
+  if (!thanksShown) return;
+  const card = panel.querySelector('.sj-card');
+  Object.assign(thanksEl().style, { left: `${card.offsetLeft + 1}px`, width: `${card.offsetWidth - 2}px`, bottom: `${panel.clientHeight - card.offsetTop - card.offsetHeight + 1}px` });
+}
+
+function thanksHide() {
+  if (!thanksShown) return;
+  thanksShown = false;
+  for (const t of thanksTimers) clearTimeout(t);
+  thanksTimers = [];
+  thanksEl().classList.remove('is-up');
+  thanksEl('-line').replaceChildren();
+}
+
+const thanksSeen = (jobId) => Boolean(panel) && !panel.hidden && panelJobId === jobId;
+
+/** The Activity line of a gift. With the bar saying it in the window, no notice says it a second time over the window. */
+function logGiven(engine, jobId, line) {
+  if (thanksSeen(jobId) && engine.notify?.log) engine.notify.log(line, { kind: 'info' });
+  else engine.pushActivity(line);
+}
+
+/** Thank the player in `jobId`'s window; with it shut, `keep` holds the words until it is opened (a run of work). */
+function thank(jobId, words, icon, { keep = false } = {}) {
+  if (!thanksSeen(jobId)) {
+    if (keep) thanksKept = { jobId, words, icon, until: Date.now() + THANKS_KEEP_MS };
+    return;
+  }
+  thanksKept = null;
+  thanksHide();
+  thanksShown = true;
+  const line = el('span');
+  line.append(words.lead, el('b', {}, words.b), words.tail);
+  if (icon) thanksEl('-line').append(el('img', { src: icon, alt: '' }));
+  thanksEl('-line').append(line);
+  thanksPlace();
+  void thanksEl().offsetHeight; // it starts down, so it rises
+  thanksEl().classList.add('is-up');
+  thanksTimers = [
+    setTimeout(() => thanksEl().classList.remove('is-up'), THANKS_MOVE_MS + THANKS_MS),
+    setTimeout(thanksHide, THANKS_MS + 2 * THANKS_MOVE_MS),
+  ];
+}
+
+const thankItems = (jobId, classId, n) => thank(jobId, thanksWords({ n, label: itemLabel(classId, n) }), itemIcon(classId));
+const thankCurrants = (jobId, n) => thank(jobId, thanksWords({ n, label: n === 1 ? 'Currant' : 'Currants' }), CURRANTS_ART);
+
 function openPanel(engine, jobId) {
   ensurePanel();
   if (jobDef(catalog, jobId)?.kind === 'hall' && mpMode && !hallGroups.loading) {
@@ -2405,9 +2483,15 @@ function openPanel(engine, jobId) {
   if (panelJobId !== jobId) hallConfirm = '';
   // JobDetailsUI.as 131: the picker starts at 1 each time it shows.
   if (panelJobId !== jobId || panel.hidden) pickQty.clear();
+  if (panelJobId !== jobId) thanksHide();
   panelJobId = jobId;
   panel.hidden = false;
   renderPanel(engine);
+  if (thanksKept?.jobId === jobId && !work) {
+    const kept = thanksKept;
+    thanksKept = null;
+    if (Date.now() < kept.until) thank(jobId, kept.words, kept.icon);
+  }
   // Report #425: a save's phase that the smaller solo amounts near the start already fill finishes
   // as you open it (a phase settles on a contribution, and none is left to give).
   const status = catalog && !shared(jobId) ? jobStatus(state, catalog, jobId, Date.now(), { ...opts(), street: engine.streetTsid }) : null;
@@ -2513,6 +2597,7 @@ function renderRewardsAndBoard(engine, jobId, job, def, row, status) {
 
 function closePanel() {
   if (panel) panel.hidden = true;
+  thanksHide();
   panelDelayUntil = 0;
   panelDelayMin = 0;
   if (engineRef) publish(engineRef);
@@ -2675,7 +2760,7 @@ function renderPanel(engine) {
   for (const r of reqs) {
     const li = el('li', { class: `sj-req${r.done ? ' is-done' : ''}${!r.done && delayBanner ? ' is-delayed' : !r.done && !r.open ? ' is-locked' : ''}`, dataset: { sjReq: r.id } });
     const iconCls = r.type === 'currants' ? 'currant' : r.classId;
-    const img = el('img', { src: r.type === 'currants' ? 'assets/sprites/street-jobs/pile_of_currants.webp' : itemIcon(iconCls), alt: '' });
+    const img = el('img', { src: r.type === 'currants' ? CURRANTS_ART : itemIcon(iconCls), alt: '' });
     img.onerror = () => {
       img.style.visibility = 'hidden';
     };
@@ -2852,6 +2937,7 @@ function renderPanel(engine) {
     }
     others.append(ul);
   }
+  thanksPlace();
   publish(engine);
 }
 
@@ -3053,12 +3139,13 @@ function doGive(engine, jobId, classId, n, rid = '') {
   if (shared(jobId)) return mpGive(engine, jobId, { classId, n, rid });
   const res = contributeItems(state, catalog, jobId, classId, n, engine.inv, Date.now(), rid, opts());
   if (!res.ok) return engine.toast(res.msg), false;
-  engine.pushActivity(`You contributed ${res.amount} ${itemLabel(classId, res.amount)}.`);
+  logGiven(engine, jobId, `You contributed ${res.amount} ${itemLabel(classId, res.amount)}.`);
   engine.playSound('ITEM_GIVE', { volume: 0.55 });
   engine.updateHud();
   afterContribution(engine, { ...res, jobId });
   engine.save();
   renderPanel(engine);
+  thankItems(jobId, classId, res.amount);
   drawPlate(engine);
   return true;
 }
@@ -3067,11 +3154,12 @@ function doCurrants(engine, jobId, n, rid = '') {
   if (shared(jobId)) return mpGive(engine, jobId, { currants: n, rid });
   const res = contributeCurrants(state, catalog, jobId, n, engine.pc, Date.now(), rid, opts());
   if (!res.ok) return engine.toast(res.msg), false;
-  engine.pushActivity(`You contributed ${res.amount.toLocaleString()} currants.`);
+  logGiven(engine, jobId, `You contributed ${res.amount.toLocaleString()} currants.`);
   engine.updateHud();
   afterContribution(engine, { ...res, jobId });
   engine.save();
   renderPanel(engine);
+  thankCurrants(jobId, res.amount);
   drawPlate(engine);
   return true;
 }
@@ -3532,12 +3620,16 @@ function createMp(engine, client) {
       // quest.js 1434: a restoration (type 5) adds no job_contributions.
       const rec = countsForBadges(jobDef(catalog, jobId)) ? markContributed(state, jobId, String(msg.cls || '')) : { newPhase: false };
       creditPhase(engine, rec);
-      engine.pushActivity(c ? `You contributed ${n0(n)} ${itemLabel(c, n0(n))}.` : `You contributed ${n0(msg.currants).toLocaleString()} currants.`);
+      logGiven(engine, jobId, c ? `You contributed ${n0(n)} ${itemLabel(c, n0(n))}.` : `You contributed ${n0(msg.currants).toLocaleString()} currants.`);
     }
     if (c) engine.playSound('ITEM_GIVE', { volume: 0.55 });
     lastResult = `${jobId}:given:${c || 'currants'}`;
     engine.updateHud();
     refresh();
+    if (msg.claim !== true) {
+      if (c) thankItems(jobId, c, n0(n));
+      else if (n0(msg.currants)) thankCurrants(jobId, n0(msg.currants));
+    }
     const ok = await persist(engine);
     s.applying.delete(id);
     if (ok) client.send('project_ack', { id });
