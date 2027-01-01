@@ -19,7 +19,7 @@ import {
   visitEntries,
 } from '../public/js/map-visit.js?v=258d6ccd';
 import { SAVE_KEYS, createBrowserSaveStore } from '../public/js/save-store.js?v=26cb01ad';
-import { mapBannerWords } from '../public/js/builder/draft-play.js?v=6110c008';
+import { mapBannerWords } from '../public/js/builder/draft-play.js?v=a0f53bf6';
 import { mapPlayUrl } from '../public/js/builder/player-mode.js?v=09232b5a';
 import { sharedPlayUrl } from '../public/js/builder/shared-maps.js?v=55c66404';
 

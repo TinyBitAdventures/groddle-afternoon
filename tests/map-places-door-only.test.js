@@ -13,8 +13,8 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { availableHubStreets, countingStreetsOffMap, hubStreetTotal } from '../public/js/exploration.js?v=6e0ac6e9';
-import { buildHubMapView } from '../public/js/map-graph.js?v=271e41d3';
+import { availableHubStreets, countingStreetsOffMap, hubStreetTotal } from '../public/js/exploration.js?v=b09302ac';
+import { buildHubMapView } from '../public/js/map-graph.js?v=d4f15408';
 import { hubMapSubtitle } from '../public/js/panel-copy.js?v=2c6a8507';
 import { HUB_MAP_STREETS } from '../public/js/hub-maps-data.js?v=ffe222f1';
 import { mapPlacesFor, mapPlacesSummary } from '../public/js/map-places.js?v=0c0a15a6';

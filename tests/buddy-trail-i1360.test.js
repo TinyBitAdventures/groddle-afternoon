@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { TRAIL_WAIT_MS, createBuddyTrail } from '../public/js/buddy-trail.js?v=8645fb32';
-import { namedPlace } from '../public/js/named-place.js?v=049db2f9';
+import { namedPlace } from '../public/js/named-place.js?v=2e3da796';
 import { gameLinkSegments, plainGameLinks } from '../public/js/chat-game-links.js?v=f6935cd8';
 import { ARCADE_COTTAGES } from '../public/js/model-home.js?v=f39b7ab5';
 import { PRIVATE_STREETS } from '../public/js/private-streets.js?v=e0a38930';

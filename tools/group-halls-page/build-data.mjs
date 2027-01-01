@@ -30,7 +30,7 @@ import { HALL_UPGRADES, FOREST_HALL_BUILDINGS, MEADOW_HALL_BUILDINGS, hallArt } 
 import { SOLO_DIVISOR, soloNeed, WORK_UNIT_MS } from '../../public/js/street-jobs.js?v=a45bfb57';
 import { GROUPS_MAX } from '../../public/js/groups.js?v=6e197b84';
 import { OPEN_HOUSE_MS, ANNOUNCE_EVERY_MS, SHOP_BOXES } from '../../public/js/group-hall-social.js?v=e257952f';
-import { CREST_SHAPES, CREST_SYMBOLS } from '../../public/js/hall-extras.js?v=6d1013ae';
+import { CREST_SHAPES, CREST_SYMBOLS } from '../../public/js/hall-extras.js?v=559d8f7f';
 import { HALL_SHRINE_GIANTS, HALL_SHRINE_PERKS } from '../../public/js/group-hall-shrine.js?v=67b64d35';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');

@@ -31,7 +31,7 @@ import { setHallFeatures } from '../public/js/group-hall-lot.js?v=12bd1d08';
 import { PLACEMENT_FOOTPRINTS, planStreetPlacements, populationForStreet, setStreetEcologyCatalog, streetReservedSpots } from '../public/js/street-ecology.js?v=70b96171';
 import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=f049b36b';
 import { creatureRequests, setCreatureEcology } from '../tools/build-realtime-objects.mjs';
-import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=205458d7';
+import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=b8ffd9a7';
 import { resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=49d3b252';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 

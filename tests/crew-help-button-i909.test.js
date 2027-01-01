@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import { CREW_HELP_KEEP_MS, CREW_HELP_REACH_X, crewAtHand, crewHelpOffer, mountCrewHelpButton } from '../public/js/ui/crew-help-button.js?v=b97d2006';
-import { helpMineFeature } from '../public/js/features/help-mine-feature.js?v=b22dc894';
+import { helpMineFeature } from '../public/js/features/help-mine-feature.js?v=c9949f7b';
 
 const PUB = join(import.meta.dirname, '../public');
 const me = { x: 0, y: 0 };

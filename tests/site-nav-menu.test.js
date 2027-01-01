@@ -205,7 +205,7 @@ describe('the header menu in the built pages (tools/site-nav/apply.mjs)', () => 
     assert.deepEqual(panelLinks(enc.children).map((l) => l.href), [...keys.map((k) => `/encyclopedia/${k}/`), '/encyclopedia/#q', '/encyclopedia/']);
     // Every section the encyclopedia home lists is in the menu, so a new one is not forgotten.
     const home = readFileSync(join(root, 'public/encyclopedia/index.html'), 'utf8');
-    const cards = [...home.matchAll(/<a class="ency-card" href="([a-z-]+)\/">/g)].map((m) => m[1]);
+    const cards = [...home.matchAll(/<a class="ency-card(?: ency-card-main)?" href="([a-z-]+)\/">/g)].map((m) => m[1]);
     assert.deepEqual([...cards].sort(), [...keys].sort());
     assert.match(home, /<input id="q" type="search"/, 'the footer search link lands on the home page\'s search box');
   });

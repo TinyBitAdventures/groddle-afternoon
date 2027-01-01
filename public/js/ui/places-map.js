@@ -8,7 +8,7 @@
 import { MARK_BOX, markOf } from '../places-marks.js?v=697c9138';
 import { PLACES_SIGN_TEXT as T } from '../places-signpost.js?v=774a861b';
 import { WORLD_MAP } from '../map-views-data.js?v=07734585';
-import { worldCharts } from '../map-views.js?v=4ad0c392';
+import { worldCharts } from '../map-views.js?v=6f9271f0';
 
 /** Where the house is, map units. */
 export const HOUSE_SPOT = Object.freeze([584, 437]);

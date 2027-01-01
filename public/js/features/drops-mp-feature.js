@@ -91,8 +91,8 @@ import { stackUnits } from '../whole-stack.js?v=504c2e5e';
 import { pileMaxOf } from '../world-items.js?v=db0b7e34';
 import { PLAY_HERE_STATES, createOnlineRequests, offlineLine, sharedOffline, shiftAnswerWaitMs } from '../online-request.js?v=5fa7a635';
 import { DROP_OP, DROP_QUEUE_MAX, DROP_TEXT, atticPickupRule, bucketTake, dropEffect, dropLockedNow, dropRefusalText, eatenStack, groundFrom, homeFloorOf, homePlaceOf, isFloorPlace, isHallClubStreet, isOwnerOnlyStack, isPublicStreet, likeSharedStack, normalizeGroundStack, normalizeItem, normalizeMine, pickupAsk, pigAnimalKey, shareReason, stackAt, stackLeft, towerHintDue, ledgerFloorOf, strandedRooms } from '../drops-mp.js?v=08f86f56';
-import { greyPickup, rarePickupRule } from '../ground-rules.js?v=e37d11ae';
-import { GUESTS_TEXT, GUESTS_VERB, guestsMayTakeRow, withGuestsRow } from '../guests-may-take.js?v=452f8d19';
+import { greyPickup, rarePickupRule } from '../ground-rules.js?v=b2803917';
+import { GUESTS_TEXT, GUESTS_VERB, guestsMayTakeRow, withGuestsRow } from '../guests-may-take.js?v=39dde823';
 import { TREEHOUSE_STORE_TEXT, inTreehouseStore } from '../treehouse-store.js?v=f6203f08';
 
 export const DROPS_MP_FEATURE_ID = 'drops-mp';

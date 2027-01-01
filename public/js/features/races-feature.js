@@ -94,13 +94,13 @@ import {
 import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=f2b875a0';
 import { withArticle } from '../words.js?v=274023af';
 import { saveStore, savedThrough } from '../save-store.js?v=26cb01ad';
-import { runStreetTransition } from '../screen-fx.js?v=a6840320';
+import { runStreetTransition } from '../screen-fx.js?v=62170dc4';
 import { CROWNS_STREET, CROWNS_TICKET, CROWNS_TITLE } from '../game-of-crowns.js?v=44ed32e6';
 import { HOG_HAUL_STREET_ID } from '../hog-haul.js?v=50d2e072';
-import { GROUND_RULE_TEXT } from '../ground-rules.js?v=e37d11ae';
+import { GROUND_RULE_TEXT } from '../ground-rules.js?v=b2803917';
 import { QUOIN_GRAB_SPLASH, RACE_SPLASH, splashFor } from '../game-splash.js?v=4dd928b7';
-import { crownsMpChallenge, startCrowns } from './crowns-feature.js?v=ade2ce2e';
-import { hogHaulMpHas, startHogHaulMp } from './hog-haul-mp-feature.js?v=28ee9295';
+import { crownsMpChallenge, startCrowns } from './crowns-feature.js?v=e65ecd01';
+import { hogHaulMpHas, startHogHaulMp } from './hog-haul-mp-feature.js?v=cd9caf82';
 import { textureFromUrl } from '../textures.js?v=11bd5173';
 import { QUOIN_SHEET, QUOIN_TYPES } from '../quoins.js?v=73c94511';
 import { gainMetabolic } from '../metabolics.js?v=48f784bf';

@@ -25,7 +25,7 @@ import { stylesSection } from '../tools/catalog/styles.mjs';
 import { GUIDES } from '../tools/encyclopedia/guides.mjs';
 
 import { TESTER_LAB_KEEPSAKE_META } from '../public/js/tester-lab.js?v=3554c8bc';
-import '../public/js/features/tester-lab-feature.js?v=4cd792b4';
+import '../public/js/features/tester-lab-feature.js?v=8b8346f1';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=f2b875a0';
 import { itemInfoCard } from '../public/js/item-info.js?v=fad3f874';
 
@@ -58,8 +58,8 @@ import {
   mayEnjoyRefreshment,
   normalizeEventDecor,
   validateEventPlan,
-} from '../public/js/host-event.js?v=7ed84861';
-import { hostEventFeature } from '../public/js/features/host-event-feature.js?v=2c403e91';
+} from '../public/js/host-event.js?v=5ebe6437';
+import { hostEventFeature } from '../public/js/features/host-event-feature.js?v=37e21779';
 import { page } from './social-fake-dom.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

@@ -95,6 +95,7 @@ export default {
         '**Is another player selling it?** Click the item in your pack and choose **Find Sellers**. It works when you play online.',
         '**What can I make with it?** Press `N` and type its name in the Make window.',
         '**What is it, and what is it for?** Press `I` for the [Encyclopedia](/encyclopedia/).',
+        '**Looking for something on this website?** Press `Ctrl K` (`Cmd K` on a Mac), or the magnifying glass at the top of any page. It finds every page, item, street, quest and part of this Guide by name.',
       ],
       demo: {
         q: 'bagdemo=hero&streetdemo=GCR10NQRPKJ16H6',

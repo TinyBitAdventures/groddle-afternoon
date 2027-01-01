@@ -13,7 +13,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { inWallShroomContact } from '../public/js/location-events.js?v=51d98b1c';
-import { FINDER_KIND_ORDER, searchFinder } from '../public/js/finder.js?v=2ed0e7fe';
+import { FINDER_KIND_ORDER, searchFinder } from '../public/js/finder.js?v=bc799bdf';
 import { COMMAND_HELP, REMAKE_COMMANDS, slashPlan } from '../public/js/slash-commands.js?v=7aa8f0ad';
 import { gameLinkSegments, raceAcceptChatLink } from '../public/js/chat-game-links.js?v=f6935cd8';
 import { GAME_LINK_TIPS } from '../public/js/chat-links.js?v=b227b1a5';

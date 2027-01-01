@@ -39,7 +39,7 @@ import {
   setFocusFollowsMouse,
 } from '../public/js/ui/social-drawer.js?v=d99c94cc';
 import { SETTINGS_HINTS, createSettingsWindow } from '../public/js/ui/settings-window.js?v=d7ae7282';
-import { createPreferences } from '../public/js/classic/classic-prefs.js?v=85e707e2';
+import { createPreferences } from '../public/js/classic/classic-prefs.js?v=52f3d0d6';
 import { bindChatInput } from '../public/js/ui/chat-input.js?v=230c3a36';
 import { FakeEl, page } from './social-fake-dom.js';
 

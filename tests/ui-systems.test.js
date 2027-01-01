@@ -28,8 +28,8 @@ import {
   getQuestProgress,
   listQuestTracker,
   QUEST_CATALOG,
-} from '../public/js/quests.js?v=05b2ab19';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=e2cbf61d';
+} from '../public/js/quests.js?v=da7c6d4b';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=75bca173';
 
 const __dirnameUi = dirname(fileURLToPath(import.meta.url));
 before(async () => {
@@ -52,7 +52,7 @@ import {
   segmentMid,
   listHubsFromIndex,
   resolveHubId,
-} from '../public/js/map-graph.js?v=271e41d3';
+} from '../public/js/map-graph.js?v=d4f15408';
 import { STREET_INDEX } from '../public/js/street-loader.js?v=59ab0eb2';
 import { listMapDestinations } from '../public/js/travel.js?v=7fd6e363';
 import { readFileSync } from 'node:fs';

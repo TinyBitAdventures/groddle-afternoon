@@ -76,7 +76,7 @@ const el = (extra = {}) => {
     attrs: {}, dataset: {}, hidden: false, listeners: {},
     classList: { contains: (c) => classes.has(c), add: (c) => classes.add(c), toggle: (c, on) => (on ? classes.add(c) : classes.delete(c)) },
     setAttribute(k, v) { this.attrs[k] = String(v); }, getAttribute(k) { return this.attrs[k] ?? null; }, removeAttribute(k) { delete this.attrs[k]; },
-    addEventListener(t, f) { this.listeners[t] = f; }, focus() {}, contains() { return false; },
+    addEventListener(t, f) { this.listeners[t] = f; }, focus() {}, append() {}, contains() { return false; },
     querySelector: () => null, querySelectorAll: () => [], ...extra,
   };
 };
@@ -99,7 +99,9 @@ function runTheme(navs) {
 function header(app, buttonHidden = true) {
   const placed = [];
   const links = el({ id: 'site-nav-links' });
-  const theme = el({ before: (x) => placed.push(['before', x]), after: (x) => placed.push(['after', x]) });
+  // The command palette's button (tests/site-palette.test.js) is not this menu's.
+  const place = (where) => (x) => { if (x.className !== 'site-nav-search') placed.push([where, x]); };
+  const theme = el({ before: place('before'), after: place('after') });
   const button = app ? el({ hidden: buttonHidden }) : null;
   const nav = el({ classes: ['site-nav', ...(app ? ['site-nav-app'] : [])], querySelector: (s) => ({ '.site-nav-links': links, '.site-nav-theme': theme, '.site-nav-menu': button })[s] ?? null });
   links.contains = (t) => t === links;

@@ -66,7 +66,7 @@ import { draggedStack, takeDragged } from '../drag-stack.js?v=b537d097';
 import { scriptFromTag, scriptLabel } from '../teleportation.js?v=f2b7d6a2';
 import { placeName } from '../home-rooms.js?v=6bb87bd6';
 import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=72fc7790';
-import { homesFeature } from './homes-feature.js?v=d8f76b49';
+import { homesFeature } from './homes-feature.js?v=ffc9138c';
 import { pieceSentOn } from '../home-piece-floor.js?v=a439cdeb';
 import { saveStore, savedThrough } from '../save-store.js?v=26cb01ad';
 import {
@@ -143,7 +143,7 @@ import { askHome } from '../home-route.js?v=c847a705';
 import { BAG_NOT_FOUND, noteBagAction } from '../bag-trail.js?v=fe9c0e14';
 import { GIFT_WRAPPED } from '../gifts.js?v=bdc64a34';
 import { copyIcon } from '../books.js?v=fba540f4';
-import { RARE_ICONS, ensureRareItems } from '../quest-rooms/penalty.js?v=3d1acfda';
+import { RARE_ICONS, ensureRareItems } from '../quest-rooms/penalty.js?v=258a5215';
 import { BOX_SLIP_MAX, boxSlip, reportBoxSlip } from '../box-slip.js?v=fa405e42';
 import { openReportView } from '../note-view.js?v=2c43f4c5';
 import { redrawnTarget } from '../redrawn-target.js?v=73ac5b9f';

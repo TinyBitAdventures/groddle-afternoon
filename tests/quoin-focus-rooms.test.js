@@ -12,11 +12,11 @@ import { join } from 'node:path';
 import { fakeClock, fakeRoomCtx } from './room-autoplay-harness.js';
 import { Display } from './fake-scene.js';
 import { EVERY_QUOIN_ROOMS } from '../public/js/quoin-focus.js?v=bbaa46fd';
-import { quoinFocusFeature } from '../public/js/features/quoin-focus-feature.js?v=308d6029';
+import { quoinFocusFeature } from '../public/js/features/quoin-focus-feature.js?v=d269316d';
 import { room as light } from '../public/js/quest-rooms/light-perspective.js?v=36904e38';
 import { room as tile } from '../public/js/quest-rooms/tile-puzzle.js?v=439ce621';
 import { room as mental } from '../public/js/quest-rooms/mental-block.js?v=4ffc0b45';
-import { room as color } from '../public/js/quest-rooms/color-unblocking.js?v=f1feb0a2';
+import { room as color } from '../public/js/quest-rooms/color-unblocking.js?v=be67067b';
 import { room as radiant } from '../public/js/quest-rooms/radiant-glare.js?v=fd07336d';
 import { room as tree } from '../public/js/quest-rooms/top-of-tree.js?v=6392c69d';
 

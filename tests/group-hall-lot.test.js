@@ -14,11 +14,11 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=205458d7';
+import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=b8ffd9a7';
 import { LOT_ART, LOT_BUILDINGS, LOT_BUILDING_W, LOT_CLASS, LOT_PLACEMENT, LOT_SHOP_SPAN, LOT_SIGN_X, LOT_WALK_GAP, LOT_TEXT, floorYAt, lotBuilding, lotFit, lotHeadline, lotJobIds, lotLayout, lotShopSpan, lotShopXs, lotVerb } from '../public/js/group-hall-lot.js?v=12bd1d08';
 import { shopBoxXs } from '../public/js/group-hall-social.js?v=e257952f';
 import { HALL_BUILDINGS } from '../public/js/group-hall-upgrades.js?v=cbf0c053';
-import { batterflyPlacementGroups } from '../public/js/features/animal-husbandry-feature.js?v=fb3dd96f';
+import { batterflyPlacementGroups } from '../public/js/features/animal-husbandry-feature.js?v=e107e90f';
 import { imageSize } from '../tools/image-size.mjs';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 

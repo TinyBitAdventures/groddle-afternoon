@@ -18,7 +18,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { walkUpSignpostStreet } from '../public/js/ladder-top-signposts.js?v=b6ead779';
 import { navigableSignposts, signpostNear, worldToScreen } from '../public/js/street-model.js?v=f049b36b';
-import { SIGN_MAX_ARMS, setSignpostKeys } from '../public/js/street-render.js?v=683b8b2a';
+import { SIGN_MAX_ARMS, setSignpostKeys } from '../public/js/street-render.js?v=f76bbc4e';
 import { emoteKeyAction, hotkeySections, hotkeyText } from '../public/js/client-hotkeys.js?v=c9782db4';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');

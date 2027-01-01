@@ -25,7 +25,7 @@ import { MADE_TEXT } from './made-for-you-feature.js?v=389c6ef3';
 import { addItem, ensureItem, itemIcon } from '../inventory.js?v=f2b875a0';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
-import { offMapStreet } from '../map-graph.js?v=271e41d3';
+import { offMapStreet } from '../map-graph.js?v=d4f15408';
 import { MODEL_STREET, isLabHome, modelHome } from '../model-home.js?v=f39b7ab5';
 import { isRetiredSnowPlace } from '../snow-homes.js?v=2b7b128e';
 import { STREET_INDEX } from '../street-loader.js?v=59ab0eb2';
@@ -43,7 +43,7 @@ import { HALL_TEXTURES, LIBRARY_TEXTURES, hallSwatchUrl } from '../group-hall-st
 import { labQuarterHouseChoices } from '../home-house.js?v=836c4cca';
 import { lotHouseArt } from '../lot-houses.js?v=27435189';
 import { ownStaffPlaque } from '../staff-plaque.js?v=2b169923';
-import { enterEventRoom, openGuestInviteCard, openHostEventPlan } from './host-event-feature.js?v=2c403e91';
+import { enterEventRoom, openGuestInviteCard, openHostEventPlan } from './host-event-feature.js?v=37e21779';
 import { hallStreetJob } from '../group-hall-street.js?v=e3313d1f';
 import { hallRoomJob as hallClubJob } from '../group-hall-social.js?v=e257952f';
 import { libraryJob } from '../group-hall-library.js?v=2a718258';

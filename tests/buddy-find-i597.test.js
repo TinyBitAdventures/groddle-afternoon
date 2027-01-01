@@ -7,7 +7,7 @@ import { after, before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { page } from './social-fake-dom.js';
 import { BUDDY_FIND_TEXT, createBuddyFind, nameHeld, wholeName } from '../public/js/buddy-find.js?v=c215dd65';
-import { buddiesFeature } from '../public/js/features/buddies-feature.js?v=477ad0c7';
+import { buddiesFeature } from '../public/js/features/buddies-feature.js?v=457f79d9';
 import { SITE_DIR } from '../tools/repos.mjs';
 import { dbSkip, engineDir, runFixture } from './php-db.js';
 

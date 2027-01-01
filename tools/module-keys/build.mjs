@@ -212,7 +212,7 @@ export function computeKeys(graph, roots) {
     const outside = [...new Set(sorted.flatMap((m) => graph.node(m).deps).filter((d) => !inside.has(d)))].sort();
     for (const d of outside) h.update(`D ${d} ${keys.get(d)}\0`);
     const group = h.digest('hex');
-    for (const m of sorted) keys.set(m, SHARED.has(m) ? short(graph.node(m).text) : sorted.length === 1 ? group.slice(0, 8) : short(`${group} ${m}`));
+    for (const m of sorted) keys.set(m, SHARED.has(m) ? sharedKey(graph.node(m), keys) : sorted.length === 1 ? group.slice(0, 8) : short(`${group} ${m}`));
   };
   // Iterative Tarjan (the graph is deep: game.js reaches most of public/js).
   for (const root of roots) {
@@ -244,6 +244,14 @@ export function computeKeys(graph, roots) {
     }
   }
   return keys;
+}
+
+/**
+ * A shared link's key hashes its bytes as they end up (the theme keys the same file by what it reads), so its own
+ * imports get their keys first: theme.js loads the command palette, and one run must settle both.
+ */
+function sharedKey(node, keys) {
+  return short(node.specs?.length ? rewriteSpecs(node.text, node.specs, keys) : node.text);
 }
 
 /** The content key of one public/-relative file (its reachable graph only). */

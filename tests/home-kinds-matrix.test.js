@@ -28,7 +28,7 @@ import { FINDER_ZONES, finderGoLabel, finderWhere } from '../public/js/item-find
 import { homeShotState } from '../public/js/home-shot.js?v=d093837b';
 import { visitHouseRadio } from '../public/js/house-radio.js?v=38b3635f';
 import { HOUSE_RADIO_CLASS } from '../public/js/house-radio-rule.js?v=94bae63a';
-import { polCardTitle } from '../public/js/screen-fx.js?v=a6840320';
+import { polCardTitle } from '../public/js/screen-fx.js?v=62170dc4';
 import { HOME_INTERIOR_PLACES } from '../public/js/snap-subjects.js?v=4cfc3d46';
 
 const ME = 7;

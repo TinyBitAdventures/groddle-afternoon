@@ -205,7 +205,8 @@ describe('#668 index size', () => {
     const total = facts.reduce((a, b) => a + b, 0);
     assert.ok(names < 980_000, `search.json ${names} bytes`);
     // #1426: Holiday fact rows on seasonal items + indexing new-in-remake item pages in items/facts.json (~453 KB).
-    assert.ok(Math.max(...facts) < 460_000, `largest facts file ${Math.max(...facts)} bytes`);
+    // 465 KB since 2027-01-01: crop and herb growing times and the New Ur items' pages (461 KB).
+    assert.ok(Math.max(...facts) < 465_000, `largest facts file ${Math.max(...facts)} bytes`);
     assert.ok(total < 1_740_000, `facts ${total} bytes`);
     // The rows kept out of search.json: one file per section, each under the largest facts file.
     assert.deepEqual(Object.keys(data.rows).sort(), [...LAZY_ROWS].sort());

@@ -246,6 +246,16 @@ describe('module keys: the shared links', () => {
     assert.deepEqual(plan(tmp).stale, [], '--check is clean again');
   });
 
+  it('a shared script that loads a module is settled in one run (theme.js and the command palette)', () => {
+    put('public/site/late.js', 'export const a = 1;\n');
+    put('public/site/theme.js', "void import('./late.js');\n");
+    apply();
+    assert.deepEqual(plan(tmp).stale, [], 'the pages have the key of the script as it was written');
+    const js = readFileSync(join(tmp, 'public/site/theme.js'), 'utf8');
+    assert.match(js, /late\.js\?v=[0-9a-f]{8}/);
+    assert.ok(readFileSync(join(tmp, 'public/a/b/index.html'), 'utf8').includes(`site/theme.js?v=${sha(js)}`));
+  });
+
   it('--resolve settles a conflict on one of the links', () => {
     const conflict = '<<<<<<< HEAD\n  <script src="../site/theme.js?v=11111111"></script>\n=======\n  <script src="../site/theme.js?v=22222222"></script>\n>>>>>>> lane\n';
     const r = resolveKeyConflicts(conflict);

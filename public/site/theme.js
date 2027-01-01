@@ -67,6 +67,7 @@
   apply();
   media?.addEventListener?.('change', () => { if (mode === 'system') apply(); });
   window.addEventListener('storage', (e) => { if (e.key === KEY) { mode = read(); apply(); } });
+  document.addEventListener('groddle-theme', (e) => choose(e.detail)); // the command palette's (site/palette.js)
 
   // The menu, built on first use.
   let menu = null;
@@ -357,6 +358,42 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wireAll);
   else wireAll();
+})();
+
+// The command palette (Austin 2027-01-01): a search button beside the theme button, and Ctrl+K (Cmd+K on a Mac), on
+// every page with the site header. site/palette.js loads the first time either is used. Never in the game itself.
+(() => {
+  const mac = /Mac|iPhone|iPad/.test(navigator.platform || '');
+  const open = () => import('./palette.js?v=900bd9df').then((m) => m.togglePalette()).catch(() => { location.href = '/encyclopedia/#q'; });
+
+  function add() {
+    for (const nav of document.querySelectorAll('.site-nav')) {
+      const theme = nav.querySelector('.site-nav-theme');
+      if (!theme || nav.querySelector('.site-nav-search')) continue;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'site-nav-search';
+      button.setAttribute('aria-label', 'Search the website');
+      button.setAttribute('aria-haspopup', 'dialog');
+      button.setAttribute('aria-keyshortcuts', mac ? 'Meta+K' : 'Control+K');
+      button.title = `Search the website (${mac ? '⌘K' : 'Ctrl+K'})`;
+      const keys = document.createElement('kbd');
+      keys.textContent = mac ? '⌘K' : 'Ctrl K';
+      button.append(keys);
+      button.addEventListener('click', open);
+      theme.before(button);
+    }
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key?.toLowerCase() !== 'k' || !(mac ? e.metaKey : e.ctrlKey) || e.altKey || e.shiftKey || e.defaultPrevented) return;
+    if (!document.querySelector('.site-nav') || document.getElementById('game-root')) return;
+    e.preventDefault();
+    if (!e.repeat) open();
+  });
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', add);
+  else add();
 })();
 
 // A dot on What's New, and on the menu that holds it, while there is a release this browser has not read about (Austin
