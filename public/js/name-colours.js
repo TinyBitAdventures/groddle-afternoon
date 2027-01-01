@@ -15,7 +15,8 @@
  * menu on it in chat. The site keeps it (groddle-afternoon-site src/NameColour.php) and checks it; every
  * pick is loaded once (features/name-colour-feature.js, and the website's community/chat-app.js) into
  * the picks here, so every place that asks for a player's colour gets it. A player without one keeps
- * the colour above. You always see your own name as yours, whatever you picked.
+ * the colour above. Your own name wears your pick for you too (#2240, Austin 2026-12-31); without one it is yours as before,
+ * violet in Modern and red in Classic.
  */
 
 /** Glitch's chat name colours, each 4.5:1 or better on the cream panel (#fbf5ea): style.css --c-chat-name-0..5. */
@@ -87,19 +88,18 @@ export function onNamePicks(fn) {
 export const NAME_COLOUR_NAMES = Object.freeze(['Green', 'Blue', 'Olive', 'Violet', 'Teal', 'Brown']);
 export const NAME_COLOUR_TEXT = Object.freeze({
   title: 'Your name in chat',
-  tip: (own) => `Other players see your name in this colour. You always see your own in ${own}.`,
+  tip: 'Your name in this colour, for you and everybody else.',
   auto: 'No choice',
-  autoTip: 'The game gives your name one of the six.',
+  autoTip: (own) => `You see your own name in ${own}, and others see it in one of the six.`,
   own: 'You. Pick the colour of your name',
   failed: 'That didn\'t change. Try again in a moment.',
 });
 
 /** PURE: the rows of the menu on your own name; `pick` is the slot you have, or null; Classic draws yours red. */
 export function nameColourRows(pick = null, { classic = false } = {}) {
-  const tip = NAME_COLOUR_TEXT.tip(classic ? 'red' : 'violet');
   return [
-    ...NAME_COLOUR_NAMES.map((label, i) => ({ id: `colour-${i}`, label, tip, className: `name-pick name-pick-${i}`, current: pick === i })),
-    { id: 'colour-auto', label: NAME_COLOUR_TEXT.auto, tip: NAME_COLOUR_TEXT.autoTip, className: 'name-pick', current: pick === null },
+    ...NAME_COLOUR_NAMES.map((label, i) => ({ id: `colour-${i}`, label, tip: NAME_COLOUR_TEXT.tip, className: `name-pick name-pick-${i}`, current: pick === i })),
+    { id: 'colour-auto', label: NAME_COLOUR_TEXT.auto, tip: NAME_COLOUR_TEXT.autoTip(classic ? 'red' : 'violet'), className: 'name-pick', current: pick === null },
   ];
 }
 
@@ -112,7 +112,7 @@ export function nameColourOfRow(id) {
 
 /** PURE: what is said once it changed. */
 export function nameColourSaid(c) {
-  return c === null ? 'The game picks the colour of your name again.' : `Other players see your name in ${NAME_COLOUR_NAMES[c].toLowerCase()} now.`;
+  return c === null ? 'The game picks the colour of your name again.' : `Your name is ${NAME_COLOUR_NAMES[c].toLowerCase()} in chat now.`;
 }
 
 /** A player's slot from their id (or name when they have none): the one they picked, else the game's. */
@@ -122,8 +122,8 @@ export function playerNameSlot(playerId, name = '') {
   return nameColourSlot(nameColourKey(playerId, name));
 }
 
-/** The colour (a number, for the canvas) of a speaker's name; `mine` is you, in `classic` or Modern. */
+/** The colour (a number, for the canvas) of a speaker's name; `mine` is you, in `classic` or Modern: your pick, else yours. */
 export function playerNameColour(playerId, name = '', { mine = false, classic = false } = {}) {
-  if (mine) return classic ? YOU_CLASSIC : YOU_MODERN;
+  if (mine && namePick(playerId) === null) return classic ? YOU_CLASSIC : YOU_MODERN;
   return NAME_PALETTE[playerNameSlot(playerId, name)];
 }

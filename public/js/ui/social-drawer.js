@@ -1815,7 +1815,9 @@ export function mountSocialDrawer({
     const yours = line.mine || line.own;
     const p = el('p', { class: `social-msg${yours ? ' is-mine' : ''}${line.feat ? ' is-feat' : ''}`, 'data-by': String(line.playerId || 0) });
     // NAMES (#709, js/name-colours.js): another player's name wears their own colour, the one their bubble uses.
-    const who = el('b', yours ? {} : { 'data-name-colour': String(playerNameSlot(line.playerId, line.name || 'Someone')) });
+    // Yours wears the colour you picked, else your own (#2240).
+    const ownPick = yours && !line.feat && online ? nameColours?.pick ?? null : null;
+    const who = el('b', yours ? (ownPick === null ? {} : { 'data-name-colour': String(ownPick) }) : { 'data-name-colour': String(playerNameSlot(line.playerId, line.name || 'Someone')) });
     if (yours && !line.feat && online && nameColours) who.append(ownNameButton(line, line.mine ? 'You' : line.name || 'You'));
     else if (online && playerMenu && !line.mine && line.playerId > 0) who.append(nameButton(line));
     else who.textContent = line.mine ? 'You' : line.name || 'Someone';
@@ -1848,7 +1850,7 @@ export function mountSocialDrawer({
     if (!c) caches.set(name, (c = createNodeCache()));
     return c;
   }
-  const lineKey = (id, l) => JSON.stringify(['l', id, l.at, l.playerId, l.mine, l.feat, l.note, l.name, l.text, l.edited || 0, l.mine || l.own ? Boolean(nameColours) : playerNameSlot(l.playerId, l.name || 'Someone'), online && isTeam(l.playerId), Boolean(extras?.isPoll(l.rk))]);
+  const lineKey = (id, l) => JSON.stringify(['l', id, l.at, l.playerId, l.mine, l.feat, l.note, l.name, l.text, l.edited || 0, l.mine || l.own ? [Boolean(nameColours), nameColours?.pick ?? null] : playerNameSlot(l.playerId, l.name || 'Someone'), online && isTeam(l.playerId), Boolean(extras?.isPoll(l.rk))]);
   const entryKey = (e) => JSON.stringify(['a', e.id ?? 0, e.kind, e.text, e.html || '', e.more || '', e.count || 1, e.at]);
 
   /**

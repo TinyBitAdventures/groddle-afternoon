@@ -34,8 +34,9 @@ describe('the picks (js/name-colours.js)', () => {
     assert.equal(playerNameSlot('42'), c);
     assert.equal(playerNameColour(42, 'Ada'), NAME_PALETTE[c], 'their bubble too');
     for (const id of [43, 44, 45]) assert.equal(namePick(id), null, 'only the six');
-    assert.equal(playerNameColour(42, 'Ada', { mine: true }), YOU_MODERN, 'you see your own as yours');
+    assert.equal(playerNameColour(42, 'Ada', { mine: true }), NAME_PALETTE[c], 'you see your pick too (#2240)');
     setNamePick(42, null);
+    assert.equal(playerNameColour(42, 'Ada', { mine: true }), YOU_MODERN, 'without one your own is yours');
     assert.equal(playerNameSlot(42, 'Ada'), was);
   });
 
@@ -54,8 +55,9 @@ describe('the picks (js/name-colours.js)', () => {
 
   it('the menu has the six colours and no choice, the one you have marked; no colour says team', () => {
     const rows = nameColourRows(3);
-    assert.match(rows[0].tip, /your own in violet\.$/);
-    assert.match(nameColourRows(3, { classic: true })[0].tip, /your own in red\.$/);
+    assert.equal(rows[0].tip, 'Your name in this colour, for you and everybody else.');
+    assert.match(rows.at(-1).tip, /your own name in violet/);
+    assert.match(nameColourRows(3, { classic: true }).at(-1).tip, /your own name in red/);
     assert.deepEqual(rows.map((r) => r.label), ['Green', 'Blue', 'Olive', 'Violet', 'Teal', 'Brown', 'No choice']);
     assert.deepEqual(rows.filter((r) => r.current).map((r) => r.label), ['Violet']);
     assert.deepEqual(nameColourRows(null).filter((r) => r.current).map((r) => r.label), ['No choice']);
@@ -120,6 +122,9 @@ describe('the game (features/name-colour-feature.js, the drawer)', () => {
     await new Promise((r) => setTimeout(r));
     assert.deepEqual(calls, [4]);
     assert.equal(namePick(3), 4);
+    assert.equal(t.name(1).getAttribute('data-name-colour'), '4', 'your own line wears it too (#2240)');
+    t.handlers['msg:name_colour']({ t: 'name_colour', id: 3, c: null });
+    assert.equal(t.name(1).getAttribute('data-name-colour'), null, 'and is yours again without one');
     assert.match(t.said[0], /teal/);
     t.handlers['msg:name_colour']({ t: 'name_colour', id: 11, c: null });
     assert.equal(t.name(0).getAttribute('data-name-colour'), String(playerNameSlot(11)));

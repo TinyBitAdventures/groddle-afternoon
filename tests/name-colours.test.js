@@ -124,7 +124,7 @@ describe('#709 name colours: the chat panel', () => {
   it('Modern CSS colours each slot from the chat tokens; Classic reads the same slot', () => {
     const css = read('public/style.css');
     for (let i = 0; i < 6; i++) assert.match(css, new RegExp(`\\.social-msg b\\[data-name-colour="${i}"\\] \\{ color: var\\(--c-chat-name-${i}\\); \\}`));
-    assert.match(css, /\.social-msg\.is-mine b \{ color: var\(--accent\); \}/);
+    assert.match(css, /\.social-msg\.is-mine b:not\(\[data-name-colour\]\) \{ color: var\(--accent\); \}/);
     assert.match(read('public/js/classic/classic-panes.js'), /const slot = b\.dataset\.nameColour \?\? String\(nameSlot\(seen, b\.textContent\)\);/);
   });
 });
