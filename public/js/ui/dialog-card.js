@@ -12,7 +12,7 @@
  */
 import { ITEM_NAMES } from '../item-names-data.js?v=0553cee9';
 import { THINGS } from '../thing-info.js?v=5b546eee';
-import { pageArtUrl } from '../sharp-art.js?v=22a26a75';
+import { pageArtUrl } from '../sharp-art.js?v=c21a3d1c';
 
 const SVG = 'http://www.w3.org/2000/svg';
 const enc = (id) => `assets/sprites/encyclopedia/${id}@3x.webp`;

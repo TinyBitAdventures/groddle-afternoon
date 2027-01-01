@@ -40,8 +40,8 @@ import {
 import { FURNITURE_UPGRADES, listUpgrades, pieceLabel, upgradeVerb } from '../public/js/furniture-upgrades.js?v=42aaecab';
 import { furnitureSize, normalizeHomeDecorState, pieceArt } from '../public/js/home-decor.js?v=62689f0d';
 import { snapsFeature } from '../public/js/features/snaps-feature.js?v=5e7b6ee0';
-import { homesFeature, visitorHomeState } from '../public/js/features/homes-feature.js?v=7498db0e';
-import { snapFrameFeature, CLASS_SNAP_FRAME_TARGET } from '../public/js/features/snap-frame-feature.js?v=8a7b0738';
+import { homesFeature, visitorHomeState } from '../public/js/features/homes-feature.js?v=bc2fc103';
+import { snapFrameFeature, CLASS_SNAP_FRAME_TARGET } from '../public/js/features/snap-frame-feature.js?v=3a12deaa';
 import { imageSize } from '../tools/image-size.mjs';
 import { GAME_DIR, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';

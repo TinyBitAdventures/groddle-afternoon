@@ -403,12 +403,12 @@ import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playP
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=fcc21d48';
 import { createMailboxSprite, homeMailboxClip } from '../mailbox-art.js?v=973207cc';
 import { fadeInNewNear } from '../poof-fade.js?v=dcaf6ee4';
-import { projectApi } from './street-jobs-feature.js?v=2e294afc';
+import { projectApi } from './street-jobs-feature.js?v=20d2ba38';
 import { createRepairBubbles } from '../repair-bubbles.js?v=2566caba';
 import { TOWER_BOOK_TEXT, moveTowerBook, setTowerBook, towerBookClampX } from '../tower-guestbook.js?v=d18817c5';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=435573f9';
 import { ROOF_FALL, ROOF_HATCH, ROOF_HATCH_TEXT, houseHasRoofWalk, houseHatchX, offUpperRoof, onInteriorRoof, roofHatchExit, roofHatchUrl, towerRoofEntryX, houseHatchLeadsInside, interiorRoofExit } from '../roof-hatch.js?v=dfce2f9c';
-import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=fea7100e';
+import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=e57d67eb';
 import { WALL_PAINT_TEXT, pieceUrl, roomPieces, surfaceAt, swatchPiece, wallPaintCenter, wallTargetAt, HOUSE_ROOF_INSET } from '../home-wallpaper.js?v=95782d61';
 import { createGreenhouseViews } from '../greenhouse-wall-view.js?v=ca6224e6';
 import { renderHomeLocation, renderHomeShot, wholeStreetFrame } from '../home-shot-render.js?v=7370e8f3';

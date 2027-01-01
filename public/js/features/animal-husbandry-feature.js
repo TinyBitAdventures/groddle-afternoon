@@ -77,7 +77,7 @@
  */
 
 import { homeRoomOfKey, placeKey } from '../home-rooms.js?v=6bb87bd6';
-import { homeAnimalBoundsFor, homesFeature } from './homes-feature.js?v=7498db0e';
+import { homeAnimalBoundsFor, homesFeature } from './homes-feature.js?v=bc2fc103';
 import { packPickupRefused, packPickupRoom, packPickupVerb } from '../pickup-room.js?v=1acc430c';
 import { slugsFromEffects } from '../speech-slugs.js?v=2fb98575';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=fcc21d48';
@@ -161,7 +161,7 @@ import { flightGroundFor } from '../street-ecology.js?v=9729efcc';
 import { loseEnergy, shiftMetabolic, topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { textureFromUrl } from '../textures.js?v=fd83a729';
 import { PIGGY_DEATH_DROPS, PIGGY_DEATH_PUFF, SAD_BABY, forcedRoll, isSadIn } from '../animal-mood.js?v=c8cc8797';
-import { animalAscends, animalCrowdChanged, animalCrowdSad, animalPlaceIsDepressing, crowdLimit, ownsPlace, smokePuff as sharedSmokePuff } from './animal-mood-feature.js?v=ec837549';
+import { animalAscends, animalCrowdChanged, animalCrowdSad, animalPlaceIsDepressing, crowdLimit, ownsPlace, smokePuff as sharedSmokePuff } from './animal-mood-feature.js?v=036478b3';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { animalStretch, itemWalls } from '../item-walls.js?v=810ed3c5';
@@ -172,7 +172,7 @@ import { chickenStillPose } from '../chicken-idles.js?v=cdf5ab9c';
 import { PACKED_SHEETS } from '../packed-sheets-data.js?v=192c6f15';
 import { createPackedLoader } from '../packed-sheets.js?v=04c1565a';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
-import { artOfClass } from '../ui/dialog-card.js?v=fa4bc511';
+import { artOfClass } from '../ui/dialog-card.js?v=88d134b3';
 import { ownGroundPlaces, ownGroundRows, pruneOwnGround, sharedGroundStacks } from '../ground-stacks.js?v=22792362';
 import { pickStickRadius, stickRadiusAskText, stickRadiusChoices, stickRadiusSubtitle } from '../stick-radius.js?v=e1f64d35';
 

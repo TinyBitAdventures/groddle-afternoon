@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { createInventory, addItem, countItem } from '../public/js/inventory.js?v=f2b875a0';
 import { createToolConditionState, syncToolCopies, toolCopies } from '../public/js/tools.js?v=b7d8e78e';
 import { layoutHeld, unitPlaces } from '../public/js/pack-slots.js?v=faee49b7';
-import { bagsFeature } from '../public/js/features/bags-feature.js?v=b4db2c03';
+import { bagsFeature } from '../public/js/features/bags-feature.js?v=a32967eb';
 import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?v=77ffcf5e';
 
 function makeClient() {

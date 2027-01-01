@@ -1380,11 +1380,17 @@ export const bagsFeature = {
     return { cls: a.cls, n: a.n, bags: a.bags.map((b) => ({ ...b })) };
   },
 
-  /** #1026: the closed bag the newest units of a class went into lately (its key), or '' (game.js packFlightTarget). */
+  /**
+   * #1026: the closed bag the newest units of a class went into lately (its key), or '' (game.js packFlightTarget). W530: a
+   * flight later than that (a Super Harvest's bonus, 4 s on) goes to a closed bag that holds the class, unless the pack row shows it.
+   */
   packArrivalBag(cls) {
     const now = Date.now();
     const a = arrivals.findLast((x) => x.cls === String(cls || '') && now - x.at < ARRIVAL_NAME_MS);
-    return a?.bags?.[a.bags.length - 1]?.key || '';
+    if (a?.bags?.length) return a.bags[a.bags.length - 1].key;
+    const holds = (box) => (box?.slots || []).some((s) => s?.cls === cls && s.kind !== 'bag' && s.count > 0);
+    if (!cls || !lastLayout || holds(lastLayout.pack) || holds(lastLayout.bags?.[slice.open])) return '';
+    return Object.keys(lastLayout.bags || {}).findLast((key) => holds(lastLayout.bags[key])) || '';
   },
 
   /**

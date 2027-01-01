@@ -14,7 +14,7 @@ import { afterEach, beforeEach, describe, it } from 'node:test';
 
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
 import { hostEventFeature, enterEventRoom } from '../public/js/features/host-event-feature.js?v=0f5da70a';
-import { racesFeature } from '../public/js/features/races-feature.js?v=7722b6f4';
+import { racesFeature } from '../public/js/features/races-feature.js?v=7da5bdca';
 import { gameTeleporterFeature, GAME_TELEPORTER_TEXT } from '../public/js/features/game-teleporter-feature.js?v=ee7e88ef';
 import { mayhemFeature } from '../public/js/features/mayhem-feature.js?v=a3dfe810';
 import { MAYHEM_TEXT } from '../public/js/math-mayhem.js?v=c2e47788';

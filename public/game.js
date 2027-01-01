@@ -13,14 +13,14 @@ import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=6182c662';
 import { itemCount, itemGain, itemName, setItemNameMissHook } from './js/item-names.js?v=02574403';
 import { createErrorOnce, createFeatureHost, createFrameStages, reportPageError } from './js/feature-host.js?v=b970334f';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=d478d61c';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=cee4a338';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=4f233f1d';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt, onlyInspectOpen, nextRecentInspectAttempts, shouldYieldRecentToChooser } from './js/enter-chooser.js?v=c2da94a1';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
 import { avatarHitBox, behindFloor, bodyReachDistance, ladderReach, OUT_OF_REACH_LINE, playerClickBox } from './js/reach.js?v=1cb48301';
 import { createVogOverlay } from './js/vog-overlay.js?v=0d7f5039';
 import { createMovingOverlay } from './js/moving-overlay.js?v=dedb0cc5';
-import { createPromptStack } from './js/prompt-stack.js?v=1b8f6760';
+import { createPromptStack } from './js/prompt-stack.js?v=3c2f7940';
 import { createWindowStack } from './js/window-stack.js?v=d4d0aa12';
 import { installCanvasPointerGate } from './js/canvas-pointer-gate.js?v=77fe3b74';
 import { ENTER_CHOICE, ENTER_PRIMARY, armEnterCard, enterCardSummary, installEnterPrimary, questCardEnter, resetEnterHighlight, setEnterCancel } from './js/ui/enter-primary.js?v=498e0525';
@@ -1021,8 +1021,8 @@ import {
   STREET_CARD_UP,
   POL_OWNER_SIZE,
   awardAutoCloseMs,
-} from './js/screen-fx.js?v=eb7de668';
-import { momentMoreText } from './js/ui/moment-card.js?v=8e4030fc';
+} from './js/screen-fx.js?v=8d667a67';
+import { momentMoreText } from './js/ui/moment-card.js?v=c16550ae';
 import { CHAT_MAX_CHARS, chatBubbleText } from './js/ui/chat-input.js?v=230c3a36';
 import { chatLines, commandLine, oneLine } from './js/chat-lines.js?v=1b7abda1';
 // HUB: the hub is the Modern skin's; Classic owns X in its skin (js/classic/classic-hub.js).
@@ -1045,8 +1045,8 @@ import { mountImaginationHub, hubHomeAction, hubRefusal } from './js/ui/imaginat
 import { newDayBubble, pokeScreenQueue, shuffleNewDayMessages, waitForScreenGates } from './js/screen-queue.js?v=14576d36';
 import { applyFamiliarLook, familiarCardHeading, familiarLook, logCardFit, skillArtFor, skillLearnedActivity } from './js/familiar.js?v=3e8b85a8';
 import { placeDialogueBySpeaker } from './js/speaker-card.js?v=1b69fa6e';
-import { dressDialogCard } from './js/ui/dialog-card.js?v=fa4bc511';
-import { armPromptTimeout, promptTimeoutMs } from './js/prompt-timeout.js?v=aaaca955';
+import { dressDialogCard } from './js/ui/dialog-card.js?v=88d134b3';
+import { armPromptTimeout, promptTimeoutMs } from './js/prompt-timeout.js?v=3ad2298e';
 import {
   planTravel,
   listMapDestinations,
@@ -1355,7 +1355,7 @@ import { installHiresFirstDraw, installHiresSprites, upgradeSource } from './js/
 import { textureBytes } from './js/onscreen-sharp.js?v=75b8a30d';
 import { wholeStatAmounts, wholeEffects } from './js/stat-text.js?v=f96d8fd3';
 import { createNotifier, effectTokens, floatKey, offerCardDrop, stackFloat, tokenText, wordsOverNotices } from './js/notify.js?v=ad1a1b27';
-import { flyItemToPack, noteFlown, unflownItems } from './js/pack-flight.js?v=8da4ab78';
+import { flyItemToPack, noteFlown, unflownItems } from './js/pack-flight.js?v=b9a14cea';
 import { MAX_FLIGHTS, bonusPoint, createBonusQueue, gatherPlan } from './js/gather-flight.js?v=5a90d3b8';
 import { BAG_LIT_MS, arrivalNote } from './js/pack-arrivals.js?v=1b996635';
 import { createMusicVoice } from './js/music-voice.js?v=de904e14';
@@ -1392,12 +1392,12 @@ import { clientKeyAction, createHotkeysSheet, emoteKeyAction, isHotkeySheetRelea
 import { WINDOW_BUTTONS, windowForButton, windowForKey } from './js/window-gate.js?v=15666123';
 import { ENCYCLOPEDIA_MENU_LABEL, createEncyclopedia, isEncyclopediaKey } from './js/encyclopedia-links.js?v=dd527830';
 import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-sheet.js?v=ea3b0ad5';
-import { createItemInfoWindow } from './js/ui/item-info-window.js?v=91ea3419';
+import { createItemInfoWindow } from './js/ui/item-info-window.js?v=e4425a50';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=8b4f86e9';
 import { THINGS, thingInfoClass } from './js/thing-info.js?v=5b546eee';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=e17e3c1c';
 import { createDiscoveryDeck } from './js/item-discovery-deck.js?v=f204cb12';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=eff3082f';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=34fe82ce';
 import { ticketPlayersLine } from './js/races.js?v=060fe935'; // I1255: a race ticket's players on its Get Info card
 import { doorKeyOpensShort, doorKeyOpensText } from './js/door-key-opens.js?v=96829f78';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=639cc988';
@@ -1439,7 +1439,7 @@ import { freezeSoloSaves, keepUnreadableSave, savedAtOf, saveStore } from './js/
 import { leftHomeSince } from './js/save-claim.js?v=079df520';
 import { createSavePace } from './js/save-pace.js?v=7d154f78';
 import { pickReadOnly, qaHandlesAllowed } from './js/qa-gate.js?v=49b01be4';
-import { questRoomConverse } from './js/features/quest-instances-feature.js?v=7eba6909';
+import { questRoomConverse } from './js/features/quest-instances-feature.js?v=13b50a94';
 import { buildRefuses, pageBuild, saveStampOf } from './js/save-build.js?v=588eae75';
 import { createSaveHealth, mountSaveTrouble } from './js/save-trouble.js?v=bbec104f';
 import { grantSoloStarterItems, isNewMultiplayerPlayer, newPlayerInventory, newPlayerStats } from './js/new-player.js?v=f76dcbaf';
@@ -1455,7 +1455,7 @@ import { mountStartStreet } from './js/start-street.js?v=7d8ce49c'; // #349: the
 import { arrangeMapCards, fitMapExtras } from './js/map-extras.js?v=f4fc7b50'; // the Map's Shortcuts
 import { MAP_PLACES_URL, buildMapPlaces, mapPlacesFor, mapPlacesTally } from './js/map-places.js?v=0c0a15a6'; // #842: a region's special places
 // The interface skin (js/classic/ui-mode.js) sets <html data-ui> as it loads: before main(), so before the boot cover lifts.
-import { installInterfaceSettings } from './js/classic/classic-prefs.js?v=00daed60';
+import { installInterfaceSettings } from './js/classic/classic-prefs.js?v=3400baa0';
 import { installWhatsNewWindow } from './js/ui/whats-new-window.js?v=205cbcd2';
 import { installIdeaListWindow } from './js/ui/idea-list-window.js?v=2665a8b6';
 import { createMinnAccount } from './js/minn-account.js?v=d29d2312';
@@ -12697,8 +12697,10 @@ function packFlightTarget(classTsid) {
   // A key or ticket that went on the Key Ring flies to it (features/key-ring-feature.js).
   const ring = centre(features.query('keyRingTarget', classTsid, engine));
   if (ring) return { x: ring.x, y: ring.y };
+  // W530: only a tray that scrolls can hide a slot; everywhere else #pack-scroll is no box at all (display: contents, 0 wide),
+  // and every flight landed mid bar.
   const view = document.getElementById('pack-scroll')?.getBoundingClientRect();
-  if (slot && (!view || (slot.x >= view.left && slot.x <= view.right))) return { x: slot.x, y: slot.y };
+  if (slot && (!view?.width || (slot.x >= view.left && slot.x <= view.right))) return { x: slot.x, y: slot.y };
   const bar = centre(document.getElementById('pack-items')) || centre(document.getElementById('pack-bar'));
   return bar ? { x: bar.x, y: bar.y } : null;
 }
@@ -36705,13 +36707,14 @@ async function openMap(hubId, { find = '', focus = '', view: pickedView = '' } =
 
   canvas.querySelectorAll('.map-street.current').forEach((g) => {
     if (mapStandIn) return;
-    g.addEventListener('click', () => toast(MAP_ALREADY_HERE));
-    // RIGHTCLICK: your own street's menu, both rows greyed with why.
-    g.addEventListener('contextmenu', (e) => {
+    // Your own street's menu, on a click or a right-click: its page, its link for chat and its heart (W527).
+    const hereMenu = (e) => {
       e.preventDefault();
       const tsid = g.getAttribute('data-tsid');
       openMapStreetMenu(canvas, e, { tsid, label: g.getAttribute('data-label') || tsid, hubId: targetHub, hubName: view.hubName }, { here: true });
-    });
+    };
+    g.addEventListener('click', hereMenu);
+    g.addEventListener('contextmenu', hereMenu);
   });
 
   // #571: a street's name does what its road does (a click, a right-click, the hover light).
@@ -37283,8 +37286,8 @@ function showFoundStreet(canvas, tsid, view) {
  *
  * RIGHTCLICK (right-click audit later batch item 4): it is the shared menu (js/ui/context-menu.js):
  * key caps, the footer line with what a row does or why it can't be done, both skins' art. A left
- * click and a right-click on a street open it at the pointer; on your own street (a right-click; a
- * left click there still only says so) both rows are greyed with "You are already here."
+ * click and a right-click on a street open it at the pointer; on your own street it says "You are here" and
+ * has only the rows that do something there (Austin 2027-01-01, W527: no destination, stop or teleport).
  * QA: canvas data contextMenu map:<tsid>, mapStreetMenu <tsid>:teleport|route|here.
  */
 const MAP_ALREADY_HERE = 'You are already here.';
@@ -37328,19 +37331,19 @@ function openMapStreetMenu(canvas, event, street, { here = false } = {}) {
       disabled: Boolean(building),
       reason: building ? GAME_LINK_TEXT.placeNoNav : '',
     }] : []),
-    {
+    ...(here ? [] : [{
       id: 'destination',
       label: 'Set as Destination',
       tip: 'Get a guided path to this location',
-      disabled: here || Boolean(building),
-      reason: here ? MAP_ALREADY_HERE : building ? building.note : '',
+      disabled: Boolean(building),
+      reason: building ? building.note : '',
     },
     {
       id: 'add_stop',
       label: 'Add Stop to Route',
       tip: 'Queue this street as the next stop on your route (up to 8 stops)',
-      disabled: here || Boolean(building),
-      reason: here ? MAP_ALREADY_HERE : building ? building.note : '',
+      disabled: Boolean(building),
+      reason: building ? building.note : '',
     },
     {
       id: 'teleport',
@@ -37348,17 +37351,23 @@ function openMapStreetMenu(canvas, event, street, { here = false } = {}) {
       tip: tp.ok ? tp.tooltip || '' : '',
       disabled: !tp.ok,
       reason: tp.ok ? '' : tp.error || '',
-    },
+    }]),
   ];
   // I870: the last line puts a heart on this street or takes it off (none on a street still being built or a community map's).
   const heart = features.query('mapHearts', 'row', { tsid: street.tsid }, engine);
   if (heart) rows.push(heart);
+  // A community map's own street has no page, link or heart.
+  if (!rows.length) {
+    toast(MAP_ALREADY_HERE);
+    return false;
+  }
   // Live chat 12-01: on a street being built every row is greyed, and the menu's first row (Create Link for
   // Chat since 1bf226b2ca2) put "This location does not allow navigation" in the footer; focus Set as
   // Destination instead, whose line names the project board that builds it.
   const focusIndex = building ? rows.findIndex((r) => r.id === 'destination') : -1;
   const opened = mapStreetContextMenu().open({
     title: street.label,
+    titleNote: here ? 'You are here' : '',
     rows,
     at: { x: event.clientX, y: event.clientY },
     keys: lastInput() !== 'pointer',

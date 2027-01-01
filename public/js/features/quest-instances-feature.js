@@ -148,14 +148,14 @@ import { holdChainOffer } from '../chain-offers.js?v=b7d4c693';
 import { parseQuestConversation } from '../quests.js?v=cae63d9c';
 import { getQuestCatalog } from '../content-catalogs.js?v=77ef8470';
 import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=f2b875a0';
-import { runStreetTransition } from '../screen-fx.js?v=eb7de668';
+import { runStreetTransition } from '../screen-fx.js?v=8d667a67';
 import { pokeScreenQueue } from '../screen-queue.js?v=14576d36';
 import { tripSound } from '../street-trip.js?v=4ec34cee';
 import { HOME_INTERIOR_TSID, HOME_STREET_TSID } from '../homes.js?v=d576373e';
-import { armPromptTimeout, promptTimeoutMs } from '../prompt-timeout.js?v=aaaca955';
+import { armPromptTimeout, promptTimeoutMs } from '../prompt-timeout.js?v=3ad2298e';
 import { applyFamiliarLook, familiarLook } from '../familiar.js?v=3e8b85a8';
 import { placeDialogueBySpeaker } from '../speaker-card.js?v=1b69fa6e';
-import { dressChoices, dressDialogCard } from '../ui/dialog-card.js?v=fa4bc511';
+import { dressChoices, dressDialogCard } from '../ui/dialog-card.js?v=88d134b3';
 import { ENTER_CHOICE, ENTER_PRIMARY, armEnterCard, resetEnterHighlight, setEnterCancel, typingIn } from '../ui/enter-primary.js?v=498e0525';
 import { collectQuoin, QUOIN_SHEET, QUOIN_TYPES } from '../quoins.js?v=73c94511';
 import { EVERY_QUOIN_ROOMS } from '../quoin-focus.js?v=bbaa46fd';
@@ -237,7 +237,7 @@ const ROOM_MODULES = {
   an_autumn_day: () => import('../quest-rooms/an-autumn-day.js?v=3d2d0b74'),
   being_watched: () => import('../quest-rooms/being-watched.js?v=5c6bb462'),
   back_alley: () => import('../quest-rooms/back-alley.js?v=e1a7b9d4'),
-  clubhouse: () => import('../quest-rooms/clubhouse.js?v=e0c35183'),
+  clubhouse: () => import('../quest-rooms/clubhouse.js?v=b2054977'),
   light_perspective: () => import('../quest-rooms/light-perspective.js?v=da176634'),
   tile_puzzle: () => import('../quest-rooms/tile-puzzle.js?v=962eb862'),
   operation_grow: () => import('../quest-rooms/operation-grow.js?v=f0910797'),

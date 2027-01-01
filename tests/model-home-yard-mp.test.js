@@ -23,7 +23,7 @@ globalThis.PIXI = pixi;
 globalThis.Image ??= class { set src(_) {} };
 globalThis.document ??= { baseURI: 'https://groddle.localhost/', createElement: (t) => new FakeEl(t), createTextNode: (t) => ({ text: t }), head: new FakeEl('head'), body: new FakeEl('body'), getElementById: () => null, querySelector: () => null, querySelectorAll: () => [], addEventListener() {} };
 
-const { yardVerbsMpFeature } = await import('../public/js/features/yard-verbs-mp-feature.js?v=a3b4e4d3');
+const { yardVerbsMpFeature } = await import('../public/js/features/yard-verbs-mp-feature.js?v=e6232662');
 const { placeStreet } = await import('../public/js/yard-verbs-mp.js?v=55c7f58e');
 const { visitSceneTsid } = await import('../public/js/neighbours-mp.js?v=173e8813');
 

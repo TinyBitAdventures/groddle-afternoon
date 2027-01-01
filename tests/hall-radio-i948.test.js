@@ -12,7 +12,7 @@ import { before, beforeEach, describe, it } from 'node:test';
 
 import { setAmbientMusicConfig } from '../public/js/ambient-music.js?v=e3e11f77';
 import { hallRadioFeature as feature } from '../public/js/features/hall-radio-feature.js?v=bc1d8664';
-import { radioFeature } from '../public/js/features/vine-radio-feature.js?v=fd5f4809';
+import { radioFeature } from '../public/js/features/vine-radio-feature.js?v=c74d1fdf';
 import {
   HALL_RADIO, hallFixtureSpots, hallRadioAway, hallRadioSpot, hallRoomDecor, hallRoomDoors, moveHallFixture, setHallRadioAway, stepHallFixture,
 } from '../public/js/group-hall-social.js?v=2edc4c48';

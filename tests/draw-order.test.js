@@ -24,7 +24,7 @@ import { fileURLToPath } from 'node:url';
 import { remoteAvatarZ } from '../public/js/features/realtime-feature.js?v=cf5b5e76';
 import { FRONT_FURNITURE_SLOTS, furnitureDrawsInFront } from '../public/js/home-decor.js?v=62689f0d';
 import { FURNITURE_CATALOG } from '../public/js/homes-catalog.js?v=b0793a8f';
-import { typingElsewhere } from '../public/js/screen-fx.js?v=eb7de668';
+import { typingElsewhere } from '../public/js/screen-fx.js?v=8d667a67';
 import { SCREEN_SELECTOR, WINDOW_SELECTOR, isTopWindow, stackZ } from '../public/js/window-stack.js?v=d4d0aa12';
 import * as itemBands from '../public/js/item-bands.js?v=ef8603a4';
 import { BAND_Z, bandClass, itemBand, itemZ, knownItemClass } from '../public/js/item-bands.js?v=ef8603a4';

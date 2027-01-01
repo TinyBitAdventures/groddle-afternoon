@@ -27,8 +27,8 @@ globalThis.PIXI = pixi;
 globalThis.Image ??= class { set src(_) {} };
 globalThis.document ??= { baseURI: 'https://groddle.localhost/', createElement: (t) => new FakeEl(t), createTextNode: (t) => ({ text: t }), head: new FakeEl('head'), body: new FakeEl('body'), getElementById: () => null, querySelector: () => null, querySelectorAll: () => [], addEventListener() {} };
 
-const { visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=7498db0e');
-const { yardVerbsMpFeature } = await import('../public/js/features/yard-verbs-mp-feature.js?v=a3b4e4d3');
+const { visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=bc2fc103');
+const { yardVerbsMpFeature } = await import('../public/js/features/yard-verbs-mp-feature.js?v=e6232662');
 const { applyYardAct, barePlaceAnswer, normalizeYardActs, normalizeYardView } = await import('../public/js/yard-verbs-mp.js?v=55c7f58e');
 const { visitSceneTsid } = await import('../public/js/neighbours-mp.js?v=173e8813');
 const { homeLiveParts, visitSceneKey } = await import('../public/js/home-live.js?v=40923b85');

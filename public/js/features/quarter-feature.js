@@ -76,7 +76,7 @@ import { HOME_APARTMENT_TSID } from '../homes.js?v=d576373e';
 import { abodeReturnStillValid, snapshotAbodeOrigin } from '../abode-return.js?v=a1236db2';
 import { HOUSE_STYLES, houseLines, houseLot } from '../home-house.js?v=836c4cca';
 import { dressDeco, dressHouse } from '../home-front.js?v=f1f6b198';
-import { openHouseCustomize, STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=7498db0e';
+import { openHouseCustomize, STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=bc2fc103';
 import { SIGN_FIRST_ARM_Y, SIGN_POST_H, addQuarterBoard, addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=1a041418';
 import { homeStreetLayout } from '../home-cultivation.js?v=731b0d05';
 import { signpostX } from '../home-street-fixtures.js?v=db14c1f3';
@@ -164,7 +164,7 @@ import {
 } from '../abode-deed-quests.js?v=0d391900';
 import { acceptOffer, declineOffer } from '../quest-offers.js?v=86ea986d';
 import { parseQuestConversation } from '../quests.js?v=cae63d9c';
-import { towerApi } from './home-tower-feature.js?v=fea7100e';
+import { towerApi } from './home-tower-feature.js?v=e57d67eb';
 import { TREEHOUSE_STYLES, TREEHOUSE_TEXT, isTreehouseBlock, treehouseLotName, treehouseQuarterOf } from '../treehouse.js?v=8ade2f1d';
 import { abodeDeedHint, abodeDeedModel, abodeRows } from '../ui/abode-slots.js?v=6583e136';
 import { homeSaleDialog } from '../home-sale.js?v=6590b348';

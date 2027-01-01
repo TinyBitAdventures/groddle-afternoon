@@ -11,13 +11,13 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { BURST_MS, STAT_BURST, burstSpot, burstText, burstTone, createStatWatch, slugLandings } from '../public/js/stat-burst.js?v=04a59511';
 import { createRoll, rollAt, rollNumber, rollStep, statRollsLive } from '../public/js/stat-roll.js?v=6efb69a0';
-import { createFaceCache, MOOD_FACE_FRAMES } from '../public/js/mood-face.js?v=57765a59';
-import { ratioOf, moodState } from '../public/js/classic/classic-topbar.js?v=a87132d9';
+import { createFaceCache, MOOD_FACE_FRAMES } from '../public/js/mood-face.js?v=f4e76399';
+import { ratioOf, moodState } from '../public/js/classic/classic-topbar.js?v=a970d8ac';
 import { moodPercent } from '../public/js/vitals.js?v=5f95ff2b';
 import { drawHudCount } from '../public/js/ui/topbar.js?v=25b7965c';
 import { GAIN_FLOAT_SEC } from '../public/js/gain-float.js?v=de17139d';
 import { SHEET_FRAMES } from '../public/js/avatar-anims.js?v=6f84ecbc';
-import { mergeBursts, parseStatDemo, statBurstFeature } from '../public/js/features/stat-burst-feature.js?v=0a9d4ed7';
+import { mergeBursts, parseStatDemo, statBurstFeature } from '../public/js/features/stat-burst-feature.js?v=5d914c64';
 
 const read = (p) => readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'public', p), 'utf8');
 const at = (energy, mood = 50, imagination = 100, currants = 10) => ({ energy, mood, imagination, currants });

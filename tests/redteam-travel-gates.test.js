@@ -50,7 +50,7 @@ const {
   rideFromLab,
   testerLabFeature,
 } = await import('../public/js/features/tester-lab-feature.js?v=fd58864e');
-const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=9ffce4d0');
+const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=b8f4dbad');
 
 after(() => {
   if (docBefore === undefined) delete globalThis.document;

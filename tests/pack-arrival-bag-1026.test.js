@@ -20,7 +20,7 @@ import { fileURLToPath } from 'node:url';
 import { ITEM_CATALOG, addItem, ensureItem, isToolItem } from '../public/js/inventory.js?v=f2b875a0';
 import { PACK_CAPACITY, layoutPack, normalizePrefs } from '../public/js/pack-slots.js?v=faee49b7';
 import { ARRIVAL_NAME_MS, BAG_LIT_MS, arrivalNote, bagArrivals, noteArrivalLine } from '../public/js/pack-arrivals.js?v=1b996635';
-import { bagsFeature } from '../public/js/features/bags-feature.js?v=b4db2c03';
+import { bagsFeature } from '../public/js/features/bags-feature.js?v=a32967eb';
 import { DROP_TEXT } from '../public/js/drops-mp.js?v=39c490bc';
 import { completeLine } from '../public/js/trade.js?v=7c54884a';
 
@@ -124,6 +124,23 @@ describe('#1026: through the shared add-to-pack point (bags-feature reconcile)',
     assert.equal(bagsFeature.packArrivalNote('You dropped 1× Bead of Nyanite Necklace.', e), 'You dropped 1× Bead of Nyanite Necklace.');
   });
 
+  it('a later flight still finds the bag that holds the class, and a stack in the pack row or the open bag needs none (W530)', () => {
+    const e = engineFor();
+    const now = Date.now;
+    try {
+      addItem(e.inv, BEAD, 2);
+      bagsFeature.packLayout(e);
+      Date.now = () => now() + ARRIVAL_NAME_MS + 1000;
+      assert.equal(bagsFeature.packArrivalBag(BEAD), 'b1');
+      bagsFeature.packToggleBag('b1', e);
+      bagsFeature.packLayout(e);
+      assert.equal(bagsFeature.packArrivalBag(BEAD), '');
+      assert.equal(bagsFeature.packArrivalBag('no_such_item'), '');
+    } finally {
+      Date.now = now;
+    }
+  });
+
   it('a gain (pushActivity { effects: { items } }) gets its bag once; the open bag gets nothing', () => {
     const e = engineFor();
     addItem(e.inv, BEAD, 2);
@@ -170,6 +187,9 @@ describe('#1026: game.js and the stylesheet', () => {
     assert.match(game, /function lightArrivedBags\(keys = \[\]\) \{\n  if \(!modernUi\(\)/);
     assert.match(game, /renderOpenBagRow\(packLayout, openKey\);\n  if \(arrivedBags\.size\) relightArrivedBags\(\);/);
     assert.match(game, /features\.query\('packArrivalBag', classTsid\)/);
+    // W530: #pack-scroll is no box (display: contents) but where the pack scrolls.
+    assert.match(css, /^\.pack-scroll \{ display: contents; \}/m);
+    assert.match(game, /if \(slot && \(!view\?\.width \|\| /);
     const rule = css.match(/\[data-ui="modern"\] \.pack-slots \.pack-slot\.pack-bag-arrived,[\s\S]*?animation: pack-bag-arrived ([\d.]+)s /);
     assert.ok(rule, 'the Modern rule');
     assert.equal(Math.round(Number(rule[1]) * 1000), BAG_LIT_MS);

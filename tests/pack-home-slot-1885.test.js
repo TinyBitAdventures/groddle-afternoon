@@ -14,7 +14,7 @@ import { addItem, countItem, createInventory, removeItem } from '../public/js/in
 import { bindToolInventory, copyTags, createToolConditionState, setCopyTag } from '../public/js/tools.js?v=b7d8e78e';
 import { ensureCubimalItems } from '../public/js/cubimals.js?v=82649e36';
 import { putBack, unitPlaces } from '../public/js/pack-slots.js?v=faee49b7';
-import { bagsFeature } from '../public/js/features/bags-feature.js?v=b4db2c03';
+import { bagsFeature } from '../public/js/features/bags-feature.js?v=a32967eb';
 import { cubimalRaceFeature } from '../public/js/features/cubimal-race-feature.js?v=bdb645c9';
 import { cubimalBattleFeature } from '../public/js/features/cubimal-battle-feature.js?v=b0b0f3aa';
 import { funpickleFeature } from '../public/js/features/funpickle-feature.js?v=ef60dd11';

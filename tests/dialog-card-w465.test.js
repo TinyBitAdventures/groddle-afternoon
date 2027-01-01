@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { HEADLINE_MAX, ROW_LABEL_MAX, artFor, artOfClass, cardHeading, choiceLayout } from '../public/js/ui/dialog-card.js?v=fa4bc511';
+import { HEADLINE_MAX, ROW_LABEL_MAX, artFor, artOfClass, cardHeading, choiceLayout } from '../public/js/ui/dialog-card.js?v=88d134b3';
 import { buyButton, homeBuyCard } from '../public/js/quarter.js?v=9da78b9f';
 import { HOME_SALE_KINDS, homeSaleDialog, homeSaleLead, homeSaleLines, homeSaleParts } from '../public/js/home-sale.js?v=6590b348';
 

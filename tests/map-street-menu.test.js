@@ -3,8 +3,7 @@
  * as Destination, Teleport Here: glitch-client InteractionMenuController.as 130-275) is the shared
  * menu (js/ui/context-menu.js) with key caps, the footer line and both skins' art; a left click
  * and a right-click on a street open it at the pointer, a street under construction still greys
- * both rows with its note, and a right-click on your own street shows it greyed with "You are
- * already here." (a left click there still only says so).
+ * both rows with its note, and your own street's has only its page, its chat link and its heart (W527).
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
@@ -30,21 +29,22 @@ describe('the Map\'s street menu on the shared menu', () => {
 
   it('a street under construction: Set as Destination greyed with its note (ticket 37), Teleport Here asks the feature', () => {
     assert.match(menu, /const building = here \? null : features\.query\('streetUnderConstruction', street\.tsid, engine\);/);
-    assert.match(menu, /disabled: here \|\| Boolean\(building\),\n\s+reason: here \? MAP_ALREADY_HERE : building \? building\.note : '',/);
+    assert.match(menu, /disabled: Boolean\(building\),\n\s+reason: building \? building\.note : '',/);
     assert.match(menu, /disabled: !tp\.ok,\n\s+reason: tp\.ok \? '' : tp\.error \|\| '',/);
   });
 
-  it('your own street: both rows greyed, "You are already here."', () => {
+  it('your own street: "You are here", and no destination, stop or teleport (W527)', () => {
+    assert.match(menu, /\.\.\.\(here \? \[\] : \[\{\n\s+id: 'destination',[^]*id: 'add_stop',[^]*id: 'teleport',[^]*?\}\]\),/);
+    assert.match(menu, /titleNote: here \? 'You are here' : '',/);
     assert.match(game, /const MAP_ALREADY_HERE = 'You are already here\.';/);
     assert.match(menu, /const tp = here\n\s+\? \{ ok: false, error: MAP_ALREADY_HERE \}/);
   });
 
-  it('a left click and a right-click on a street open it at the pointer; a left click on yours still only says so', () => {
+  it('a left click and a right-click on a street open it at the pointer, yours too', () => {
     assert.match(menu, /at: \{ x: event\.clientX, y: event\.clientY \},/);
     assert.match(clicks, /g\.addEventListener\('click', \(e\) => \{[\s\S]{0,900}openMapStreetMenu\(canvas, e, \{ tsid: plan\.toTsid/);
     assert.match(clicks, /g\.addEventListener\('contextmenu', \(e\) => \{\n\s+e\.preventDefault\(\);/);
-    assert.match(clicks, /g\.addEventListener\('click', \(\) => toast\(MAP_ALREADY_HERE\)\);/);
-    assert.match(clicks, /\{ here: true \}\);/);
+    assert.match(clicks, /const hereMenu = \(e\) => \{[^]{0,300}\{ here: true \}\);[^]{0,40}g\.addEventListener\('click', hereMenu\);/);
   });
 
   it('closing the Map closes it; QA keys', () => {

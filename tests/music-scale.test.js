@@ -15,7 +15,7 @@ import { AUDIO_LEVEL_KEYS, AUDIO_RESTORE_KEY, OLD_MUSIC_KEY, OLD_RESTORE_KEY, lo
 import { createAudioBuses } from '../public/js/audio-buses.js?v=d6463138';
 import { musicTrackGain } from '../public/js/ambient-music.js?v=e3e11f77';
 import { soundChannelToggle } from '../public/js/ui/topbar.js?v=25b7965c';
-import { volumeFrame } from '../public/js/classic/classic-topbar.js?v=a87132d9';
+import { volumeFrame } from '../public/js/classic/classic-topbar.js?v=a970d8ac';
 import { CUE_TRACKS } from '../tools/sound/build-music-gains.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
