@@ -20,8 +20,8 @@ import {
   releaseFailedQuest,
   routeQuestEvent,
   turnInQuest,
-} from '../public/js/quest-offers.js?v=b2961916';
-import { questOffersFeature } from '../public/js/features/quest-offers-feature.js?v=98e7b78a';
+} from '../public/js/quest-offers.js?v=86ea986d';
+import { questOffersFeature } from '../public/js/features/quest-offers-feature.js?v=72b0efbf';
 import { SUBWAY_LINE } from '../public/js/subway-line.js?v=d74b3ee0';
 import {
   listHubsFromIndex,

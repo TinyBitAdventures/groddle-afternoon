@@ -7,7 +7,7 @@
  * QA: canvas data roofSlide ('on', 'off:<px a second>' at the eave, 'jump', 'stopped' at a wall, 'landed').
  */
 import { hasTouchControls } from '../touch-controls.js?v=c7f6f301';
-import { GROUND_POSE } from '../sit-lie.js?v=03dda962';
+import { GROUND_POSE } from '../sit-lie.js?v=fce82f81';
 import { poseSheetFor } from '../avatar-anims.js?v=6f84ecbc';
 import { shortOf, slideHeading, slideUnder, startSlide, stepSlide, wallAhead } from '../roof-slide.js?v=120b6918';
 

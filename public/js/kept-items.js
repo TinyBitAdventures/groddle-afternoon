@@ -57,6 +57,22 @@ export function keptBagWhy(kept, layout, key) {
 }
 
 /**
+ * PURE: the ordered unit ranks (`0 .. places.length - 1`) of `cls` that sit outside any kept bag.
+ * Returns `[]` when `cls` itself is kept or nothing is held.
+ */
+export function keptFreeCopies(kept, layout, inv, cls) {
+  const c = String(cls || '');
+  const have = Math.max(0, Math.floor(Number(inv?.[c]) || 0));
+  if (!have || isKept(kept, c)) return [];
+  const places = unitPlaces(layout, c);
+  const out = [];
+  for (let i = 0; i < places.length; i += 1) {
+    if (!isKeptBag(kept, places[i]?.container)) out.push(i);
+  }
+  return out;
+}
+
+/**
  * PURE: how many of `cls` may leave the pack. `copy`: the one meant, of a kind whose copies differ (a tool, a named
  * Cubimal), or `copies` a choice of them. Without one, such a kind gives none while any of it is in a kept bag: which
  * one would leave is not said. `hasCopies(cls)`: its copies differ.
@@ -104,3 +120,6 @@ export function keptGives(inv, copies = {}) { return keeper?.gives ? keeper.give
 
 /** How many of `cls` may leave the pack now; Infinity where nobody keeps anything. */
 export function keptLeaves(cls, what) { return keeper ? keeper.free(cls, what) : Infinity; }
+
+/** Ordered unkept copy ranks of `cls` (`0 .. places.length - 1`), or null when no keeper is installed. */
+export function keptCopies(cls) { return keeper?.copies ? keeper.copies(cls) : null; }

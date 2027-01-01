@@ -22,7 +22,7 @@
  */
 
 import { getGameDayKey } from '../game-day.js?v=fbd5cf0d';
-import { animalStatusLabel } from '../animals.js?v=2e2cb9bf';
+import { animalStatusLabel } from '../animals.js?v=98f72734';
 import { namedAnimalLabel } from '../animal-husbandry.js?v=09db64ee';
 import { standOnFeet } from '../sprite-feet.js?v=71ae6b18';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
@@ -45,7 +45,7 @@ import {
   petRowsKey,
   relayedVerb,
   visitorMay,
-} from '../quarter-pets-mp.js?v=bf6efb79';
+} from '../quarter-pets-mp.js?v=d38de032';
 
 const HUSBANDRY_ID = 'animal-husbandry';
 const OWN_CHECK_MS = 1000;

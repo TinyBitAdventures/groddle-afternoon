@@ -33,11 +33,11 @@ import {
   pickUpFurniture,
   placeFurniture,
   surfaceHeight,
-} from '../public/js/home-decor.js?v=08d31b27';
+} from '../public/js/home-decor.js?v=62689f0d';
 import { FURNITURE_CATALOG } from '../public/js/homes-catalog.js?v=b0793a8f';
 import { IMAGINATION_UPGRADES, upgradeStatus, DEALT_SECRET_CARDS } from '../public/js/imagination.js?v=e6e123db';
 import { isOfferedInRemake, remakeStatus } from '../public/js/imagination-remake.js?v=6355d529';
-import { visitorHomeState } from '../public/js/features/homes-feature.js?v=52730219';
+import { visitorHomeState } from '../public/js/features/homes-feature.js?v=7498db0e';
 
 const spike = join(import.meta.dirname, '..');
 const pub = join(spike, 'public');

@@ -10,8 +10,8 @@
  * &hallrole=member shows what a member who is not a lead sees (no withdrawing, no crest picker).
  */
 
-import { HALL_DEMO_GROUP, HALL_DEMO_JOB, hallDemo, setHallDemoTakings } from './hall-demo.js?v=5c4eb206';
-import { FUEL, FUEL_CELL, FUEL_PER_CELL, POOL_RULE, cleanWhy, hopperRecipes, normalizeCrest, splitByWeight } from './hall-extras.js?v=29002886';
+import { HALL_DEMO_GROUP, HALL_DEMO_JOB, hallDemo, setHallDemoTakings } from './hall-demo.js?v=f443da5e';
+import { FUEL, FUEL_CELL, FUEL_PER_CELL, POOL_RULE, cleanWhy, hopperRecipes, normalizeCrest, splitByWeight } from './hall-extras.js?v=8d289e58';
 
 const ME = Object.freeze({ id: 1, name: 'You' });
 const NAMES = Object.freeze({ 1: 'You', 2: 'Mabbie Grendel', 3: 'Tinker Pot', 4: 'Ollo Fennel' });

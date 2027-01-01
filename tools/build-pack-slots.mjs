@@ -32,7 +32,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readItemTags, readItems } from './inventory/gsjs-data.mjs';
 import { POCKET_SIZE, POCKET_SIZE_ITEM } from '../public/js/small-potion.js?v=c918e6d0';
-import { BOG_SAC_POWDER, BOG_SAC_ITEM } from '../public/js/powders.js?v=e41aff0a';
+import { BOG_SAC_POWDER, BOG_SAC_ITEM } from '../public/js/powders.js?v=904aa10e';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const GSJS = join(root, '..', 'glitch-GameServerJS');

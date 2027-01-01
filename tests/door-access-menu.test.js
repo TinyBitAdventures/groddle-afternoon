@@ -11,8 +11,8 @@ import assert from 'node:assert/strict';
 import { after, before, beforeEach, describe, it } from 'node:test';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { DOOR_ACCESS_TEXT, DOOR_ACCESS_VERB, doorAccessVerb, resetDoorAccess } from '../public/js/door-access.js?v=a2b59b12';
-import { PLACE_ACCESS_TEXT, placeDoorMarkup } from '../public/js/neighbours-mp.js?v=7fc8b78b';
+import { DOOR_ACCESS_TEXT, DOOR_ACCESS_VERB, doorAccessVerb, resetDoorAccess } from '../public/js/door-access.js?v=aca094bc';
+import { PLACE_ACCESS_TEXT, placeDoorMarkup } from '../public/js/neighbours-mp.js?v=173e8813';
 
 const root = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

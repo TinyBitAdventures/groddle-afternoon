@@ -74,7 +74,7 @@ import { nearWords } from '../encyclopedia/stores.mjs';
 import { plannerData, plannerJson } from './planner.mjs';
 import { plan as planFor, planHtml } from '../../public/encyclopedia/planner-core.js?v=5dc16046';
 import { howLinks } from '../encyclopedia/guides.mjs';
-import { auctionable } from '../../public/js/auctions.js?v=3385e17c';
+import { auctionable } from '../../public/js/auctions.js?v=06872c89';
 import { ticketPlayers } from '../../public/js/races.js?v=060fe935';
 import { STREET_SPIRIT_VARIANTS } from '../../public/js/street-spirits.js?v=4f233f1d';
 import { BALL_NANDU_NOTE, BALL_NANDU_OURS } from '../../public/js/small-items.js?v=55744f88';

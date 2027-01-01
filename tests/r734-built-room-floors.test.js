@@ -25,7 +25,7 @@ import { after, before, describe, it } from 'node:test';
 import { avatarGround } from '../public/js/avatar-step.js?v=69c3b8bb';
 import { isStandable, platformYAt } from '../public/js/street-model.js?v=f049b36b';
 import { HALL, fillHallText } from '../public/js/bureaucratic-hall.js?v=19565587';
-import { ALLEY } from '../public/js/quest-rooms/back-alley-set.js?v=d14bec14';
+import { ALLEY } from '../public/js/quest-rooms/back-alley-set.js?v=8aa2c70c';
 import { ROOK_MUSEUM_WORLD } from '../public/js/rook-museum.js?v=cc091e1c';
 import { NEIGHBOUR_SCENE } from '../public/js/neighbours.js?v=78497bbd';
 import { neighbourPlatforms } from '../public/js/features/neighbour-scene.js?v=7afe115c';

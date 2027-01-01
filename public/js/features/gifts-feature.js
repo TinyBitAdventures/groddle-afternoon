@@ -49,16 +49,16 @@
 import { itemName } from '../item-names.js?v=02574403';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, listPackSlots, removeItem } from '../inventory.js?v=f2b875a0';
-import { keptLeaves, keptWhy } from '../kept-items.js?v=83bb7337';
-import { TOOL_CONDITION_CATALOG, copyTag, copyTagKind, copyTags, leavingCopyTag, leavingToolWear, receiveToolCopy, setCopyTag, takeToolCopy } from '../tools.js?v=4c56dd02';
+import { keptCopies, keptLeaves, keptWhy } from '../kept-items.js?v=7c85f85a';
+import { TOOL_CONDITION_CATALOG, copyTag, copyTagKind, copyTags, leavingCopyTag, leavingToolWear, receiveToolCopy, setCopyTag, takeToolCopy } from '../tools.js?v=b7d8e78e';
 import { scriptFromTag, scriptLabel } from '../teleportation.js?v=f2b7d6a2';
-import { copyPicks, copyWire, markLeaving, packPicks, takeCopies } from '../copy-picks.js?v=651bb9e3';
+import { copyPicks, copyWire, filterUnkeptPicks, markLeaving, packPicks, takeCopies } from '../copy-picks.js?v=ef920ff5';
 import { isBagClass, unitPlaces, unitRankAt } from '../pack-slots.js?v=faee49b7';
 import { createMinnAccount } from '../minn-account.js?v=d29d2312';
 import { createItemPicker } from '../ui/item-picker.js?v=a142da40';
 import { countStart } from '../ui/count-chooser.js?v=aa3089ab';
 // The same key as features/index.js: one module instance holds the carried notes.
-import { carriedNoteList, giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=2a8ace8e';
+import { carriedNoteList, giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=8b6fbff5';
 import { noteDropWire } from '../ground-notes.js?v=ecf380c9';
 import {
   BOX_KEEP,
@@ -88,13 +88,13 @@ import {
   unwrapPack,
   withGiftBox,
   wrapBox,
-} from '../gifts.js?v=b0463387';
+} from '../gifts.js?v=bdc64a34';
 import { saveStore, savedThrough } from '../save-store.js?v=26cb01ad';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { registerDropTarget } from '../drop-targets.js?v=ccad6d32';
 import { hideDragTip, showDragTip } from '../ui/drag-tip.js?v=37c768b0';
 import { keptLine } from '../kept-with-you.js?v=62cbfd95';
-import { draggedHere, draggedStack } from '../drag-stack.js?v=b7054469';
+import { draggedHere, draggedStack } from '../drag-stack.js?v=0bda686f';
 import { ownGroundPlaces } from '../ground-stacks.js?v=22792362';
 import { copyIcon } from '../books.js?v=fba540f4';
 
@@ -488,16 +488,20 @@ function createSession(engine, client) {
       // name, a Draught's Giant, a tool's wear) is its own choice, as each was its own itemstack
       // (stackmax 1, main.js doVerb names the itemstack given); alike ones share one with their count.
       const picks = engine.toolState ? copyPicks(engine.toolState, c) : null;
-      if (picks && give?.from?.cls !== c) {
-        for (const p of picks) {
-          out.push({ kind: 'stack', c, n: 1, max: Math.min(p.count, stackMax(c, table)), copy: p.copy, copies: p.copies, r: p.r, t: p.t, label: itemLabel(c, p.count), note: p.note, title: p.title || '', have: p.count, reason: reason || keptWhy(c, { copies: p.copies, n: p.count }) });
+      if (give?.from?.cls !== c && TOOL_CONDITION_CATALOG[c] && engine.toolState) {
+        const unkept = filterUnkeptPicks(engine.toolState, c, picks, keptCopies(c));
+        const shown = Array.isArray(unkept) && unkept.length ? unkept : Array.isArray(picks) ? picks : null;
+        if (shown) {
+          for (const p of shown) {
+            out.push({ kind: 'stack', c, n: 1, max: Math.min(p.count, stackMax(c, table)), copy: p.copy, copies: p.copies, r: p.r, t: p.t, label: itemLabel(c, p.count), note: p.note, title: p.title || '', have: p.count, reason: reason || keptWhy(c, { copies: p.copies, n: p.count }) });
+          }
+          continue;
         }
-        continue;
       }
       // Opened from one copy's own menu: that copy, named as it is (a script by its street).
-      const from = picks && give?.from?.cls === c ? engine.query?.('packLayout', engine) : null;
+      const from = (picks || TOOL_CONDITION_CATALOG[c]) && give?.from?.cls === c ? engine.query?.('packLayout', engine) : null;
       const rank = from ? unitRankAt(from, c, give.from.container, give.from.index) : -1;
-      const mine = rank >= 0 ? picks.find((p) => p.copies.includes(rank)) : null;
+      const mine = rank >= 0 && picks ? picks.find((p) => p.copies.includes(rank)) : null;
       const fromScript = mine && copyTagKind(c) === 'script' ? scriptFromTag(copyTag(engine.toolState, c, rank)) : null;
       out.push({ kind: 'stack', c, n: 1, max: Math.max(1, Math.min(have, stackMax(c, table), own, give?.from?.cls === c ? Infinity : keptLeaves(c))), label: itemLabel(c, mine && own === 1 ? 1 : have), ...(mine ? { note: mine.note, title: fromScript ? scriptLabel(fromScript) : '' } : {}), have: fromScript ? 1 : have, reason: reason || keptWhy(c, { copy: rank >= 0 ? rank : null, container: give?.from?.cls === c ? give.from.container : '' }) });
     }
@@ -959,7 +963,7 @@ function createSession(engine, client) {
       const more = el('button', { type: 'button', 'aria-label': `One more ${itemLabel(it.c)}` }, '+');
       const out = el('button', { type: 'button', 'aria-label': `Take the ${itemLabel(it.c, it.n)} out` }, '×');
       // A copy chosen (R18) goes in by itself, or with the ones just like it.
-      more.disabled = it.n >= Math.min(stackMax(it.c, table), countItem(engine.inv, it.c), Array.isArray(it.copies) ? it.copies.length : Infinity);
+      more.disabled = it.n >= Math.min(stackMax(it.c, table), countItem(engine.inv, it.c), Array.isArray(it.copies) ? it.copies.length : keptLeaves(it.c));
       less.addEventListener('click', () => { if (it.n > 1) it.n -= 1; else wrap.picks.splice(i, 1); render(); });
       more.addEventListener('click', () => { it.n += 1; render(); });
       out.addEventListener('click', () => { wrap.picks.splice(i, 1); render(); });
@@ -974,8 +978,11 @@ function createSession(engine, client) {
     const items = packPicks(engine.toolState, rows.map((r) => {
       const c = r.classTsid;
       const have = countItem(engine.inv, c);
-      return { c, label: itemLabel(c, have), count: have, icon: iconFor(c), reason: (table ? boxReason(c, table, ITEM_CATALOG[c]?.tags) : '') || keptWhy(c), attrs: { 'data-gift-wrap-item': c } };
-    }));
+      const freeCopies = TOOL_CONDITION_CATALOG[c] ? keptCopies(c) : null;
+      const kept = freeCopies ? keptWhy(c, { copies: freeCopies }) : keptWhy(c);
+      const count = freeCopies && !kept ? freeCopies.length : have;
+      return { c, label: itemLabel(c, count), count, icon: iconFor(c), reason: (table ? boxReason(c, table, ITEM_CATALOG[c]?.tags) : '') || kept, attrs: { 'data-gift-wrap-item': c } };
+    }), { unkept: true });
     picker.update({
       items: items.map((it) => ({ ...it, label: Number.isInteger(it.copy) ? itemLabel(it.c, it.count) : it.label, max: 1, disabled: wrap.picks.some((p) => p.c === it.c), attrs: { ...it.attrs, 'data-gift-copy': Number.isInteger(it.copy) ? it.copy : null } })),
       selected: null,
@@ -991,7 +998,7 @@ function createSession(engine, client) {
     if (wrap.picks.some((p) => p.c === c)) return;
     if (wrap.picks.length >= BOX_SLOTS) return say(GIFT_TEXT.boxFull, 'error');
     const copy = Number.isInteger(it.copy) ? { copy: it.copy, copies: it.copies, r: it.r, t: it.t, note: it.note } : null;
-    wrap.picks.push({ c, n: Math.min(countItem(engine.inv, c), stackMax(c, table), copy ? it.copies.length : Infinity), ...copy });
+    wrap.picks.push({ c, n: Math.min(countItem(engine.inv, c), stackMax(c, table), copy ? it.copies.length : keptLeaves(c)), ...copy });
     say('');
     render();
   }

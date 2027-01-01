@@ -53,10 +53,10 @@
 import { noteCurrants } from '../currants-note.js?v=413baa0a';
 import { itemName } from '../item-names.js?v=02574403';
 import { ITEM_CATALOG, addItem, countItem, removeItem } from '../inventory.js?v=f2b875a0';
-import { keptWhy } from '../kept-items.js?v=83bb7337';
-import { TOOL_CONDITION_CATALOG, leavingCopyTag, leavingToolWear, receiveToolCopy } from '../tools.js?v=4c56dd02';
+import { keptWhy } from '../kept-items.js?v=7c85f85a';
+import { TOOL_CONDITION_CATALOG, leavingCopyTag, leavingToolWear, receiveToolCopy } from '../tools.js?v=b7d8e78e';
 import { createMinnAccount } from '../minn-account.js?v=d29d2312';
-import { copyWire, markLeaving, packPicks, takeCopies } from '../copy-picks.js?v=651bb9e3';
+import { copyWire, markLeaving, packPicks, takeCopies } from '../copy-picks.js?v=ef920ff5';
 import { ITEM_BASE_COSTS } from '../store-catalog.js?v=45414817';
 import { saveStore, savedThrough } from '../save-store.js?v=26cb01ad';
 import {
@@ -516,7 +516,7 @@ export const playerMailFeature = {
        * R18 (G974): Attach one stack's choices: the pack's slots, a class whose copies differ as one
        * choice per copy (js/copy-picks.js), `key` its value and `note` what tells it apart.
        */
-      attachable: (slots) => packPicks(engine.toolState, (slots || []).map((sl) => ({ ...sl, c: sl.classTsid }))).map((it) => ({
+      attachable: (slots) => packPicks(engine.toolState, (slots || []).map((sl) => ({ ...sl, c: sl.classTsid })), { unkept: true }).map((it) => ({
         ...it,
         label: it.note ? `${it.label} (${it.note})` : it.label,
       })),

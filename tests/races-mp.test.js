@@ -28,7 +28,7 @@ import {
 import { raceData } from '../tools/build-realtime-races.mjs';
 import { RACE_COURSE_IDS, raceCourse } from '../public/js/race-courses.js?v=cf27faf7';
 import { quoinGrabWinner } from '../public/js/races.js?v=060fe935';
-import { sharedStreet } from '../public/js/features/realtime-feature.js?v=ac32596c';
+import { sharedStreet } from '../public/js/features/realtime-feature.js?v=cf5b5e76';
 import { HAS_SERVER, serverPath, skipWithoutServer } from '../tools/repos.mjs';
 
 const root = join(import.meta.dirname, '..');

@@ -49,8 +49,8 @@ import { noteCurrants } from '../currants-note.js?v=413baa0a';
 import { itemName } from '../item-names.js?v=02574403';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { ITEM_CATALOG, addItem, countItem, itemIcon, listPackSlots, removeItem } from '../inventory.js?v=f2b875a0';
-import { keptLeaves, keptWhy } from '../kept-items.js?v=83bb7337';
-import { TOOL_CONDITION_CATALOG, copyTagKind, copyTags, leavingToolWear, moveToolCopy, receiveToolCopies, receiveToolCopy, setCopyTag, setToolRemaining, toolCopies } from '../tools.js?v=4c56dd02';
+import { keptCopies, keptLeaves, keptWhy } from '../kept-items.js?v=7c85f85a';
+import { TOOL_CONDITION_CATALOG, copyTagKind, copyTags, leavingToolWear, moveToolCopy, pickToolCopies, receiveToolCopies, receiveToolCopy, setCopyTag, setToolRemaining, takeToolCopy, toolCopies } from '../tools.js?v=b7d8e78e';
 import { noteTitleOf } from '../copy-tags.js?v=4883dc8f';
 import { scriptFromTag, scriptLabel } from '../teleportation.js?v=f2b7d6a2';
 import { saveStore, savedThrough } from '../save-store.js?v=26cb01ad';
@@ -80,10 +80,10 @@ import {
   tradeCommand,
   untradeableReason,
   goodsWithHeldTags,
-} from '../trade.js?v=13fd5181';
+} from '../trade.js?v=7c54884a';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { beginDrag, registerDropTarget } from '../drop-targets.js?v=ccad6d32';
-import { draggedCount, draggedStack, takeDragged } from '../drag-stack.js?v=b7054469';
+import { draggedCount, draggedStack, takeDragged } from '../drag-stack.js?v=0bda686f';
 import { copyIcon } from '../books.js?v=fba540f4';
 
 export const TRADE_FEATURE_ID = 'trade';
@@ -447,10 +447,14 @@ function createSession(engine, client) {
     const rows = listPackSlots(engine.inv || {});
     const buttons = [];
     for (const row of rows) {
-      const kept = keptWhy(row.classTsid);
-      const left = leftOf(row.classTsid).pack;
+      const c = row.classTsid;
+      const pending = Math.max(0, (countsOf(open.draft)[c] || 0) - (saved.hold?.trade === open.id ? n0(saved.hold.items[c]) : 0));
+      const freeCopies = TOOL_CONDITION_CATALOG[c] ? keptCopies(c) : null;
+      const kept = freeCopies ? keptWhy(c, { copies: freeCopies }) : keptWhy(c);
+      const rawLeft = leftOf(c).pack;
+      const left = kept ? rawLeft : Math.min(rawLeft, (freeCopies ? freeCopies.length : keptLeaves(c)) - pending);
       if (left <= 0) continue;
-      const reason = (table ? untradeableReason(row.classTsid, table) : '') || kept;
+      const reason = (table ? untradeableReason(c, table) : '') || kept;
       // Each Teleportation Script goes by its street, and you offer the one you choose.
       if (copyTagKind(row.classTsid) === 'script' && engine.toolState) {
         for (const tag of freeScripts(row.classTsid)) {
@@ -602,10 +606,11 @@ function createSession(engine, client) {
     return out;
   }
 
-  /** The scripts of this class still free to offer: in the pack and not chosen for a slot. */
+  /** The scripts of this class still free to offer: in the pack, outside any kept bag, and not chosen for a slot. */
   function freeScripts(c) {
     const chosen = chosenTags(c).map(tagKey);
-    return copyTags(engine.toolState, c).filter((t) => {
+    return copyTags(engine.toolState, c).filter((t, i) => {
+      if (keptWhy(c, { copy: i })) return false;
       const at = chosen.indexOf(tagKey(t));
       if (at < 0) return true;
       chosen.splice(at, 1);
@@ -618,8 +623,11 @@ function createSession(engine, client) {
     if (copyTagKind(c) !== 'script' || !engine.toolState) return;
     for (const t of chosenTags(c, goods)) {
       const all = copyTags(engine.toolState, c);
-      const at = all.findIndex((x) => tagKey(x) === tagKey(t));
-      if (at >= 0) moveToolCopy(engine.toolState, c, at, all.length - 1);
+      const at = all.findIndex((x, i) => tagKey(x) === tagKey(t) && !keptWhy(c, { copy: i }));
+      if (at >= 0) {
+        engine.query?.('packTakeUnit', c, at, 1, engine);
+        moveToolCopy(engine.toolState, c, at, all.length - 1);
+      }
     }
   }
 
@@ -677,6 +685,16 @@ function createSession(engine, client) {
         // #515: the stack dragged in gives them (its slot, its copy's wear and words).
         const ds = dragFrom.get(c);
         if (ds) takeDragged(engine, ds, Math.min(more, ds.count));
+        else if (TOOL_CONDITION_CATALOG[c] && copyTagKind(c) !== 'script' && engine.toolState) {
+          // #2306: move only unkept copy ranks last so kept-bag copies stay untouched.
+          const free = keptCopies(c);
+          if (free && free.length < countItem(engine.inv, c)) {
+            const ranks = free.slice(-more);
+            for (const rank of ranks) engine.query?.('packTakeUnit', c, rank, 1, engine);
+            if (ranks.length === 1) takeToolCopy(engine.toolState, c, { copy: ranks[0] });
+            else if (ranks.length > 1) pickToolCopies(engine.toolState, c, ranks);
+          }
+        }
         dragFrom.delete(c);
         const out = toolPointsOut(c, more);
         const words = toolTagsOut(c, more);
@@ -806,12 +824,20 @@ function createSession(engine, client) {
     }
     // Added from the storage list, or from the pack: each gives its own (home storage's plain pieces only).
     const pending = Math.max(0, (countsOf(open.draft)[c] || 0) - (saved.hold?.trade === open.id ? n0(saved.hold.items[c]) : 0));
-    const kept = home ? '' : keptWhy(c, { n: pending + 1, copy: ds?.pick?.copy ?? null, container: ds?.place?.container || '' });
+    const freeCopies = !home && !ds && TOOL_CONDITION_CATALOG[c] ? keptCopies(c) : null;
+    const kept = home
+      ? ''
+      : keptWhy(c, {
+        n: pending + 1,
+        ...(freeCopies ? { copies: freeCopies } : { copy: ds?.pick?.copy ?? null }),
+        container: ds?.place?.container || '',
+      });
     if (kept) {
       line(kept, 'error');
       return;
     }
-    const left = home ? leftOf(c).home : Math.min(leftOf(c).pack, keptLeaves(c, { copy: ds?.pick?.copy ?? null }) - pending);
+    const maxFree = freeCopies ? freeCopies.length : keptLeaves(c, { copy: ds?.pick?.copy ?? null });
+    const left = home ? leftOf(c).home : Math.min(leftOf(c).pack, maxFree - pending);
     if (left <= 0) {
       line(TRADE_TEXT.notEnough, 'error');
       return;
@@ -826,7 +852,13 @@ function createSession(engine, client) {
     if (tag === undefined && ds?.pick && copyTagKind(c) === 'script') tag = ds.pick.t;
     // Each tool wears on its own (js/tools.js): the offered ones carry their own wear (the most worn of
     // them), a dragged one its own.
-    const tracked = TOOL_CONDITION_CATALOG[c] ? (ds?.pick && n === 1 ? ds.pick.r : leavingToolWear(engine.toolState, c, n)) : null;
+    const tracked = TOOL_CONDITION_CATALOG[c]
+      ? (ds?.pick && n === 1
+        ? ds.pick.r
+        : freeCopies && freeCopies.length && engine.toolState
+          ? toolCopies(engine.toolState, c)[freeCopies[freeCopies.length - 1]]?.remaining ?? leavingToolWear(engine.toolState, c, n)
+          : leavingToolWear(engine.toolState, c, n))
+      : null;
     const { goods, added, reason: why } = addToGoods(open.draft, c, n, table, { tool: tracked });
     if (!added) {
       line(why, 'error');

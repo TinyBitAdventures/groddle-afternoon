@@ -25,7 +25,7 @@ import { exemptForEveryone } from '../public/js/open-roads.js?v=47e24943';
 import { populationForStreet } from '../public/js/street-ecology.js?v=9729efcc';
 import { isNonCountingStreet } from '../public/js/exploration.js?v=bbcf343c';
 import { DECO_SEAT_FACES, decoSeatLabel, streetDecoSeats } from '../public/js/deco-seats.js?v=d0717f8a';
-import { hasSeat, seatFor, seatVerbs } from '../public/js/sit-lie.js?v=03dda962';
+import { hasSeat, seatFor, seatVerbs } from '../public/js/sit-lie.js?v=fce82f81';
 import { LAB_HOMES, MODEL_HOMES, MODEL_HOME_TEXT, MODEL_STREET, homeRow, isModelHome, leadsRow, modelHome, modelHomeCard, modelHomeEcology, modelHomeSnow, nextHome } from '../public/js/model-home.js?v=ad04b08f';
 import { SNOW_ROOFS } from '../public/js/snow-homes.js?v=4a804197';
 import { buildModelHomes, readLayout } from '../tools/model-home/build.mjs';

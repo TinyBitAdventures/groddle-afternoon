@@ -13,8 +13,8 @@ import { fileURLToPath } from 'node:url';
 
 import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=77ef8470';
 import { createQuestState } from '../public/js/quests.js?v=cae63d9c';
-import { questStatus, waitingOffers } from '../public/js/quest-offers.js?v=b2961916';
-import { questCountToast, questOffersFeature, showWaitingOffer } from '../public/js/features/quest-offers-feature.js?v=98e7b78a';
+import { questStatus, waitingOffers } from '../public/js/quest-offers.js?v=86ea986d';
+import { questCountToast, questOffersFeature, showWaitingOffer } from '../public/js/features/quest-offers-feature.js?v=72b0efbf';
 
 const PUBLIC = join(dirname(fileURLToPath(import.meta.url)), '../public');
 const read = (p) => readFileSync(join(PUBLIC, p), 'utf8');

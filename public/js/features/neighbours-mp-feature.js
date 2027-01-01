@@ -120,19 +120,20 @@ import { waitForSceneTextures } from '../start-backdrop.js?v=e69844d6';
 import { isFailed, isLoaded, whenLoaded } from '../textures.js?v=fd83a729';
 import { STREET_INDEX } from '../street-loader.js?v=59ab0eb2';
 import { ITEM_CATALOG, addItem, countItem, listPackItemSlots, removeItem } from '../inventory.js?v=f2b875a0';
-import { keptLeaves, keptWhy } from '../kept-items.js?v=83bb7337';
-import { copyPicks, leavingWire, markLeaving, pickKey, receiveWire, takeCopies } from '../copy-picks.js?v=651bb9e3';
+import { keptCopies, keptLeaves, keptWhy } from '../kept-items.js?v=7c85f85a';
+import { copyPicks, filterUnkeptPicks, leavingWire, markLeaving, pickKey, receiveWire, takeCopies } from '../copy-picks.js?v=ef920ff5';
+import { TOOL_CONDITION_CATALOG } from '../tools.js?v=b7d8e78e';
 import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=731b0d05';
-import { clearPlot, fertilizePlot, getPlot, harvestPlot, listPlantableSeeds, plantPlot, tickGarden, waterPlot } from '../garden.js?v=61c570c5';
+import { clearPlot, fertilizePlot, getPlot, harvestPlot, listPlantableSeeds, plantPlot, tickGarden, waterPlot } from '../garden.js?v=e14b05cc';
 import { BUTLER_RIG_SCALE, ButlerPainter, butlerRigNow, loadButlerRig } from '../butler-rig.js?v=3fe7396b';
 import { BUTLER, BUTLER_INFO, butlerInfoText, butlerPostRx, normalizeButlerParts } from '../butler.js?v=ec3aad02';
-import { butlerApi } from './butler-feature.js?v=3d03c615';
+import { butlerApi } from './butler-feature.js?v=95aa4940';
 import { BUTLER_FEAT, BUTLER_ROUNDS_TEXT, addGiven, butlerRoundRows, butlerRoundsFor, noteButler } from '../butler-rounds.js?v=cf36217e';
 import { ButlerTick } from '../butler-tick.js?v=f60379f2';
-import { standsOnTowerRoof, towerRoofSpot } from './home-tower-feature.js?v=37546356';
+import { standsOnTowerRoof, towerRoofSpot } from './home-tower-feature.js?v=fea7100e';
 import { SNOW_HATCH_TEXT, snowHatchVerb } from '../snow-hatch.js?v=274b1d83';
 import { ROOF_FALL, ROOF_HATCH_TEXT, offUpperRoof, onInteriorRoof, roofHatchExit, towerRoofEntryFloor, houseHatchLeadsInside } from '../roof-hatch.js?v=dfce2f9c';
-import { homesFeature, visitorHomeScene, visitorHomeState, HOME_DOOR_PICTURE, climbDownHouseHatch, climbOntoHouseRoof, roofFallSpot } from './homes-feature.js?v=52730219';
+import { homesFeature, visitorHomeScene, visitorHomeState, HOME_DOOR_PICTURE, climbDownHouseHatch, climbOntoHouseRoof, roofFallSpot } from './homes-feature.js?v=7498db0e';
 import { FALL_ARRIVE_ABOVE, FALL_CHAIN_MAX_MS, FALL_MAX_MS, chainFallCheck, cutFloorLines, fallCheck, fallCut, fallDone, holeUnder, landingX } from '../home-floor-holes.js?v=8091c12f';
 import { createHomeLink, HOME_LINK_VIA } from '../home-link.js?v=daeadf23';
 import { visitRadio } from '../vine-radio.js?v=73986513';
@@ -143,7 +144,7 @@ import { isBogApartmentStreet } from '../bog-apartments.js?v=1f5b2a60';
 import { TREEHOUSE_TEXT, TREEHOUSE_TSID, treehouseLotName } from '../treehouse.js?v=8ade2f1d';
 import { treehouseStoreStep, treehouseStoreVerbs } from '../treehouse-store.js?v=f6203f08';
 import { registerTreehouseStore } from '../treehouse-store-view.js?v=624114f2';
-import { MODEL_SCENE_TEXT, loadModelHome, modelHomeFile, takeModelStairs } from '../model-home-scene.js?v=a81cf6b1';
+import { MODEL_SCENE_TEXT, loadModelHome, modelHomeFile, takeModelStairs } from '../model-home-scene.js?v=7411c74b';
 import { modelLayoutOf } from '../quarter.js?v=9da78b9f';
 import { LOCATION_NAME_EVENT } from '../location-name.js?v=6c24fd9d';
 import { HIDDEN_OWNER } from '../quarter-lot-look.js?v=02205595';
@@ -222,12 +223,12 @@ import {
   rememberInside,
   normalizePlaceAccess,
   placeLockedText,
-} from '../neighbours-mp.js?v=7fc8b78b';
+} from '../neighbours-mp.js?v=173e8813';
 import { homeKind, homeShown, keyHomes, receivedWords, yourHome } from '../home-keys.js?v=e47d687d';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
-import { butlerCarries, registerButlerDrop } from '../butler-drop.js?v=1c7c7649';
-import { takeDragged } from '../drag-stack.js?v=b7054469';
-import { worldPoint } from './world-drop-feature.js?v=4991cbe0';
+import { butlerCarries, registerButlerDrop } from '../butler-drop.js?v=3ea34ceb';
+import { takeDragged } from '../drag-stack.js?v=0bda686f';
+import { worldPoint } from './world-drop-feature.js?v=add24122';
 import { clampToExpansion, elevatorStops, floorJobFor, TOWER_JOBS } from '../home-tower.js?v=435573f9';
 import { countStart } from '../ui/count-chooser.js?v=aa3089ab';
 import { createItemPicker } from '../ui/item-picker.js?v=a142da40';
@@ -1678,13 +1679,14 @@ function createSession(engine, client) {
       const cls = slot.classTsid;
       // G972: the one rule for the menu and a drag onto the Butler (js/butler-drop.js butlerCarries).
       if (!cls || cls === GIFT_WRAPPED_CLASS || !butlerCarries(cls)) continue;
-      if (!seen.has(cls)) seen.set(cls, Math.min(countItem(engine.inv, cls), keptLeaves(cls)));
+      const free = TOOL_CONDITION_CATALOG[cls] ? (keptCopies(cls)?.length ?? keptLeaves(cls)) : keptLeaves(cls);
+      if (!seen.has(cls)) seen.set(cls, Math.min(countItem(engine.inv, cls), free));
     }
     // R18 (G974): a class whose copies differ is one choice per copy (js/copy-picks.js), its note in the label.
     const out = [];
     for (const [c, n] of seen) {
       if (n <= 0) continue;
-      const picks = engine.toolState ? copyPicks(engine.toolState, c) : null;
+      const picks = engine.toolState ? filterUnkeptPicks(engine.toolState, c, copyPicks(engine.toolState, c), keptCopies(c)) : null;
       if (!picks) out.push({ c, n });
       else for (const p of picks) out.push({ c, n: p.count, pick: { copy: p.copy, copies: p.copies, r: p.r, t: p.t }, note: p.note, title: p.title });
     }

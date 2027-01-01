@@ -52,22 +52,22 @@ import { priceText } from '../price.js?v=35cd2331';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=f2b875a0';
-import { keptWhy } from '../kept-items.js?v=83bb7337';
-import { displayKeepsCopies, displayKeepsWords, displayQuestReward, displayRefusal, furnitureDef, furnitureSize, isFurniture, pieceArt } from '../home-decor.js?v=08d31b27';
-import { copyNote } from '../copy-picks.js?v=651bb9e3';
-import { arrivedCopies, boxLoses, leavingStack, ownCopiesBack, soldCopiesLeaveLast } from '../box-copies.js?v=89351c81';
+import { keptWhy } from '../kept-items.js?v=7c85f85a';
+import { displayKeepsCopies, displayKeepsWords, displayQuestReward, displayRefusal, furnitureDef, furnitureSize, isFurniture, pieceArt } from '../home-decor.js?v=62689f0d';
+import { copyNote } from '../copy-picks.js?v=ef920ff5';
+import { arrivedCopies, boxLoses, leavingStack, ownCopiesBack, soldCopiesLeaveLast } from '../box-copies.js?v=b83347d6';
 import { pieceLabel } from '../furniture-upgrades.js?v=42aaecab';
 import { animateStyleImg } from '../furniture-anim-img.js?v=119062cd';
 import { isLoaded, onArrives, textureFromUrl } from '../textures.js?v=fd83a729';
 import { BAG_SORTS, ownBagLabel, sortTakes, stackMaxOf, isBagClass } from '../pack-slots.js?v=faee49b7';
 import { ELEMENT_CLASSES, NO_BAG_CLASSES, NO_SLOT_CLASSES } from '../pack-slots-data.js?v=f8e7a16b';
-import { TOOL_CONDITION_CATALOG, copyMeterNote, copyTag, copyTagKind, copyTags, keepsOnlyLook, pickToolCopies, plainCopies, plainCopiesLast, receiveToolCopy, setCopyTag, takeToolCopy } from '../tools.js?v=4c56dd02';
-import { draggedStack, takeDragged } from '../drag-stack.js?v=b7054469';
+import { TOOL_CONDITION_CATALOG, copyMeterNote, copyTag, copyTagKind, copyTags, keepsOnlyLook, pickToolCopies, plainCopies, plainCopiesLast, receiveToolCopy, setCopyTag, takeToolCopy } from '../tools.js?v=b7d8e78e';
+import { draggedStack, takeDragged } from '../drag-stack.js?v=0bda686f';
 import { scriptFromTag, scriptLabel } from '../teleportation.js?v=f2b7d6a2';
 import { placeName } from '../home-rooms.js?v=6bb87bd6';
-import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=7fc8b78b';
-import { homesFeature } from './homes-feature.js?v=52730219';
-import { pieceSentOn } from '../home-piece-floor.js?v=0b81165f';
+import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=173e8813';
+import { homesFeature } from './homes-feature.js?v=7498db0e';
+import { pieceSentOn } from '../home-piece-floor.js?v=a1f83c9a';
 import { saveStore, savedThrough } from '../save-store.js?v=26cb01ad';
 import {
   SDB_PRICE_MAX,
@@ -132,7 +132,7 @@ import {
   openPriceDialog,
   openStoreDialog,
   storageWindowKind,
-} from '../ui/storage-windows.js?v=6f2ca05e';
+} from '../ui/storage-windows.js?v=f52ae7a4';
 import { sdbHoverLabel } from '../enter-chooser.js?v=c2da94a1';
 import { BAG_LOOK_TEXT, bagLookView, canLookInCabinetSlot } from '../bag-look.js?v=933fec04';
 import { anchorBottomCentre } from '../sprite-feet.js?v=71ae6b18';
@@ -141,10 +141,10 @@ import { caseLookOf } from '../trophy-case-styles.js?v=e411193a';
 import { createShopSign } from '../shop-signs.js?v=1d269fc8';
 import { askHome } from '../home-route.js?v=c847a705';
 import { BAG_NOT_FOUND, noteBagAction } from '../bag-trail.js?v=fe9c0e14';
-import { GIFT_WRAPPED } from '../gifts.js?v=b0463387';
+import { GIFT_WRAPPED } from '../gifts.js?v=bdc64a34';
 import { copyIcon } from '../books.js?v=fba540f4';
-import { RARE_ICONS, ensureRareItems } from '../quest-rooms/penalty.js?v=f7014373';
-import { BOX_SLIP_MAX, boxSlip, reportBoxSlip } from '../box-slip.js?v=45943c2d';
+import { RARE_ICONS, ensureRareItems } from '../quest-rooms/penalty.js?v=d2dc80b8';
+import { BOX_SLIP_MAX, boxSlip, reportBoxSlip } from '../box-slip.js?v=fa405e42';
 import { openReportView } from '../note-view.js?v=2c43f4c5';
 import { redrawnTarget } from '../redrawn-target.js?v=73ac5b9f';
 

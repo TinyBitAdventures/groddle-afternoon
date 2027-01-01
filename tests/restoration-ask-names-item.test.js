@@ -9,8 +9,8 @@ import { after, before, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { itemAskWords } from '../public/js/street-job-asks.js?v=f57a918e';
-import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=3bc0100f';
-import { createToolConditionState } from '../public/js/tools.js?v=4c56dd02';
+import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=2e294afc';
+import { createToolConditionState } from '../public/js/tools.js?v=b7d8e78e';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 
 const root = join(import.meta.dirname, '..');

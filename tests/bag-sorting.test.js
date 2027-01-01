@@ -32,8 +32,8 @@ import {
 } from '../public/js/pack-slots.js?v=faee49b7';
 import { SORT_TAG_CLASSES } from '../public/js/pack-slots-data.js?v=f8e7a16b';
 import { ITEM_CATALOG, isToolItem } from '../public/js/inventory.js?v=f2b875a0';
-import { bagsFeature } from '../public/js/features/bags-feature.js?v=26a6d935';
-import { createToolConditionState } from '../public/js/tools.js?v=4c56dd02';
+import { bagsFeature } from '../public/js/features/bags-feature.js?v=b4db2c03';
+import { createToolConditionState } from '../public/js/tools.js?v=b7d8e78e';
 import { remakeStatus, isOfferedInRemake } from '../public/js/imagination-remake.js?v=6355d529';
 
 const ROOT = join(import.meta.dirname, '..');

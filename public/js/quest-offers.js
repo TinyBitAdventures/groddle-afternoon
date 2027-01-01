@@ -75,7 +75,7 @@
 import { VENDOR_NPCS, VENDOR_NPC_CLASSES } from './vendor-npcs.js?v=90b0c123';
 import { getBuffCatalog, getQuestCatalog } from './content-catalogs.js?v=77ef8470';
 import { levelInfoForXp } from './progression.js?v=03407362';
-import { brokenToolCopies } from './tools.js?v=4c56dd02';
+import { brokenToolCopies } from './tools.js?v=b7d8e78e';
 import { offerableMultiplayerQuest } from './quests-mp.js?v=8b71bb8c';
 import { ROOM_KINDS } from './home-kinds.js?v=c82a73fb';
 import { armedKey } from './quest-armed.js?v=08dee976';

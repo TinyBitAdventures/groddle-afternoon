@@ -28,16 +28,16 @@ import {
   setCopyTag,
   setToolRemaining,
   toolCopies,
-} from '../public/js/tools.js?v=4c56dd02';
+} from '../public/js/tools.js?v=b7d8e78e';
 import { COPY_TAG_RULES, cleanCopyTagOf } from '../public/js/copy-tags.js?v=4883dc8f';
-import { goodsWithHeldTags, normalizeGoods, normalizeSlice, sameGoods, settleDone } from '../public/js/trade.js?v=13fd5181';
-import { giftEffects, normalizeGift, normalizeGiftsSlice, wrapBox } from '../public/js/gifts.js?v=b0463387';
-import { dropEffect, normalizeGroundStack, normalizeItem } from '../public/js/drops-mp.js?v=d721ef72';
-import { normalizeListing } from '../public/js/auctions.js?v=3385e17c';
+import { goodsWithHeldTags, normalizeGoods, normalizeSlice, sameGoods, settleDone } from '../public/js/trade.js?v=7c54884a';
+import { giftEffects, normalizeGift, normalizeGiftsSlice, wrapBox } from '../public/js/gifts.js?v=bdc64a34';
+import { dropEffect, normalizeGroundStack, normalizeItem } from '../public/js/drops-mp.js?v=39c490bc';
+import { normalizeListing } from '../public/js/auctions.js?v=06872c89';
 import { cabinetMove, cabinetPut, cabinetTake, normalizeContents } from '../public/js/home-storage.js?v=d3661ed9';
 import { CUBIMAL_NAMING } from '../public/js/cubimals.js?v=82649e36';
 import { FAVOR_GIANTS } from '../public/js/potions.js?v=ddd367ee';
-import { HOPPER_CEILING, STILL } from '../public/js/machines.js?v=f3abc367';
+import { HOPPER_CEILING, STILL } from '../public/js/machines.js?v=ad21af71';
 import { teachPhrase } from '../public/js/seasons.js?v=69e99682';
 import { addItem, countItem, createInventory } from '../public/js/inventory.js?v=f2b875a0';
 import { HAS_PHP, PHP } from './php.js';

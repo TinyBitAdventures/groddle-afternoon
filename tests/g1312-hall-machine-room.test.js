@@ -22,14 +22,14 @@ import { join } from 'node:path';
 import { HALL_STREET_JOBS, hallEntry } from '../public/js/group-hall-street.js?v=22ed396c';
 import { HALL_ROOM_TSIDS, HUT_DOOR, hallRoomEcology, hallRoomJob, hallRoomTsid } from '../public/js/group-hall-room.js?v=bd836a40';
 import { OPEN_HALL_STREETS, setHallFeatures } from '../public/js/group-hall-lot.js?v=69600f67';
-import { MACHINE_ROOM_LAYOUTS, isMachineRoomTsid, machineRoomLayout } from '../public/js/machine-rooms.js?v=b59d78ca';
-import { machineRoomsFeature } from '../public/js/features/machine-rooms-feature.js?v=7745562d';
-import { groupHallStreetFeature as F, hallPlaceJob, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=65703a78';
+import { MACHINE_ROOM_LAYOUTS, isMachineRoomTsid, machineRoomLayout } from '../public/js/machine-rooms.js?v=36ba5e90';
+import { machineRoomsFeature } from '../public/js/features/machine-rooms-feature.js?v=c269729f';
+import { groupHallStreetFeature as F, hallPlaceJob, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=27a4dbd3';
 import { doorDestination } from '../public/js/doors.js?v=c68aff30';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=68e6d462';
 import { platformsScreen } from '../public/js/street-model.js?v=f049b36b';
 import { nearestSurfaceY } from '../public/js/walk-surface.js?v=b3938bb1';
-import { RECIPE_CATALOG, craftRecipe, ensureMakingItems, loadRecipeCatalogFromFile } from '../public/js/making.js?v=909c6639';
+import { RECIPE_CATALOG, craftRecipe, ensureMakingItems, loadRecipeCatalogFromFile } from '../public/js/making.js?v=22d3c370';
 import { boardsData } from '../tools/build-realtime-boards.mjs';
 
 // The group hall work is held back for players (js/group-hall-lot.js HALL_FEATURES, Austin 2026-12-02); these tests turn it on.

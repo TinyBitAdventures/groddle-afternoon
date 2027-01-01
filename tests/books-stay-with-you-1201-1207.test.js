@@ -18,10 +18,10 @@ import { fileURLToPath } from 'node:url';
 import { BOOK_WAIT, KEPT_TEXT, keptLine, setBookWait } from '../public/js/kept-with-you.js?v=62cbfd95';
 import { OWN_WORDS_NOT_TRADED, tradeRefusal, keptLine as tradeableKept } from '../public/js/tradeable.js?v=74913b08';
 import { mailAttachSlots, mailKeptLines } from '../public/js/mailbox.js?v=5629e4f6';
-import { giveReason } from '../public/js/gifts.js?v=b0463387';
-import { untradeableReason } from '../public/js/trade.js?v=13fd5181';
-import { auctionable } from '../public/js/auctions.js?v=3385e17c';
-import { shareReason } from '../public/js/drops-mp.js?v=d721ef72';
+import { giveReason } from '../public/js/gifts.js?v=bdc64a34';
+import { untradeableReason } from '../public/js/trade.js?v=7c54884a';
+import { auctionable } from '../public/js/auctions.js?v=06872c89';
+import { shareReason } from '../public/js/drops-mp.js?v=39c490bc';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=f2b875a0';
 import { skipWithoutSite, sitePath } from '../tools/repos.mjs';
 

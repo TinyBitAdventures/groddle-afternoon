@@ -75,7 +75,7 @@ import {
   ensureItem,
   ITEM_CATALOG,
 } from './inventory.js?v=f2b875a0';
-import { TOOL_CONDITION_CATALOG, canUseTool, toolCopyInUse, useToolCondition } from './tools.js?v=4c56dd02';
+import { TOOL_CONDITION_CATALOG, canUseTool, toolCopyInUse, useToolCondition } from './tools.js?v=b7d8e78e';
 import { getGameDayKey } from './game-day.js?v=fbd5cf0d';
 import { grantMoodXp } from './mood-xp.js?v=ef83f02b';
 import { collectionDropGroup, pickWeightedDropRow } from './collection-trophies.js?v=a67c4657';

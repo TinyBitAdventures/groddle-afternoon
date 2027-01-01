@@ -29,7 +29,7 @@ import { bindCountField, countKeyValue, countStart, countStepMarkup, isJustOneKe
 import { bindContextTrigger } from './context-menu.js?v=b9bc25fb';
 import { beginDrag, registerDropTarget, touchLift } from '../drop-targets.js?v=ccad6d32';
 import { openCaseSpare } from '../trophy-case-open.js?v=5fdec0e3';
-import { slipField, slipStrip } from '../box-slip.js?v=45943c2d';
+import { slipField, slipStrip } from '../box-slip.js?v=fa405e42';
 
 const CSS = `
 .hst-win { position: fixed; z-index: calc(var(--z-panel) - 1); left: 50%; top: calc(max(64px, 9vh) + var(--safe-t, 0px)); transform: translateX(-50%);

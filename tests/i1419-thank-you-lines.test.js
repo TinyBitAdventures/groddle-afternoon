@@ -5,9 +5,9 @@
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { ordinaryItems, runVerb } from '../public/content.js?v=fb149d63';
+import { ordinaryItems, runVerb } from '../public/content.js?v=6182c662';
 import { createTrantState } from '../public/js/trants.js?v=b9577da7';
-import { createToolConditionState } from '../public/js/tools.js?v=4c56dd02';
+import { createToolConditionState } from '../public/js/tools.js?v=b7d8e78e';
 import { createNotifier } from '../public/js/notify.js?v=ad1a1b27';
 
 const pc = () => ({ energy: 300, mood: 40, imagination: 0, xp: 0 });

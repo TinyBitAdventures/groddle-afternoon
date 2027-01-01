@@ -1134,11 +1134,19 @@ export function fireflyJarBaseCost(flies) {
 }
 
 /** The copy a sale or a donation takes: the most worn one (its place in pack order). */
-export function mostWornToolCopy(state, classTsid) {
+export function mostWornToolCopy(state, classTsid, { only = null } = {}) {
   const def = TOOL_CONDITION_CATALOG[classTsid];
   if (!def) return null;
   const row = ensureToolCondition(state, classTsid);
   if (!row.copies.length) return null;
+  if (Array.isArray(only)) {
+    const pool = only.filter((i) => Number.isInteger(i) && i >= 0 && i < row.copies.length);
+    if (!pool.length) return null;
+    if (def.contents) return pool[pool.length - 1];
+    let at = pool[0];
+    for (let k = 1; k < pool.length; k += 1) if (row.copies[pool[k]] < row.copies[at]) at = pool[k];
+    return at;
+  }
   // Copies that hold something (a jar's Fireflies, a bear's upgrades, words) are all worth the same here: the last goes.
   if (def.contents) return row.copies.length - 1;
   let at = 0;

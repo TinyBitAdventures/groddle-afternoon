@@ -17,7 +17,7 @@ import { dirname, join } from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-const { listAnimalFeedOptions, feedAnimal, createAnimalState } = await import('../public/js/animals.js?v=2e2cb9bf');
+const { listAnimalFeedOptions, feedAnimal, createAnimalState } = await import('../public/js/animals.js?v=98f72734');
 const { takePlop, examinePlop } = await import('../public/js/animal-husbandry.js?v=09db64ee');
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');

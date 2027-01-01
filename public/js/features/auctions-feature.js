@@ -60,15 +60,15 @@ import { itemName } from '../item-names.js?v=02574403';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { priceText } from '../price.js?v=35cd2331';
 import { ITEM_CATALOG, addItem, countItem, itemIcon, listPackSlots, removeItem } from '../inventory.js?v=f2b875a0';
-import { keptLeaves } from '../kept-items.js?v=83bb7337';
+import { keptCopies, keptLeaves, keptWhy } from '../kept-items.js?v=7c85f85a';
 import { scriptFromTag, scriptLabel } from '../teleportation.js?v=f2b7d6a2';
-import { TOOL_CONDITION_CATALOG, copyTagKind, leavingCopyTag, leavingToolWear, receiveToolCopy } from '../tools.js?v=4c56dd02';
+import { TOOL_CONDITION_CATALOG, copyTagKind, leavingCopyTag, leavingToolWear, receiveToolCopy } from '../tools.js?v=b7d8e78e';
 import { createMinnAccount } from '../minn-account.js?v=d29d2312';
 import { saveStore, savedThrough } from '../save-store.js?v=26cb01ad';
 import { createItemPicker } from '../ui/item-picker.js?v=a142da40';
 import { countStart } from '../ui/count-chooser.js?v=aa3089ab';
 import { markOff } from '../ui/why-off.js?v=98613a13';
-import { copyNote, copyPicks, copyWire, markLeaving, packPicks, pickKey, takeCopies } from '../copy-picks.js?v=651bb9e3';
+import { copyNote, copyPicks, copyWire, markLeaving, packPicks, pickKey, takeCopies, unkeptCopyPicks } from '../copy-picks.js?v=ef920ff5';
 import {
   AUCTIONS_HANDOFF_CHANNEL,
   AUCTION_TEXT as T,
@@ -100,12 +100,12 @@ import {
   splitEnded,
   suggestedPrice,
   unitPrice,
-} from '../auctions.js?v=3385e17c';
+} from '../auctions.js?v=06872c89';
 import { receiptCopy } from '../player-mail.js?v=98f9fcf9';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { GROUND_NOTE_TEXT } from '../ground-notes.js?v=ecf380c9';
 import { openReportView } from '../note-view.js?v=2c43f4c5';
-import { readNoteWords } from './street-furniture-feature.js?v=2a8ace8e';
+import { readNoteWords } from './street-furniture-feature.js?v=8b6fbff5';
 import { createSocialWindow, swBtn, swChip, swEl, swEmpty, swRow, swSearch, swSection, swSeg } from '../ui/social-window.js?v=71429057';
 import { copyIcon } from '../books.js?v=fba540f4';
 
@@ -834,7 +834,8 @@ function createSession(engine) {
     const out = [];
     for (const row of listPackSlots(engine.inv || {})) {
       const c = row.classTsid;
-      const have = Math.min(countItem(engine.inv, c), keptLeaves(c));
+      const freeCopies = TOOL_CONDITION_CATALOG[c] ? keptCopies(c) : null;
+      const have = Math.min(countItem(engine.inv, c), freeCopies ? freeCopies.length : keptLeaves(c));
       if (have <= 0 || out.some((x) => x.c === c)) continue;
       const site = mine.listable[c];
       if (haveMine && !site) continue;
@@ -857,13 +858,13 @@ function createSession(engine) {
   function copyPick(c, copy) {
     const k = Number(copy);
     if (!Number.isInteger(k) || !engine.toolState) return null;
-    const p = (copyPicks(engine.toolState, c) || []).find((x) => x.copies.includes(k));
+    const p = (unkeptCopyPicks(engine.toolState, c) || []).find((x) => x.copies.includes(k));
     return p ? { ...p, c } : null;
   }
 
   async function choose(c, chosen = null) {
     // Opened on a class (window.groddleAuctions, show('post', { c })): its first copy when they differ.
-    const it = chosen || (engine.toolState ? copyPicks(engine.toolState, c)?.[0] : null) || null;
+    const it = chosen || (engine.toolState ? unkeptCopyPicks(engine.toolState, c)?.[0] : null) || null;
     const s0 = sellables().find((x) => x.c === c);
     const copy = s0 && it && Number.isInteger(it.copy) ? { copy: it.copy, copies: it.copies, r: it.r, t: it.t, note: it.note || '' } : null;
     const s = pickStack(s0, copy);
@@ -934,7 +935,7 @@ function createSession(engine) {
     nodes.push(head);
     const pk = picker();
     // R18 (G974): a class whose copies differ offers each (js/copy-picks.js), its note under its name.
-    const items = packPicks(engine.toolState, stacks.map((s) => ({ c: s.c, label: label(s.c, s.have), count: s.have, icon: iconFor(s.c), max: s.have, attrs: { 'data-auctions-pick': s.c } })));
+    const items = packPicks(engine.toolState, stacks.map((s) => ({ c: s.c, label: label(s.c, s.have), count: s.have, icon: iconFor(s.c), max: s.have, attrs: { 'data-auctions-pick': s.c } })), { unkept: true });
     pk.update({
       items: items.map((it) => (Number.isInteger(it.copy) ? { ...it, label: label(it.c, it.count), attrs: { ...it.attrs, 'data-auctions-copy': it.copy } } : it)),
       selected: pick && !pick.forbidden ? pickKey(pick.c, pick) : null,
@@ -1036,8 +1037,10 @@ function createSession(engine) {
     const listing = { id: newListingId(), c, n, cost };
     const slip = rules.slip > 0 ? slipWords(pick.slip, rules.slip) : '';
     if (slip) listing.slip = slip;
-    // R18: the copies chosen go with their own wear and words.
-    const chosen = Array.isArray(pick.copies) ? { c, copy: pick.copy, copies: pick.copies, r: pick.r, t: pick.t ?? null } : null;
+    // R18: the copies chosen go with their own wear and words; #2306: same-wear guard targets only unkept copies.
+    const fallback = !Array.isArray(pick.copies) && TOOL_CONDITION_CATALOG[c] && engine.toolState ? unkeptCopyPicks(engine.toolState, c)?.[0] : null;
+    const src = Array.isArray(pick.copies) ? pick : fallback;
+    const chosen = src && Array.isArray(src.copies) ? { c, copy: src.copy, copies: src.copies, r: src.r, t: src.t ?? null } : null;
     const wire = chosen && engine.toolState ? copyWire(c, chosen, n) : null;
     if (wire) {
       listing.r = wire.r;
@@ -1269,15 +1272,17 @@ export const auctionsFeature = {
   },
 
   /** The pack popover: Find auctions (GetInfoDialog.as:189) and Sell at auction (ours). */
-  packVerbs(classTsid) {
+  packVerbs(classTsid, _engine, opts = {}) {
     if (!multiplayer || !session) return null;
     const c = String(classTsid || '');
     // #849: nothing for a class the Auction House will not list (Item.as 145-149 is_auctionable).
     if (!auctionable(c, session.table)) return null;
     const out = [{ id: 'auctions_find', label: T.find, enabled: true, reason: '', tooltip: T.findTip }];
-    const can = session.sellables().some((s) => s.c === c);
+    const copy = Number.isInteger(opts?.copy) ? opts.copy : null;
+    const kept = copy != null ? keptWhy(c, { copy }) : '';
+    const can = !kept && session.sellables().some((s) => s.c === c);
     // #362: the table lists this class, so a stack in the pack the site cannot sell yet is waiting to be counted.
-    out.push({ id: 'auctions_sell', label: T.sell, enabled: can, reason: can ? '' : T.notCounted, tooltip: T.sellTip });
+    out.push({ id: 'auctions_sell', label: T.sell, enabled: can, reason: kept || (can ? '' : T.notCounted), tooltip: T.sellTip });
     return out;
   },
 

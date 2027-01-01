@@ -21,12 +21,12 @@ import {
   libraryAnnexRoofLines,
   libraryAnnexX,
   libraryFrontSpot,
-} from '../public/js/group-hall-library.js?v=014adbf0';
+} from '../public/js/group-hall-library.js?v=58b8bdea';
 import { STREET_FIXES, applyStreetFixes, streetFixPlatforms } from '../public/js/street-fixes.js?v=76d733df';
 import { barriersScreen, platformsScreen, streetWidth } from '../public/js/street-model.js?v=f049b36b';
 import { NORMAL_BUFF, WALK_MAX, avatarGround, stepAvatar } from '../public/js/avatar-step.js?v=69c3b8bb';
 import { planStreetPlacements, populationForStreet, setStreetEcologyCatalog, streetReservedSpots } from '../public/js/street-ecology.js?v=9729efcc';
-import { streetGardenBeds } from '../public/js/garden.js?v=61c570c5';
+import { streetGardenBeds } from '../public/js/garden.js?v=e14b05cc';
 import { creatureRequests, setCreatureEcology, streetObjectLayout } from '../tools/build-realtime-objects.mjs';
 import { HAS_SERVER, serverPath } from '../tools/repos.mjs';
 

@@ -22,8 +22,8 @@ const page = (id) => readFileSync(join(items, id, 'index.html'), 'utf8');
 const inRemake = data.items.filter((i) => i.status === 'source');
 const recipes = JSON.parse(readFileSync(join(pub, 'assets/content/recipes.json'), 'utf8'));
 const costs = await loadCosts(spike);
-const making = await import('../public/js/making.js?v=909c6639');
-const vendor = await import('../public/js/vendor.js?v=70c38908');
+const making = await import('../public/js/making.js?v=22d3c370');
+const vendor = await import('../public/js/vendor.js?v=bbd0153d');
 const pack = await import('../public/js/pack-slots.js?v=faee49b7');
 const storage = await import('../public/js/home-storage.js?v=d3661ed9');
 const unescape = (s) => s.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"');
@@ -79,7 +79,7 @@ describe('What it is for', () => {
     // online, against an item with no use at all (the verbs every item has, Find Sellers and the
     // chat link): a lane that adds a use fails here until uses.json says what it is for.
     const inventory = await import('../public/js/inventory.js?v=f2b875a0');
-    const { FEATURES } = await import('../public/js/features/index.js?v=d362309a');
+    const { FEATURES } = await import('../public/js/features/index.js?v=d478d61c');
     const PROBE = 'zz_catalog_use_probe';
     inventory.ensureItem(PROBE, { label: 'Probe', baseCost: 10 });
     const verbsOf = (cls, mode) => {

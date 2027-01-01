@@ -33,8 +33,8 @@ import {
   screenQueueHold,
   waitForScreenGates,
 } from '../public/js/screen-queue.js?v=14576d36';
-import { foxesFeature, hasActiveFoxBait } from '../public/js/features/foxes-feature.js?v=510a2e3e';
-import { FOX_BAIT_ID, FOX_BRUSH_ID } from '../public/js/foxes.js?v=8ca04dee';
+import { foxesFeature, hasActiveFoxBait } from '../public/js/features/foxes-feature.js?v=3828f7e2';
+import { FOX_BAIT_ID, FOX_BRUSH_ID } from '../public/js/foxes.js?v=37925328';
 
 /** Minimal fake DOM node supporting the subset used by enter-primary and item-info-window. */
 function makeFakeDom() {

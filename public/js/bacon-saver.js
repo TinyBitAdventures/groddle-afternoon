@@ -15,7 +15,7 @@
  *   landAnswer), so no feed counts twice or for two people.
  */
 import { PIGGY_HUNGER } from './animal-mood.js?v=c8cc8797';
-import { streetPigIndex } from './street-objects.js?v=78ee7d69';
+import { streetPigIndex } from './street-objects.js?v=7bf9cb2a';
 
 export const BACON_SAVER = 'bacon_saver';
 /** Austin 2026-12-29: one badge at 17. */

@@ -23,7 +23,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { layoutHeld, layoutPack } from '../public/js/pack-slots.js?v=faee49b7';
-import { createDroppedItemState, setDownStack } from '../public/js/world-items.js?v=9387ac8e';
+import { createDroppedItemState, setDownStack } from '../public/js/world-items.js?v=db0b7e34';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=f2b875a0';
 import { GAME_DIR } from '../tools/repos.mjs';
 

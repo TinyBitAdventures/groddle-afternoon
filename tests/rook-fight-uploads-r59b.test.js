@@ -204,7 +204,7 @@ describe('R59b: a Rook fight after its herald uploads nothing, a frame at a time
     } catch {
       /* before R59b there was no pump: one frame's share is still about 6 MB */
     }
-    ({ rookAttackFeature: feature } = await import('../public/js/features/rook-attack-feature.js?v=13849663'));
+    ({ rookAttackFeature: feature } = await import('../public/js/features/rook-attack-feature.js?v=74a026f3'));
     const slots = {};
     const pixi = new Proxy({ ImageSource, CanvasSource, Texture, Rectangle, Container: Display, Graphics: Display, Text: Display, Sprite: FakeSprite, AnimatedSprite: FakeAnim, Circle: Rectangle }, {
       get: (t, k) => (k in t ? t[k] : typeof k === 'symbol' ? undefined : chain),

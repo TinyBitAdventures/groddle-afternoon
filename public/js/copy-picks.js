@@ -23,11 +23,12 @@
  * Plops are not told apart: what a Plop holds is not known until it is examined (plop.js 219-240),
  * so the picker never shows it; Give still sends the Plop's seeds along as a drop does (G605).
  */
-import { TOOL_CONDITION_CATALOG, cleanCopyTag, copyTags, leavingCopyTag, leavingToolWear, pickToolCopies, receiveToolCopy, takeToolCopy, toolCopies } from './tools.js?v=4c56dd02';
+import { TOOL_CONDITION_CATALOG, cleanCopyTag, copyTags, leavingCopyTag, leavingToolWear, pickToolCopies, receiveToolCopy, takeToolCopy, toolCopies } from './tools.js?v=b7d8e78e';
 import { scriptFromTag, scriptLabel } from './teleportation.js?v=f2b7d6a2';
 import { favorGiantName } from './potions.js?v=ddd367ee';
 import { noteTitleOf, poleLookText } from './copy-tags.js?v=4883dc8f';
 import { copyIcon } from './books.js?v=fba540f4';
+import { keptCopies } from './kept-items.js?v=7c85f85a';
 
 const sameTag = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 
@@ -144,6 +145,48 @@ export function copyPicks(state, classTsid) {
   });
 }
 
+/**
+ * PURE (#2306): filter `copyPicks(state, classTsid)` down to only unkept copy ranks (`freeCopies`, from
+ * kept-items.js keptCopies / keptFreeCopies).
+ * - When `freeCopies` is not an array (no keeper installed), returns `picks` unchanged.
+ * - When `freeCopies` is empty (class-kept or every copy sits in a kept bag), returns `[]`.
+ * - When `picks` is an array, keeps only unkept ranks in each group (updating `copy`, `copies`, `count`)
+ *   and drops empty groups.
+ * - Same-wear guard: when `picks` is null (all copies share identical wear and no tags) while at least one
+ *   copy sits in a kept bag (`freeCopies.length < all.length`), synthesizes a single explicit pick pointing
+ *   only to `freeCopies` so `markLeaving` and `takeCopies` remove an unkept copy and never touch a kept bag.
+ */
+export function filterUnkeptPicks(state, classTsid, picks, freeCopies) {
+  if (!Array.isArray(freeCopies)) return picks;
+  const def = TOOL_CONDITION_CATALOG[classTsid];
+  if (!def) return picks;
+  const freeSet = new Set(freeCopies);
+  if (!freeSet.size) return [];
+  if (Array.isArray(picks)) {
+    const out = [];
+    for (const p of picks) {
+      const kept = (Array.isArray(p.copies) ? p.copies : Number.isInteger(p.copy) ? [p.copy] : []).filter((i) => freeSet.has(i));
+      if (!kept.length) continue;
+      out.push({ ...p, copy: kept[0], copies: kept, count: kept.length });
+    }
+    return out;
+  }
+  if (!state) return null;
+  const all = toolCopies(state, classTsid);
+  if (!all.length) return null;
+  const free = freeCopies.filter((i) => Number.isInteger(i) && i >= 0 && i < all.length);
+  if (!free.length) return [];
+  if (free.length >= all.length) return null;
+  const tags = def.tags ? copyTags(state, classTsid) : [];
+  const first = free[0];
+  return [{ copy: first, copies: free.slice(), count: free.length, r: all[first].remaining, t: tags[first] ?? null, note: '' }];
+}
+
+/** `copyPicks` filtered through `keptCopies(classTsid)` (synthesizing an explicit unkept pick for same-wear tools). */
+export function unkeptCopyPicks(state, classTsid, freeCopies = keptCopies(classTsid)) {
+  return filterUnkeptPicks(state, classTsid, copyPicks(state, classTsid), freeCopies);
+}
+
 /** A pick's key in a picker: the class, and which copies ("pick#3"). */
 export function pickKey(classTsid, pick = null) {
   return pick && Number.isInteger(pick.copy) ? `${classTsid}#${pick.copy}` : String(classTsid);
@@ -153,11 +196,15 @@ export function pickKey(classTsid, pick = null) {
  * The picker's items (js/ui/item-picker.js) for pack classes: `rows` [{ c, count, label, max?, ...rest }]
  * (one per class). A class whose copies differ becomes one item per pick, its count and max that
  * pick's, `copy` and `copies` on it; the rest stay one item. Keys from pickKey.
+ * `{ unkept: true }` filters copy-tracked classes to unkept copy ranks (and synthesizes an explicit pick
+ * for same-wear tools when another copy sits in a kept bag).
  */
-export function packPicks(state, rows = []) {
+export function packPicks(state, rows = [], { unkept = false } = {}) {
   const out = [];
   for (const row of rows) {
-    const picks = row?.c ? copyPicks(state, row.c) : null;
+    const raw = row?.c ? copyPicks(state, row.c) : null;
+    const filtered = unkept && row?.c ? filterUnkeptPicks(state, row.c, raw, keptCopies(row.c)) : raw;
+    const picks = unkept && Array.isArray(filtered) && !filtered.length && row?.reason ? raw : filtered;
     if (!picks) {
       out.push({ ...row, key: row.key ?? pickKey(row.c) });
       continue;

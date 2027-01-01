@@ -32,7 +32,7 @@ import * as summers from '../public/js/summers-day.js?v=25cfadf3';
 import * as greedy from '../public/js/greedy-street-spirit.js?v=b0ce2437';
 import * as winter from '../public/js/winter-walk.js?v=42d94f39';
 import * as eesti from '../public/js/de-embiggenify.js?v=e4e87b16';
-import * as rook from '../public/js/rook-woods.js?v=3ec8f1fc';
+import * as rook from '../public/js/rook-woods.js?v=99868541';
 
 /** The answers go through promises (js/quest-instance.js askWhetherStuck). */
 const settle = async () => { for (let i = 0; i < 12; i += 1) await null; };

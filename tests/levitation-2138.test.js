@@ -10,11 +10,11 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { meditationFeature } from '../public/js/features/meditation-feature.js?v=4d9afce8';
+import { meditationFeature } from '../public/js/features/meditation-feature.js?v=e523adee';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
 import { AIR_FRICTION, airFriction, avatarFall, streetPhysicsExtras } from '../public/js/avatar-step.js?v=69c3b8bb';
 import { createInventory } from '../public/js/inventory.js?v=f2b875a0';
-import { createToolConditionState } from '../public/js/tools.js?v=4c56dd02';
+import { createToolConditionState } from '../public/js/tools.js?v=b7d8e78e';
 
 function makeEngine({ upgrades = [], onGround = false, climbing = false, vy = 2 } = {}) {
   return {

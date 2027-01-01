@@ -13,7 +13,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PHONE_RENDER_RESOLUTION, PHONE_ZOOM_RESOLUTION_CAP, RESOLUTION_STEP, phoneZoomResolution, renderResolution, resolutionCap } from '../public/js/render-density.js?v=4f1e6e0a';
 import { MIN_PACK_HEIGHT, stageFor } from '../public/js/location-view.js?v=7a9d78de';
-import { recolourBakeResolution, streetBakeResolution } from '../public/js/street-render.js?v=990c128d';
+import { recolourBakeResolution, streetBakeResolution } from '../public/js/street-render.js?v=1a041418';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const game = readFileSync(join(root, 'public/game.js'), 'utf8');

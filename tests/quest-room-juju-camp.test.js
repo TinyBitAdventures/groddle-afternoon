@@ -10,7 +10,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import * as kit from '../public/js/quest-rooms/kit.js?v=3a6ed493';
-import * as mod from '../public/js/quest-rooms/juju-camp.js?v=7e18c217';
+import * as mod from '../public/js/quest-rooms/juju-camp.js?v=02676e49';
 import { JUJU_CAMP_FILES } from '../public/js/juju-camp-art.js?v=4aa81c05';
 import { LAYOUT as CAMP_ART } from '../public/js/quest-rooms/juju-hideout-art.js?v=a7b1c5ae';
 

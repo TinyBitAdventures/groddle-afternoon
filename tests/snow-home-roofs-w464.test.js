@@ -13,7 +13,7 @@ import { barriersScreen, platformsScreen, wallsScreen } from '../public/js/stree
 import { modelChimneys } from '../public/js/features/model-home-feature.js?v=e7cfb04b';
 import { SNOW_ROOFS, SNOW_SHOW_HOMES, SNOW_MODEL_STREET, snowChimney, withSnowHome } from '../public/js/snow-homes.js?v=4a804197';
 import { buildSnowInteriors } from '../tools/model-home/build.mjs';
-import { MODEL_GATE_CLASS, isModelHomeDoor, modelHomeBarriers, modelHomeVerbs } from '../public/js/model-home-scene.js?v=a81cf6b1';
+import { MODEL_GATE_CLASS, isModelHomeDoor, modelHomeBarriers, modelHomeVerbs } from '../public/js/model-home-scene.js?v=7411c74b';
 import { slideUnder } from '../public/js/roof-slide.js?v=120b6918';
 import { CHIMNEYS } from '../public/js/chimney-smoke.js?v=6c2d53f1';
 

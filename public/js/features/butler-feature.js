@@ -79,15 +79,16 @@
 import { asWritten } from '../html-text.js?v=4835aba1';
 import { itemName as nameOfItem } from '../item-names.js?v=02574403';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, listPackItemSlots, removeItem } from '../inventory.js?v=f2b875a0';
-import { keptLeaves, keptWhy } from '../kept-items.js?v=83bb7337';
+import { keptCopies, keptLeaves, keptWhy } from '../kept-items.js?v=7c85f85a';
+import { TOOL_CONDITION_CATALOG } from '../tools.js?v=b7d8e78e';
 import { homeStreetLayout, towerItem } from '../home-cultivation.js?v=731b0d05';
-import { homesFeature } from './homes-feature.js?v=52730219';
-import { towerApi } from './home-tower-feature.js?v=37546356';
+import { homesFeature } from './homes-feature.js?v=7498db0e';
+import { towerApi } from './home-tower-feature.js?v=fea7100e';
 import { levelInfoForXp } from '../progression.js?v=03407362';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=fd83a729';
 import { NEIGHBOURS, NEIGHBOUR_ITEMS, neighbourById } from '../neighbours.js?v=78497bbd';
 import { BUTLER_FEET, BUTLER_RIG_SCALE, ButlerPainter, butlerRigNow, loadButlerRig, paintPortrait, portraitUrl } from '../butler-rig.js?v=3fe7396b';
-import { acceptOffer, declineOffer, npcQuestOffers, questStatus } from '../quest-offers.js?v=b2961916';
+import { acceptOffer, declineOffer, npcQuestOffers, questStatus } from '../quest-offers.js?v=86ea986d';
 import { getQuestCatalog } from '../content-catalogs.js?v=77ef8470';
 import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=1b604155';
 import {
@@ -161,13 +162,13 @@ import { STREET_INDEX } from '../street-loader.js?v=59ab0eb2';
 import { holdMs, longReadMs } from '../read-time.js?v=3151fb1a';
 import { createItemPicker } from '../ui/item-picker.js?v=a142da40';
 import { countStart } from '../ui/count-chooser.js?v=aa3089ab';
-import { registerOwnButlerDrop } from '../butler-drop.js?v=1c7c7649';
-import { takeDragged } from '../drag-stack.js?v=b7054469';
-import { worldPoint } from './world-drop-feature.js?v=4991cbe0';
+import { registerOwnButlerDrop } from '../butler-drop.js?v=3ea34ceb';
+import { takeDragged } from '../drag-stack.js?v=0bda686f';
+import { worldPoint } from './world-drop-feature.js?v=add24122';
 import { standOnFeet } from '../sprite-feet.js?v=71ae6b18';
 import { pcLabel } from '../pc-label.js?v=d54da634';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
-import { leavingWire, markLeaving, packPicks, pickKey, receiveWire, takeCopies } from '../copy-picks.js?v=651bb9e3';
+import { leavingWire, markLeaving, packPicks, pickKey, receiveWire, takeCopies } from '../copy-picks.js?v=ef920ff5';
 import { keptLine } from '../kept-with-you.js?v=62cbfd95';
 
 export const BUTLER_FEATURE_ID = 'butler';
@@ -1818,10 +1819,20 @@ function zombie(engine) {
 function giveMenu(engine, pre = null) {
   const kept = pre ? keptWhy(pre.cls, { n: pre.count || 1, copy: pre.copy ?? null }) : '';
   if (kept) return engine.toast?.(kept);
-  const slots = listPackItemSlots(engine.inv).filter((s) => giftable(s.classTsid) && (!keptWhy(s.classTsid) || s.classTsid === pre?.cls));
+  const slots = listPackItemSlots(engine.inv).filter((s) => {
+    if (!giftable(s.classTsid)) return false;
+    if (s.classTsid === pre?.cls) return true;
+    return TOOL_CONDITION_CATALOG[s.classTsid]
+      ? (keptCopies(s.classTsid)?.length ?? keptLeaves(s.classTsid)) > 0
+      : !keptWhy(s.classTsid);
+  });
   if (!slots.length) return line(engine, 'give:none', BUTLER_STRINGS.visitorGiftNoPrevious.trim(), 'Oh, ok.');
-  const items = packPicks(engine.toolState, slots.map((s) => ({ c: s.classTsid, label: s.label, count: s.count, icon: s.icon || itemIcon(s.classTsid), max: Math.max(1, Math.min(countItem(engine.inv, s.classTsid), s.classTsid === pre?.cls ? Infinity : keptLeaves(s.classTsid))), attrs: { 'data-butler-item': s.classTsid } })))
+  const items = packPicks(engine.toolState, slots.map((s) => {
+    const free = TOOL_CONDITION_CATALOG[s.classTsid] ? (keptCopies(s.classTsid)?.length ?? keptLeaves(s.classTsid)) : keptLeaves(s.classTsid);
+    return { c: s.classTsid, label: s.label, count: s.count, icon: s.icon || itemIcon(s.classTsid), max: Math.max(1, Math.min(countItem(engine.inv, s.classTsid), s.classTsid === pre?.cls ? Infinity : free)), attrs: { 'data-butler-item': s.classTsid } };
+  }), { unkept: true })
     .map((it) => (Number.isInteger(it.copy) ? { ...it, attrs: { ...it.attrs, 'data-butler-copy': it.copy } } : it));
+  if (!items.length) return line(engine, 'give:none', BUTLER_STRINGS.visitorGiftNoPrevious.trim(), 'Oh, ok.');
   const droppedAt = pre ? items.filter((it) => it.c === pre.cls) : [];
   const dropped = droppedAt.find((it) => Number.isInteger(pre?.copy) && it.copies?.includes(pre.copy)) || droppedAt[0];
   let pick = dropped || items[0];

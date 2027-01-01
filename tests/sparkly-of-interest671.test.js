@@ -9,8 +9,8 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadContentCatalogsFromDir, resetContentCatalogs, getQuestCatalog } from '../public/js/content-catalogs.js?v=77ef8470';
 import { createQuestState, listQuestLog, listQuestTracker } from '../public/js/quests.js?v=cae63d9c';
-import { acceptOffer, routeQuestEvent, makingUnitQuestEvents, COUNTER_ROUTES } from '../public/js/quest-offers.js?v=b2961916';
-import { normalizeQuestSnapshot } from '../public/js/player-save.js?v=97d7c0c8';
+import { acceptOffer, routeQuestEvent, makingUnitQuestEvents, COUNTER_ROUTES } from '../public/js/quest-offers.js?v=86ea986d';
+import { normalizeQuestSnapshot } from '../public/js/player-save.js?v=edcefb66';
 import { questRequirementText } from '../public/js/quest-text.js?v=3e50b508';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');

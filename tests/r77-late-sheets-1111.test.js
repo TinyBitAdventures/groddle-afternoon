@@ -20,11 +20,11 @@ import { join } from 'node:path';
 import * as T from '../public/js/textures.js?v=fd83a729';
 import { createSheetLoader, setLazySheets } from '../public/js/sprite-sheets.js?v=fcc21d48';
 import { createPackedLoader } from '../public/js/packed-sheets.js?v=04c1565a';
-import { resourceNodeStill } from '../public/js/features/resource-nodes-feature.js?v=68329b58';
-import { getResourceNodeDef, createResourceNode, resourceNodeFrame } from '../public/js/resource-nodes.js?v=d10e661e';
+import { resourceNodeStill } from '../public/js/features/resource-nodes-feature.js?v=401501d9';
+import { getResourceNodeDef, createResourceNode, resourceNodeFrame } from '../public/js/resource-nodes.js?v=4e8d0f96';
 import { hiresSpriteUrl } from '../public/js/sprite-hires.js?v=96f7e608';
-import { patchesFeature, plotStill } from '../public/js/features/patches-feature.js?v=33420283';
-import { createPlot, soilSpritePaths } from '../public/js/patches.js?v=5f74b821';
+import { patchesFeature, plotStill } from '../public/js/features/patches-feature.js?v=4c45de20';
+import { createPlot, soilSpritePaths } from '../public/js/patches.js?v=febacdfb';
 
 const root = join(import.meta.dirname, '..');
 const flush = async (n = 12) => {

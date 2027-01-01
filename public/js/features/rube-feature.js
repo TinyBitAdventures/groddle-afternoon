@@ -23,7 +23,7 @@
 import { itemName } from '../item-names.js?v=02574403';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { ITEM_CATALOG, ensureItem } from '../inventory.js?v=f2b875a0';
-import { keptGives } from '../kept-items.js?v=83bb7337';
+import { keptGives } from '../kept-items.js?v=7c85f85a';
 import { saveStore } from '../save-store.js?v=26cb01ad';
 import { getGameDayKey } from '../game-day.js?v=fbd5cf0d';
 import { hellFeature } from './hell-feature.js?v=1e9164e0';

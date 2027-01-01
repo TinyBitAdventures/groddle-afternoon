@@ -155,16 +155,16 @@ import {
   ringPutOn,
   ringTakeOut,
 } from '../pack-slots.js?v=faee49b7';
-import { TOOL_CONDITION_CATALOG, moveToolCopy, pickToolCopies, placeToolCopies } from '../tools.js?v=4c56dd02';
+import { TOOL_CONDITION_CATALOG, moveToolCopy, pickToolCopies, placeToolCopies } from '../tools.js?v=b7d8e78e';
 import { createMinnAccount } from '../minn-account.js?v=d29d2312';
 import { BAG_NAME_MAX, BAG_RENAME_COPY, BAG_RENAME_HINT, bagLabel, canRenameBag, cleanBagName, renamedTo } from '../bag-names.js?v=7b298e6d';
 import { openNamePrompt } from '../ui/name-prompt.js?v=49f41661';
 import { BAG_PACKING_FIXED, bagPacking, parseBagPacking } from '../bag-packing.js?v=96fcfb56';
-import { KEPT_TEXT, isKept, isKeptBag, keptFree, keptReason, normalizeKept, pruneKept, setKeeper } from '../kept-items.js?v=83bb7337';
+import { KEPT_TEXT, isKept, isKeptBag, keptFree, keptFreeCopies, keptReason, normalizeKept, pruneKept, setKeeper } from '../kept-items.js?v=7c85f85a';
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';
 import { BAG_NOT_FOUND, noteBagAction } from '../bag-trail.js?v=fe9c0e14';
 import { BAG_LOOK_TEXT, bagLookView } from '../bag-look.js?v=933fec04';
-import { openListDialog } from '../ui/storage-windows.js?v=6f2ca05e';
+import { openListDialog } from '../ui/storage-windows.js?v=f52ae7a4';
 import { ARRIVAL_NAME_MS, bagArrivals, noteArrivalLine } from '../pack-arrivals.js?v=1b996635';
 import { filterText } from '../word-filter.js?v=bbb92ee0';
 import { sanitizeObjectName, strippedNameNotice } from '../object-names.js?v=7bf96d88';
@@ -329,10 +329,23 @@ function peekLayout(engine, o = opts()) {
 setKeeper({
   why: (cls, what) => (anyKept() && engineRef?.inv ? keptReason(slice.kept, peekLayout(engineRef), engineRef.inv, cls, { ...what, hasCopies }) : ''),
   free: (cls, what) => (anyKept() && engineRef?.inv ? keptFree(slice.kept, peekLayout(engineRef), engineRef.inv, cls, { ...what, hasCopies }) : Infinity),
-  gives: (inv, copies) => {
+  copies: (cls) => {
+    if (!engineRef?.inv) return null;
+    const c = String(cls || '');
+    if (!anyKept()) {
+      const n = Math.max(0, Math.floor(Number(engineRef.inv[c]) || 0));
+      return Array.from({ length: n }, (_, i) => i);
+    }
+    return keptFreeCopies(slice.kept, peekLayout(engineRef), engineRef.inv, c);
+  },
+  gives: (inv, copies = {}) => {
     if (!anyKept()) return inv;
     const layout = inv === engineRef?.inv ? peekLayout(engineRef) : layoutPack(inv, slice.prefs, opts());
-    return Object.fromEntries(Object.keys(inv).map((cls) => [cls, keptFree(slice.kept, layout, inv, cls, { copy: copies[cls] ?? null, hasCopies })]));
+    return Object.fromEntries(Object.keys(inv).map((cls) => {
+      const c = copies[cls];
+      const opt = Array.isArray(c) ? { copies: c, hasCopies } : { copy: c ?? null, hasCopies };
+      return [cls, keptFree(slice.kept, layout, inv, cls, opt)];
+    }));
   },
 });
 

@@ -16,16 +16,16 @@
 
 import { itemName } from '../item-names.js?v=02574403';
 import { addItem, countItem, itemIcon, removeItem, ITEM_CATALOG } from '../inventory.js?v=f2b875a0';
-import { keptWhy } from '../kept-items.js?v=83bb7337';
+import { keptWhy } from '../kept-items.js?v=7c85f85a';
 import { getGameDayKey } from '../game-day.js?v=fbd5cf0d';
-import { RECIPE_CATALOG } from '../making.js?v=909c6639';
+import { RECIPE_CATALOG } from '../making.js?v=22d3c370';
 import { activeSeasons, parseSeasonDate, seasonYearKey, urDate } from '../seasons.js?v=69e99682';
 import { forceMetabolic, energyMax, shiftMetabolic } from '../metabolics.js?v=48f784bf';
 import { landingY, nearestSurfaceY } from '../walk-surface.js?v=b3938bb1';
 import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=fd83a729';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
-import { openListDialog } from '../ui/storage-windows.js?v=6f2ca05e';
+import { openListDialog } from '../ui/storage-windows.js?v=f52ae7a4';
 import { DISH_BOX, TABLE_AT as BOARD, TABLE_DECO, TABLE_RULES, dishSpots, shownRows } from '../pot-luck-feast.js?v=971888be';
 import {
   PARTY_TABLE_AT,

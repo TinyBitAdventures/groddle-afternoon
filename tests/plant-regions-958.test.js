@@ -7,10 +7,10 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=77ef8470';
 import { createQuestState } from '../public/js/quests.js?v=cae63d9c';
-import { acceptOffer, routeQuestEvent } from '../public/js/quest-offers.js?v=b2961916';
+import { acceptOffer, routeQuestEvent } from '../public/js/quest-offers.js?v=86ea986d';
 import {
   BEAN_REGIONS_HINT, BEAN_REGIONS_QUEST, CAN_PLANT_MAPPINGS, beanRegionsDoneLine, createPlot, performPlotVerb,
-} from '../public/js/patches.js?v=5f74b821';
+} from '../public/js/patches.js?v=febacdfb';
 import { FIREBOG_HUBS, IX_HUBS, URALIA_HUBS } from '../public/js/street-spirits.js?v=4f233f1d';
 
 const pub = (p) => fileURLToPath(new URL(`../public/${p}`, import.meta.url));

@@ -30,13 +30,13 @@ import {
   teleportCounters,
   teleportKindOf,
 } from '../public/js/follow-mp.js?v=e25ed4bd';
-import { followMpFeature } from '../public/js/features/follow-mp-feature.js?v=1162c952';
+import { followMpFeature } from '../public/js/features/follow-mp-feature.js?v=84e79b6e';
 import { COMPANION_FOLLOW_TRAIL_DISTANCE } from '../public/js/local-companions.js?v=188f756c';
 import { loadContentCatalogsFromDir, getQuestCatalog, getAchievementCatalog } from '../public/js/content-catalogs.js?v=77ef8470';
 import { createQuestState } from '../public/js/quests.js?v=cae63d9c';
-import { pendingQuestOffers } from '../public/js/quest-offers.js?v=b2961916';
+import { pendingQuestOffers } from '../public/js/quest-offers.js?v=86ea986d';
 import { MULTIPLAYER_QUESTS, MULTIPLAYER_QUESTS_LEFT_OUT, creditedMultiplayerQuests } from '../public/js/quests-mp.js?v=8b71bb8c';
-import { questsMpFeature } from '../public/js/features/quests-mp-feature.js?v=9ed64c54';
+import { questsMpFeature } from '../public/js/features/quests-mp-feature.js?v=4aa65183';
 import { economyCredits } from '../tools/build-economy.mjs';
 import { tradeTable } from '../tools/build-realtime-trade.mjs';
 

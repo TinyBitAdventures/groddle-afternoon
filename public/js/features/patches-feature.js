@@ -54,7 +54,7 @@ import { SOIL_FOOTPRINT, SOIL_STEADY_FLOOR, getStreetEcologyCatalog, streetEcolo
 import { trantStatusLabel } from '../trants.js?v=b9577da7';
 import { loadTrantLook, trantLook } from '../trant-looks.js?v=7bb59c3c';
 import { standOnFeet } from '../sprite-feet.js?v=71ae6b18';
-import { woodTreeStatusLabel } from '../woodcutting.js?v=d085f0a1';
+import { woodTreeStatusLabel } from '../woodcutting.js?v=a7a80c02';
 import {
   GROWN_TREE_LABELS,
   SEASONED_BEANS,
@@ -75,12 +75,12 @@ import {
   soilSpawnClasses,
   soilSpritePaths,
   tickPlot,
-} from '../patches.js?v=5f74b821';
+} from '../patches.js?v=febacdfb';
 import { frameTexture, keepRetrying, loadKeptTexture, onArrives, textureFromUrl } from '../textures.js?v=fd83a729';
-import { HOE_TOOLS, firstWorkingTool } from '../tools.js?v=4c56dd02';
+import { HOE_TOOLS, firstWorkingTool } from '../tools.js?v=b7d8e78e';
 import { effectTokens } from '../notify.js?v=ad1a1b27';
 import { slugsFromEffects } from '../speech-slugs.js?v=2fb98575';
-import { plotSignature, replayRng } from '../shared-patches.js?v=dcfb1dbf';
+import { plotSignature, replayRng } from '../shared-patches.js?v=f43083ef';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { depthZ } from '../item-bands.js?v=ef8603a4';
 
