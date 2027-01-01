@@ -14091,12 +14091,6 @@ html.stage-pinned[data-ui="modern"] header.top-bar { left: calc(var(--sp-5) + va
 [data-ui="modern"] .more-list .menu-bag-packing legend { padding: var(--space-1) var(--space-2) 0; color: var(--text); font-size: var(--fs-m); font-weight: var(--fw-bold); }
 [data-ui="modern"] .more-list .menu-bag-packing-choice { font-weight: var(--fw-regular); }
 
-/* I1409: the tag beside a dragged stack (js/ui/drag-tip.js); Glitch's refusals were #cc0000. */
-.drag-tip { position: fixed; z-index: calc(var(--z-dialog) + 6); pointer-events: none; box-sizing: border-box; width: max-content; max-width: min(280px, calc(100vw - 16px)); padding: var(--sp-2) var(--sp-5); border-radius: var(--radius-sm); background: var(--surface-card); color: var(--text); box-shadow: var(--shadow-2); font: 500 var(--fs-m)/var(--lh-snug) var(--font-ui); overflow-wrap: anywhere; }
-.drag-tip[hidden] { display: none; }
-.drag-tip b { font-weight: var(--fw-heavy); }
-.drag-tip.is-no { color: var(--c-red-53d); }
-
 /* The tooltip (js/ui/topbar.js): words, a second line, key caps. */
 [data-ui="modern"] .hud-tip {
   position: fixed; z-index: calc(var(--z-notice) + 20); pointer-events: none;
@@ -14316,6 +14310,12 @@ html.stage-pinned[data-ui="modern"] header.top-bar { left: calc(var(--sp-5) + va
 [data-ui="modern"] body.nx-hide-map .more-list #menu-map-btn,
 [data-ui="modern"] body.nx-hide-currants .more-list #menu-currants { display: none; }
 /* —— end PAPER —— */
+
+/* I1409: the tag beside a dragged stack (js/ui/drag-tip.js); Glitch's refusals were #cc0000. */
+.drag-tip { position: fixed; z-index: calc(var(--z-dialog) + 6); pointer-events: none; box-sizing: border-box; width: max-content; max-width: min(280px, calc(100vw - 16px)); padding: var(--sp-2) var(--sp-5); border-radius: var(--radius-sm); background: var(--surface-card); color: var(--text); box-shadow: var(--shadow-2); font: 500 var(--fs-m)/var(--lh-snug) var(--font-ui); overflow-wrap: anywhere; }
+.drag-tip[hidden] { display: none; }
+.drag-tip b { font-weight: var(--fw-heavy); }
+.drag-tip.is-no { color: var(--c-red-53d); }
 /* Group invitations waiting (Austin 2026-12-02, groups-feature): their count on the Menu button, either skin, so outside PAPER. */
 #more-btn:has(> .more-invites:not([hidden])) { position: relative; }
 #more-btn > .more-invites {

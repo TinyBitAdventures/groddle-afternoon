@@ -505,7 +505,7 @@ describe('the balcony bed in front draws over the one behind (item-bands.js dept
 
   it("game.js draws a garden's parts through gardenPartZ with its depth", () => {
     const src = readFileSync(join(import.meta.dirname, '../public/game.js'), 'utf8');
-    const body = src.slice(src.indexOf('function spawnGarden('), src.indexOf('function spawnGarden(') + 6000);
+    const body = src.slice(src.indexOf('function spawnGarden('), src.indexOf('function spawnGarden(') + 7000);
     assert.match(body, /root\.zIndex = gardenPartZ\('bed', \{ depth \}\)/);
     assert.match(body, /bedFoot\.zIndex = gardenPartZ\('foot', \{ depth \}\)/);
     assert.match(body, /cell\.zIndex = gardenPartZ\('plot', \{ r: plotPos\.r, depth \}\)/);

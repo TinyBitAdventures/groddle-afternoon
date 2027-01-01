@@ -125,7 +125,7 @@ describe('Wave 2.5: idle-alloc GC cleanup, off-screen sleep, 60 Hz cap and hidde
 
     // Off-screen AnimatedSprite sleep & culled quoin skip
     assert.match(game, /function setCulledAnimSleep\(node, culled\)/);
-    assert.match(game, /node\._cullSleptAnim = true;\n\s+node\.autoUpdate = false;/);
+    assert.match(game, /anim\._cullSleptAnim = true;\n\s+anim\.autoUpdate = false;/);
     assert.match(game, /if \(q\.culled\) continue;/);
 
     // Default 60 Hz cap (30 Hz in Lite graphics, W188) & hidden-tab pause/resume

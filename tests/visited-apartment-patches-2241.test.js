@@ -51,7 +51,7 @@ const {
   restoreYardMatchesPlace,
 } = await import('../public/js/home-street-mp.js?v=d138c060');
 const { visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=f09d3447');
-const { homeStreetMpFeature } = await import('../public/js/features/home-street-mp-feature.js?v=6ca4d6e0');
+const { homeStreetMpFeature } = await import('../public/js/features/home-street-mp-feature.js?v=6117413f');
 const { projectApi } = await import('../public/js/features/street-jobs-feature.js?v=1de98666');
 const { visitSceneTsid } = await import('../public/js/neighbours-mp.js?v=012e6b46');
 const { BOG_CELLAR_BED } = await import('../public/js/home-cultivation.js?v=6ea850d8');

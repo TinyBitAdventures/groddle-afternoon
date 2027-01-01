@@ -116,7 +116,7 @@ describe('the Mailbox and its read and deleted marks on a throwaway database', {
 
   it('puts the Mailbox beside the chats with the unread count, the same the list shows', () => {
     assert.equal(r.rail.status, 200, r.rail.error);
-    assert.deepEqual(r.rail.sections, ['team', 'channels', 'boards', 'chats', 'mail', 'support', 'buddies']);
+    assert.deepEqual(r.rail.sections, ['team', 'channels', 'boards', 'groups', 'chats', 'mail', 'support', 'buddies']);
     assert.equal(r.rail.link, true);
     assert.equal(r.rail.badge, '5', 'a letter that came back counts at once (returns swept first)');
     assert.equal(r.list.badge, '5');

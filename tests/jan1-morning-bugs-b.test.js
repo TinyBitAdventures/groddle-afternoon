@@ -8,7 +8,7 @@ import { createRemoteIdles } from '../public/js/remote-idles.js?v=b86df010';
 import { caveSkyCapColour, extFadeGroundTop, stageSkyColour } from '../public/js/street-render.js?v=79bf94c4';
 import { stripDaySky } from '../tools/loading-strips/build.mjs';
 import { composeBlockBase, blockOf } from '../public/js/quarter.js?v=e5701197';
-import { puzzlesFeature } from '../public/js/features/puzzles-feature.js?v=244b38a2';
+import { puzzlesFeature } from '../public/js/features/puzzles-feature.js?v=250e8fab';
 
 const ROOT = join(fileURLToPath(import.meta.url), '../..');
 const read = (rel) => readFileSync(join(ROOT, rel), 'utf8');

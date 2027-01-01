@@ -2883,131 +2883,131 @@
   "deployed": "2026-12-31"
  },
  "git": {
-  "commits": 8267,
+  "commits": 8314,
   "since": "2026-10-19",
   "recent": [
    {
-    "date": "2026-12-31",
+    "date": "2027-01-01",
+    "kind": "fix",
+    "text": "Morning bug fixes (17 reports) and Testers' Lab travel-gate blocker"
+   },
+   {
+    "date": "2027-01-01",
     "kind": "new",
-    "text": "What's New picture and clip for the dialog cards, before and after (W465)"
+    "text": "Admin /fireworks chat command and hold Feat popups during New Ur shows"
+   },
+   {
+    "date": "2027-01-01",
+    "kind": "improve",
+    "text": "Testers who had the sign for their places on are told once that it changed (#2261)"
    },
    {
     "date": "2026-12-31",
     "kind": "improve",
-    "text": "Dialog cards draw item pictures from their sharp renders (W471)"
+    "text": "The sign for your places is smaller, hangs under a treehouse's name and is a row of pictures over an apartment's door (#2261)"
    },
    {
     "date": "2026-12-31",
     "kind": "new",
-    "text": "Play fetch with the giant cat in the Giant Living Room (I1393, W467)"
+    "text": "See the whole street in a style before you buy it (I1405)"
+   },
+   {
+    "date": "2026-12-31",
+    "kind": "improve",
+    "text": "Cultivate shows a name and lifespan tag over everything in the yard (I1404)"
+   },
+   {
+    "date": "2026-12-31",
+    "kind": "new",
+    "text": "Classic: unread counts pulse every five seconds (I1422)"
+   },
+   {
+    "date": "2026-12-31",
+    "kind": "improve",
+    "text": "The places map keeps its list beside it on a phone held sideways (#2261)"
+   },
+   {
+    "date": "2026-12-31",
+    "kind": "improve",
+    "text": "A stack dropped on a display box asks how many to put in (I1415)"
+   },
+   {
+    "date": "2026-12-31",
+    "kind": "new",
+    "text": "A link opens the game at a player's home street (I1426)"
    },
    {
     "date": "2026-12-31",
     "kind": "fix",
-    "text": "The Happy New Ur day screen has no empty gold box round its words (W470)"
+    "text": "A tap that opens the places map no longer picks a home under the finger (#2261)"
    },
    {
     "date": "2026-12-31",
     "kind": "improve",
-    "text": "One picture card for questions, talks and choices (W465, W466)"
+    "text": "The winter model houses' sign stands farther right on Snullin Ballin, clear of the street's own signpost"
    },
    {
     "date": "2026-12-31",
     "kind": "fix",
-    "text": "Lite invisible players, Greyving void, Library lamp flash, vendor glow clip, Glatour deco, loading strips, and Unnu dragon overhang"
+    "text": "Put back the Classic styles the last commit dropped (I1423)"
+   },
+   {
+    "date": "2026-12-31",
+    "kind": "new",
+    "text": "Classic: a friend who comes online lights up three times in the contact list (I1423)"
+   },
+   {
+    "date": "2026-12-31",
+    "kind": "new",
+    "text": "A project's window thanks you for what you put in (I1421)"
+   },
+   {
+    "date": "2026-12-31",
+    "kind": "new",
+    "text": "A Chicken that has finished an egg walks over and hands you the baby (I1408)"
+   },
+   {
+    "date": "2026-12-31",
+    "kind": "new",
+    "text": "The sign by your front doors shows each home as an outline, and opens them on the map (#2261)"
+   },
+   {
+    "date": "2026-12-31",
+    "kind": "new",
+    "text": "Change House in the Your street window and the Magic Rock's menu (I1411)"
    },
    {
     "date": "2026-12-31",
     "kind": "improve",
-    "text": "Smooth crowd performance, pooled confetti, serialized avatar baking and profile lookup throttling"
-   },
-   {
-    "date": "2026-12-31",
-    "kind": "new",
-    "text": "Walk the winter model homes' roofs, with a gate, a far ladder and chimney smoke (I1315, W464)"
-   },
-   {
-    "date": "2026-12-31",
-    "kind": "fix",
-    "text": "The large Social stays put while the game opens windows, and logs keep to their newest line (W463)"
+    "text": "You step out of sight while changing your house, and a banner says so (I1412)"
    },
    {
     "date": "2026-12-31",
     "kind": "improve",
-    "text": "The large Social uses the design tokens and the shared device store, and has its What's New picture"
+    "text": "The signpost to your places stands outside your front doors, never in a room (#2261)"
    },
    {
     "date": "2026-12-31",
     "kind": "new",
-    "text": "Slide down the winter model houses' roofs, and a hatch to the castle's battlements (I1390, I1391)"
-   },
-   {
-    "date": "2026-12-31",
-    "kind": "new",
-    "text": "Social fills the screen with your street still in it (I1392)"
-   },
-   {
-    "date": "2026-12-31",
-    "kind": "fix",
-    "text": "The sky over the winter model houses has no pale bar in it"
-   },
-   {
-    "date": "2026-12-31",
-    "kind": "new",
-    "text": "A street of winter model houses in Nottis, and a fourth floor for Gregarious Towers"
-   },
-   {
-    "date": "2026-12-31",
-    "kind": "fix",
-    "text": "Earlier chat lines are covered too when swear words go back to Hidden (I922)"
-   },
-   {
-    "date": "2026-12-31",
-    "kind": "new",
-    "text": "Swear words in chat, Hidden or Shown (I922)"
+    "text": "Garden Gnomes in an estate's rooms and by its front door (I1397, #2262)"
    },
    {
     "date": "2026-12-31",
     "kind": "improve",
-    "text": "Three pictures for the next What's New, and the picture tool hands a shot the game's engine"
+    "text": "\"Are you stuck?\" asks less, and Yes asks once more before you leave (#2265)"
    },
    {
     "date": "2026-12-31",
     "kind": "improve",
-    "text": "Scroll back through a chat's whole history (W454)"
-   },
-   {
-    "date": "2026-12-31",
-    "kind": "new",
-    "text": "Track what you need to gather to make something (I1357)"
-   },
-   {
-    "date": "2026-12-31",
-    "kind": "new",
-    "text": "A race challenge can ask everybody online"
-   },
-   {
-    "date": "2026-12-31",
-    "kind": "new",
-    "text": "Open a trophy case and see inside it (I1134)"
-   },
-   {
-    "date": "2026-12-31",
-    "kind": "new",
-    "text": "A page for each Epic in the Encyclopedia (I1359)"
+    "text": "The Gardening Tools Vendor's shelf says which are seeds and which are grown crops (#2249)"
    },
    {
     "date": "2026-12-31",
     "kind": "improve",
-    "text": "Edit your signpost shows the signpost itself (I1113)"
-   },
-   {
-    "date": "2026-12-31",
-    "kind": "improve",
-    "text": "The route card's cross takes its size from the type scale (I1371)"
+    "text": "Your own name in chat wears the colour you picked (#2240)"
    }
   ]
  },
- "tests": 3244,
- "generatedAt": "2026-12-31"
+ "tests": 3271,
+ "generatedAt": "2027-01-01"
 }

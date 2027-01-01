@@ -539,7 +539,7 @@ function createSession(engine, client) {
   function visitBlock() {
     // The dead stay in Naraka (inc_houses.js houses_teleport_to 1039), whichever way the visit began (R73).
     if (engine.query?.('isDead', engine) === true) return 'You are dead.';
-    if (engine.hasBuff?.('dont_get_caught')) return 'You cannot visit a home while carrying contraband.';
+    if (engine.hasBuff?.('dont_get_caught') === true) return 'You cannot visit a home while carrying contraband.';
     if (engine.transientInstance?.() && !readVisitScene(engine.streetTsid)) return T.cantFromHere;
     if (client.state !== 'online') return T.offline;
     return '';

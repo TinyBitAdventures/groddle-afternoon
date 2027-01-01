@@ -483,7 +483,7 @@ export const newUrFeature = {
 
   /** Hold Feat completion cards/toasts while a New Ur countdown/show or admin fireworks burst is playing. */
   holdFeatCards(engine) {
-    return isShowActive(engine);
+    return isShowActive(engine) ? true : null;
   },
 
   /** game.js maybeNewDay: the New Day screen's dress at a New Ur midnight, else null. */

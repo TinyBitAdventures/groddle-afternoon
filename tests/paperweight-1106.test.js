@@ -11,9 +11,9 @@
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import '../public/js/features/index.js?v=5ddee97c'; // the item catalog
+import '../public/js/features/index.js?v=91abe027'; // the item catalog
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=f2b875a0';
-import { questInstancesFeature as feat } from '../public/js/features/quest-instances-feature.js?v=1fc34c87';
+import { questInstancesFeature as feat } from '../public/js/features/quest-instances-feature.js?v=c658e06c';
 import { metaOf } from '../public/js/features/home-storage-feature.js?v=d4449a99';
 import { cabinetRefusal } from '../public/js/home-storage.js?v=2365e9e0';
 import { HUNT_KEY, ITEMS as JUJU_ITEMS } from '../public/js/quest-rooms/juju-camp.js?v=68114102';

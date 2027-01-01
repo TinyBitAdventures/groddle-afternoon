@@ -9,13 +9,13 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { STREET_FIXES, applyStreetFixes, streetFixDecos, streetFixFor, streetFixLadders, streetFixPlatforms } from '../public/js/street-fixes.js?v=8925ce2e';
+import { STREET_FIXES, applyStreetFixes, streetFixBarriers, streetFixDecos, streetFixFor, streetFixLadders, streetFixPlatforms } from '../public/js/street-fixes.js?v=8925ce2e';
 import { ladderTopDeck, platformsScreen, wallsScreen } from '../public/js/street-model.js?v=df7f514c';
 import { LADDER_GAP_FIXES } from '../public/js/ladder-gap-fixes.js?v=6da8a701';
 import { findLadderGaps, LADDER_ART, LADDER_PIECE } from '../tools/ladder-gaps.mjs';
 import { vineTiles } from '../public/js/tower-rooms.js?v=e636bd28';
 import { STREET_FIXES_FEATURE_ID, streetFixesFeature } from '../public/js/features/street-fixes-feature.js?v=f0204041';
-import { FEATURES } from '../public/js/features/index.js?v=5ddee97c';
+import { FEATURES } from '../public/js/features/index.js?v=91abe027';
 
 const pub = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const street = (tsid) => JSON.parse(readFileSync(join(pub, 'assets/streets', `${tsid}.json`), 'utf8'));
@@ -72,11 +72,13 @@ describe('the fixes table', () => {
       const fixDecos = STREET_FIXES[tsid].decos || [];
       const fixLadders = STREET_FIXES[tsid].ladders || [];
       const fixPlatforms = STREET_FIXES[tsid].platforms || [];
+      const fixBarriers = STREET_FIXES[tsid].barriers || [];
+      const fixFlags = STREET_FIXES[tsid].lineEndsAtWalls ? 1 : 0;
       for (const l of s.layers) {
         assert.ok(!(l.decos || []).some((d) => String(d.id || '').startsWith('fix_')), `${tsid} ${l.id} holds no fix`);
       }
       assert.ok(!s.platforms.some((p) => String(p.id || '').startsWith('fix_')), `${tsid} file holds no platform fix`);
-      assert.equal(applyStreetFixes(s), fixDecos.length + fixLadders.length + fixPlatforms.length);
+      assert.equal(applyStreetFixes(s), fixDecos.length + fixLadders.length + fixPlatforms.length + fixBarriers.length + fixFlags);
       assert.equal(applyStreetFixes(s), 0, 'not twice');
       for (const l of s.layers) {
         const expected = fixDecos.filter((d) => (d.layer || 'middleground') === l.id).length;
@@ -201,7 +203,7 @@ describe('the missing steps of loose-piece ladders (#381, G826, tools/ladder-gap
       if (middle(s)) assert.equal(middle(s).decos.length, beforeMiddle + expectedMiddle);
       const afterTotal = (s.layers || []).reduce((n, l) => n + (l.decos?.length ?? 0), 0);
       assert.equal(afterTotal, beforeTotal + expectedDecos);
-      assert.equal(added, expectedDecos + streetFixLadders(s.tsid).length + streetFixPlatforms(s.tsid).length);
+      assert.equal(added, expectedDecos + streetFixLadders(s.tsid).length + streetFixPlatforms(s.tsid).length + streetFixBarriers(s.tsid).length + (streetFixFor(s.tsid)?.lineEndsAtWalls ? 1 : 0));
       assert.deepEqual(findLadderGaps(s).map((g) => `${g.ladder.id} ${Math.round(g.top)}..${Math.round(g.bottom)}`), [], s.tsid);
     }
     assert.ok(withGaps >= 20, String(withGaps));

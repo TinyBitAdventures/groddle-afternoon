@@ -74,7 +74,7 @@
 import { noteCurrants } from '../currants-note.js?v=413baa0a';
 import { isHomePlaceTsid } from '../homes.js?v=0662c6b7';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
-import { locationEventsApi } from './location-events-feature.js?v=bc0c8dbd';
+import { locationEventsApi } from './location-events-feature.js?v=ad5a1e8d';
 import { TOUCH_JUMP_EVENT, hasTouchControls } from '../touch-controls.js?v=c7f6f301';
 import { collectQuoin, QUOIN_SHEET, QUOIN_TYPES } from '../quoins.js?v=73c94511';
 import {

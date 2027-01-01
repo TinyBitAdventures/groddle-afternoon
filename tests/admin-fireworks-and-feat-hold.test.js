@@ -6,7 +6,7 @@ import { pathToFileURL } from 'node:url';
 import { HAS_SITE, SITE_DIR, sitePath, skipWithoutSite } from '../tools/repos.mjs?v=00000000';
 import { HAS_PHP, PHP } from './php.js?v=00000000';
 import { FIREWORKS_TEXT, parseFireworks, planFireworks, runFireworksCommand } from '../public/js/admin-fireworks.js?v=a77df997';
-import { newUrFeature, triggerAdminFireworks } from '../public/js/features/new-ur-feature.js?v=ceeb8cf6';
+import { newUrFeature, triggerAdminFireworks } from '../public/js/features/new-ur-feature.js?v=e9e1410a';
 
 const skipPhp = skipWithoutSite || (!HAS_PHP && 'needs the php CLI');
 

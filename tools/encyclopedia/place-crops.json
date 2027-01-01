@@ -9,8 +9,8 @@
       "streetName": "Panka Surazu",
       "x": 500,
       "why": "the Hell Bar door",
-      "stripSha256": "8cd3f941d9f8bae61a0c151df56c1de52794c55a9391c543c7156ca7015300dd",
-      "sha256": "5b08c99e07d3174b18786261f177919049463f7bc9c2eb94a92d5ded5d97014c"
+      "stripSha256": "e5aa31e03790f11cc6c3c636ef4e044909ba97e44209ef04f00c138624049a94",
+      "sha256": "8a506a4a006655056966180e1a61f64c25c0b20d7bc5c230680a10145036b186"
     },
     "50": {
       "region": "Ilmenskie Caverns",
@@ -19,8 +19,8 @@
       "streetName": "Level 3 East",
       "x": 600,
       "why": "snow ledges over the cave pools",
-      "stripSha256": "62191303fc2db571ed3c8a2dafc700cd53914e2eb77266cabf142dfb44ee2908",
-      "sha256": "eb2d0bffecc4cf81c53be5feb3e9e51ca58763145e9b875e9782ca92618936cd"
+      "stripSha256": "0f245208c004f5c4327a0ef19176afac70c2a72fd96fe1bd7bfc10fc5b9dd47e",
+      "sha256": "6e43261ee86fe97be4051444776c99f7f7a5ec43d88417f2c9c14394558eca8e"
     },
     "66": {
       "region": "The Seams",
@@ -29,8 +29,8 @@
       "streetName": "Kristel Kaos",
       "x": 500,
       "why": "the pool stump and mushrooms",
-      "stripSha256": "45daa465e95bc86333b271950ac5e66d695178d6f886a7863cfdafbc6c69f4a1",
-      "sha256": "ff7a0c2cfa6147749fab2b262f0f62992951a9d3172759d43451884bf1ba7f6e"
+      "stripSha256": "25106bf4b1118da359739983b81b3ac0cb6f247cc7bf6ac2d8495edfa271fc82",
+      "sha256": "31b80cdd1bebd46612f6349382134c41b490c45e4d5e98b70d93d227e8be476f"
     },
     "78": {
       "region": "Ilmenskie Deeps",
@@ -39,8 +39,8 @@
       "streetName": "Churni Sanctum",
       "x": 400,
       "why": "ledges, ladders and the dark water",
-      "stripSha256": "d25163a2617a7e1ad65bd9bdc1642438a2db2cdd7225a1252b76e2b5ee2affab",
-      "sha256": "0ddefb841517c2745b67079076634726842985554571291074a1084bd10bbddf"
+      "stripSha256": "71829c7605ea32e55e1d6cb884db87b7a2b34c80c80c431a72679e79f0d863f2",
+      "sha256": "50b9f01764c3d5ea5d082a5d324fd135e0adfd04ed5780fa713bc2b8070fe865"
     },
     "108": {
       "region": "Party Locations",
@@ -49,8 +49,8 @@
       "streetName": "Double Rainbow",
       "x": 560,
       "why": "the rainbow and the candy trees",
-      "stripSha256": "fa3b5e670b52206bff3c84d8ed9d2a216f05db9028d3cc6d33181212d6badba0",
-      "sha256": "4e11c7ccf3afedf1b854fe2a535624135f9d196cde6f84f7685fdea3a9d3195e"
+      "stripSha256": "b1da792b2a06e5ff6a8e5cdccfd51743baf33412a5147c7fa7e2defc32760cb7",
+      "sha256": "001a2238d26a8807528be452346ed8d497ad85ebf9efbbc06cefb5eeb5fe5190"
     },
     "125": {
       "region": "Underground Puzzles",
@@ -59,8 +59,8 @@
       "streetName": "Blooian",
       "x": 600,
       "why": "the round doors of the puzzle",
-      "stripSha256": "e164e2d43757527a7a259190df0661aca08bb07dc533e443af95b22db2ddf331",
-      "sha256": "55a4e3b1cfb51eb8c9778afab81dae17ca46c61fa7c4c01a01706dbeda1d5e4b"
+      "stripSha256": "ff93ef2bec3e413c860e653faa2f7ad924f756ad8d2ffc5c70f9c3d380f53710",
+      "sha256": "8ca4fb08a14ab4072b7e87272dea4e5cb65f563c3e64a5fe90845fd85851a641"
     },
     "129": {
       "region": "Gentle Island",
@@ -69,8 +69,8 @@
       "streetName": "Diversionary Path",
       "x": 400,
       "why": "the island's hut houses",
-      "stripSha256": "7fc43dff1f42fee9238c4908ef6b5b2655c94fb7cdcedd7cda7e6eec161cccc1",
-      "sha256": "c0642932c67bed32928594198c2e4fa5b97385c4fbde055efbd47506ad845d93"
+      "stripSha256": "a845601b56f9a2f8fe5b2eded26e96b1d9a9f237bacf2bd7060d8addc7dcdc72",
+      "sha256": "66e602acdf9a8dd62188b575cab5f25276ad31c50d78712e9e2383d9e9d07c80"
     },
     "142": {
       "region": "Moshi Moshi Oshilatis",
@@ -79,8 +79,8 @@
       "streetName": "Shim Shiri",
       "x": 660,
       "why": "the dinosaurs' legs over the signs",
-      "stripSha256": "3796631ed384bda62bdd54dbc079ba2f630dbb320cdd7f783e86b317b7c46772",
-      "sha256": "ac700a7e86dfc5e5a2a8665f927749a4feedf22d3482765cb44663dce6f72960"
+      "stripSha256": "aaa7a8f75b6557c358e80be963c8a2838705a36fdf03bd48f7f8735a5b86cfcc",
+      "sha256": "da82dbae3bf0157d60957a00de8d935b7c3940af205acd11e5010cf9f2111fd9"
     }
   }
 }

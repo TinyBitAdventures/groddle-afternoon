@@ -81,6 +81,7 @@ export const WINDOWS = {
   'js/ui/reports-sheet.js': 'Report a bug (a window)',
   'js/ui/settings-window.js': 'Settings (a window)',
   'js/ui/social-window.js': 'the Social window',
+  'js/ui/style-shot-window.js': 'street and yard style preview lightbox (a window)',
   // play/index.html roots
   'hog-haul-ready': 'the Hog Haul ready screen: Click to Start, as Glitch\'s',
   'feed-picker': 'Feed: a picker with its own keys (arrows, Enter, Escape)',

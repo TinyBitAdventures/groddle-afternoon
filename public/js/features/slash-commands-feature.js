@@ -82,7 +82,7 @@
 import { BUTLER_STRINGS } from '../butler.js?v=ec3aad02';
 import { butlerApi } from './butler-feature.js?v=65c9f185';
 import { hellFeature } from './hell-feature.js?v=2a7d50e4';
-import { locationEventsApi } from './location-events-feature.js?v=bc0c8dbd';
+import { locationEventsApi } from './location-events-feature.js?v=ad5a1e8d';
 import { towerApi } from './home-tower-feature.js?v=f4359ea0';
 import { platformYAt, platformsScreen } from '../street-model.js?v=df7f514c';
 import { COMMAND_HELP_GUIDE, COMMAND_HELP_INTRO, STUCK_COOLDOWN_MS, STUCK_MENU, STUCK_TEXT, commandGuideLine, commandHelpLines, commandHint, isCommandHelp, misplacedCommand, SLASH_TEXT, slashPlan, slipCommand, strayLetterCommand, unknownLine } from '../slash-commands.js?v=f015a22c';

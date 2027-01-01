@@ -404,7 +404,7 @@ test('client integration runs the real street, its HUD and deterministic QA', ()
   assert.match(game, /const annex = summersDayAnnexStreet\(\);/);
   assert.match(game, /streetPlatforms = platformsScreen\(annex\);/);
   assert.match(game, /streetWalls = wallsScreen\(annex\);/);
-  assert.match(game, /entityLayer\.filters = \[summersDayLightFilter\(SUMMERS_DAY_ENTITY_LIGHT\)\]/);
+  assert.match(game, /summersDayLightFilter\(SUMMERS_DAY_ENTITY_LIGHT\)[\s\S]{0,80}entityLayer\.filters = \[/);
   assert.match(game, /if \(summersDayAnnexAtExit\(player\)\) \{\n\s*completeSummersDay\(\);/);
   // A save made in the Annex holds where the memory was entered from, never the Annex.
   assert.match(game, /savePlayerLocation\(summersDaySourceLocation\)/);

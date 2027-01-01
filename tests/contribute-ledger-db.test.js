@@ -183,7 +183,7 @@ describe('the ledger on a throwaway database (ContributeLedger, AdminContribute,
   it('costs: a new price from this month or later after the last change (appended), an end, a new cost; past months never rewritten', () => {
     for (const [k, v] of Object.entries({ ...r.priceRefused, ...r.endRefused, ...r.costRefused })) assert.equal(v.status, 400, k);
     assert.match(r.priceRefused['past month'].message, /past months stay as they were charged/);
-    assert.equal(r.priceRefused['not after the last'].message, 'A new price starts after the last change (2026-12-01).');
+    assert.equal(r.priceRefused['not after the last'].message, `A new price starts after the last change (${r.dates.next}).`);
     assert.equal(r.endAgain.message, 'This cost has already ended.');
     assert.equal(r.priceEnded.message, 'This cost has ended.');
     assert.equal(r.costMissing.status, 404);

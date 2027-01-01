@@ -197,7 +197,7 @@ describe('video badge client integration', () => {
     assert.match(html, /id="achieve-search"/);
     assert.match(html, /data-achieve-status="progress"/);
     assert.match(html, /id="achieve-category"/);
-    assert.match(game, /browseAchievementLog\(achieveState, achievementBrowser\)/);
+    assert.match(game, /browseAchievementLog\(achieveState, \{ \.\.\.achievementBrowser, hiDaily:/);
     assert.match(game, /ACHIEVEMENT_PAGE_SIZE\s*=\s*40/);
     assert.match(game, /badge-load-more/);
     assert.match(game, /Secret Achievement/);

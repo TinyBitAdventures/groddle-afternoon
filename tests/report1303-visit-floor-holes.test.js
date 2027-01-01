@@ -32,7 +32,7 @@ globalThis.document = {
 };
 
 const { visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=f09d3447');
-const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=22db3f20');
+const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=84d53505');
 const { FALL_ARRIVE_ABOVE } = await import('../public/js/home-floor-holes.js?v=8091c12f');
 const { INTERIOR } = await import('../public/js/home-decor.js?v=98fc17ea');
 const { NORMAL_BUFF, avatarGround, stepAvatar } = await import('../public/js/avatar-step.js?v=256ba8e8');

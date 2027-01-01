@@ -159,12 +159,12 @@ try {
     };
     $hosting = $costId('hosting');
     $server = $costId('server');
+    $out['price'] = $call(Method::Post, "/costs/{$hosting}/price", ['from' => $next, 'cents' => 2500], $hosting)['body']['text'] ?? null;
     $out['priceRefused'] = [
         'past month' => $call(Method::Post, "/costs/{$hosting}/price", ['from' => $lastMonth, 'cents' => 2500], $hosting),
-        'not after the last' => $call(Method::Post, "/costs/{$costId('ai')}/price", ['from' => '2026-12-01', 'cents' => 2500], $costId('ai')),
+        'not after the last' => $call(Method::Post, "/costs/{$hosting}/price", ['from' => $next, 'cents' => 2500], $hosting),
         'negative' => $call(Method::Post, "/costs/{$hosting}/price", ['from' => $next, 'cents' => -1], $hosting),
     ];
-    $out['price'] = $call(Method::Post, "/costs/{$hosting}/price", ['from' => $next, 'cents' => 2500], $hosting)['body']['text'] ?? null;
     $out['endRefused'] = ['past month' => $call(Method::Post, "/costs/{$server}/end", ['on' => $lastMonth], $server)];
     $out['end'] = $call(Method::Post, "/costs/{$server}/end", ['on' => $next], $server)['body']['text'] ?? null;
     $out['endAgain'] = $call(Method::Post, "/costs/{$server}/end", ['on' => $next], $server);

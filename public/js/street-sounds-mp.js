@@ -22,7 +22,7 @@ import { streetToysFor } from './street-toys.js?v=c384930e';
 export const STREET_SOUND = 'street_sound';
 
 /** The server's limit per player (streetsounds.go streetSoundEvery), as its toy clicks (streettoys.go). */
-export const STREET_SOUND_EVERY_MS = 200;
+export const STREET_SOUND_EVERY_MS = 70;
 
 const sameTsid = (a, b) => Boolean(a) && Boolean(b) && String(a).slice(1) === String(b).slice(1);
 

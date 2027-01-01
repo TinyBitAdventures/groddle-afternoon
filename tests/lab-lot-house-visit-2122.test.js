@@ -20,7 +20,7 @@ import { changedHomeKinds, homeLiveParts, homeLivePrints } from '../public/js/ho
 import { visitLotHouse } from '../public/js/neighbours-mp.js?v=012e6b46';
 import { houseLot, shownHouse } from '../public/js/home-house.js?v=3beb44b2';
 import { openHousePicker } from '../public/js/ui/house-picker.js?v=4faec9f6';
-import { APT_MARK_CLASS, homeStreetMpFeature } from '../public/js/features/home-street-mp-feature.js?v=6ca4d6e0';
+import { APT_MARK_CLASS, homeStreetMpFeature } from '../public/js/features/home-street-mp-feature.js?v=6117413f';
 import { homesFeature } from '../public/js/features/homes-feature.js?v=f09d3447';
 import { visitSceneTsid } from '../public/js/neighbours-mp.js?v=012e6b46';
 import { pointInHitBox, spriteWorldHitBox } from '../public/js/pick.js?v=0402aa8c';
