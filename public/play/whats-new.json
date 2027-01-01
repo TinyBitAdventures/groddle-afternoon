@@ -3,6 +3,17 @@
   "about": "What the loading card shows after an update (#745): per release, newest first, up to five short player-facing lines. Written by tools/release/whats-new.mjs.",
   "releases": [
     {
+      "version": "v0.132.0",
+      "date": "2027-01-01",
+      "lines": [
+        "Chat can fill the screen with your street still in it. Press J, or the button at the top of Social.",
+        "A party table stands at Unnu Slight for Happy New Ur. Lay a dish for everyone, and help yourself.",
+        "Questions and choices have a new look: who is asking on top, fewer words, and buttons you can't miss.",
+        "A Disco Ball turns and throws spots of light over your party, and party furniture can be dragged.",
+        "Four winter model houses are open in Nottis. Follow the Snowfall Quarter sign on Snullin Ballin."
+      ]
+    },
+    {
       "version": "v0.131.0",
       "date": "2026-12-31",
       "lines": [
@@ -209,17 +220,6 @@
         "Your player card is now a dressing room with your Glitch inside, and Home lists places in rows.",
         "Group Hall Bulletin Boards add Member Motions and Votes with permanent decision records.",
         "Decorate Foreground, dropped item lean/flip, Bog Open Loft, Gift Box Magic Rock overflow, and 30+ fixes."
-      ]
-    },
-    {
-      "version": "v0.112.0",
-      "date": "2026-12-16",
-      "lines": [
-        "Seven new Camera Quests take you from your first Snap to Darkroom prints and framing around Ur.",
-        "Decorate every Bog pod, angle divider screens, flip Snap Frames vertical, and hide the apartment bulb.",
-        "Greenhouse ceilings show live sky with slim Roof Hatches, and all 14 classic cabinets now render at 3x.",
-        "Group Halls add a member Bulletin Board and invite badges, plus top 5 Feat leaders and Butler gift checks.",
-        "Steady horizon Sun and Moon, smarter barnacle and ice harvesting, mobile HUD polish, and 45+ bug fixes."
       ]
     }
   ]

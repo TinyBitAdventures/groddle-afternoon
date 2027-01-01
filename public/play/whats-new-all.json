@@ -3,6 +3,17 @@
   "about": "What the loading card shows after an update (#745): per release, newest first, up to five short player-facing lines. Written by tools/release/whats-new.mjs.",
   "releases": [
     {
+      "version": "v0.132.0",
+      "date": "2027-01-01",
+      "lines": [
+        "Chat can fill the screen with your street still in it. Press J, or the button at the top of Social.",
+        "A party table stands at Unnu Slight for Happy New Ur. Lay a dish for everyone, and help yourself.",
+        "Questions and choices have a new look: who is asking on top, fewer words, and buttons you can't miss.",
+        "A Disco Ball turns and throws spots of light over your party, and party furniture can be dragged.",
+        "Four winter model houses are open in Nottis. Follow the Snowfall Quarter sign on Snullin Ballin."
+      ]
+    },
+    {
       "version": "v0.131.0",
       "date": "2026-12-31",
       "lines": [

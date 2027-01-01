@@ -3,6 +3,82 @@
   "about": "The highlights that have a picture (play/whats-new/), newest first. covers: the lines of that release in whats-new-all.json it speaks for. size 3 is the biggest news. Written by tools/release/whats-new.mjs --release.",
   "highlights": [
     {
+      "id": "big-social",
+      "version": "v0.132.0",
+      "covers": [
+        0
+      ],
+      "size": 3,
+      "area": "people",
+      "name": "Chat that fills the screen",
+      "short": "full-screen chat, street and all",
+      "text": "All your chats in a list, two of them side by side, and your street live above them. You sit down to talk, and your energy stops falling while you stay put. Scroll up for everything said before.",
+      "find": "Press J while you play online, or the button at the top of Social. On a phone, just open the chat.",
+      "file": "big-social.webp",
+      "alt": "A list of chats at the left, a street with seven Glitchen across the top, and Local and Global Chat side by side under it"
+    },
+    {
+      "id": "party-table",
+      "version": "v0.132.0",
+      "covers": [
+        1
+      ],
+      "size": 3,
+      "area": "people",
+      "name": "The New Ur party table",
+      "short": "the party table at Unnu Slight",
+      "text": "Lay any dish you cooked or drink you mixed for everyone, and have up to 11 bites a day of what others brought.",
+      "find": "Unnu Slight in Bortola, from December 26 to January 3.",
+      "file": "party-table.webp",
+      "alt": "A Glitchen beside a long table of drinks, popcorn, waffles and pie under falling confetti"
+    },
+    {
+      "id": "dialog-cards",
+      "version": "v0.132.0",
+      "covers": [
+        2
+      ],
+      "size": 2,
+      "area": "screen",
+      "name": "A new look for questions and choices",
+      "short": "a new look for questions and choices",
+      "text": "A picture of who or what is asking, the question in large letters, and clear buttons. When you sell a home, what is gone and what you keep stand side by side.",
+      "find": "Anywhere the game asks you something. Classic keeps its own look.",
+      "file": "dialog-cards.webp",
+      "clip": "dialog-cards.mp4",
+      "alt": "A Sno Cone Vending Machine's question before and after: a plain grey card, then a cream card with the machine on top"
+    },
+    {
+      "id": "disco",
+      "version": "v0.132.0",
+      "covers": [
+        3
+      ],
+      "size": 2,
+      "area": "people",
+      "name": "The Disco Ball lights the room",
+      "short": "a Disco Ball that lights the room",
+      "text": "It turns over the dance floor and throws soft spots of light over the wall and floor. While you set up, drag the furniture to where you want it.",
+      "find": "Host an event and pick Disco Ball under Ceiling.",
+      "file": "disco.webp",
+      "alt": "A Glitchen under a turning Disco Ball, spots of coloured light all over a dark striped wall"
+    },
+    {
+      "id": "winter-homes",
+      "version": "v0.132.0",
+      "covers": [
+        4
+      ],
+      "size": 2,
+      "area": "homes",
+      "name": "Winter model houses",
+      "short": "winter model houses in Nottis",
+      "text": "An igloo, a snow castle, a log cabin and a gingerbread house, all furnished and open to walk through. Homes there are coming soon.",
+      "find": "Go to Snullin Ballin in Nottis, press the Snowfall Quarter sign and pick Model Houses.",
+      "file": "winter-homes.webp",
+      "alt": "A Glitchen on a snowy street in front of a log cabin and a gingerbread house"
+    },
+    {
       "id": "races",
       "version": "v0.131.0",
       "covers": [
