@@ -1412,6 +1412,14 @@ export const bagsFeature = {
     return doMove(engine, from, to);
   },
 
+  /** I1409: what packMove would answer, and the bag it would go into by name ('' for the pack); nothing moves. */
+  packMoveTry(from, to, engine) {
+    if (!engine?.inv) return null;
+    const key = to?.bag || to?.container || 'pack';
+    const { ok, reason } = moveStack(engine.inv, slice.prefs, from, to, opts());
+    return { ok, reason, bag: key === 'pack' ? '' : layoutPack(engine.inv, slice.prefs, opts()).bags[key]?.label || '', same: key === from?.container };
+  },
+
   /**
    * game.js renderPackPopover: the stack the menu is about, from its slot's place
    * ({ cls, container, index }); null forgets it. Returns { cls, container, index, count }

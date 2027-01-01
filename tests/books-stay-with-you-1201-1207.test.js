@@ -104,7 +104,7 @@ describe('#1201 #1207 and 2026-12-12: the Gazette stays with you; a Book travels
   it('a stack dragged onto a player says the line instead of nothing', () => {
     const src = read('public/js/features/gifts-feature.js');
     assert.match(src, /if \(reason && reason !== GIFT_TEXT\.soulbound && !kept\) return false;/);
-    assert.match(src, /dragTip\(drag\.kept \|\|/);
+    assert.match(src, /showDragTip\(drag\.kept \|\|/);
     assert.match(src, /if \(p && kept\) engine\.toast\?\.\(kept, 3200\);\n\s+if \(!p \|\| soulbound \|\| kept\) return;/);
   });
 });

@@ -3918,6 +3918,9 @@
     "ours: Line icons on a 20 px grid, ours.": "picture-dialog-card",
     "ours: his pick of three drafts: the picture on top). Ours: Glitch": "picture-dialog-card"
   },
+  "public/js/ui/drag-tip.js": {
+    "ours: stands above the finger and the lifted picture (ours).": "drag-tip-touch"
+  },
   "public/js/ui/dressing-room.js": {
     "invented: * The player card as a dressing room (Modern; inventions dressing-room). Glitch's player": "dressing-room",
     "ours: * level-up badge (CC0), and our own Oak Library": "dressing-room",

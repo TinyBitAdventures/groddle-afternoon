@@ -58,7 +58,7 @@ import { createMinnAccount } from '../minn-account.js?v=ff61d470';
 import { createItemPicker } from '../ui/item-picker.js?v=73cbc8bb';
 import { countStart } from '../ui/count-chooser.js?v=2c09f704';
 // The same key as features/index.js: one module instance holds the carried notes.
-import { carriedNoteList, giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=d5b12b4c';
+import { carriedNoteList, giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=6bd5a5a8';
 import { noteDropWire } from '../ground-notes.js?v=31736374';
 import {
   BOX_KEEP,
@@ -92,6 +92,7 @@ import {
 import { saveStore, savedThrough } from '../save-store.js?v=26cb01ad';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { registerDropTarget } from '../drop-targets.js?v=ccad6d32';
+import { hideDragTip, showDragTip } from '../ui/drag-tip.js';
 import { keptLine } from '../kept-with-you.js?v=62cbfd95';
 import { draggedHere, draggedStack } from '../drag-stack.js?v=82d91cf6';
 import { ownGroundPlaces } from '../ground-stacks.js?v=22792362';
@@ -264,10 +265,6 @@ const STYLE = `
 .gift-foot button { font: 700 var(--fs-sm)/var(--lh-tight) var(--font-system); border: 0; border-radius: var(--radius-pill); padding: 0.42rem 0.95rem; cursor: pointer; color: var(--text-inverse); background: var(--c-violet-50); box-shadow: var(--shadow-1); }
 .gift-foot button.is-quiet { color: var(--text-heading); background: var(--surface-parchment); }
 .gift-foot button:disabled { opacity: 0.5; cursor: default; }
-.gift-drag-tip { position: fixed; z-index: calc(var(--z-dialog) + 6); pointer-events: none; transform: translate(14px, 10px); padding: 0.2rem 0.55rem; border-radius: var(--radius-sm); background: var(--surface-card); color: var(--text);
-  box-shadow: 0 2px 6px color-mix(in srgb, var(--c-mauve-22) 30%, transparent); font: 700 var(--fs-sm)/var(--lh-snug) var(--font-system); white-space: nowrap; }
-.gift-drag-tip[hidden] { display: none; }
-.gift-drag-tip.is-no { color: var(--c-red-53d); }
 `;
 
 function el(tag, attrs = {}, text = '') {
@@ -1101,8 +1098,6 @@ function createSession(engine, client) {
   // soulbound one, "You can't give this item away!" in red), and a drop there (633-638, 848-853) opens
   // the give "as if they had already chosen give and an itemstack".
   let drag = null;
-  const tip = el('div', { class: 'gift-drag-tip', hidden: true, 'data-gift-drag-tip': '' });
-  document.body.append(tip);
 
   function canvasEl() {
     return document.querySelector('canvas[aria-label="Groddle game world"]');
@@ -1128,21 +1123,9 @@ function createSession(engine, client) {
     return null;
   }
 
-  function dragTip(text, no, x, y) {
-    if (!text) {
-      tip.hidden = true;
-      return;
-    }
-    tip.hidden = false;
-    tip.textContent = text;
-    tip.classList.toggle('is-no', Boolean(no));
-    tip.style.left = `${x}px`;
-    tip.style.top = `${y}px`;
-  }
-
   function endDrag() {
     drag = null;
-    dragTip('');
+    hideDragTip();
     engine.setData?.('giftDrag', 'none');
   }
 
@@ -1179,14 +1162,14 @@ function createSession(engine, client) {
       drag.over = p;
       engine.setData?.('giftDrag', p ? `over:${p.id}` : 'dragging');
       if (!p) {
-        dragTip('');
+        hideDragTip();
         return null;
       }
-      dragTip(drag.kept || (drag.soulbound ? "You can't give this item away!" : GIFT_TEXT.verb), drag.soulbound || Boolean(drag.kept), at.x, at.y);
+      showDragTip(drag.kept || (drag.soulbound ? "You can't give this item away!" : GIFT_TEXT.verb), { x: at.x, y: at.y, no: drag.soulbound || Boolean(drag.kept), touch: d.input === 'touch' });
       return { ok: true };
     },
     leave() {
-      if (drag) dragTip('');
+      if (drag) hideDragTip();
     },
     drop(d, at) {
       if (!drag) return;

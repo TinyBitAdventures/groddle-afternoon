@@ -926,6 +926,7 @@
   --c-classic-offline: #999999;
   --c-classic-you: #aa322a;               /* "You" in chat (code default): RightSideManager.as:94-95 */
   --c-classic-unread: #c71700;            /* contact unread */
+  --c-classic-arrive: #ffffba;            /* a contact who has just come online: ContactElement.as alert() */
   --c-classic-unread-pane: #b1b7ba;       /* pane unread pill */
   --c-classic-unread-mail: #a8031d;       /* mail unread badge: MailDialog.as */
   --c-classic-prompt: #393b32;            /* prompt card, used at .9 (code default): PromptView.as:367-368 */
@@ -12517,7 +12518,7 @@ html[data-street-cards] .notify-notices { visibility: hidden; }
 /* I899: a message keeps its line breaks. */
 .social-msg { margin: 0; overflow-wrap: anywhere; white-space: pre-line; }
 .social-msg b { font-weight: 800; color: var(--text); }
-.social-msg.is-mine b { color: var(--accent); }
+.social-msg.is-mine b:not([data-name-colour]) { color: var(--accent); }
 /* NAMES (#709, js/name-colours.js): another player's name wears their own colour, fixed by their id. */
 .social-msg b[data-name-colour="0"] { color: var(--c-chat-name-0); }
 .social-msg b[data-name-colour="1"] { color: var(--c-chat-name-1); }
@@ -14057,6 +14058,12 @@ html.stage-pinned[data-ui="modern"] header.top-bar { left: calc(var(--sp-5) + va
 [data-ui="modern"] .more-list .menu-bag-packing { margin: 0; padding: 0; border: 0; min-width: 0; }
 [data-ui="modern"] .more-list .menu-bag-packing legend { padding: var(--space-1) var(--space-2) 0; color: var(--text); font-size: var(--fs-m); font-weight: var(--fw-bold); }
 [data-ui="modern"] .more-list .menu-bag-packing-choice { font-weight: var(--fw-regular); }
+
+/* I1409: the tag beside a dragged stack (js/ui/drag-tip.js); Glitch's refusals were #cc0000. */
+.drag-tip { position: fixed; z-index: calc(var(--z-dialog) + 6); pointer-events: none; box-sizing: border-box; width: max-content; max-width: min(280px, calc(100vw - 16px)); padding: var(--sp-2) var(--sp-5); border-radius: var(--radius-sm); background: var(--surface-card); color: var(--text); box-shadow: var(--shadow-2); font: 500 var(--fs-m)/var(--lh-snug) var(--font-ui); overflow-wrap: anywhere; }
+.drag-tip[hidden] { display: none; }
+.drag-tip b { font-weight: var(--fw-heavy); }
+.drag-tip.is-no { color: var(--c-red-53d); }
 
 /* The tooltip (js/ui/topbar.js): words, a second line, key caps. */
 [data-ui="modern"] .hud-tip {

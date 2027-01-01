@@ -21184,6 +21184,21 @@
       "why": "Glitch asked before every card (ImgCardUI.as 229-234, 480) and before the re-deal (ImaginationRedealUI.as 74-97). Players here buy many cheap cards, so those skip the question; the words and answers are Glitch's.",
       "ruling": "Austin 2026-12-31 (I1417)",
       "rows": []
+    },
+    {
+      "id": "drag-tip-touch",
+      "title": "On touch, the tag beside a dragged stack stands above the finger",
+      "kind": "UI",
+      "status": "kept",
+      "where": [
+        {
+          "file": "public/js/ui/drag-tip.js",
+          "symbol": "dragTipSpot"
+        }
+      ],
+      "why": "Glitch's Cursor.showTip (Cursor.as 54-85) put it right of the picture, for a mouse; a finger would cover it.",
+      "ruling": "Austin 2026-12-31 (I1409)",
+      "rows": []
     }
   ]
 }
