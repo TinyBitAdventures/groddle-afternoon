@@ -1123,6 +1123,7 @@ import {
   vendorBuyUnitPrice,
   VENDOR_BAG_HOLDS,
   vendorSellLine,
+  vendorShelfLabels,
   itemBaseCost,
   VENDOR_MAX_BUY,
   vendorBuyMax,
@@ -42933,7 +42934,14 @@ function drawVendorTiles(list) {
   list.dataset.shelf = `${activeVendor.key}:${vendorTab}`;
 
   if (vendorTab === 'buy') {
+    const labels = vendorShelfLabels(activeVendor.offers);
     for (const row of listBuyOffers(activeVendor.offers, pc.imaginationUpgrades)) {
+      if (labels[row.classTsid]) {
+        const label = document.createElement('p');
+        label.className = 'vendor-shelf-label';
+        label.textContent = labels[row.classTsid];
+        list.appendChild(label);
+      }
       const tile = document.createElement('button');
       tile.type = 'button';
       tile.className = 'vendor-tile';

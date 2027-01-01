@@ -407,6 +407,19 @@ function sellSlots(inv, opts = {}) {
 }
 
 /**
+ * PURE (#2249, Austin 2026-12-31): the label over each part of a shelf that sells seed packets and the same crops harvested
+ * (the Gardening Tools Vendor, where tomatoes were bought for planting): { classTsid of its first ware: label }. Any other
+ * shelf has none. What is sold, its order and its prices are Glitch's.
+ */
+export function vendorShelfLabels(offers) {
+  const ids = (offers || []).map((o) => o.classTsid);
+  const crops = new Set(ids.filter((id) => ids.includes(`seed_${id}`)));
+  if (!crops.size) return {};
+  const part = (id) => (crops.has(id) ? 'Crops, already grown' : id.startsWith('seed_') ? 'Seeds, to plant' : 'Tools');
+  return Object.fromEntries(ids.filter((id, i) => i === 0 || part(id) !== part(ids[i - 1])).map((id) => [id, part(id)]));
+}
+
+/**
  * List sellable pack rows for UI.
  * @param {import('./inventory.js').Inventory} inv
  * @param {VendorOffer[]} offers
