@@ -74,8 +74,8 @@ describe('group chats on /chat/, members only (idea I338), on a throwaway databa
     assert.equal(r.adaZebra.globalCurrent, false, 'Global Chat is not marked as well');
   });
 
-  it('a player outside the group sees no Groups, and asking for it opens Global Chat with nothing of the group', () => {
-    assert.deepEqual(r.cy, { rail: [], groupsTitle: false, asked: 'global', leak: false });
+  it('a player outside the group sees only the way to the Groups page (I1406), and asking for it opens Global Chat with nothing of the group', () => {
+    assert.deepEqual(r.cy, { rail: [], groupsTitle: true, asked: 'global', leak: false });
     assert.deepEqual(r.read.cy, [403, 'groddle_chat_closed']);
     assert.deepEqual(r.read.ada, [200, ['zebra secret words']]);
   });

@@ -150,6 +150,7 @@ export default {
       list: [
         '**Make administrator** hands the group to that person. You become an officer.',
         '**Manage on the website** opens the same controls on a page, which is roomier for a big group.',
+        'The website has a **Groups** page too, **All groups** beside the boards: your groups, your invitations, a search, and the popular and the new ones. Open a group there to see what it is before you join.',
         '**Group board** opens your group\'s own board on the website: topics and replies like the other boards, but only your group reads it. Its administrator and officers can pin and lock topics there.',
         'Your player page lists your groups to other players, with a way to join, except private ones. **Leave off my page** there hides one.',
         '**Remove** takes someone out of the group, after a question. What they gave it stays, and anything in their hall shop boxes goes back to them. You can keep them out as well, and let them back later from **Edit group**. A group with a hall can remove two people a day.',

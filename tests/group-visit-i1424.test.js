@@ -66,8 +66,8 @@ describe('a group seen from outside (throwaway MariaDB)', { skip: dbSkip }, () =
     assert.match(text(pub.pane), /Sign in to see groups and manage yours\./);
   });
 
-  it('declining a private invitation ends at Chat, the group missing again; a public one stays readable', () => {
-    assert.deepEqual([out.declinePrivate.status, out.declinePrivate.to, out.declinePrivate.in], [303, '/chat/', null]);
+  it('declining a private invitation ends at the Groups page, the group missing again; a public one stays readable', () => {
+    assert.deepEqual([out.declinePrivate.status, out.declinePrivate.to, out.declinePrivate.in], [303, '/chat/groups/?said=declined', null]);
     assert.equal(out.afterDecline.status, 'miss');
     assert.deepEqual([out.acceptAfterDecline.status, out.acceptAfterDecline.in], ['miss', null]);
     assert.equal(out.declinePublic.to, '/chat/groups/15/?said=declined');
