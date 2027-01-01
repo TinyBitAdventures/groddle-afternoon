@@ -52,6 +52,11 @@ describe('the Clothes tab', { skip: skipWithoutSite }, () => {
       echo json_encode([T::stage('waiting', []), T::stage('waiting', ['send', 'new']), T::stage('ready', []), T::stage('ready', ['change', 'send']), T::stage('waiting', ['send']), T::stage('kept', []), T::stage('declined', [])]);`;
     assert.deepEqual(JSON.parse(execFileSync(PHP, ['-r', code], { encoding: 'utf8' })), ['draw', 'look', 'player', 'change', 'send', 'done', 'done']);
   });
+  it('counts on its badge only the drafts the page shows: one whose request was taken back is on neither', () => {
+    const count = read('src/AdminClothes.php').split('function toLookAt')[1].split('public static function')[0];
+    assert.match(count, /INNER JOIN ' \. \$db->table\(self::TABLE\) \. " r ON r\.request_id = d\.request_id WHERE d\.state = 'new'/);
+  });
+
   it('is for administrators, sends nothing to live, and says so only through text', () => {
     const php = read('src/AdminClothes.php');
     const routes = php.match(/#\[Route\(.*\]/g);
