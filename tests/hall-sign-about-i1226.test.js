@@ -10,7 +10,7 @@ import { before, describe, it } from 'node:test';
 
 import { LOT_CLASS } from '../public/js/group-hall-lot.js?v=69600f67';
 import { SIGN_CUT, SIGN_TEXT, SIGN_VERBS as V, normalizeAbout, signCut, signNote, signVerbs } from '../public/js/hall-sign-about.js?v=008fabc4';
-import { hallSignAboutFeature as feature } from '../public/js/features/hall-sign-about-feature.js?v=6ce7d264';
+import { hallSignAboutFeature as feature } from '../public/js/features/hall-sign-about-feature.js?v=d1ed05e9';
 import { runGuests, skip } from './fixtures/hall-guests/run.mjs';
 
 const outside = { member: false, admin: false, invited: false, asking: false, full: 0 };

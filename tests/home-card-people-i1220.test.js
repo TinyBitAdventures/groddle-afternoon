@@ -3,7 +3,7 @@ import { it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { polVisitLine, runStreetTransition } from '../public/js/screen-fx.js?v=eb088714';
-import { signpostFaces } from '../public/js/home-street-mp.js?v=4c44bde1';
+import { signpostFaces } from '../public/js/home-street-mp.js?v=d57011d5';
 import { playerStillUrl } from '../public/js/buddy-list.js?v=cf1b1f9d';
 
 const POST = [{ position: 3, id: 14, name: 'Bramble' }, { position: 0, id: 11, name: 'Moss' }, { position: 1, id: 12, name: 'Clover' }];

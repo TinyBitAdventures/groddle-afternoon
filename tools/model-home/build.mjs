@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 import { arrivalInTarget } from '../../public/js/location-navigation.js?v=68e6d462';
 import { LAB_HOMES, MODEL_HOMES, MODEL_STREET, homeRow, leadsRow, modelHomeRows, nextHome } from '../../public/js/model-home.js?v=5c7f59dc';
 import { QUARTER_END_SIGN_IDS, QUARTER_ENDS_OPEN, QUARTER_PARENT_SIGN_ID, WAITING_QUARTERS, blockChoice, quarterById, soonSignpost } from '../../public/js/quarter.js?v=a8fb8153';
-import { TESTER_LAB_ARRIVE, TESTER_LAB_ARRIVE_SCREEN } from '../../public/js/tester-lab.js?v=14b7c975';
+import { TESTER_LAB_ARRIVE, TESTER_LAB_ARRIVE_SCREEN } from '../../public/js/tester-lab.js?v=33906e64';
 import { WINTER_QUARTERS } from '../../public/js/winter-block.js?v=7a9b0ce0';
 import { beside, modelWinterStreet } from '../winter-block.mjs';
 import { cottageLayout } from './cottages.mjs';

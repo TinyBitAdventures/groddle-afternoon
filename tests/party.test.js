@@ -24,7 +24,7 @@ import {
   partyCommand,
 } from '../public/js/party.js?v=99127950';
 import { partyFeature } from '../public/js/features/party-feature.js?v=a7abcbf5';
-import { FEATURES } from '../public/js/features/index.js?v=eb68ad6c';
+import { FEATURES } from '../public/js/features/index.js?v=e67269e3';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
 
 const root = join(import.meta.dirname, '..');

@@ -20,7 +20,7 @@ import { GATE_COPY, JUJU_BOSS_GATES, SAVE_ALERT_COPY, bootDataFrom, deliverHando
 import { SAVE_STOPPED } from '../public/js/save-store.js?v=26cb01ad';
 import { FORM_COPY, SETTINGS_COPY, resetLinkFrom } from '../public/js/account-forms.js?v=9c510949';
 import { restoreNeedsAsking, sizeLabel, slotForNewBackup, accountBackupFeature } from '../public/js/features/account-backup-feature.js?v=1d8915ce';
-import { FEATURES } from '../public/js/features/index.js?v=eb68ad6c';
+import { FEATURES } from '../public/js/features/index.js?v=e67269e3';
 import { multiplayerEntryUrl } from '../public/js/game-mode.js?v=3c344dd8';
 import { SAVE_ENTRY_NAMES, createMultiplayerSaveStore } from '../public/js/save-store.js?v=26cb01ad';
 import { HAS_SITE, SITE_DIR, serverPath, skipWithoutServer, skipWithoutSite } from '../tools/repos.mjs';

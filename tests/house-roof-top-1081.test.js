@@ -31,8 +31,8 @@ const pixi = new Proxy({ Container: Display, Graphics: Display, Sprite: Display,
 globalThis.PIXI = pixi;
 globalThis.Image ??= class { set src(_) {} };
 
-const { HOUSE_ROOF_CAMERA_REACH, houseBarriers, housePlatforms, houseRoofCameraReach, houseRoofWalkTop, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=10c0861b');
-const { INTERIOR, createHomeDecorState } = await import('../public/js/home-decor.js?v=99a42428');
+const { HOUSE_ROOF_CAMERA_REACH, houseBarriers, housePlatforms, houseRoofCameraReach, houseRoofWalkTop, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=7dcfac1e');
+const { INTERIOR, createHomeDecorState } = await import('../public/js/home-decor.js?v=ae31ccd2');
 const { roomPieces, pieceUrl, HOUSE_ROOF_INSET, LAYERS } = await import('../public/js/home-wallpaper.js?v=95782d61');
 const { ROOF_TOP, ROOF_TOP_STYLES, isRoofTopPiece, roofTopRows, roofTopStyle, roofTopUrl } = await import('../public/js/house-roof-top.js?v=f4dee98d');
 const { ROOF_TOP_ART } = await import('../public/js/house-roof-top-art.js?v=b3646164');

@@ -6,9 +6,9 @@ import { join } from 'node:path';
 import { GAME_DIR } from '../tools/repos.mjs';
 import { loadContentCatalogsFromDir, getQuestCatalog, resetContentCatalogs } from '../public/js/content-catalogs.js?v=6ec1e780';
 import { playerVerbsMpFeature } from '../public/js/features/player-verbs-mp-feature.js?v=36e0b2e8';
-import { cubimalRaceFeature } from '../public/js/features/cubimal-race-feature.js?v=333d1509';
-import { cubimalBattleFeature } from '../public/js/features/cubimal-battle-feature.js?v=66e50248';
-import { meditationFeature } from '../public/js/features/meditation-feature.js?v=0c35b829';
+import { cubimalRaceFeature } from '../public/js/features/cubimal-race-feature.js?v=7fe819d8';
+import { cubimalBattleFeature } from '../public/js/features/cubimal-battle-feature.js?v=5dbacaea';
+import { meditationFeature } from '../public/js/features/meditation-feature.js?v=ac6fe8b3';
 
 const PUB = join(GAME_DIR, 'public');
 const read = (rel) => readFileSync(join(PUB, rel), 'utf8');

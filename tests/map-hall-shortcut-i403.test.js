@@ -5,7 +5,7 @@
  */
 import { afterEach, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { MAP_HALL_TEXT, goMapHall, mapHallShortcut, mapHomeShortcuts, slashCommandsFeature } from '../public/js/features/slash-commands-feature.js?v=afa63249';
+import { MAP_HALL_TEXT, goMapHall, mapHallShortcut, mapHomeShortcuts, slashCommandsFeature } from '../public/js/features/slash-commands-feature.js?v=7f908b0c';
 
 const hall = (job, over = {}) => ({ id: `hall:${job}`, job, name: `Group ${job}'s Group Hall`, sub: `Street ${job}`, here: false, tip: `Teleport to Group ${job}'s hall`, ...over });
 function fakeEngine(halls, { owned = true } = {}) {

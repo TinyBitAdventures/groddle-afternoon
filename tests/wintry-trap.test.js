@@ -24,7 +24,7 @@ import { fileURLToPath } from 'node:url';
 import { platformYAt, platformsScreen, stuckWay, worldToScreen } from '../public/js/street-model.js?v=df7f514c';
 import { reachStreet, streetBuff } from '../public/js/builder/reach-graph.js?v=9a6c3272';
 import { STREET_TRAPS } from '../public/js/street-traps-data.js?v=837015a2';
-import { onTrapFloor, trapLinesOn } from '../public/js/features/slash-commands-feature.js?v=afa63249';
+import { onTrapFloor, trapLinesOn } from '../public/js/features/slash-commands-feature.js?v=7f908b0c';
 import { trapEntry } from '../tools/ecology/build-street-traps.mjs';
 import { DRINK_TICKS } from '../public/js/buffs.js?v=168347b1';
 import { coldPlaceMessage, isKukubeeWinter } from '../public/js/buff-triggers.js?v=161df41b';

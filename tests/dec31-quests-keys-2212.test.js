@@ -18,7 +18,7 @@ import { playerVerbsMpFeature } from '../public/js/features/player-verbs-mp-feat
 import { doorKeysFeature, resetDoorKeysForTest, sharedKeyStacks } from '../public/js/features/door-keys-feature.js?v=ca9ce872';
 import { keySpawnsOn, keySpotId } from '../public/js/door-key-spawns.js?v=8e6b40bb';
 import { GAME_DAY_MS } from '../public/js/game-day.js?v=fbd5cf0d';
-import { NEIGHBOUR_COUNTERS } from '../public/js/neighbours-mp.js?v=8ee4e8f7';
+import { NEIGHBOUR_COUNTERS } from '../public/js/neighbours-mp.js?v=6ba2aa27';
 
 const PUB = join(GAME_DIR, 'public');
 
@@ -171,7 +171,7 @@ describe('#2212a: neighbor yard resource tending counts toward good_neighbor', (
       },
     };
 
-    const { yardVerbsMpFeature } = await import('../public/js/features/yard-verbs-mp-feature.js?v=12b121f6');
+    const { yardVerbsMpFeature } = await import('../public/js/features/yard-verbs-mp-feature.js?v=7a6b507c');
     yardVerbsMpFeature.onTick(16, 1, engine);
     for (let i = 0; i < 40 && !globalThis.groddleYard?.visit; i += 1) await new Promise((r) => setTimeout(r, 5));
     const visit = globalThis.groddleYard.visit;

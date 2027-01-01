@@ -30,10 +30,10 @@ import {
   homeHostsFor,
   readEventLink,
 } from '../public/js/chat-links.js?v=f75aaa2a';
-import { hostEventFeature } from '../public/js/features/host-event-feature.js?v=311cb494';
-import { radioFeature } from '../public/js/features/vine-radio-feature.js?v=3da561eb';
+import { hostEventFeature } from '../public/js/features/host-event-feature.js?v=cc6e40de';
+import { radioFeature } from '../public/js/features/vine-radio-feature.js?v=3883d347';
 import { setAmbientMusicConfig } from '../public/js/ambient-music.js?v=e3e11f77';
-import { snapsFeature } from '../public/js/features/snaps-feature.js?v=3182bc63';
+import { snapsFeature } from '../public/js/features/snaps-feature.js?v=16cedf15';
 import { groupsFeature } from '../public/js/features/groups-feature.js?v=53d7c58f';
 import { EVENT_HALL_TSID, EVENT_STAFF_TSID } from '../public/js/host-event.js?v=7ed84861';
 import { FakeEl, page } from './social-fake-dom.js';

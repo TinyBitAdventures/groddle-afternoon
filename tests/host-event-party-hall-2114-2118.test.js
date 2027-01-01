@@ -13,7 +13,7 @@ import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, it } from 'node:test';
 
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
-import { hostEventFeature, enterEventRoom } from '../public/js/features/host-event-feature.js?v=311cb494';
+import { hostEventFeature, enterEventRoom } from '../public/js/features/host-event-feature.js?v=cc6e40de';
 import { racesFeature } from '../public/js/features/races-feature.js?v=ca192fea';
 import { gameTeleporterFeature, GAME_TELEPORTER_TEXT } from '../public/js/features/game-teleporter-feature.js?v=dafe143a';
 import { mayhemFeature } from '../public/js/features/mayhem-feature.js?v=230c3ee9';

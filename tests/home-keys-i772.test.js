@@ -188,7 +188,7 @@ describe('one key a home, in the game (js/neighbours-mp.js, js/home-keys.js)', (
   let nmp;
   let hk;
   before(async () => {
-    nmp = await import('../public/js/neighbours-mp.js?v=8ee4e8f7');
+    nmp = await import('../public/js/neighbours-mp.js?v=6ba2aa27');
     hk = await import('../public/js/home-keys.js?v=54e7d3af');
   });
   // The first apartment sold, a second and a third kept, two treehouses and a house on no lot.

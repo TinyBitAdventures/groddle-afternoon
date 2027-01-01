@@ -20,19 +20,19 @@ import { after, before, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { HALL_BOARD, hallBoardBlocks, hallBoardHit, hallBoardPlanned, hallBoardSpot } from '../public/js/group-hall-board.js?v=04a74ead';
+import { HALL_BOARD, hallBoardBlocks, hallBoardHit, hallBoardPlanned, hallBoardSpot } from '../public/js/group-hall-board.js?v=e1d5ead6';
 import { HALL_STREET_JOBS, hallStreetEcology } from '../public/js/group-hall-street.js?v=22ed396c';
 import { HALL_LIBRARY, HALL_UPGRADE_TEXT, hallStreetAt, hallUpgradeCounts, hallUpgradeId } from '../public/js/group-hall-upgrades.js?v=39c307d6';
 import { HALL_BOOK_PLACES } from '../public/js/group-hall-books.js?v=b5b118da';
-import { LIBRARY_ANNEX } from '../public/js/group-hall-library.js?v=17f3ae4e';
+import { LIBRARY_ANNEX } from '../public/js/group-hall-library.js?v=9d517396';
 import { walkY } from '../public/js/group-hall-template.js?v=b27cd498';
-import { HALL_TEXT } from '../public/js/group-hall-social.js?v=8a7a2933';
+import { HALL_TEXT } from '../public/js/group-hall-social.js?v=2d68e761';
 import { setHallFeatures } from '../public/js/group-hall-lot.js?v=69600f67';
 import { PLACEMENT_FOOTPRINTS, planStreetPlacements, populationForStreet, setStreetEcologyCatalog, streetReservedSpots } from '../public/js/street-ecology.js?v=0e5e2c11';
 import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=df7f514c';
 import { creatureRequests, setCreatureEcology } from '../tools/build-realtime-objects.mjs';
-import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=4e8baa68';
-import { resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=0c63ea4d';
+import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=038c4dcc';
+import { resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=2415981a';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 
 setHallFeatures(true);

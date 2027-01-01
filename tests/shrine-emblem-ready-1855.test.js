@@ -13,8 +13,8 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { EMBLEM_READY } from '../public/js/ui/topbar.js?v=72cf3730';
 import { createShrineState, donateToShrine, emblemCostFor, homeGiftAsk } from '../public/js/shrines.js?v=55a44d68';
-import { storedGoods, takeStored } from '../public/js/home-decor.js?v=99a42428';
-import { ensureFurnitureItems } from '../public/js/features/homes-feature.js?v=10c0861b';
+import { storedGoods, takeStored } from '../public/js/home-decor.js?v=ae31ccd2';
+import { ensureFurnitureItems } from '../public/js/features/homes-feature.js?v=7dcfac1e';
 
 
 const root = join(import.meta.dirname, '..');
