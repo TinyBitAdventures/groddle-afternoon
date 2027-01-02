@@ -25,8 +25,8 @@ import {
   strayLetterCommand,
 } from '../public/js/slash-commands.js?v=7aa8f0ad';
 import { chatCommandsSection, createHotkeysSheet } from '../public/js/client-hotkeys.js?v=c9782db4';
-import { HINT_DELAY_MS, showLocalLines, slashCommandsFeature } from '../public/js/features/slash-commands-feature.js?v=22277079';
-import { FEATURES } from '../public/js/features/index.js?v=edc00420';
+import { HINT_DELAY_MS, showLocalLines, slashCommandsFeature } from '../public/js/features/slash-commands-feature.js?v=85da5e71';
+import { FEATURES } from '../public/js/features/index.js?v=cd2fb2a4';
 import { createFeatureHost } from '../public/js/feature-host.js?v=658580e9';
 import { CHANNEL_WELCOME, tabCommand } from '../public/js/groups.js?v=6e197b84';
 import { setHallFeatures } from '../public/js/group-hall-lot.js?v=12bd1d08';
@@ -82,7 +82,7 @@ describe('the chat command list (js/slash-commands.js COMMAND_HELP)', () => {
     assert.deepEqual(COMMAND_HELP.map(([cmd]) => cmd).sort(), want);
     assert.deepEqual(Object.keys(COMMAND_HELP_LEFT_OUT).sort(), ['/beans', '/makegod', '/xyzzy']);
     for (const c of Object.keys(COMMAND_HELP_LEFT_OUT)) assert.ok(PLAYER_COMMANDS.includes(c), `${c} is a player command, only unlisted`);
-    assert.deepEqual(COMMAND_HELP.map(([cmd]) => cmd), ['/home', '/house', '/tower', '/apartment', '/treehouse', '/leave', '/stuck', '/who', '/butler', '/hall', '/sit', '/lie', '/nap', '/stand', '/dance', '/afk', '/spoiler', '/clothing']);
+    assert.deepEqual(COMMAND_HELP.map(([cmd]) => cmd), ['/home', '/house', '/tower', '/apartment', '/treehouse', '/leave', '/stuck', '/who', '/butler', '/hall', '/sit', '/lie', '/nap', '/stand', '/dance', '/afk', '/spoiler', '/clothing', '/stoplead']);
   });
 
   it('lists only commands the game answers, one plain line each', () => {

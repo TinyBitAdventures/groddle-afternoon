@@ -124,11 +124,11 @@ describe('one key a home, at the site', { skip }, () => {
     assert.equal(r.afterGive.di.treehouse, false);
   });
 
-  it('cabinets, gardens and a hidden name go by that home\'s own key', () => {
+  it('cabinets, gardens go by that home\'s own key; a hidden name is its owner\'s alone (#2321)', () => {
     assert.deepEqual(r.cabinets, { boFirst: 403, boSecond: 200, cyTree: 403, cyTree1: 200, diTree1: 403 });
     assert.deepEqual(r.takes, { boSecond: 'settled', boFirst: 'key' });
     assert.deepEqual(r.tend, { boFirst: false, boSecond: true, diFirst: true, diSecond: false });
-    assert.deepEqual(r.hiddenName, { cy: 'Zz Ada', di: null });
+    assert.deepEqual(r.hiddenName, { cy: null, di: null });
   });
 
   it('keeps Glitch\'s limits: a hundred a home, a hundred on one keyring', () => {
@@ -188,8 +188,8 @@ describe('one key a home, in the game (js/neighbours-mp.js, js/home-keys.js)', (
   let nmp;
   let hk;
   before(async () => {
-    nmp = await import('../public/js/neighbours-mp.js?v=72fc7790');
-    hk = await import('../public/js/home-keys.js?v=5f33135a');
+    nmp = await import('../public/js/neighbours-mp.js?v=d139f866');
+    hk = await import('../public/js/home-keys.js?v=357f73f7');
   });
   // The first apartment sold, a second and a third kept, two treehouses and a house on no lot.
   const mine = () => nmp.normalizeKeys({

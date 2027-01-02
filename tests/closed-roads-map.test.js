@@ -108,7 +108,7 @@ describe('ticket 37: a road under construction says what is true', () => {
     assert.equal(findRoute(streetGraph(graph, { closed: [...shut] }), index.default, job.street), null, 'a closed destination is no route');
     const game = read('public/game.js');
     assert.match(game, /const building = here \? null : features\.query\('streetUnderConstruction', street\.tsid, engine\);/);
-    assert.match(game, /label: 'Set as Destination',\n\s+tip: 'Get a guided path to this location',\n\s+disabled: here \|\| Boolean\(building\),\n\s+reason: here \? MAP_ALREADY_HERE : building \? building\.note : '',/);
+    assert.match(game, /label: 'Set as Destination',\n\s+tip: 'Get a guided path to this location',\n\s+disabled: Boolean\(building\),\n\s+reason: building \? building\.note : '',/);
     assert.match(game, /const through = res && res\.ok === false \? routeThroughConstruction\(res\.through\) : null;\n\s+if \(through\) toast\(`No open road leads to \$\{street\.label\} yet: the way runs through \$\{through\.label\}, which is still under construction\. \$\{through\.help\}`, 6000\);/);
   });
 

@@ -41,7 +41,7 @@ export const FEAST_DAY_RULES = Object.freeze({
   /**
    * Where the piles lie, the street's source x, as runs [from, to, spots]: right of the Harvest
    * Table (its right end ~202), either side of the spice tree's trunk (x 422; G1015a) and clear of
-   * the shrine (online its foot at 789, its base 118 px wide from 730 to 848; solo the Hardware
+   * the spot the shrine had until 2027-01-01 (its foot at 789, its base 730 to 848; solo the Hardware
    * Vendor stands about there). Each run keeps the widest pile (PILE_HALF each side) PILE_MARGIN
    * clear of the trunk (396-464: game.js draws this tree mirrored at 0.84, so its trunk leans right
    * of x 422) and of the shrine's base: the last pile, at 700, overlapped the shrine's base by up to

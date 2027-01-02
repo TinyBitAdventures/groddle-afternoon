@@ -172,7 +172,7 @@ describe('#768 review: each retry of a picture is a new request', () => {
 // street, and never snapped again when the retry landed.
 describe('#768 review: the minimap snaps again when a late picture lands', () => {
   it('watchLateArt calls back once when a source that failed (stalled) loads on a later try', async () => {
-    const { watchLateArt } = await import('../public/js/features/street-minimap-feature.js?v=ec1d074e');
+    const { watchLateArt } = await import('../public/js/features/street-minimap-feature.js?v=a6a6ace9');
     mock.timers.enable({ apis: ['setTimeout', 'Date'], now: 3_000_000 });
     try {
       const url = 'assets/sprites/home-house/r768_minimap.webp';
@@ -325,6 +325,7 @@ const LEFT = {
   'js/data-urls.js': 'the versioned-URL wrapper every fetch passes through, not a load',
   'js/race-courses.js': 'a local helper named fetch (course layout), not a request',
   'js/sound-test.js': 'the sound test page, a tool',
+  'js/chat-video.js': 'a video card\'s title, asked of YouTube: the card is whole without it',
   'js/sound-board.js': 'the sound board tool page; takes its own fetchImpl',
   'js/phone/companion.js': 'the phone companion page: its 280 KB budget (tests/phone-companion.test.js)',
   'js/builder/editor.js': 'the level builder, a tool',

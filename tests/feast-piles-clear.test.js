@@ -16,7 +16,7 @@ import { applyStreetIndex, setZoneStreetsShown } from '../public/js/street-loade
 import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=f049b36b';
 import { PLACEMENT_FOOTPRINTS, ecologyForStreet, planStreetPlacements, populationForStreet, setStreetEcologyCatalog, streetReservedSpots } from '../public/js/street-ecology.js?v=70b96171';
 import { placementRequests } from '../tools/build-realtime-objects.mjs';
-import { FEAST_SPOTS, PILE_HALF, PILE_MARGIN } from '../public/js/feast-day.js?v=4afff4d1';
+import { FEAST_SPOTS, PILE_HALF, PILE_MARGIN } from '../public/js/feast-day.js?v=48571611';
 import { TABLE_AT, TABLE_STREET } from '../public/js/pot-luck-feast.js?v=971888be';
 import { worldArtFor } from '../public/js/world-art.js?v=a1b0f089';
 
@@ -62,10 +62,10 @@ function fixtures() {
 }
 
 describe('the feast piles on Groddle Forest Junction', () => {
-  it('finds the shrine online where the realtime server has it (data/rook.json 3788.6: source 789)', () => {
+  it('finds the shrine online where the realtime server has it (on its rock since 2027-01-01: source 28)', () => {
     const shrine = plan.groups.shrine?.[0];
     assert.ok(shrine, 'the street has a shrine');
-    assert.ok(Math.abs(shrine.x + left - 789) < 2, `shrine at ${shrine.x + left}`);
+    assert.ok(Math.abs(shrine.x + left - 28) < 2, `shrine at ${shrine.x + left}`);
     const names = fixtures().map((f) => f[0]);
     assert.ok(names.includes('tree 422'), names.join(','));
     // The street's spice tree is the plan's sixth (an odd index: drawn mirrored).

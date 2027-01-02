@@ -619,9 +619,9 @@ describe('the treehouse routes (Quarter.php, Neighbours.php, a throwaway databas
     assert.deepEqual(r.treehouseForHidden, [null, { street: TREE_BLOCK, lot: 1105 }], 'no way to it but for its owner');
   });
 
-  it('on the block: a hidden treehouse name to its owner, a house key and a buddy only (an apartment key is not one)', () => {
+  it('on the block: a hidden treehouse name to its owner only (#2321)', () => {
     assert.equal(r.blockNames.owner['1105'], 'Zz Ada');
-    assert.equal(r.blockNames.houseKey['1105'], 'Zz Ada');
+    assert.equal(r.blockNames.houseKey['1105'], null, 'a key opens the door, it never says whose it is (#2321)');
     assert.equal(r.blockNames.stranger['1105'], null);
     assert.equal(r.blockNames.apartmentKey['1105'], null);
     assert.equal(r.blockNames.stranger['1115'], 'Zz Bo');
