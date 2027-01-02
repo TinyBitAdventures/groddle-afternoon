@@ -22,12 +22,12 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { GROUND_NOTE_TEXT, cleanGroundNote, groundNoteReportable, noteCopyWords, noteDropWire } from '../public/js/ground-notes.js?v=ecf380c9';
-import { KEPT_OWN, groundFrom, normalizeGroundStack, normalizeItem, shareReason } from '../public/js/drops-mp.js?v=99f9a876';
-import { NOTE_PICKUP_CLASSES, isGreetingStreet } from '../public/js/ground-rules.js?v=bc823614';
+import { GROUND_NOTE_TEXT, cleanGroundNote, groundNoteReportable, noteCopyWords, noteDropWire } from '../public/js/ground-notes.js?v=490d60e5';
+import { KEPT_OWN, groundFrom, normalizeGroundStack, normalizeItem, shareReason } from '../public/js/drops-mp.js?v=9661b550';
+import { NOTE_PICKUP_CLASSES, isGreetingStreet } from '../public/js/ground-rules.js?v=a5ee21e6';
 import { addItem, countItem } from '../public/js/inventory.js?v=f2b875a0';
 import { bindToolInventory, copyTags, createToolConditionState, setCopyTag } from '../public/js/tools.js?v=b7d8e78e';
-import { noteFromWords, noteReadVerb, noteWords, noteWriteVerb } from '../public/js/street-furniture.js?v=5276c1a4';
+import { noteFromWords, noteReadVerb, noteWords, noteWriteVerb } from '../public/js/street-furniture.js?v=a86fa6fa';
 import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?fresh=groundnotes';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath, sitePath } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';

@@ -12,10 +12,10 @@ import {
   quarterEnds,
   quarterSignpost,
   quarterStreet,
-} from '../public/js/quarter.js?v=ad7593a3';
+} from '../public/js/quarter.js?v=73dca239';
 import { buildBogQuarter } from './bog-quarter.mjs';
 import { buildWinterQuarter } from './winter-block.mjs';
-import { modelHomeRows } from '../public/js/model-home.js?v=1c3fabc7';
+import { modelHomeRows } from '../public/js/model-home.js?v=2721a098';
 import { readLayout } from './model-home/build.mjs';
 import { wayArm } from './model-home/street.mjs';
 

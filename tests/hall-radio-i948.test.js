@@ -11,13 +11,13 @@ import { readFileSync } from 'node:fs';
 import { before, beforeEach, describe, it } from 'node:test';
 
 import { setAmbientMusicConfig } from '../public/js/ambient-music.js?v=e3e11f77';
-import { hallRadioFeature as feature } from '../public/js/features/hall-radio-feature.js?v=6185ebaf';
-import { radioFeature } from '../public/js/features/vine-radio-feature.js?v=5d535615';
+import { hallRadioFeature as feature } from '../public/js/features/hall-radio-feature.js?v=97900892';
+import { radioFeature } from '../public/js/features/vine-radio-feature.js?v=a7d9af3d';
 import {
   HALL_RADIO, hallFixtureSpots, hallRadioAway, hallRadioSpot, hallRoomDecor, hallRoomDoors, moveHallFixture, setHallRadioAway, stepHallFixture,
-} from '../public/js/group-hall-social.js?v=28f20fa4';
+} from '../public/js/group-hall-social.js?v=1ee5b5b8';
 import { HALL_RADIO_TEXT, sharedPoint } from '../public/js/hall-radio.js?v=04fb95d2';
-import { interiorWidth } from '../public/js/home-decor.js?v=715632c8';
+import { interiorWidth } from '../public/js/home-decor.js?v=9f15b655';
 import { MUSIC_LENGTHS } from '../public/js/music-lengths-data.js?v=1d14000e';
 import { RADIO_REGIONS } from '../public/js/vine-radio.js?v=73986513';
 import { runGuests, skip } from './fixtures/hall-guests/run.mjs';

@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 
 import * as mod from '../public/js/quest-rooms/top-of-tree.js?v=6392c69d';
 import { LAYOUT } from '../public/js/quest-rooms/top-of-tree-art.js?v=72ebe229';
-import { NORMAL_BUFF, flatJump } from '../public/js/avatar-step.js?v=69c3b8bb';
+import { NORMAL_BUFF, flatJump } from '../public/js/avatar-step.js?v=d8fed002';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const gsjs = path.join(root, '..', 'glitch-GameServerJS');

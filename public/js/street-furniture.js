@@ -1,6 +1,6 @@
-import { isItemFloor, platformsScreen, platformYAt, worldToScreen } from './street-model.js?v=f049b36b';
+import { isItemFloor, platformsScreen, platformYAt, worldToScreen } from './street-model.js?v=baab7932';
 import { filterText } from './word-filter.js?v=bbb92ee0';
-import { MAILBOX_SPOTS } from './node-spots-data.js?v=97d4281c';
+import { MAILBOX_SPOTS } from './node-spots-data.js?v=ddf768b3';
 import { STONE_SPOTS } from './stone-spots-data.js?v=3373caf6';
 import { decodeEntities } from './html-text.js?v=4835aba1';
 

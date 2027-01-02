@@ -11,7 +11,7 @@ import { after, before, describe, it } from 'node:test';
 import { join } from 'node:path';
 
 import { tipTapped } from '../public/js/world-tip.js?v=97fdfaf4';
-import { touchPrompt } from '../public/js/touch-controls.js?v=cf6209e4';
+import { touchPrompt } from '../public/js/touch-controls.js?v=d0066540';
 
 const root = join(import.meta.dirname, '..');
 let hasPlaywright = true;

@@ -19,8 +19,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { SLASH_TEXT, STUCK_TEXT, slashPlan } from '../public/js/slash-commands.js?v=7aa8f0ad';
-import { slashCommandsFeature, runSlashCommand } from '../public/js/features/slash-commands-feature.js?v=4ef3aabe';
-import { visitSceneTsid } from '../public/js/neighbours-mp.js?v=ac7c9f16';
+import { slashCommandsFeature, runSlashCommand } from '../public/js/features/slash-commands-feature.js?v=86d26428';
+import { visitSceneTsid } from '../public/js/neighbours-mp.js?v=e6fce431';
 
 const root = join(import.meta.dirname, '..');
 const game = readFileSync(join(root, 'public/game.js'), 'utf8');

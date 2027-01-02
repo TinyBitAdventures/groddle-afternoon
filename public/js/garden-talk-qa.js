@@ -11,7 +11,7 @@
  * Canvas: data-garden-talk (running|done|missing), data-garden-talk-step,
  * data-last-speech, data-last-speech-slugs.
  */
-import { SEED_CATALOG } from './garden.js?v=f6fb6c8e';
+import { SEED_CATALOG } from './garden.js?v=ff2fe975';
 import { topUpMetabolic } from './metabolics.js?v=48f784bf';
 
 const STEPS = ['clear', 'plant', 'water', 'harvest'];

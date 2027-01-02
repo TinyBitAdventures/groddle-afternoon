@@ -9,7 +9,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { articleColors, expandCatalog, randomVectorFields, resolveLook } from '../public/js/avatar-looks.js?v=e43f1b38';
-import { CORE_FRAMES } from '../public/js/avatar-anims.js?v=6f84ecbc';
+import { CORE_FRAMES } from '../public/js/avatar-anims.js?v=67a1e88f';
 import { MORPH_ID_BASE, morphOfShapeId, morphShapeId } from '../tools/avatar-compositor/rig.mjs';
 import { morphShapeAt, parseMorphSvg } from '../tools/avatar-compositor/shapes.mjs';
 

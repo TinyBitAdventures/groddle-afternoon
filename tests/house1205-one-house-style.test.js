@@ -21,12 +21,12 @@ import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 
-import { shownHouse } from '../public/js/home-house.js?v=836c4cca';
-import { createHomeState, setHomeLotHouse } from '../public/js/homes.js?v=4984e897';
-import { lotHouseOf, normalizeLots } from '../public/js/quarter.js?v=ad7593a3';
+import { shownHouse } from '../public/js/home-house.js?v=f74f5080';
+import { createHomeState, setHomeLotHouse } from '../public/js/homes.js?v=25fc3f8b';
+import { lotHouseOf, normalizeLots } from '../public/js/quarter.js?v=73dca239';
 import { withLooks } from '../public/js/quarter-lot-look.js?v=d3f1cff3';
-import { housePickerModel } from '../public/js/ui/house-picker.js?v=252ab433';
-import { drawnHouse, quarterFeature, quarterHouseCard, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=45874bb2';
+import { housePickerModel } from '../public/js/ui/house-picker.js?v=df061b7d';
+import { drawnHouse, quarterFeature, quarterHouseCard, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=de587712';
 import { GAME_DIR, HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { Display, fakePixi } from './fake-scene.js';
 import { HAS_PHP, PHP, phpSkip } from './php.js';

@@ -7,7 +7,7 @@
 import { describe, it, mock } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { rookAttackFeature } from '../public/js/features/rook-attack-feature.js?v=1d370d8c';
+import { rookAttackFeature } from '../public/js/features/rook-attack-feature.js?v=809da8bc';
 import { MP_RESYNC, attackDeadline, attackFromServer, missedEvents, resyncDue } from '../public/js/rook-mp.js?v=309976ae';
 import { ROOK_TEXT } from '../public/js/rook-attack.js?v=ece35313';
 import { lockedReasonLine } from '../public/js/ui/verb-menu.js?v=97431108';

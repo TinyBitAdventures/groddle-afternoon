@@ -12,7 +12,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { assertStreetGeometry } from '../public/js/street-model.js?v=f049b36b';
+import { assertStreetGeometry } from '../public/js/street-model.js?v=baab7932';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=68e6d462';
 import { SOURCE_PHYSICS } from '../public/js/puzzle-triggers.js?v=7a6034de';
 import {
@@ -49,12 +49,12 @@ import {
   inTeleporter,
   jumpApex,
   teleportersOn,
-} from '../public/js/hidden-floors.js?v=b2573d6b';
-import { hiddenFloorsFeature } from '../public/js/features/hidden-floors-feature.js?v=fa76a629';
-import { FEATURES } from '../public/js/features/index.js?v=59fceb26';
+} from '../public/js/hidden-floors.js?v=75f21460';
+import { hiddenFloorsFeature } from '../public/js/features/hidden-floors-feature.js?v=eb977132';
+import { FEATURES } from '../public/js/features/index.js?v=a0b9bd12';
 import { rawTripleJumpMultiplier, scaledTripleJumpMultiplier } from '../public/js/movement.js?v=701da055';
-import { GRAVITY, JUMP_SPEED, WALK_MAX } from '../public/js/avatar-step.js?v=69c3b8bb';
-import { buffPhysics } from '../public/js/buffs.js?v=fb2640f6';
+import { GRAVITY, JUMP_SPEED, WALK_MAX } from '../public/js/avatar-step.js?v=d8fed002';
+import { buffPhysics } from '../public/js/buffs.js?v=a191176b';
 
 /** Spinach's High Jumper buff, running (buffs.js buffPhysics). */
 const SPINACH_ON = { active: { high_jumper: { classTsid: 'high_jumper', appliedAt: 0, expiresAt: 7000 } } };

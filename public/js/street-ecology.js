@@ -4,11 +4,11 @@
  */
 
 import { fetchRetry } from './load-retry.js?v=477aa7a7';
-import { avatarHeadReach, groundBeneath, isItemSolid, isStandable, platformYAt, worldToScreen } from './street-model.js?v=f049b36b';
+import { avatarHeadReach, groundBeneath, isItemSolid, isStandable, platformYAt, worldToScreen } from './street-model.js?v=baab7932';
 import { behindFloor } from './reach.js?v=1cb48301';
-import { animalStretch, itemWalls } from './item-walls.js?v=810ed3c5';
-import { followFloorY, walkSurfaceY } from './walk-surface.js?v=b3938bb1';
-import { MAILBOX_SHEETS, signpostSpan, streetMailboxes, streetStones } from './street-furniture.js?v=5276c1a4';
+import { animalStretch, itemWalls } from './item-walls.js?v=d239607a';
+import { followFloorY, walkSurfaceY } from './walk-surface.js?v=16fd1968';
+import { MAILBOX_SHEETS, signpostSpan, streetMailboxes, streetStones } from './street-furniture.js?v=a86fa6fa';
 import { QUOIN_SPOTS } from './quoin-spots-data.js?v=f23a39a6';
 import { PICTURE_QUOIN_SPOTS } from './quoin-picture-spots-data.js?v=5f570c49';
 import { footageQuoinRow } from './quoin-footage-spots.js?v=9a678742';
@@ -24,21 +24,21 @@ import {
   ROCK_METAL_SPOTS,
   ROCK_SPARKLY_SPOTS,
   TREE_SPOTS,
-} from './node-spots-data.js?v=97d4281c';
+} from './node-spots-data.js?v=ddf768b3';
 import { DIRT_PILE_PICTURE_SPOTS, PEAT_PICTURE_SPOTS, TREE_PICTURE_SPOTS } from './node-picture-spots-data.js?v=36608622';
 import { SHRINE_SPOTS } from './shrine-spots-data.js?v=24c0d655';
-import { HALL_LOT_TREE_SPOTS, WOOD_TREE_SPOTS } from './wood-tree-spots.js?v=0c66fba4';
+import { HALL_LOT_TREE_SPOTS, WOOD_TREE_SPOTS } from './wood-tree-spots.js?v=235a7434';
 import { gardenBedWidth, measuredGardenBeds, pictureGardenBeds } from './garden-beds.js?v=04d74264';
 import { JELLISAC_HOLE_SPOTS } from './jellisac-hole-spots-data.js?v=256c00e9';
 import { STONE_FRONT_MASKS } from './stone-front-masks-data.js?v=31b2b54a';
-import { decoCovers } from './barnacle-walls.js?v=893c0d62';
+import { decoCovers } from './barnacle-walls.js?v=ffb33c59';
 import { SLOTH_SPOTS } from './sloth-spots-data.js?v=0fb481e0';
 import { slothGeometry } from './sloth-geometry.js?v=c1b4e6f3';
 import { SLOTH_KNOCKER_ART } from './sloth-art.js?v=01556b75';
 import { ICE_NUBBIN_SPOTS } from './ice-nubbin-spots-data.js?v=f7bfc5f2';
 import { slothSpotFromRow } from './sloth-trees.js?v=775bef07';
-import { GRODDLE_PACE, floorRun, paceRange, spiritVariantForHub } from './street-spirits.js?v=4f233f1d';
-import { STREET_INDEX } from './street-loader.js?v=59ab0eb2';
+import { GRODDLE_PACE, floorRun, paceRange, spiritVariantForHub } from './street-spirits.js?v=b0464e31';
+import { STREET_INDEX } from './street-loader.js?v=cb1145ad';
 import { PUZZLE_TRIGGER_BOXES } from './puzzle-trigger-boxes-data.js?v=7b40e3ae';
 
 export const STREET_ECOLOGY_URL = 'assets/content/street-ecology.json?v=official-ecology-6';

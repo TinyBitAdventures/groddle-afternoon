@@ -12,7 +12,7 @@ import { join } from 'node:path';
 import { describe, it } from 'node:test';
 
 import { GREENHOUSE_CEILING, GREENHOUSE_CEILING_SIDE, SEG, TOWER_FRAME, hasPiece, pieceUrl, roomPieces } from '../public/js/home-wallpaper.js?v=95782d61';
-import { isGreenhouseCeiling } from '../public/js/features/homes-feature.js?v=8e0cbb5e';
+import { isGreenhouseCeiling } from '../public/js/features/homes-feature.js?v=cc17fc24';
 
 const PUB = join(import.meta.dirname, '../public');
 const room = (layout, extra = {}) => ({ layout, walls: Array(7).fill('greenhouse_wall'), wall: 'greenhouse_wall', floor: 'woodpanel', ceiling: GREENHOUSE_CEILING, wallSegments: 7, ...extra });

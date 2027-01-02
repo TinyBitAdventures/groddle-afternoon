@@ -62,7 +62,7 @@ import {
   towerSecretText,
   towerSpotsFor,
   workCheck,
-} from '../public/js/home-tower.js?v=435573f9';
+} from '../public/js/home-tower.js?v=fef4b497';
 import {
   countCultivations,
   createCultivationState,
@@ -71,7 +71,7 @@ import {
   cultivationCost,
   removeCultivation,
   towerItem,
-} from '../public/js/home-cultivation.js?v=ca7d6543';
+} from '../public/js/home-cultivation.js?v=cfa5b080';
 
 const root = join(import.meta.dirname, '..', 'public');
 const GS = join(import.meta.dirname, '..', '..', 'glitch-GameServerJS');

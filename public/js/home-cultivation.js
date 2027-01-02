@@ -71,7 +71,7 @@ import {
   TOWER_PLACEMENT_WARNING,
   TOWER_PROTO,
   TOWER_WIDTH,
-} from './home-tower.js?v=435573f9';
+} from './home-tower.js?v=fef4b497';
 import {
   DISPATCHER_AWAY_KEY,
   DISPATCHER_HALF,
@@ -91,8 +91,8 @@ import {
 } from './home-street-fixtures.js?v=db14c1f3';
 import { RADIO_HALF, RADIO_OUT_KEY, RADIO_STATE_KEY, normalizeRadioState } from './vine-radio.js?v=73986513';
 import { gardenHalfWidth } from './garden-view.js?v=3b210982';
-import { TREEHOUSE, treehouseBackGate, treehouseGroundHere } from './treehouse.js?v=9294dde3';
-import { BOG_APARTMENT, bogCellarLadderX } from './bog-apartment.js?v=52076ce3';
+import { TREEHOUSE, treehouseBackGate, treehouseGroundHere } from './treehouse.js?v=fa707e58';
+import { BOG_APARTMENT, bogCellarLadderX } from './bog-apartment.js?v=1533ac2f';
 import { cleanModelLayout, modelHomeOf } from './model-home-rooms.js?v=417b734e';
 import { isRoomOf } from './home-kinds.js?v=c82a73fb';
 

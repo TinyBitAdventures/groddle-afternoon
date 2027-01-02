@@ -10,9 +10,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { REST_AFTER_MS, STREET_SIZE_KEY, bigLayout, bigShape, createStreetSizes, dropOf, listParts, restsNow } from '../public/js/ui/social-big.js?v=f669eaa9';
+import { REST_AFTER_MS, STREET_SIZE_KEY, bigLayout, bigShape, createStreetSizes, dropOf, listParts, restsNow } from '../public/js/ui/social-big.js?v=ac6537cf';
 import { MIN_PACK_HEIGHT, SOCIAL_STAGE_CUT, socialStage } from '../public/js/location-view.js?v=8ceb4714';
-import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=a59cc906';
+import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=a4146f47';
 import { createNotifier } from '../public/js/notify.js?v=ad1a1b27';
 import { memoryStore, page } from './social-fake-dom.js';
 

@@ -50,23 +50,23 @@
  * this map" (js/map-vote.js), reading "You voted" once pressed. A guest, or the map's owner, gets
  * no button. Pressing it is the only write a map play makes.
  */
-import { registerDraftStreets, loadStreetData, resolveIndexTsid, STREET_INDEX } from '../street-loader.js?v=59ab0eb2';
-import { streetWithEdits, editsOn } from './zone.js?v=e7261e97';
-import { getStreetEcologyCatalog, setStreetEcologyCatalog } from '../street-ecology.js?v=70b96171';
+import { registerDraftStreets, loadStreetData, resolveIndexTsid, STREET_INDEX } from '../street-loader.js?v=cb1145ad';
+import { streetWithEdits, editsOn } from './zone.js?v=7c72f168';
+import { getStreetEcologyCatalog, setStreetEcologyCatalog } from '../street-ecology.js?v=5370a549';
 import { createBuilderApi } from './api.js?v=86da755c';
 import { installNewArt } from './new-art.js?v=3e6eb835';
-import { loadDecoManifest } from '../street-render.js?v=2190874e';
+import { loadDecoManifest } from '../street-render.js?v=6af05fc1';
 import * as textureUrls from '../textures.js?v=11bd5173';
 import { foldForPhone } from '../map-banner-phone.js?v=4ca4efb6';
 import { setCommunityMap, setMapGuide, setMapStory, setPlayRegion } from '../community-map.js?v=d452f4a4';
-import { playRegion } from '../map-region.js?v=9f0bd2c5';
+import { playRegion } from '../map-region.js?v=0fc0a280';
 import { addVisitRoads } from '../street-graph.js?v=f8e1e050';
-import { fieldGuide } from '../map-creatures.js?v=ac21a92d';
-import { REAL_KEYS, mapPlan, withShrine } from '../map-real.js?v=e1c1561a';
+import { fieldGuide } from '../map-creatures.js?v=94f38416';
+import { REAL_KEYS, mapPlan, withShrine } from '../map-real.js?v=05b54124';
 import { isPlayerArtName, playerArtUrl } from './player-art.js?v=51affbe7';
 import { setPlayJump } from './play-jump.js?v=a55134ee';
 import { cameFromMaps, mapVisit, VISIT_COPY } from '../map-visit.js?v=258d6ccd';
-import { setMapWardrobe } from '../map-wardrobe.js?v=0d0c1385';
+import { setMapWardrobe } from '../map-wardrobe.js?v=68918024';
 import { gateWayBack, markGateReturn, wayOutsFrom } from '../map-gates.js?v=062d4ccd';
 import { voteButton, voteOffer } from '../map-vote.js?v=5969c0ea';
 import { VERSION_COPY, versionParam, versionSwitch, versionsFrom } from '../map-versions.js?v=f079bbb6';

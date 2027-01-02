@@ -12,8 +12,8 @@
  *
  * Climb a trunk, step off onto a branch, and the door is there.
  */
-import { TREEHOUSE_STYLES } from './treehouse.js?v=9294dde3';
-import { HANG_ART, PORCH_DOOR_FOOT, PORCH_RISE, floorYAt, groundLotLayout, tallHouseAt, treehouseQuarterInfo, treehouseWays } from './treehouse-quarter.js?v=08ba91d0';
+import { TREEHOUSE_STYLES } from './treehouse.js?v=fa707e58';
+import { HANG_ART, PORCH_DOOR_FOOT, PORCH_RISE, floorYAt, groundLotLayout, tallHouseAt, treehouseQuarterInfo, treehouseWays } from './treehouse-quarter.js?v=823d8e20';
 
 export const TALL_BOUNDS = Object.freeze({ l: -1000, r: 1000, t: -2400, b: 0 });
 

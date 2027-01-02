@@ -23,13 +23,13 @@
  *
  *   createWalkMode(ctx) -> { active, toggle(), start(), stop({ here }), key(e), dropAt(p), tick(frames), state() }
  */
-import { frameSteps, stepAvatar, steerBody, JUMP_SPEED, WALK_MAX, OFF_LADDER_RATIO } from '../avatar-step.js?v=69c3b8bb';
+import { frameSteps, stepAvatar, steerBody, JUMP_SPEED, WALK_MAX, OFF_LADDER_RATIO } from '../avatar-step.js?v=d8fed002';
 import { createJumpState, queueJump, resolveQueuedJump, noteGrounded, ladderMount, dampingAlpha } from '../movement.js?v=701da055';
-import { findClimbWallNear, ladderTopDeck, platformsScreen, isStandable, streetWidth, streetHeight } from '../street-model.js?v=f049b36b';
+import { findClimbWallNear, ladderTopDeck, platformsScreen, isStandable, streetWidth, streetHeight } from '../street-model.js?v=baab7932';
 import { VECTOR_AVATAR } from '../avatar-vector-sheets.js?v=79e10294';
-import { SHEET_FRAMES, ANIMS } from '../avatar-anims.js?v=6f84ecbc';
+import { SHEET_FRAMES, ANIMS } from '../avatar-anims.js?v=67a1e88f';
 import { sourceFromUrl, frameTexture } from '../textures.js?v=11bd5173';
-import { floorUnder } from './zone.js?v=e7261e97';
+import { floorUnder } from './zone.js?v=7c72f168';
 
 /** Where the feet sit in the view while walking: a little under the middle, as the game frames them. */
 export const FEET_IN_VIEW = 0.66;
@@ -182,7 +182,7 @@ export function createWalkMode(ctx) {
     if (lookAsked) return;
     lookAsked = true;
     try {
-      const mod = await import('./walk-look.js?v=ee54cb95');
+      const mod = await import('./walk-look.js?v=6b9d6619');
       const pick = await mod.readWalkLook({ look: typeof ctx.look === 'function' ? ctx.look : null });
       lookFrom = pick.from;
       own = await mod.bakeWalkLook(PIXI, pick);
@@ -226,7 +226,7 @@ export function createWalkMode(ctx) {
     if (!s) return null;
     const key = `${ctx.streetId()}|${ctx.version()}`;
     if (world && worldFor === key) return world;
-    if (!reach) reach = await import('./reach-graph.js?v=506831c4');
+    if (!reach) reach = await import('./reach-graph.js?v=22c18aff');
     world = reach.streetWorld(s);
     worldFor = key;
     return world;

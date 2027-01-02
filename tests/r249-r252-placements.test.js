@@ -16,7 +16,7 @@ import { describe, it } from 'node:test';
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { groundBeneath, platformsScreen, streetHeight, streetWidth } from '../public/js/street-model.js?v=f049b36b';
+import { groundBeneath, platformsScreen, streetHeight, streetWidth } from '../public/js/street-model.js?v=baab7932';
 import {
   GARDEN_BOX_STREETS,
   LEGACY_BOX_BEDS,
@@ -32,12 +32,12 @@ import {
   streetGardenBoxBeds,
   streetGardenBoxes,
   streetReservedSpots,
-} from '../public/js/street-ecology.js?v=70b96171';
-import { resourcePlacementGroups, resourceSpawnPlan } from '../public/js/features/resource-nodes-feature.js?v=3cd1a9fd';
-import { JELLISAC_SPOTS, PEAT_SPOTS } from '../public/js/node-spots-data.js?v=97d4281c';
-import { bedKind, createGarden, fitGardenToBed, plantPlot } from '../public/js/garden.js?v=f6fb6c8e';
+} from '../public/js/street-ecology.js?v=5370a549';
+import { resourcePlacementGroups, resourceSpawnPlan } from '../public/js/features/resource-nodes-feature.js?v=154dfd89';
+import { JELLISAC_SPOTS, PEAT_SPOTS } from '../public/js/node-spots-data.js?v=ddf768b3';
+import { bedKind, createGarden, fitGardenToBed, plantPlot } from '../public/js/garden.js?v=ff2fe975';
 import { bedKey, parsePlotId } from '../public/js/shared-gardens.js?v=966505cb';
-import { normalizeGardenSnapshot } from '../public/js/player-save.js?v=5cdc92c6';
+import { normalizeGardenSnapshot } from '../public/js/player-save.js?v=4441c7bc';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
 
 const root = join(import.meta.dirname, '..');

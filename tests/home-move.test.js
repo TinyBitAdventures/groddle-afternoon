@@ -54,15 +54,15 @@ globalThis.fetch = async (url, init = {}) => {
   }
 };
 
-const { MOVING_FEE, homeShape, moveCost, moveText, moveWhy, movedTreeStyle } = await import('../public/js/home-move.js?v=ca34e76b');
-const { QUARTER_TSID } = await import('../public/js/quarter.js?v=ad7593a3');
-const { quarterFeature, _quarterState, _resetQuarter } = await import('../public/js/features/quarter-feature.js?v=45874bb2');
-const { homesFeature } = await import('../public/js/features/homes-feature.js?v=8e0cbb5e');
-const { TREEHOUSE_BLOCKS } = await import('../public/js/treehouse.js?v=9294dde3');
-const { treehouseFeature, resetTreehouseForTests } = await import('../public/js/features/treehouse-feature.js?v=5bd8590a');
-const { LISTING_DAY_MS, LISTING_EPOCH_MS, listingDay } = await import('../public/js/treehouse-listing.js?v=34ac8358');
+const { MOVING_FEE, homeShape, moveCost, moveText, moveWhy, movedTreeStyle } = await import('../public/js/home-move.js?v=c628053f');
+const { QUARTER_TSID } = await import('../public/js/quarter.js?v=73dca239');
+const { quarterFeature, _quarterState, _resetQuarter } = await import('../public/js/features/quarter-feature.js?v=de587712');
+const { homesFeature } = await import('../public/js/features/homes-feature.js?v=cc17fc24');
+const { TREEHOUSE_BLOCKS } = await import('../public/js/treehouse.js?v=fa707e58');
+const { treehouseFeature, resetTreehouseForTests } = await import('../public/js/features/treehouse-feature.js?v=2488a098');
+const { LISTING_DAY_MS, LISTING_EPOCH_MS, listingDay } = await import('../public/js/treehouse-listing.js?v=64292848');
 const { GAME_DAY_MS } = await import('../public/js/game-day.js?v=fbd5cf0d');
-const mb = await import('../public/js/features/moving-box-feature.js?v=5df67ea5');
+const mb = await import('../public/js/features/moving-box-feature.js?v=de1be1a4');
 const { createDroppedItemState } = await import('../public/js/world-items.js?v=e8a25446');
 
 const GT2 = 'GDOBRNDMU2V2Q34'; // Gregarious Towers, floor 2
@@ -202,7 +202,7 @@ describe('which homes match', () => {
   });
 
   it("every home for sale has a shape, and the site's reading of its street agrees", { skip: (!HAS_SITE && 'no site') || phpSkip() }, async () => {
-    const { QUARTER_BLOCKS } = await import('../public/js/quarter.js?v=ad7593a3');
+    const { QUARTER_BLOCKS } = await import('../public/js/quarter.js?v=73dca239');
     const all = [...QUARTER_BLOCKS, ...TREEHOUSE_BLOCKS].flatMap((b) => streetJson(b.tsid).quarter.lots.map((l) => [b.tsid, l.lot]));
     assert.ok(all.length > 60);
     const php = `require ${JSON.stringify(`${SITE_DIR}/src/Quarter.php`)}; $out = []; foreach (json_decode(stream_get_contents(STDIN), true) as [$s, $l]) { $out[] = Groddle\\Minn\\Quarter::shapeOf(json_decode(file_get_contents(${JSON.stringify(join(root, 'public/assets/streets/'))} . $s . '.json'), true), $l); } echo json_encode($out);`;

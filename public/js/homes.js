@@ -20,9 +20,9 @@
 
 import { cleanRoomNo, homeRoomOfKey } from './home-rooms.js?v=6bb87bd6';
 import { HOME_KINDS, homeKindRow } from './home-kinds.js?v=c82a73fb';
-import { isLotHouse, normalizeHouse } from './home-house.js?v=836c4cca';
-import { isBlockOnlyHouse, isLotHouseSprite } from './lot-houses.js?v=27435189';
-import { blockOf, lotHouseOf } from './quarter.js?v=ad7593a3';
+import { isLotHouse, normalizeHouse } from './home-house.js?v=f74f5080';
+import { isBlockOnlyHouse, isLotHouseSprite } from './lot-houses.js?v=8c5e4115';
+import { blockOf, lotHouseOf } from './quarter.js?v=73dca239';
 import { HUB_DEFAULT_MUSIC } from './ambient-music.js?v=e3e11f77';
 
 export const HOME_STREET_TSID = 'RH_HOME_EXT';

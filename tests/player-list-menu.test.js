@@ -7,12 +7,12 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { FROM_LIST_VERBS, PLAYER_TARGET_FEATURE, listPlayerTarget, opensPlayerMenu, playerMenuRows } from '../public/js/ui/player-menu.js?v=461460cb';
+import { FROM_LIST_VERBS, PLAYER_TARGET_FEATURE, listPlayerTarget, opensPlayerMenu, playerMenuRows } from '../public/js/ui/player-menu.js?v=63d76b38';
 import { PROFILE_PAGE_VERB } from '../public/js/profiles.js?v=de7bfb6f';
-import { IM_VERB_ID } from '../public/js/player-im.js?v=66db5790';
+import { IM_VERB_ID } from '../public/js/player-im.js?v=594fe9d6';
 import { BUDDY_VERBS } from '../public/js/buddies.js?v=b2348885';
-import { VISIT_VERB } from '../public/js/neighbours-mp.js?v=ac7c9f16';
-import { PARTY_FEATURE_ID } from '../public/js/features/party-feature.js?v=98c57b76';
+import { VISIT_VERB } from '../public/js/neighbours-mp.js?v=e6fce431';
+import { PARTY_FEATURE_ID } from '../public/js/features/party-feature.js?v=b8011a1e';
 
 const game = readFileSync(new URL('../public/game.js', import.meta.url), 'utf8');
 const glue = game.slice(game.indexOf('let playerCtxMenu = null;'), game.indexOf('function openPlayerListMenu('));

@@ -20,14 +20,14 @@ import {
   populationForStreet,
   setStreetEcologyCatalog,
   streetReservedSpots,
-} from '../public/js/street-ecology.js?v=70b96171';
-import { platformYAt, platformsScreen, streetWidth } from '../public/js/street-model.js?v=f049b36b';
+} from '../public/js/street-ecology.js?v=5370a549';
+import { platformYAt, platformsScreen, streetWidth } from '../public/js/street-model.js?v=baab7932';
 import { GARDEN_SPOTS } from '../public/js/garden-spots-data.js?v=3c5d4164';
 import { CROP_GARDEN_STREETS_2012, gardenBedWidth, isCropGardenStreet, measuredGardenBeds, measuredGardenVendor, pictureGardenBeds } from '../public/js/garden-beds.js?v=04d74264';
-import { BED_KEY_RE, SEED_CATALOG, bedKind, createGarden, harvestLostBeds, streetGardenBeds } from '../public/js/garden.js?v=f6fb6c8e';
+import { BED_KEY_RE, SEED_CATALOG, bedKind, createGarden, harvestLostBeds, streetGardenBeds } from '../public/js/garden.js?v=ff2fe975';
 import { bedKey, parsePlotId, plotId } from '../public/js/shared-gardens.js?v=966505cb';
 import { VENDOR_PLACEMENT_KEY, vendorNpcPlacementGroups, vendorNpcsFor } from '../public/js/vendor-npcs.js?v=90b0c123';
-import { normalizeWorldSnapshot } from '../public/js/player-save.js?v=5cdc92c6';
+import { normalizeWorldSnapshot } from '../public/js/player-save.js?v=4441c7bc';
 import { placementRequests } from '../tools/build-realtime-objects.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

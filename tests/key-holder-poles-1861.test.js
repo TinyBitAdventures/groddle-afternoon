@@ -13,10 +13,10 @@ import { addItem, countItem, ensureItem } from '../public/js/inventory.js?v=f2b8
 import { TOOL_CONDITION_CATALOG, bindToolInventory, copyTags, createToolConditionState, keepsOnlyLook, setCopyTag, setToolRemaining, toolCopies } from '../public/js/tools.js?v=b7d8e78e';
 import { readFileSync } from 'node:fs';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
-import { NOTE_POLE_ITEM } from '../public/js/home-street-mp.js?v=19eb1aca';
+import { NOTE_POLE_ITEM } from '../public/js/home-street-mp.js?v=e522299c';
 import { applyOwnerOp } from '../public/js/home-storage.js?v=f7a77faa';
-import { homeStorageFeature } from '../public/js/features/home-storage-feature.js?v=173458a1';
-import { visitSceneTsid } from '../public/js/neighbours-mp.js?v=ac7c9f16';
+import { homeStorageFeature } from '../public/js/features/home-storage-feature.js?v=e8d37883';
+import { visitSceneTsid } from '../public/js/neighbours-mp.js?v=e6fce431';
 import { chain, fakePixi } from './fake-scene.js';
 
 const C = 'note_pole';

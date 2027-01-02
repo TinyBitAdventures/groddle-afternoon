@@ -8,13 +8,13 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadContentCatalogsFromDir, getAchievementCatalog } from '../public/js/content-catalogs.js?v=3a86ad8f';
-import { applyAchievementProgress, createAchievementState, getAchievementProgress, resetAchievementCounter, unlockAchievement } from '../public/js/achievements.js?v=7bfae258';
+import { loadContentCatalogsFromDir, getAchievementCatalog } from '../public/js/content-catalogs.js?v=f7887cfb';
+import { applyAchievementProgress, createAchievementState, getAchievementProgress, resetAchievementCounter, unlockAchievement } from '../public/js/achievements.js?v=b1402a6b';
 import { COLLECTION_TROPHIES, COUNTED_ON_ARRIVAL, HELD_AT_ONCE, HELD_AT_ONCE_TEXT, collectionClasses, heldChanges, planCollectionTrophies } from '../public/js/collection-trophies.js?v=a67c4657';
 import { TROPHY_WHERE_TEXT } from '../public/js/home-trophies.js?v=32b2753f';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=f2b875a0';
-import { vendorSellValue } from '../public/js/vendor.js?v=42de4a80';
-import { collectionTrophiesFeature as feature } from '../public/js/features/collection-trophies-feature.js?v=429d7a8f';
+import { vendorSellValue } from '../public/js/vendor.js?v=28a3e057';
+import { collectionTrophiesFeature as feature } from '../public/js/features/collection-trophies-feature.js?v=d4a33f04';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const GS = join(here, '../../glitch-GameServerJS');

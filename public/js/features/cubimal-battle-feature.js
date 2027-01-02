@@ -34,7 +34,7 @@ import { addItem, countItem, removeItem } from '../inventory.js?v=f2b875a0';
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
 import { copyForVerb, copyTag, setCopyTag, takeToolCopy } from '../tools.js?v=b7d8e78e';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=c1e7c6b1';
-import { landingY, walkSurfaceY } from '../walk-surface.js?v=b3938bb1';
+import { landingY, walkSurfaceY } from '../walk-surface.js?v=16fd1968';
 import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=41a46319';
 import { CUBIMAL_RACE, cubimalArticle, cubimalInfo, cubimalRaceSheet } from '../cubimals.js?v=82649e36';
 import {
@@ -48,8 +48,8 @@ import {
   cubimalTagName,
   cubimalTagWith,
 } from '../cubimal-battle.js?v=4679d820';
-import { standOnFeet } from '../sprite-feet.js?v=c11b1587';
-import { readVisitScene } from '../neighbours-mp.js?v=ac7c9f16';
+import { standOnFeet } from '../sprite-feet.js?v=d14cf546';
+import { readVisitScene } from '../neighbours-mp.js?v=e6fce431';
 
 export const CUBIMAL_BATTLE_FEATURE_ID = 'cubimal-battle';
 const SOLO_ID = 'solo';

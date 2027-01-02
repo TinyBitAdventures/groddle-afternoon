@@ -11,7 +11,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { styleRanges, withoutBoldMarks } from '../public/js/chat-style.js?v=6bae024a';
 import { appendLinkedText, linkifyTextNodes } from '../public/js/chat-links.js?v=b227b1a5';
-import { chatBubbleText } from '../public/js/ui/chat-input.js?v=230c3a36';
+import { chatBubbleText } from '../public/js/ui/chat-input.js?v=f9d7e0d3';
 import { GAME_LINK_WRAP } from '../public/js/chat-game-links.js?v=f6935cd8';
 import { filterText, hasBadWord } from '../public/js/word-filter.js?v=bbb92ee0';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';

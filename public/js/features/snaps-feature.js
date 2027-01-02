@@ -79,27 +79,27 @@ import { exposeQA } from '../qa-gate.js?v=49b01be4';
 import { createKeptCache } from '../late-art.js?v=4b9015ba';
 import { worldCanvasFont } from '../world-text.js?v=965e337a';
 import { ITEM_CATALOG, countItem, ensureItem, itemIcon } from '../inventory.js?v=f2b875a0';
-import { STREET_INDEX, resolveIndexTsid } from '../street-loader.js?v=59ab0eb2';
+import { STREET_INDEX, resolveIndexTsid } from '../street-loader.js?v=cb1145ad';
 import {
   CAMERA_CLASS, CAPTION_MAX, FORGET_RECHARGE_SEC, RECHARGE_BUFF, SNAP_COPY as T, SNAP_MAX_BYTES, SNAP_MAX_H, TRAVEL,
   SNAPSHOTTERY, albumSnaps, base64Bytes, canSnap, cleanCaption, isSnapDownload, isSnapUrl, jpegBase64, savedActions, snapAuthor, snapDate, snapEmptyCopy, snapLocationLabel, snapPlace,
   snapFileName, snapResolution, snapShareUrl, snapStanding, snapSteps, snapStreet, takePictureState, viewerActions, viewerStep, withCamera, WHOLE_SNAP,
 } from '../snaps.js?v=5b533962';
-import { isPhoneDevice } from '../touch-controls.js?v=cf6209e4';
+import { isPhoneDevice } from '../touch-controls.js?v=d0066540';
 import { VINTAGE_TEXT, applyBuzzedBlur, applyFilter, filterComponents, filtersFor, isSnapBuzzed } from '../snap-filters.js?v=5723b041';
 import {
   CROP_KEY_STEP, CROP_SHAPES, CROP_TEXT as CT, DARKROOM_TEXT as D,
   canCrop, cropFromShares, cropShares, darkroomChange, darkroomState, growCrop, isWhole, moveCrop, resizeCrop, shapeCrop, shapeOf, shapeRatio, wholeCrop,
 } from '../snap-darkroom.js?v=d9a67fe0';
 import { HOME_SHOT_COPY, buildingShotState, homeShotState } from '../home-shot.js?v=d093837b';
-import { renderHomeLocation, renderHomeShot } from '../home-shot-render.js?v=e8661072';
-import { SNAP_SEND_STYLE, SNAP_SEND_TEXT, createSendPanel } from '../snap-send.js?v=41e51375';
+import { renderHomeLocation, renderHomeShot } from '../home-shot-render.js?v=a1201cb3';
+import { SNAP_SEND_STYLE, SNAP_SEND_TEXT, createSendPanel } from '../snap-send.js?v=798a2096';
 import { analyzeSnapSubjects } from '../snap-subjects.js?v=4cfc3d46';
 
 import { BUDDY_SNAPS_TEXT as BT, buddySnaps, joinSnaps } from '../buddy-snaps.js?v=121a02a6';
 import { openReportView } from '../note-view.js?v=2c43f4c5';
 import { SNAP_FRAME_TEXT, reportAnswerText } from '../snap-frame.js?v=6b274150';
-import { readVisitScene } from '../neighbours-mp.js?v=ac7c9f16';
+import { readVisitScene } from '../neighbours-mp.js?v=e6fce431';
 
 export const SNAPS_FEATURE_ID = 'snaps';
 const VERB = 'take_picture';

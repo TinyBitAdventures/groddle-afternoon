@@ -6,7 +6,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
-import * as club from '../public/js/quest-rooms/clubhouse.js?v=c92c62f8';
+import * as club from '../public/js/quest-rooms/clubhouse.js?v=4a2553ee';
 import { LAYOUT } from '../public/js/quest-rooms/pintura-prosa-room-art.js?v=2dc5a726';
 
 const decos = LAYOUT.layers.flatMap((l) => l.decos);

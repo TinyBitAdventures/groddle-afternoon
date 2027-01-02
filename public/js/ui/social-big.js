@@ -30,13 +30,13 @@
  * QA: html data-social-big (wide | stack | side), data-big-street (large | small), canvas data socialBig, socialBigRests.
  */
 import { withoutBoldMarks } from '../chat-style.js?v=6bae024a';
-import { CHAT_MAX_CHARS, bindChatInput } from './chat-input.js?v=230c3a36';
+import { CHAT_MAX_CHARS, bindChatInput } from './chat-input.js?v=f9d7e0d3';
 import { bindCommandList } from './command-list.js?v=d3ab68ba';
 import { bindChatPicker } from './chat-picker.js?v=3d4b04e5';
 import { pressLeavesKeys, reconcileChildren } from './keyed-nodes.js?v=9ab4de5c';
 import { followEnd } from './follow-end.js?v=eab8cf24';
 import { WORLD_SELECTOR } from './focus-return.js?v=da190597';
-import { handleChatHoverFocus } from './social-drawer.js?v=a59cc906';
+import { handleChatHoverFocus } from './social-drawer.js?v=a4146f47';
 
 export const BIG_KEY = 'j';
 export const STREET_SIZE_KEY = 'bigSocialStreet';

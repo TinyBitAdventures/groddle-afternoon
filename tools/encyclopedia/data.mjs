@@ -40,7 +40,7 @@ import { regionThumb } from './region-thumbs.mjs';
 import { REMAKE_QUESTS, UNSHIPPED_QUESTS, questStatusOf, withRemakeQuests } from './unshipped-quests.mjs';
 import { pageArt, pageThumbs } from '../page-art/index.mjs';
 import { BADGE_PART_GROUPS } from '../../public/js/badge-parts-data.js?v=7564461c';
-import { skillArtFor } from '../../public/js/familiar.js?v=3e8b85a8';
+import { skillArtFor } from '../../public/js/familiar.js?v=0a5f9e39';
 import { CARD_ART_LAYERS } from '../../public/js/imagination-data.js?v=97e742bd';
 import { counterNamesThing } from './quest-counters.mjs';
 

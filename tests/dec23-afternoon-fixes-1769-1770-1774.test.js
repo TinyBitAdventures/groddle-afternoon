@@ -1,14 +1,14 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { avatarHeadReach, headCeiling, isSolidFromBelow } from '../public/js/street-model.js?v=f049b36b';
+import { avatarHeadReach, headCeiling, isSolidFromBelow } from '../public/js/street-model.js?v=baab7932';
 import {
   BOG_APARTMENT_STYLES,
   bogApartmentCeilingLines,
   bogApartmentFloorLines,
   bogStyleSpec,
   bogUpperEarthMaskPoints,
-} from '../public/js/bog-apartment.js?v=52076ce3';
+} from '../public/js/bog-apartment.js?v=1533ac2f';
 import {
   listTransformVerbs,
   runTransform,
@@ -17,8 +17,8 @@ import {
 } from '../public/js/item-transforms.js?v=70f9f909';
 import { addItem, countItem, createInventory } from '../public/js/inventory.js?v=f2b875a0';
 import { advanceCubimalRacer, cubimalRacePlanks, ensureCubimalItems } from '../public/js/cubimals.js?v=82649e36';
-import { cubimalRaceFeature } from '../public/js/features/cubimal-race-feature.js?v=e8f2fbba';
-import { cubimalBattleFeature } from '../public/js/features/cubimal-battle-feature.js?v=78f56ace';
+import { cubimalRaceFeature } from '../public/js/features/cubimal-race-feature.js?v=d8b3d12a';
+import { cubimalBattleFeature } from '../public/js/features/cubimal-battle-feature.js?v=22dd8ab1';
 
 ensureCubimalItems();
 

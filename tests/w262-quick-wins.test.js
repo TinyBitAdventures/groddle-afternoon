@@ -5,11 +5,11 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { FOREST_MACHINE_ROOM_HELD } from '../public/js/forest-machine-room.js?v=61f0117b';
-import { MACHINE_ROOM_LAYOUTS } from '../public/js/machine-rooms.js?v=31735efc';
+import { MACHINE_ROOM_LAYOUTS } from '../public/js/machine-rooms.js?v=08bf33af';
 import { NARAKA_DRINKS, narakaDrinkPoint, narakaDrinksOn } from '../public/js/naraka-drinks.js?v=33ce44b0';
 import { hellBarArt } from '../public/js/hell-bar.js?v=7f5d6774';
 import { ownerGreeting } from '../public/js/butler.js?v=ec3aad02';
-import { PARADISE_EXIT_ART, STARLIT_NIGHT_CLOUDS, STARLIT_NIGHT_SIGNS } from '../public/js/paradise-flight.js?v=9914c8c6';
+import { PARADISE_EXIT_ART, STARLIT_NIGHT_CLOUDS, STARLIT_NIGHT_SIGNS } from '../public/js/paradise-flight.js?v=da343d76';
 import { SOUND_FILES } from '../public/js/sound-keys.js?v=205d42d6';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');

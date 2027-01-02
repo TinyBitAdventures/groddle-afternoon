@@ -14,7 +14,7 @@ import { communityMap } from '../community-map.js?v=d452f4a4';
 import { GATE_TEXT, gateHref, loadMapGates, markGateReturn } from '../map-gates.js?v=062d4ccd';
 import { ownBuild, saveThenReload } from '../update-check.js?v=64b2f702';
 import { loadTexture } from '../textures.js?v=11bd5173';
-import { anchorBottomCentre } from '../sprite-feet.js?v=c11b1587';
+import { anchorBottomCentre } from '../sprite-feet.js?v=d14cf546';
 import { saveStore } from '../save-store.js?v=26cb01ad';
 
 export const MAP_GATE_FEATURE_ID = 'map-gate';

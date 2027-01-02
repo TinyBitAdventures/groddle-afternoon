@@ -10,10 +10,10 @@ import { fileURLToPath } from 'node:url';
 import { OVERLAY_BUBBLE_URL, OVERLAY_USES, overlayBubbleBox } from '../public/js/overlays.js?v=fdf747d6';
 import { OVERLAYS, expandMotionObjects } from '../tools/overlays/build.mjs';
 import { loadFla } from '../tools/overlay-art/xfl-svg.mjs';
-import { SHRINE_SHEETS, shrineClassFor, shrineRegionForHub, shrineSheet, shrineVariantFor } from '../public/js/shrine-variants.js?v=6638b065';
+import { SHRINE_SHEETS, shrineClassFor, shrineRegionForHub, shrineSheet, shrineVariantFor } from '../public/js/shrine-variants.js?v=9dcea9b8';
 import { checkVariants, variantFiles } from '../tools/shrine-variants/build.mjs';
 import { SLATHER_VERB, SPLATTER_STAGE_SIDE, splatterDy, slatherVerb } from '../public/js/features/quest-verbs-feature.js?v=9b65e688';
-import { OVERLAY_EMOTES, EMOTES } from '../public/js/realtime-client.js?v=53adae5d';
+import { OVERLAY_EMOTES, EMOTES } from '../public/js/realtime-client.js?v=87628294';
 import {
   GAME_TELEPORTER_DECO,
   GAME_TELEPORTER_PRICE,
@@ -22,7 +22,7 @@ import {
   gameTeleporterFeature,
   payForCrowns,
   teleporterPoint,
-} from '../public/js/features/game-teleporter-feature.js?v=8ba7def9';
+} from '../public/js/features/game-teleporter-feature.js?v=42ae0212';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pub = join(root, 'public');

@@ -10,9 +10,9 @@ import { join } from 'node:path';
 import test, { describe } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { LAB_COATS, LAB_COATS_FROM, LAB_COAT_RAIL, labCoat } from '../public/js/lab-coats.js?v=96930e6d';
-import { askMade, bindMade, madeFor, normalizeMade, readMade } from '../public/js/made-for-you.js?v=dbbbd7b4';
-import { madeForYouFeature } from '../public/js/features/made-for-you-feature.js?v=b282a26c';
-import { TESTER_LAB_BOUNDS, TESTER_LAB_DOOR, TESTER_LAB_STATIONS, TESTER_LAB_WALLS } from '../public/js/tester-lab.js?v=537e0ead';
+import { askMade, bindMade, madeFor, normalizeMade, readMade } from '../public/js/made-for-you.js?v=e835cd16';
+import { madeForYouFeature } from '../public/js/features/made-for-you-feature.js?v=7f609e57';
+import { TESTER_LAB_BOUNDS, TESTER_LAB_DOOR, TESTER_LAB_STATIONS, TESTER_LAB_WALLS } from '../public/js/tester-lab.js?v=eeb6b6ee';
 import { SERVER_DIR, SITE_DIR, skipWithoutServer, skipWithoutSite } from '../tools/repos.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));

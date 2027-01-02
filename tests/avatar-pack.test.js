@@ -18,9 +18,9 @@ import {
   LATE_SHEETS, anchorSheetFrames, ensureAnimSheets, ensureLateSheet, fillPackAnims, lateSheetsForAnim, packComplete, redrawFrame, sheetsForAnim, showsStandIn, standInFrame,
   RETIRE_FRAMES,
   createRetireQueue,
-} from '../public/js/avatar-pack.js?v=94cc2eaf';
-import { ANIMS, CORE_SHEETS, FALL_LOOP, SHEET_FRAMES, animForState, frameRef } from '../public/js/avatar-anims.js?v=6f84ecbc';
-import { SHEET_ORDER, bakeLook, bakeSheet } from '../public/js/avatar-compositor.js?v=491baaae';
+} from '../public/js/avatar-pack.js?v=33f84057';
+import { ANIMS, CORE_SHEETS, FALL_LOOP, SHEET_FRAMES, animForState, frameRef } from '../public/js/avatar-anims.js?v=67a1e88f';
+import { SHEET_ORDER, bakeLook, bakeSheet } from '../public/js/avatar-compositor.js?v=5076eb67';
 import { expandRig, lookMatrices, slotAssignments } from '../public/js/avatar-rig.js?v=c3559f28';
 import { expandCatalog, resolveLook } from '../public/js/avatar-looks.js?v=e43f1b38';
 

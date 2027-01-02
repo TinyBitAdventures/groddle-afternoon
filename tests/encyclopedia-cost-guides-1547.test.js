@@ -15,10 +15,10 @@ import { describe, it } from 'node:test';
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { TOWER_JOBS } from '../public/js/home-tower.js?v=435573f9';
+import { TOWER_JOBS } from '../public/js/home-tower.js?v=fef4b497';
 import { HOME_LIMITS } from '../public/js/homes-catalog.js?v=b0793a8f';
-import { floorBuildCost, wallExpandItems } from '../public/js/home-floors.js?v=438faf3e';
-import { quoteYardExpansion } from '../public/js/home-cultivation.js?v=ca7d6543';
+import { floorBuildCost, wallExpandItems } from '../public/js/home-floors.js?v=28871298';
+import { quoteYardExpansion } from '../public/js/home-cultivation.js?v=cfa5b080';
 import { HOUSE_MAX, HOUSE_START, hallCosts, hallUpgradeCosts, houseWidenings, towerSteps, yardExpansions } from '../tools/encyclopedia/cost-guides.mjs';
 import { GUIDES, checkGuides } from '../tools/encyclopedia/guides.mjs';
 

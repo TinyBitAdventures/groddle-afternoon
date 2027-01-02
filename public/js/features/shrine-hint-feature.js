@@ -34,12 +34,12 @@
  *   and its full text. Modern: one card, the Giant beside the words, on top of them on a phone held upright.
  *   QA: &giantmeet=<config.giants id> shows one 2.5 s in. Canvas: giantMeets (<giant> | '').
  */
-import { questStatus } from '../quest-offers.js?v=1178b682';
+import { questStatus } from '../quest-offers.js?v=94ec055b';
 import { GIANT_CUT, GIANT_LAYOUT, GIANT_SCREEN_FADE_MS, GIANT_SCREEN_TIMES, GIANT_SAYS_CLICK_MS, GIANT_SAYS_KEEP_MS, GIANT_OPENING_MS, giantCutArt, giantLoveResponse, giantMeetsScreen, giantSaysScreen, giantScreenLayout, giantScreenScale } from '../giant-love.js?v=81bd781e';
 import { pcLabel } from '../pc-label.js?v=d54da634';
-import { GIANTS, inEmblemHitbox, takeGiantTip } from '../shrines.js?v=79ee825c';
-import { vogPages } from '../newxp.js?v=b19ee811';
-import { screenInput, typingElsewhere } from '../screen-fx.js?v=a5518bd8';
+import { GIANTS, inEmblemHitbox, takeGiantTip } from '../shrines.js?v=e87b0c8f';
+import { vogPages } from '../newxp.js?v=da65876b';
+import { screenInput, typingElsewhere } from '../screen-fx.js?v=c3dcfbad';
 import { communityMap } from '../community-map.js?v=d452f4a4';
 
 export const SHRINE_HINT_FEATURE_ID = 'shrine-hint';

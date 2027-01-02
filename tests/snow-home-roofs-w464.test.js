@@ -7,12 +7,12 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
-import { JUMP_SPEED, NORMAL_BUFF, avatarGround, stepAvatar, steerBody } from '../public/js/avatar-step.js?v=69c3b8bb';
+import { JUMP_SPEED, NORMAL_BUFF, avatarGround, stepAvatar, steerBody } from '../public/js/avatar-step.js?v=d8fed002';
 import { TRIPLE_JUMP_UPGRADES, rawTripleJumpMultiplier, scaledTripleJumpMultiplier } from '../public/js/movement.js?v=701da055';
-import { barriersScreen, platformsScreen, wallsScreen } from '../public/js/street-model.js?v=f049b36b';
-import { modelChimneys } from '../public/js/features/model-home-feature.js?v=b80afee6';
-import { SNOW_ROOFS, SNOW_SHOW_HOMES, SNOW_MODEL_STREET, snowChimney, withSnowHome } from '../public/js/snow-homes.js?v=2b7b128e';
-import { MODEL_GATE_CLASS, isModelHomeDoor, modelHomeBarriers, modelHomeVerbs } from '../public/js/model-home-scene.js?v=c5c5245e';
+import { barriersScreen, platformsScreen, wallsScreen } from '../public/js/street-model.js?v=baab7932';
+import { modelChimneys } from '../public/js/features/model-home-feature.js?v=7e9a6018';
+import { SNOW_ROOFS, SNOW_SHOW_HOMES, SNOW_MODEL_STREET, snowChimney, withSnowHome } from '../public/js/snow-homes.js?v=6689d338';
+import { MODEL_GATE_CLASS, isModelHomeDoor, modelHomeBarriers, modelHomeVerbs } from '../public/js/model-home-scene.js?v=0237b525';
 import { slideUnder } from '../public/js/roof-slide.js?v=120b6918';
 import { CHIMNEYS } from '../public/js/chimney-smoke.js?v=6c2d53f1';
 

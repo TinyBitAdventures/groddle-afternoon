@@ -23,12 +23,12 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ANIMS, seatedPoseFor } from '../public/js/avatar-anims.js?v=8e1c8e27';
-import { LOT_HOUSE_LOW_ROOFS } from '../public/js/lot-houses.js?v=c345a5eb';
-import { fadeGain } from '../public/js/audio-buses.js?v=1bb8593d';
-import { normalizeCrownsReward } from '../public/js/crowns-mp.js?v=ab5b44ba';
-import { ACHIEVEMENT_CONDITION_WORDS } from '../public/js/achievement-words.js?v=b34469db';
-import { refusedText, FOLLOW_TEXT } from '../public/js/follow-mp.js?v=a9b1b471';
+import { ANIMS, seatedPoseFor } from '../public/js/avatar-anims.js?v=67a1e88f';
+import { LOT_HOUSE_LOW_ROOFS } from '../public/js/lot-houses.js?v=8c5e4115';
+import { fadeGain } from '../public/js/audio-buses.js?v=16d53112';
+import { normalizeCrownsReward } from '../public/js/crowns-mp.js?v=5d33a83b';
+import { ACHIEVEMENT_CONDITION_WORDS } from '../public/js/achievement-words.js?v=94ce7d22';
+import { refusedText, FOLLOW_TEXT } from '../public/js/follow-mp.js?v=f6eb2ef3';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

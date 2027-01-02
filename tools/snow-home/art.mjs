@@ -22,7 +22,7 @@ import { mkdirSync, mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CANDY_LADDERS, CANDY_LADDER_W, SNOW_CASTLE_STRIPS } from '../../public/js/snow-homes.js?v=2b7b128e';
+import { CANDY_LADDERS, CANDY_LADDER_W, SNOW_CASTLE_STRIPS } from '../../public/js/snow-homes.js?v=6689d338';
 import { openBrowser } from '../qa/browser.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));

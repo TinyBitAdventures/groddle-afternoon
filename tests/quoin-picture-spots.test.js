@@ -21,10 +21,10 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=59ab0eb2';
-import { streetHeight, streetWidth } from '../public/js/street-model.js?v=f049b36b';
-import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=70b96171';
-import { JUMP_SPEED, NORMAL_BUFF, WALK_MAX, avatarFall } from '../public/js/avatar-step.js?v=69c3b8bb';
+import { applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=cb1145ad';
+import { streetHeight, streetWidth } from '../public/js/street-model.js?v=baab7932';
+import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=5370a549';
+import { JUMP_SPEED, NORMAL_BUFF, WALK_MAX, avatarFall } from '../public/js/avatar-step.js?v=d8fed002';
 import { QUOIN_TOUCH, QUOIN_TYPES, measuredStreetQuoins } from '../public/js/quoins.js?v=73c94511';
 import { QUOIN_SPOTS } from '../public/js/quoin-spots-data.js?v=f23a39a6';
 import { PICTURE_QUOIN_COINS, PICTURE_QUOIN_SPOTS } from '../public/js/quoin-picture-spots-data.js?v=5f570c49';

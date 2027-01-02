@@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { brainCapacityLine } from '../public/js/skills-panel.js?v=ec3c62c9';
+import { brainCapacityLine } from '../public/js/skills-panel.js?v=7cdf208a';
 import { learningTimeModifier } from '../public/js/imagination-effects.js?v=97efb054';
 import { BRAIN_CAPACITY_DEFAULT, BRAIN_CAPACITY_LIMIT } from '../public/js/imagination.js?v=e6e123db';
 

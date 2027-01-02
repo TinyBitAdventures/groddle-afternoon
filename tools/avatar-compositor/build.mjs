@@ -47,7 +47,7 @@ import { addLines } from '../face-lines/build.mjs';
 import { addHeadphones } from '../headphones/build.mjs';
 import { addBracelets } from '../bracelets/build.mjs';
 import { ARTICLE_CONTAINERS, SLOT_PARTS } from '../../public/js/avatar-rig.js?v=c3559f28';
-import { CORE_FRAMES, IDLE_FRAMES } from '../../public/js/avatar-anims.js?v=6f84ecbc';
+import { CORE_FRAMES, IDLE_FRAMES } from '../../public/js/avatar-anims.js?v=67a1e88f';
 
 /** The pose sheets (ours) have no Glitch reference sheet to score against. */
 const POSE_SCORE_KIND = 'ours: posed from the rig (js/avatar-poses.js), no reference';

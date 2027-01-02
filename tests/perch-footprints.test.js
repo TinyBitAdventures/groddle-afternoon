@@ -15,7 +15,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=f049b36b';
+import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=baab7932';
 import {
   PERCH_DROP_PX,
   PLACEMENT_FOOTPRINTS,
@@ -29,10 +29,10 @@ import {
   streetReservedSpots,
   measuredTreeSpots,
   measuredWoodTreeSpots,
-} from '../public/js/street-ecology.js?v=70b96171';
+} from '../public/js/street-ecology.js?v=5370a549';
 import { placementRequests } from '../tools/build-realtime-objects.mjs';
-import { SHRINE_SHEETS } from '../public/js/shrine-variants.js?v=6638b065';
-import { adoptedPlan } from '../public/js/features/patches-feature.js?v=ba2c9232';
+import { SHRINE_SHEETS } from '../public/js/shrine-variants.js?v=9dcea9b8';
+import { adoptedPlan } from '../public/js/features/patches-feature.js?v=9d0c5b8b';
 import { createPlot } from '../public/js/patches.js?v=f28c55c6';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
 

@@ -4,8 +4,8 @@
  * snow comes in (js/snow-spells.js), at GENTLE of their strength; while Glitchmas is on they are as everywhere.
  * features/seasons-feature.js draws it, out of doors only.
  */
-import { isSnowStreet } from './quarter.js?v=ad7593a3';
-import { SNOW_MODEL_STREET, isSnowFile } from './snow-homes.js?v=2b7b128e';
+import { isSnowStreet } from './quarter.js?v=73dca239';
+import { SNOW_MODEL_STREET, isSnowFile } from './snow-homes.js?v=6689d338';
 
 /** Out of season a spell is this much of itself: flurries, never a full fall. */
 export const GENTLE = 0.5;

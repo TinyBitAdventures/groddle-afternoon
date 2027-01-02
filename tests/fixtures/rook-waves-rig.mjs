@@ -3,7 +3,7 @@
  * and Bo (id 8). The feature is one per page, so each rig() starts it on the street again.
  */
 import { mock } from 'node:test';
-import { rookAttackFeature } from '../../public/js/features/rook-attack-feature.js?v=1d370d8c';
+import { rookAttackFeature } from '../../public/js/features/rook-attack-feature.js?v=809da8bc';
 
 function fakePixi() {
   const make = (init) => {

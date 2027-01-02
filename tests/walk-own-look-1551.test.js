@@ -15,8 +15,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { lookFields, pickWalkLook, readWalkLook, SOLO_LOOK_KEY, WALK_SHEETS } from '../public/js/builder/walk-look.js?v=ee54cb95';
-import { urButton } from '../public/js/builder/editor-player.js?v=c925d286';
+import { lookFields, pickWalkLook, readWalkLook, SOLO_LOOK_KEY, WALK_SHEETS } from '../public/js/builder/walk-look.js?v=6b9d6619';
+import { urButton } from '../public/js/builder/editor-player.js?v=a4484569';
 import { SAVE_KEYS } from '../public/js/save-store.js?v=26cb01ad';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

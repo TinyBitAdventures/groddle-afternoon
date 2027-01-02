@@ -14,9 +14,9 @@
  * - arrivalOps: every arm into the zone's streets worked out again where the post leading back
  *   now stands (was cli.mjs's; the editor uses it after carrying or settling posts).
  */
-import { isStandable, platformsScreen, isBuriedSignpost } from '../street-model.js?v=f049b36b';
-import { applyOps } from './ops.js?v=c8900d12';
-import { arriveFor } from './geometry-handles.js?v=62117284';
+import { isStandable, platformsScreen, isBuriedSignpost } from '../street-model.js?v=baab7932';
+import { applyOps } from './ops.js?v=8b7d3488';
+import { arriveFor } from './geometry-handles.js?v=be8ce3b1';
 
 /** How far (px) a post's foot may be from its floor before it is off it: over it, and sunk into it. */
 export const POST_FLOOR = Object.freeze({ reach: 80, built: Object.freeze({ over: 4, under: 4 }), forked: Object.freeze({ over: 48, under: 8 }) });

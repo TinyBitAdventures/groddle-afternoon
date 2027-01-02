@@ -124,11 +124,11 @@ import { copyChargesLeft, copyFromLedger, keepsCopies, spendCopyCharge, verbCopy
 import { migrateClassValue } from '../tools.js?v=b7d8e78e';
 import { offlineLine, sharedOffline } from '../online-request.js?v=5fa7a635';
 import { DEAD_TRANT_CLASSES } from '../patches.js?v=f28c55c6';
-import { COPY as SHARED_PATCH_COPY } from '../shared-patches.js?v=9fde2f0f';
-import { hellFeature } from './hell-feature.js?v=3562d870';
+import { COPY as SHARED_PATCH_COPY } from '../shared-patches.js?v=96233e19';
+import { hellFeature } from './hell-feature.js?v=79cedf3f';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
 import { displayTopOf, playSheetOverlay } from '../overlay-art.js?v=41a46319';
-import { pcOverlayPoint, playItemOverlay } from '../item-overlay.js?v=45bdf732';
+import { pcOverlayPoint, playItemOverlay } from '../item-overlay.js?v=dfe8d14e';
 import { POWDER_SHAKE, powderShakerSheet } from '../powder-shakers.js?v=eb433855';
 import { OVERLAY_USES, playOverlay, playWindowOverlay, windowOverlayFit } from '../overlays.js?v=fdf747d6';
 import {

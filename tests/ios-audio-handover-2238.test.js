@@ -14,7 +14,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { applyAudioSession } from '../public/js/other-music.js?v=5758c002';
-import { createMusicVoice } from '../public/js/music-voice.js?v=de904e14';
+import { createMusicVoice } from '../public/js/music-voice.js?v=d911a770';
 
 function makeRig({ ctxState = 'running' } = {}) {
   const log = [];

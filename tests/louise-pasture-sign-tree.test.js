@@ -14,11 +14,11 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { LOT_TREE_WIDTHS } from '../public/js/group-hall-lot-blocks.js?v=59bbcde8';
+import { LOT_TREE_WIDTHS } from '../public/js/group-hall-lot-blocks.js?v=4caea5a6';
 import { LOUISE_PASTURE_DOOR, LOUISE_PASTURE_SIGN_ID, LOUISE_PASTURE_TSID, louisePastureHouseSpan } from '../public/js/louise-pasture-villa.js?v=1d123f74';
-import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=70b96171';
-import { isStandable, platformsScreen } from '../public/js/street-model.js?v=f049b36b';
-import { HALL_LOT_TREE_SPOTS } from '../public/js/wood-tree-spots.js?v=0c66fba4';
+import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=5370a549';
+import { isStandable, platformsScreen } from '../public/js/street-model.js?v=baab7932';
+import { HALL_LOT_TREE_SPOTS } from '../public/js/wood-tree-spots.js?v=235a7434';
 import { streetObjectLayout } from '../tools/build-realtime-objects.mjs';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
 

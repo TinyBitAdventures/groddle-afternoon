@@ -9,8 +9,8 @@ import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { newRide, normaliseRides, renderRides, rideAt, rideDue, rideProblems, rideWords } from '../public/js/map-rides.js?v=8b6caac6';
 import { inRound } from '../public/js/map-routines.js?v=10922ab7';
-import { playRegion } from '../public/js/map-region.js?v=9f0bd2c5';
-import { mapForStreets, moveRidePoint } from '../public/js/builder/editor-zone.js?v=f2452076';
+import { playRegion } from '../public/js/map-region.js?v=0fc0a280';
+import { mapForStreets, moveRidePoint } from '../public/js/builder/editor-zone.js?v=bdfc659f';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 

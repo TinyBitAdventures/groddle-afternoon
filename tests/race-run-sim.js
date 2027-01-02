@@ -2,7 +2,7 @@
  * A racer who runs a measured course by its keys: Left or Right held, jumps at the stops the route jumps from, Up on a
  * ladder. Every frame is the game's own step (js/avatar-step.js), at the course's speed and gravity, with its rock faces.
  */
-import { JUMP_SPEED, NORMAL_BUFF, WALK_MAX, avatarGround, stepAvatar, steerBody } from '../public/js/avatar-step.js?v=69c3b8bb';
+import { JUMP_SPEED, NORMAL_BUFF, WALK_MAX, avatarGround, stepAvatar, steerBody } from '../public/js/avatar-step.js?v=d8fed002';
 
 /** In the air: which way to hold so that the feet are over the stop when they are down at its height. */
 function steer(b, to, gap, gravity) {

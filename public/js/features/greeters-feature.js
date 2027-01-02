@@ -63,12 +63,12 @@ import {
   topUpPlan,
   toppedUpText,
   twigVerbs,
-} from '../greeters.js?v=23f2c97a';
+} from '../greeters.js?v=4c58034f';
 import { createMinnAccount } from '../minn-account.js?v=d29d2312';
-import { STREET_INDEX } from '../street-loader.js?v=59ab0eb2';
-import { readHomeStreet } from '../neighbours-mp.js?v=ac7c9f16';
+import { STREET_INDEX } from '../street-loader.js?v=cb1145ad';
+import { readHomeStreet } from '../neighbours-mp.js?v=e6fce431';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
-import { giveCarriedNote } from './street-furniture-feature.js?v=a1c45949';
+import { giveCarriedNote } from './street-furniture-feature.js?v=1e023ec4';
 import { avatarOf } from '../ui/buddy-face.js?v=21ab86ac';
 import { peopleWindow, swBtn, swEl, swIcon, swRow } from '../ui/social-window.js?v=71429057';
 

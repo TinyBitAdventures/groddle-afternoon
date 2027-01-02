@@ -8,11 +8,11 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { TREEHOUSE_BLOCKS, TREEHOUSE_PICKS, TREEHOUSE_STYLES, isSoonTreehouseBlock, treehouseWayThere } from '../public/js/treehouse.js?v=9294dde3';
-import { isListed, treehouseListing } from '../public/js/treehouse-listing.js?v=34ac8358';
-import { HANG_ART, PORCH_DOOR_FOOT, floorYAt, lotStyled, treehouseRoofLines } from '../public/js/treehouse-quarter.js?v=08ba91d0';
-import { TALL_TREES } from '../public/js/treehouse-tall.js?v=9839778c';
-import { NORMAL_BUFF, avatarGround, steerBody, stepAvatar } from '../public/js/avatar-step.js?v=69c3b8bb';
+import { TREEHOUSE_BLOCKS, TREEHOUSE_PICKS, TREEHOUSE_STYLES, isSoonTreehouseBlock, treehouseWayThere } from '../public/js/treehouse.js?v=fa707e58';
+import { isListed, treehouseListing } from '../public/js/treehouse-listing.js?v=64292848';
+import { HANG_ART, PORCH_DOOR_FOOT, floorYAt, lotStyled, treehouseRoofLines } from '../public/js/treehouse-quarter.js?v=823d8e20';
+import { TALL_TREES } from '../public/js/treehouse-tall.js?v=e9bbd4d9';
+import { NORMAL_BUFF, avatarGround, steerBody, stepAvatar } from '../public/js/avatar-step.js?v=d8fed002';
 
 const root = join(import.meta.dirname, '..');
 const street = (t) => JSON.parse(readFileSync(join(root, 'public/assets/streets', `${t}.json`), 'utf8'));

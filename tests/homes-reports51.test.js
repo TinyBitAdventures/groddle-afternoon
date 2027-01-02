@@ -8,11 +8,11 @@ import { join } from 'node:path';
 
 import { END_SEAM, roomPieces } from '../public/js/home-wallpaper.js?v=95782d61';
 import { WALLPAPER_MAPS } from '../public/js/home-wallpaper-art.js?v=a8b5d165';
-import { DOCK_GAP, DOCK_W, dockedPickerSpot } from '../public/js/furniture-upgrade-picker.js?v=851d57a2';
+import { DOCK_GAP, DOCK_W, dockedPickerSpot } from '../public/js/furniture-upgrade-picker.js?v=65e81bc9';
 import { filterSwatches, swatchFilters } from '../public/js/ui/home-builder.js?v=482d908e';
-import { listTextures } from '../public/js/home-decor.js?v=715632c8';
-import { salePlacementKey } from '../public/js/home-street-mp.js?v=19eb1aca';
-import { beginHomeVisit, createHomeState, imagineHome } from '../public/js/homes.js?v=4984e897';
+import { listTextures } from '../public/js/home-decor.js?v=9f15b655';
+import { salePlacementKey } from '../public/js/home-street-mp.js?v=e522299c';
+import { beginHomeVisit, createHomeState, imagineHome } from '../public/js/homes.js?v=25fc3f8b';
 
 const root = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

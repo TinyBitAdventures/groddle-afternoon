@@ -60,16 +60,16 @@ const {
   piecePlatRows,
   placeFurniture,
   platLineY,
-} = await import('../public/js/home-decor.js?v=715632c8');
+} = await import('../public/js/home-decor.js?v=9f15b655');
 const {
   houseBarriers,
   housePlatforms,
   refreshFurnitureBarriers,
   refreshFurnitureLines,
   visitorHomeScene,
-} = await import('../public/js/features/homes-feature.js?v=8e0cbb5e');
-const { barriersScreen, isSteepSide } = await import('../public/js/street-model.js?v=f049b36b');
-const { JUMP_SPEED, NORMAL_BUFF, WALK_MAX, avatarGround, stepAvatar, steerBody } = await import('../public/js/avatar-step.js?v=69c3b8bb');
+} = await import('../public/js/features/homes-feature.js?v=cc17fc24');
+const { barriersScreen, isSteepSide } = await import('../public/js/street-model.js?v=baab7932');
+const { JUMP_SPEED, NORMAL_BUFF, WALK_MAX, avatarGround, stepAvatar, steerBody } = await import('../public/js/avatar-step.js?v=d8fed002');
 const { physicsMultipliers } = await import('../public/js/location-events.js?v=51d98b1c');
 const {
   TESTER_LAB_LOW_GRAVITY_MS,
@@ -77,16 +77,16 @@ const {
   TESTER_LAB_LOW_GRAVITY_SETTING,
   TESTER_LAB_TEXT,
   TESTER_LAB_TSID,
-} = await import('../public/js/tester-lab.js?v=537e0ead');
-const { enterWeirdRoom, leaveTesterLab, testerLabFeature } = await import('../public/js/features/tester-lab-feature.js?v=c0f9a99a');
-const { itemVerbsMoreFeature, runMoreVerb } = await import('../public/js/features/item-verbs-more-feature.js?v=d6451697');
+} = await import('../public/js/tester-lab.js?v=eeb6b6ee');
+const { enterWeirdRoom, leaveTesterLab, testerLabFeature } = await import('../public/js/features/tester-lab-feature.js?v=107cf73f');
+const { itemVerbsMoreFeature, runMoreVerb } = await import('../public/js/features/item-verbs-more-feature.js?v=948cdce9');
 const {
   FURNITURE_UPGRADES,
   UPGRADE_TEXT,
   applyUpgrade,
   listUpgrades,
   saveButtonText,
-} = await import('../public/js/furniture-upgrades.js?v=534a2de3');
+} = await import('../public/js/furniture-upgrades.js?v=b26877b1');
 
 const root = join(import.meta.dirname, '..');
 const FLOOR = INTERIOR.floorY;

@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { describe, it } from 'node:test';
 
 import { createJumpState, noteGrounded, queueJump, resolveQueuedJump } from '../public/js/movement.js?v=701da055';
-import { paradiseCourseRuntime } from '../public/js/paradise-course-runtime.js?v=d4dce47c';
+import { paradiseCourseRuntime } from '../public/js/paradise-course-runtime.js?v=1ff5d8d2';
 import { EXTRA_PARADISE_COURSES, PARADISE_BODY, stepParadiseBody } from '../public/js/paradise-courses.js?v=7cf720fa';
 
 const ROOT = join(import.meta.dirname, '..');

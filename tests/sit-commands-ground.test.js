@@ -12,11 +12,11 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { GROUND_LIE_HALF, GROUND_LIE_POSE, GROUND_LIE_RISE, GROUND_POSE, GROUND_SEAT_ID, SIT_LIE_TEXT, STREET_TABLE_LINES, groundLie, groundSeat, groundSitBlock, lyingOnGround, seatCommand, seatTaken, turnedGroundLie } from '../public/js/sit-lie.js?v=728ec68b';
-import { platformsScreen } from '../public/js/street-model.js?v=f049b36b';
+import { GROUND_LIE_HALF, GROUND_LIE_POSE, GROUND_LIE_RISE, GROUND_POSE, GROUND_SEAT_ID, SIT_LIE_TEXT, STREET_TABLE_LINES, groundLie, groundSeat, groundSitBlock, lyingOnGround, seatCommand, seatTaken, turnedGroundLie } from '../public/js/sit-lie.js?v=405529ea';
+import { platformsScreen } from '../public/js/street-model.js?v=baab7932';
 import { POSE_FRAMES, GROUND_SINK, groundRest, solvePose } from '../public/js/avatar-poses.js?v=4606154a';
-import { ANIMS, POSE_STATES, SHEET_FRAMES, poseSheetFor } from '../public/js/avatar-anims.js?v=6f84ecbc';
-import { decodeAnim, encodeAnim } from '../public/js/realtime-client.js?v=53adae5d';
+import { ANIMS, POSE_STATES, SHEET_FRAMES, poseSheetFor } from '../public/js/avatar-anims.js?v=67a1e88f';
+import { decodeAnim, encodeAnim } from '../public/js/realtime-client.js?v=87628294';
 import { expandRig, mergeIdleRig } from '../public/js/avatar-rig.js?v=c3559f28';
 import { SLASH_TEXT, commandHelp, commandHelpLines, slashPlan } from '../public/js/slash-commands.js?v=7aa8f0ad';
 import { commandsGuide, guideCommands } from '../tools/encyclopedia/commands.mjs';
@@ -240,7 +240,7 @@ describe('the commands in chat, /help and the guide', () => {
 });
 
 describe('the seats feature runs the commands (features/seats-feature.js seatCommand)', async () => {
-  const { seatsFeature } = await import('../public/js/features/seats-feature.js?v=1d70e629');
+  const { seatsFeature } = await import('../public/js/features/seats-feature.js?v=43212402');
 
   function fakeEngine(body = STILL, { reach = () => true } = {}) {
     class Node { constructor() { this.children = []; this.destroyed = false; } addChild(c) { this.children.push(c); return c; } destroy() { this.destroyed = true; } }

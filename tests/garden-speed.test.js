@@ -41,12 +41,12 @@ import {
   tickGarden,
   waterPlot,
   wetPlot,
-} from '../public/js/garden.js?v=f6fb6c8e';
-import { normalizeGardenSnapshot } from '../public/js/player-save.js?v=5cdc92c6';
+} from '../public/js/garden.js?v=ff2fe975';
+import { normalizeGardenSnapshot } from '../public/js/player-save.js?v=4441c7bc';
 import { normalizeFeatureSlices } from '../public/js/feature-host.js?v=658580e9';
 import { applyPlot, localPlot, GARDEN_LOCK_MS } from '../public/js/shared-gardens.js?v=966505cb';
-import { applyTendAct } from '../public/js/neighbours-mp.js?v=ac7c9f16';
-import { potionTendGarden } from '../public/js/master-garden.js?v=4bf88bed';
+import { applyTendAct } from '../public/js/neighbours-mp.js?v=e6fce431';
+import { potionTendGarden } from '../public/js/master-garden.js?v=cb415519';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 

@@ -12,7 +12,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { bindVerbMenu } from '../public/js/ui/verb-menu.js?v=97431108';
-import { STICK_TAP_MS, isTapThrough } from '../public/js/touch-controls.js?v=cf6209e4';
+import { STICK_TAP_MS, isTapThrough } from '../public/js/touch-controls.js?v=d0066540';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const game = readFileSync(join(root, 'public/game.js'), 'utf8');

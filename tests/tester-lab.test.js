@@ -48,7 +48,7 @@ import {
   testerLabTierInfo,
   testerLabUnlockedTier,
   testerTierForPoints,
-} from '../public/js/tester-lab.js?v=537e0ead';
+} from '../public/js/tester-lab.js?v=eeb6b6ee';
 import {
   claimKeepsake,
   enterWeirdRoom,
@@ -57,7 +57,7 @@ import {
   testerLabFeature,
   toggleWallJumpLab,
   unlockEligibleStyles,
-} from '../public/js/features/tester-lab-feature.js?v=c0f9a99a';
+} from '../public/js/features/tester-lab-feature.js?v=107cf73f';
 import { INTERROGATION_FLOOR_Y } from '../public/js/interrogation-room.js?v=f621c3b9';
 import {
   FURNITURE_UPGRADES,
@@ -65,7 +65,7 @@ import {
   applyUpgrade,
   cleanUpgradeId,
   listUpgrades,
-} from '../public/js/furniture-upgrades.js?v=534a2de3';
+} from '../public/js/furniture-upgrades.js?v=b26877b1';
 import { FURNITURE_UPGRADE_COUNTS } from '../public/js/furniture-upgrades-data.js?v=73f8e49c';
 import {
   createHomeDecorState,
@@ -73,15 +73,15 @@ import {
   normalizeHomeDecorState,
   setHomeFrameStyle,
   setHomeTexture,
-} from '../public/js/home-decor.js?v=715632c8';
+} from '../public/js/home-decor.js?v=9f15b655';
 import { pieceUrl, roomPieces } from '../public/js/home-wallpaper.js?v=95782d61';
-import { labQuarterHouseAllowed, labQuarterHouseChoices, shownHouse } from '../public/js/home-house.js?v=836c4cca';
-import { createHomeState, normalizeLotHouse, setHomeLotHouse } from '../public/js/homes.js?v=4984e897';
-import { ARCHITECT_PLAQUE, ownArchitectPlaque, ownStaffPlaque, staffPlaqueView } from '../public/js/staff-plaque.js?v=ceaf91e1';
-import { codeAllowed } from '../public/js/code-mode.js?v=db061421';
-import { createPlayerSave, restorePlayerSave } from '../public/js/player-save.js?v=5cdc92c6';
-import { bootDataFrom } from '../public/js/online-boot.js?v=5c272acb';
-import { itemVerbsMoreFeature, runMoreVerb } from '../public/js/features/item-verbs-more-feature.js?v=d6451697';
+import { labQuarterHouseAllowed, labQuarterHouseChoices, shownHouse } from '../public/js/home-house.js?v=f74f5080';
+import { createHomeState, normalizeLotHouse, setHomeLotHouse } from '../public/js/homes.js?v=25fc3f8b';
+import { ARCHITECT_PLAQUE, ownArchitectPlaque, ownStaffPlaque, staffPlaqueView } from '../public/js/staff-plaque.js?v=9ca5d405';
+import { codeAllowed } from '../public/js/code-mode.js?v=6431bc5f';
+import { createPlayerSave, restorePlayerSave } from '../public/js/player-save.js?v=4441c7bc';
+import { bootDataFrom } from '../public/js/online-boot.js?v=40b74c37';
+import { itemVerbsMoreFeature, runMoreVerb } from '../public/js/features/item-verbs-more-feature.js?v=948cdce9';
 import { HUB_MAP_STREETS } from '../public/js/hub-maps-data.js?v=ffe222f1';
 import { joinableStreet } from '../public/js/shared-street.js?v=db8ffbbe';
 

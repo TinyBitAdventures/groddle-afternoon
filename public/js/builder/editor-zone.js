@@ -13,8 +13,8 @@
  * draft itself. Every change is an op the editor commits (one undo step).
  */
 import { RIDE_KINDS, RIDE_LIMITS, newRide, normaliseRides, rideInsides, rideProblems, ridesElement } from '../map-rides.js?v=8b6caac6';
-import { TEMPLATES, WIDTH, HEIGHT, MAP_W, MAP_H, templateOf, newStreet, newStreetOps, newHub, nextHubId, mapWithStreet } from './templates.js?v=80651c80';
-import { streetKeyFrom, POPULATION_CLASSES } from './zone.js?v=e7261e97';
+import { TEMPLATES, WIDTH, HEIGHT, MAP_W, MAP_H, templateOf, newStreet, newStreetOps, newHub, nextHubId, mapWithStreet } from './templates.js?v=572c95ba';
+import { streetKeyFrom, POPULATION_CLASSES } from './zone.js?v=7c72f168';
 import { hubColour } from '../hub-colour.js?v=51e3ad0e';
 
 /** Plain words for the population classes (street-ecology.json counts). */

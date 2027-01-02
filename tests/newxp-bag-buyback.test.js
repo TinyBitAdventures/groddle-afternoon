@@ -11,9 +11,9 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { CHEAP_BAG_PRICE, cheapBagPrice } from '../public/js/newxp.js?v=b19ee811';
-import { __newxpTest } from '../public/js/features/newxp-feature.js?v=7d758ca9';
-import { vendorBuy, vendorSell, vendorSellValue } from '../public/js/vendor.js?v=42de4a80';
+import { CHEAP_BAG_PRICE, cheapBagPrice } from '../public/js/newxp.js?v=da65876b';
+import { __newxpTest } from '../public/js/features/newxp-feature.js?v=16623761';
+import { vendorBuy, vendorSell, vendorSellValue } from '../public/js/vendor.js?v=28a3e057';
 import { createInventory, countItem } from '../public/js/inventory.js?v=f2b875a0';
 
 const GSJS = join(import.meta.dirname, '..', '..', 'glitch-GameServerJS');

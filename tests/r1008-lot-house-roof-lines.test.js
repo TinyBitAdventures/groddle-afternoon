@@ -14,12 +14,12 @@ import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { HOUSE_STYLE_IDS, houseLines, houseLot, lotHouse } from '../public/js/home-house.js?v=836c4cca';
-import { ALAKOL_HOUSES, SNOW_HOUSES, MEADOW_HOUSES, QUARTER_HOUSES, LOT_HOUSE_ROOFS, lotHouseRoofLines } from '../public/js/lot-houses.js?v=27435189';
-import { QUARTER_HOUSE_LINE_PREFIX, lotHouseLines, lotHouse as quarterLotHouse, quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=45874bb2';
-import { JUMP_SPEED, NORMAL_BUFF, avatarGround, stepAvatar, steerBody } from '../public/js/avatar-step.js?v=69c3b8bb';
-import { settleStackY } from '../public/js/walk-surface.js?v=b3938bb1';
-import { platformsScreen } from '../public/js/street-model.js?v=f049b36b';
+import { HOUSE_STYLE_IDS, houseLines, houseLot, lotHouse } from '../public/js/home-house.js?v=f74f5080';
+import { ALAKOL_HOUSES, SNOW_HOUSES, MEADOW_HOUSES, QUARTER_HOUSES, LOT_HOUSE_ROOFS, lotHouseRoofLines } from '../public/js/lot-houses.js?v=8c5e4115';
+import { QUARTER_HOUSE_LINE_PREFIX, lotHouseLines, lotHouse as quarterLotHouse, quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=de587712';
+import { JUMP_SPEED, NORMAL_BUFF, avatarGround, stepAvatar, steerBody } from '../public/js/avatar-step.js?v=d8fed002';
+import { settleStackY } from '../public/js/walk-surface.js?v=16fd1968';
+import { platformsScreen } from '../public/js/street-model.js?v=baab7932';
 import { Display, fakePixi } from './fake-scene.js';
 
 const root = join(import.meta.dirname, '..');

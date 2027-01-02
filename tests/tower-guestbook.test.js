@@ -14,16 +14,16 @@ import { after, before, beforeEach, describe, it } from 'node:test';
 
 import { addItem, countItem } from '../public/js/inventory.js?v=f2b875a0';
 import { bindToolInventory, copyTags, createToolConditionState } from '../public/js/tools.js?v=b7d8e78e';
-import { GUEST_STAND } from '../public/js/hall-guestbook.js?v=7cb64db4';
-import { furnitureSize } from '../public/js/home-decor.js?v=715632c8';
-import { normalizeHomeStreetSlice, normalizePole, polesIn } from '../public/js/home-street-mp.js?v=19eb1aca';
-import { TOWER_GEO } from '../public/js/home-tower.js?v=435573f9';
-import { towerBookSpot } from '../public/js/tower-guestbook.js?v=3d07a268';
-import { giveCarriedNote, streetFurnitureFeature } from '../public/js/features/street-furniture-feature.js?v=a1c45949';
-import { homeStreetMpFeature } from '../public/js/features/home-street-mp-feature.js?v=56a5aafa';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=8e0cbb5e';
-import { towerGuestbookFeature } from '../public/js/features/tower-guestbook-feature.js?v=603948f6';
-import { visitSceneTsid } from '../public/js/neighbours-mp.js?v=ac7c9f16';
+import { GUEST_STAND } from '../public/js/hall-guestbook.js?v=04004f7c';
+import { furnitureSize } from '../public/js/home-decor.js?v=9f15b655';
+import { normalizeHomeStreetSlice, normalizePole, polesIn } from '../public/js/home-street-mp.js?v=e522299c';
+import { TOWER_GEO } from '../public/js/home-tower.js?v=fef4b497';
+import { towerBookSpot } from '../public/js/tower-guestbook.js?v=7aac17f3';
+import { giveCarriedNote, streetFurnitureFeature } from '../public/js/features/street-furniture-feature.js?v=1e023ec4';
+import { homeStreetMpFeature } from '../public/js/features/home-street-mp-feature.js?v=0a6a97e2';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=cc17fc24';
+import { towerGuestbookFeature } from '../public/js/features/tower-guestbook-feature.js?v=0be46c1a';
+import { visitSceneTsid } from '../public/js/neighbours-mp.js?v=e6fce431';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 import { runGuests, skip } from './fixtures/hall-guests/run.mjs';
 

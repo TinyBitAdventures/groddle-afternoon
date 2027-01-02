@@ -9,7 +9,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { skillArtFor } from '../public/js/familiar.js?v=3e8b85a8';
+import { skillArtFor } from '../public/js/familiar.js?v=0a5f9e39';
 import { CARD_ART_LAYERS } from '../public/js/imagination-data.js?v=97e742bd';
 import { cropVars, drawnScale, makeParts } from '../tools/encyclopedia/parts.mjs';
 

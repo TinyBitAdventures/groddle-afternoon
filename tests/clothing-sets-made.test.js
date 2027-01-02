@@ -14,9 +14,9 @@ import { describe, it } from 'node:test';
 import {
   createClothingSets, clothingListLines, normalizeClothingSets, outfitMade, outfitWorn, overwriteClothingSet, saveClothingSet,
 } from '../public/js/clothing-sets.js?v=1df5bdea';
-import { askMade, bindMade } from '../public/js/made-for-you.js?v=dbbbd7b4';
-import { MADE_TEXT, madeForYouFeature, madeTypes, mayWear } from '../public/js/features/made-for-you-feature.js?v=b282a26c';
-import { clothingSetsFeature } from '../public/js/features/clothing-sets-feature.js?v=8b952390';
+import { askMade, bindMade } from '../public/js/made-for-you.js?v=e835cd16';
+import { MADE_TEXT, madeForYouFeature, madeTypes, mayWear } from '../public/js/features/made-for-you-feature.js?v=7f609e57';
+import { clothingSetsFeature } from '../public/js/features/clothing-sets-feature.js?v=721ab65d';
 import { LAB_COATS } from '../public/js/lab-coats.js?v=96930e6d';
 
 const root = join(import.meta.dirname, '..');

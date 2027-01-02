@@ -15,13 +15,13 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { GAME_DIR, SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
-import { createCreatureMind, creatureAnswer, creatureVerbs, fieldGuide, normaliseCreature, walkGround } from '../public/js/map-creatures.js?v=ac21a92d';
+import { createCreatureMind, creatureAnswer, creatureVerbs, fieldGuide, normaliseCreature, walkGround } from '../public/js/map-creatures.js?v=94f38416';
 import { CREATURE_SOUNDS, ROUTINE_COPY, ROUTINE_LIMITS, ROUTINE_RANGES, createVisit, creatureSprites, routineProblems } from '../public/js/map-routines.js?v=10922ab7';
 import { createFieldGuide } from '../public/js/map-field-guide.js?v=882a5eec';
 import { SOUND_ALIASES, SOUND_FILES } from '../public/js/sound-keys.js?v=205d42d6';
-import { conditionWords, flagOf, parseConditions, parseSettings, settingWords, zoneThings } from '../public/js/builder/editor-routine.js?v=d3407f7b';
+import { conditionWords, flagOf, parseConditions, parseSettings, settingWords, zoneThings } from '../public/js/builder/editor-routine.js?v=8b6a9556';
 import { packZone } from '../tools/maps/export-draft.mjs';
-import { playerRefusal } from '../public/js/builder/player-mode.js?v=09232b5a';
+import { playerRefusal } from '../public/js/builder/player-mode.js?v=186d852e';
 import { compileSchema } from '../public/js/builder/schema-check.js?v=cc9d1af4';
 import { HAS_PHP, PHP } from './php.js';
 

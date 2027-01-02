@@ -12,7 +12,7 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=f049b36b';
+import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=baab7932';
 import {
   hiddenBehindFloor,
   inUnreachedRun,
@@ -21,11 +21,11 @@ import {
   setStreetEcologyCatalog,
   streetReservedSpots,
   unreachedFloorsFor,
-} from '../public/js/street-ecology.js?v=70b96171';
+} from '../public/js/street-ecology.js?v=5370a549';
 import { placementRequests, streetEcology } from '../tools/build-realtime-quoins.mjs';
 import { UNREACHED_JUMP, UNREACHED_JUMPS, overlapRuns, unreachedFloorsBoth, unreachedFloorsOf, unreachedJump } from '../tools/ecology/build-unreached-floors.mjs';
-import { NORMAL_BUFF, jumpApex } from '../public/js/avatar-step.js?v=69c3b8bb';
-import { jumpArc, streetWorld } from '../public/js/builder/reach-graph.js?v=506831c4';
+import { NORMAL_BUFF, jumpApex } from '../public/js/avatar-step.js?v=d8fed002';
+import { jumpArc, streetWorld } from '../public/js/builder/reach-graph.js?v=22c18aff';
 import { shippedArrivals } from '../tools/builder/calibrate.mjs';
 import { shippedStreetFiles } from '../tools/builder/validator-context.mjs';
 

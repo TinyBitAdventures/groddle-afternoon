@@ -72,10 +72,10 @@
  */
 
 import { noteCurrants } from '../currants-note.js?v=413baa0a';
-import { isHomePlaceTsid } from '../homes.js?v=4984e897';
+import { isHomePlaceTsid } from '../homes.js?v=25fc3f8b';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
-import { locationEventsApi } from './location-events-feature.js?v=83799802';
-import { TOUCH_JUMP_EVENT, hasTouchControls } from '../touch-controls.js?v=cf6209e4';
+import { locationEventsApi } from './location-events-feature.js?v=e1ff4fb7';
+import { TOUCH_JUMP_EVENT, hasTouchControls } from '../touch-controls.js?v=d0066540';
 import { collectQuoin, QUOIN_SHEET, QUOIN_TYPES } from '../quoins.js?v=73c94511';
 import {
   CARD_RETURN_TEXT,
@@ -103,7 +103,7 @@ import {
 import { gainMetabolic } from '../metabolics.js?v=48f784bf';
 import { isLoaded, onLoaded, sourceFromUrl, textureFromUrl } from '../textures.js?v=11bd5173';
 import { partySpaceForStreet } from '../party-spaces.js?v=d3bbc51d';
-import { anchorBottomCentre } from '../sprite-feet.js?v=c11b1587';
+import { anchorBottomCentre } from '../sprite-feet.js?v=d14cf546';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { GRAVITY_FLIP_GAP_MS, gutBodyHeight, gutCeilingIds } from '../gut-gravity.js?v=a4f3939b';
 

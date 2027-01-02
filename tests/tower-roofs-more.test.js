@@ -8,9 +8,9 @@
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { TOWER_FLAT_TOPS, TOWER_PART_CHOICES, composeTower, towerBounds, towerRoofLines } from '../public/js/home-tower.js?v=435573f9';
-import { towerNeedsHatch, towerTopRise } from '../public/js/roof-hatch.js?v=dfce2f9c';
-import { JUMP_SPEED, NORMAL_BUFF, avatarGround, stepAvatar, steerBody } from '../public/js/avatar-step.js?v=69c3b8bb';
+import { TOWER_FLAT_TOPS, TOWER_PART_CHOICES, composeTower, towerBounds, towerRoofLines } from '../public/js/home-tower.js?v=fef4b497';
+import { towerNeedsHatch, towerTopRise } from '../public/js/roof-hatch.js?v=a69eadc9';
+import { JUMP_SPEED, NORMAL_BUFF, avatarGround, stepAvatar, steerBody } from '../public/js/avatar-step.js?v=d8fed002';
 
 const G = 870;
 const ground = () => ({ id: 'ground', x1: -8000, y1: G, x2: 8000, y2: G, pc_perm: -1 });

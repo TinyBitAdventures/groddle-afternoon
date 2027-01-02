@@ -77,17 +77,17 @@
  */
 
 import { homeRoomOfKey, placeKey } from '../home-rooms.js?v=6bb87bd6';
-import { homeAnimalBoundsFor, homesFeature } from './homes-feature.js?v=8e0cbb5e';
+import { homeAnimalBoundsFor, homesFeature } from './homes-feature.js?v=cc17fc24';
 import { packPickupRefused, packPickupRoom, packPickupVerb } from '../pickup-room.js?v=d72989e8';
 import { slugsFromEffects } from '../speech-slugs.js?v=2fb98575';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=c1e7c6b1';
-import { animalFloorY, nearestSurfaceY, stackRestY, underFloorRestY, walkSurfaceY } from '../walk-surface.js?v=b3938bb1';
-import { isItemSolid } from '../street-model.js?v=f049b36b';
+import { animalFloorY, nearestSurfaceY, stackRestY, underFloorRestY, walkSurfaceY } from '../walk-surface.js?v=16fd1968';
+import { isItemSolid } from '../street-model.js?v=baab7932';
 import { displayTopOf, itemstackOverlayPoint, playPoofIn, playSheetOverlay, poofInSprite } from '../overlay-art.js?v=41a46319';
 import { SET_FREE, applySetFree, canSetFree, setFreeGoneLine, setFreePrompt } from '../animal-set-free.js?v=80b4607c';
 import { GAME_EPOCH_MS, getGameDayKey } from '../game-day.js?v=fbd5cf0d';
-import { createAnimalState, resetAnimalDay, animalStatusLabel, listAnimalFeedOptions } from '../animals.js?v=d5298338';
-import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=c11b1587';
+import { createAnimalState, resetAnimalDay, animalStatusLabel, listAnimalFeedOptions } from '../animals.js?v=0380b501';
+import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=d14cf546';
 import { strippedNameNotice } from '../object-names.js?v=7bf96d88';
 import {
   BABY_ANIMALS,
@@ -155,18 +155,18 @@ import {
   resetIncubation,
   stepHogtie,
   stickPlaceState,
-} from '../animal-husbandry.js?v=09b1b4f7';
-import { batterflyResponseFor, flierAt, flierSeed, flightFloorFor, followPath, hourlyGuanoDrops, PATH_STEP } from '../street-creatures.js?v=e5e32d32';
-import { flightGroundFor } from '../street-ecology.js?v=70b96171';
+} from '../animal-husbandry.js?v=5b1b40c5';
+import { batterflyResponseFor, flierAt, flierSeed, flightFloorFor, followPath, hourlyGuanoDrops, PATH_STEP } from '../street-creatures.js?v=c9e08d78';
+import { flightGroundFor } from '../street-ecology.js?v=5370a549';
 import { loseEnergy, shiftMetabolic, topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { textureFromUrl } from '../textures.js?v=11bd5173';
 import { PIGGY_DEATH_DROPS, PIGGY_DEATH_PUFF, SAD_BABY, forcedRoll, isSadIn } from '../animal-mood.js?v=c8cc8797';
-import { animalAscends, animalCrowdChanged, animalCrowdSad, animalPlaceIsDepressing, crowdLimit, ownsPlace, smokePuff as sharedSmokePuff } from './animal-mood-feature.js?v=f92086d3';
+import { animalAscends, animalCrowdChanged, animalCrowdSad, animalPlaceIsDepressing, crowdLimit, ownsPlace, smokePuff as sharedSmokePuff } from './animal-mood-feature.js?v=f65cfb61';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
-import { animalStretch, itemWalls } from '../item-walls.js?v=810ed3c5';
-import { YARD_WALL_GAP, followYardPath, freeYardSpot, holdYardWalk, resolveAnimalBounds } from '../yard-wander.js?v=c94fdca7';
-import { HAND_OVER, handOverLine, mustWalk, startHandOver, stepHandOver } from '../chicken-hand-over.js?v=e075ddab';
+import { animalStretch, itemWalls } from '../item-walls.js?v=d239607a';
+import { YARD_WALL_GAP, followYardPath, freeYardSpot, holdYardWalk, resolveAnimalBounds } from '../yard-wander.js?v=fc17972d';
+import { HAND_OVER, handOverLine, mustWalk, startHandOver, stepHandOver } from '../chicken-hand-over.js?v=b40ffcb0';
 import { chickenPose, showsChickenIdle, yardChickenPose } from '../chicken-idle-art.js?v=fbf13503';
 import { chickenStillPose } from '../chicken-idles.js?v=cdf5ab9c';
 import { PACKED_SHEETS } from '../packed-sheets-data.js?v=192c6f15';
@@ -174,7 +174,7 @@ import { createPackedLoader } from '../packed-sheets.js?v=5c8b0d1a';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { artOfClass } from '../ui/dialog-card.js?v=88d134b3';
 import { ownGroundPlaces, ownGroundRows, pruneOwnGround, sharedGroundStacks } from '../ground-stacks.js?v=22792362';
-import { pickStickRadius, stickRadiusAskText, stickRadiusChoices, stickRadiusSubtitle } from '../stick-radius.js?v=1c1ab75b';
+import { pickStickRadius, stickRadiusAskText, stickRadiusChoices, stickRadiusSubtitle } from '../stick-radius.js?v=942e961e';
 import { flyOrFloat } from '../gather-flight.js?v=60cb22c8';
 
 export const HUSBANDRY_FEATURE_ID = 'animal-husbandry';

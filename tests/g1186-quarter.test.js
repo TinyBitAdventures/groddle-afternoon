@@ -30,11 +30,11 @@ import {
   normalizeLots,
   quarterStreet,
   refusalText,
-} from '../public/js/quarter.js?v=ad7593a3';
-import { HOUSE_STYLE_IDS, houseLot } from '../public/js/home-house.js?v=836c4cca';
+} from '../public/js/quarter.js?v=73dca239';
+import { HOUSE_STYLE_IDS, houseLot } from '../public/js/home-house.js?v=f74f5080';
 import { doorSaleArt } from '../public/js/door-sign-art.js?v=e9759562';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=68e6d462';
-import { quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=45874bb2';
+import { quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=de587712';
 import { quartersData } from '../tools/build-realtime-quarters.mjs';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath } from '../tools/repos.mjs';
 import { Display, fakePixi } from './fake-scene.js';

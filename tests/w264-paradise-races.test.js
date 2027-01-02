@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import { raceCourse } from '../public/js/race-courses.js?v=cf27faf7';
-import { PARADISE_COURSES, PARADISE_STAR_COURSES, SLIP_N_SLIDE_DECOR_STARS } from '../public/js/paradise-flight.js?v=9914c8c6';
+import { PARADISE_COURSES, PARADISE_STAR_COURSES, SLIP_N_SLIDE_DECOR_STARS } from '../public/js/paradise-flight.js?v=da343d76';
 import { BEAM_ME_DOWN, beamQuoins } from '../public/js/puzzle-scenes.js?v=306892eb';
 
 test('W264: Canyon Run and Time Warp have continuous walkable floors (no fake void/pit death); Space Race drops into space', () => {

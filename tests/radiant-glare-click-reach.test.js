@@ -12,9 +12,9 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { avatarHitBox, behindFloor } from '../public/js/reach.js?v=1cb48301';
-import { avatarHeadReach } from '../public/js/street-model.js?v=f049b36b';
+import { avatarHeadReach } from '../public/js/street-model.js?v=baab7932';
 import { inVerbReach, verbRange } from '../public/js/walk-over.js?v=bd424f33';
-import { initialLight, litByTier, radiantLayout, walkable } from '../public/js/quest-rooms/radiant-glare.js?v=2732bd02';
+import { initialLight, litByTier, radiantLayout, walkable } from '../public/js/quest-rooms/radiant-glare.js?v=f0d07694';
 
 const root = join(import.meta.dirname, '..');
 const game = readFileSync(join(root, 'public/game.js'), 'utf8');

@@ -3,7 +3,7 @@ import { afterEach, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { PUBLIC_CHATS, TRANSLATE_TEXT, createChatTranslator, looksForeign, readerLanguage, sameLanguage, tooShort, wordsToRead, wordsToTranslate } from '../public/js/chat-translate.js?v=4d6e5c91';
-import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=a59cc906';
+import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=a4146f47';
 import { createNotifier } from '../public/js/notify.js?v=ad1a1b27';
 import { memoryStore, page } from './social-fake-dom.js';
 

@@ -7,8 +7,8 @@
  * DOM-driven (not Pixi) so it covers HUD + canvas inside #game-root.
  */
 
-import { ACHIEVEMENT_DROP, ACHIEVEMENT_ROCK_WH, achievementBubbleText, easeOutBounce, mountPetRock } from './familiar.js?v=3e8b85a8';
-import { formatLoadingTime, ordinal } from './exploration.js?v=9cc05946';
+import { ACHIEVEMENT_DROP, ACHIEVEMENT_ROCK_WH, achievementBubbleText, easeOutBounce, mountPetRock } from './familiar.js?v=0a5f9e39';
+import { formatLoadingTime, ordinal } from './exploration.js?v=22f7a4f4';
 import { artDensity, bodyFade, bodyFit, isModernSkin, momentArt, momentArtCap, momentArtShape, momentSharpUrl, rewardChips } from './ui/moment-card.js?v=c16550ae';
 import { decodeEntities, htmlToText } from './html-text.js?v=4835aba1';
 import { READ_PER_WORD_MS, wordCount } from './read-time.js?v=3151fb1a';

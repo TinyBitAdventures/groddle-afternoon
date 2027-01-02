@@ -47,10 +47,10 @@ const {
   fallDone,
   floorHoles,
 } = await import('../public/js/home-floor-holes.js?v=8091c12f');
-const { INTERIOR, furnitureSize } = await import('../public/js/home-decor.js?v=715632c8');
-const { NORMAL_BUFF, avatarGround, stepAvatar } = await import('../public/js/avatar-step.js?v=69c3b8bb');
-const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=8e0cbb5e');
-const { homeTowerFeature, towerApi } = await import('../public/js/features/home-tower-feature.js?v=589d9ea6');
+const { INTERIOR, furnitureSize } = await import('../public/js/home-decor.js?v=9f15b655');
+const { NORMAL_BUFF, avatarGround, stepAvatar } = await import('../public/js/avatar-step.js?v=d8fed002');
+const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=cc17fc24');
+const { homeTowerFeature, towerApi } = await import('../public/js/features/home-tower-feature.js?v=df5b3c30');
 
 after(() => {
   if (docBefore === undefined) delete globalThis.document;

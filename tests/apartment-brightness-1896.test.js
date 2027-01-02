@@ -40,13 +40,13 @@ globalThis.document = {
 };
 
 const { FROUGHTFUL_VILLA_TSID } = await import('../public/js/bog-apartments.js?v=1f5b2a60');
-const { APARTMENT_ROOM_TEXT, setBogApartment, apartmentDecorSeed } = await import('../public/js/apartment.js?v=4cc77e7a');
-const { BOG_APARTMENT, BOG_APARTMENT_STYLES, setActiveBogStyle } = await import('../public/js/bog-apartment.js?v=52076ce3');
-const { normalizeHomeDecorState } = await import('../public/js/home-decor.js?v=715632c8');
+const { APARTMENT_ROOM_TEXT, setBogApartment, apartmentDecorSeed } = await import('../public/js/apartment.js?v=ad662d81');
+const { BOG_APARTMENT, BOG_APARTMENT_STYLES, setActiveBogStyle } = await import('../public/js/bog-apartment.js?v=1533ac2f');
+const { normalizeHomeDecorState } = await import('../public/js/home-decor.js?v=9f15b655');
 const { LIGHT_STEPS, LIGHT_TEXT, bulbLevel, bulbSetting, lightPickerRows, lightStepRows } = await import('../public/js/home-lights.js?v=080f451a');
 const { LIGHT_SWITCH_CLASS, LIGHT_SWITCH_TEXT } = await import('../public/js/home-light-switch.js?v=c43843b7');
 const { enableHomeNight } = await import('../public/js/home-night.js?v=9f1e9808');
-const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=8e0cbb5e');
+const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=cc17fc24');
 
 after(() => {
   setBogApartment(false);

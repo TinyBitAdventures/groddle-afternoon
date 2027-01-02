@@ -116,14 +116,14 @@ import { XP_FOR_LEVEL, currantRewardForLevel } from '../public/js/progression.js
 import { IMAGINATION_UPGRADES } from '../public/js/imagination-data.js?v=97e742bd';
 import { SPINDLE_TOOLS } from '../public/js/making.js?v=22d3c370';
 import { MACHINE_IDS } from '../public/js/machines.js?v=ad21af71';
-import { GARDEN_SKILL_PACKAGES, SEED_CATALOG } from '../public/js/garden.js?v=f6fb6c8e';
+import { GARDEN_SKILL_PACKAGES, SEED_CATALOG } from '../public/js/garden.js?v=ff2fe975';
 import { HERB_SEEDS, ITEM_TRANSFORMS } from '../public/js/item-transforms.js?v=70f9f909';
 import { SKILL_PACKAGES } from '../public/js/skill-packages-data.js?v=cb4e9ab3';
 import { creditedMultiplayerQuests } from '../public/js/quests-mp.js?v=8b71bb8c';
 import { FURNITURE_STARTER_KIT } from '../public/js/homes-catalog.js?v=b0793a8f';
-import { GIANTS } from '../public/js/shrines.js?v=79ee825c';
+import { GIANTS } from '../public/js/shrines.js?v=e87b0c8f';
 import { FOUR_LETTER_QUEST_ID } from '../public/js/four-letter-quest.js?v=1f99ccdd';
-import { LEGALIZE_QUEST_ID } from '../public/js/legalize-it.js?v=494f2a29';
+import { LEGALIZE_QUEST_ID } from '../public/js/legalize-it.js?v=4654e6fb';
 import { GREEDY_STREET_SPIRIT_QUEST_ID, GREEDY_STREET_SPIRIT_REPEAT_ID } from '../public/js/greedy-street-spirit.js?v=b0ce2437';
 import { WINTER_WALK_QUEST_ID, WINTER_WALK_REPEAT_QUEST_ID } from '../public/js/winter-walk.js?v=825030e3';
 import { SUMMERS_DAY_QUEST_ID, SUMMERS_DAY_REPEAT_QUEST_ID } from '../public/js/summers-day.js?v=4c76cff7';
@@ -134,14 +134,14 @@ import { PHANTOM_QUEST_ID, REMEMBER_QUEST_ID } from '../public/js/ghost-quest.js
 import { HOG_HAUL_QUEST_ID } from '../public/js/hog-haul.js?v=50d2e072';
 import { ILMENSKIE_QUEST_ID } from '../public/js/ilmenskie-quest.js?v=e7220e60';
 // G979: Buy a Bag starts with the first skill learned, without its prerequisites (learn_first_skill.js 74-76).
-import { FIRST_SKILL_QUEST_ID } from '../public/js/quest-offers.js?v=1178b682';
+import { FIRST_SKILL_QUEST_ID } from '../public/js/quest-offers.js?v=94ec055b';
 import { CAMERA_OFFER } from '../public/js/snaps.js?v=5b533962';
 import { GIFT_BOX_OFFER } from '../public/js/gifts.js?v=e44d6e30';
 // #670: the classes a player keeps their own on shared ground (a note, a Still), which the site's house-floor move reads.
 // #927: the trades street scripts make with the player (Unnu Slight's dragon).
 import { streetRewardTransforms } from '../public/js/street-rewards.js?v=7fed7a86';
-import { KEPT_OWN } from '../public/js/drops-mp.js?v=99f9a876';
-import { BOOK_CLASS, BOOK_LIMITS } from '../public/js/books.js?v=fba540f4';
+import { KEPT_OWN } from '../public/js/drops-mp.js?v=9661b550';
+import { BOOK_CLASS, BOOK_LIMITS } from '../public/js/books.js?v=d5810a9e';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const OUT = sitePath('data', 'economy.json');

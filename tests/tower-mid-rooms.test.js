@@ -7,11 +7,11 @@
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { GRAVITY, JUMP_SPEED, WALK_MAX } from '../public/js/avatar-step.js?v=69c3b8bb';
+import { GRAVITY, JUMP_SPEED, WALK_MAX } from '../public/js/avatar-step.js?v=d8fed002';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { FRAME_DT_CAP, assertStreetGeometry, platformYAt, resolveGround } from '../public/js/street-model.js?v=f049b36b';
+import { FRAME_DT_CAP, assertStreetGeometry, platformYAt, resolveGround } from '../public/js/street-model.js?v=baab7932';
 import { insideBottomRect } from '../public/js/doors.js?v=c68aff30';
 import {
   GREETERBOT,
@@ -31,10 +31,10 @@ import {
   midTowerRoomByTsid,
   midTowerRoomStreet,
 } from '../public/js/tower-mid-rooms.js?v=739c78c8';
-import { greet, greeterAction, midTowerFeature } from '../public/js/features/mid-tower-feature.js?v=c4c6691d';
-import { towerRoomsFeature } from '../public/js/features/tower-rooms-feature.js?v=d98d4e1a';
-import { populationForStreet } from '../public/js/street-ecology.js?v=70b96171';
-import { reachStreet } from '../public/js/builder/reach-graph.js?v=506831c4';
+import { greet, greeterAction, midTowerFeature } from '../public/js/features/mid-tower-feature.js?v=f6d3ef7f';
+import { towerRoomsFeature } from '../public/js/features/tower-rooms-feature.js?v=24d8b3ac';
+import { populationForStreet } from '../public/js/street-ecology.js?v=5370a549';
+import { reachStreet } from '../public/js/builder/reach-graph.js?v=22c18aff';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
 const streets = join(spike, 'public/assets/streets');

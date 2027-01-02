@@ -4,7 +4,7 @@
  * decos are world space; decos on every other layer are layer-local, offset each frame by
  * parallax). No DOM, no Pixi.
  */
-import { worldToScreen, screenToWorld } from '../street-model.js?v=f049b36b';
+import { worldToScreen, screenToWorld } from '../street-model.js?v=baab7932';
 import { originalOf, plainTsid } from '../street-changes.js?v=13cfb06f';
 import { PLAYER_LIMITS } from './limits.js?v=05ead113';
 import { withoutZoneConnects } from '../zone-streets.js?v=b40010d5';

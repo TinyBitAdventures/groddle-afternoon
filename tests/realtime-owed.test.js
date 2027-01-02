@@ -9,11 +9,11 @@ import { afterEach, beforeEach, describe, it } from 'node:test';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { createRealtimeClient } from '../public/js/realtime-client.js?v=53adae5d';
+import { createRealtimeClient } from '../public/js/realtime-client.js?v=87628294';
 import { createOwedBook, OWED_KEEP_MS, OWED_MAX } from '../public/js/owed-book.js?v=fbbefb52';
-import { tradeFeature } from '../public/js/features/trade-feature.js?v=47a65787';
-import { greetersFeature } from '../public/js/features/greeters-feature.js?v=76e324ad';
-import { TWIG } from '../public/js/greeters.js?v=23f2c97a';
+import { tradeFeature } from '../public/js/features/trade-feature.js?v=424a708f';
+import { greetersFeature } from '../public/js/features/greeters-feature.js?v=e842b070';
+import { TWIG } from '../public/js/greeters.js?v=4c58034f';
 import { SERVER_DIR, skipWithoutServer } from '../tools/repos.mjs';
 
 const root = join(import.meta.dirname, '..');

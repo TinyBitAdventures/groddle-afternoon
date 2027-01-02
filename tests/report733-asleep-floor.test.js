@@ -18,7 +18,7 @@ import { createDroppedItemState } from '../public/js/world-items.js?v=e8a25446';
 import { OFFLINE_LINE } from '../public/js/online-request.js?v=5fa7a635';
 import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?fresh=report733';
 import { createBoardsSession } from '../public/js/features/boards-mp-feature.js?fresh=report733';
-import { BOARD_MP_TEXT } from '../public/js/boards-mp.js?v=d378448b';
+import { BOARD_MP_TEXT } from '../public/js/boards-mp.js?v=4861e95b';
 
 const TABLE = { items: { honey: { max: 40 }, apple: { max: 40 } }, untradeable: {} };
 

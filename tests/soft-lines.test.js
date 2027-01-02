@@ -20,9 +20,9 @@ import {
   platformsScreen,
   resolveGround,
   streetWidth,
-} from '../public/js/street-model.js?v=f049b36b';
-import { buildPlatformCandidates, planStreetPlacements } from '../public/js/street-ecology.js?v=70b96171';
-import { landingY } from '../public/js/walk-surface.js?v=b3938bb1';
+} from '../public/js/street-model.js?v=baab7932';
+import { buildPlatformCandidates, planStreetPlacements } from '../public/js/street-ecology.js?v=5370a549';
+import { landingY } from '../public/js/walk-surface.js?v=16fd1968';
 import { OWNED_STREETS } from '../public/js/location-events.js?v=51d98b1c';
 
 const spike = join(import.meta.dirname, '..');

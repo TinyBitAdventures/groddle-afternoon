@@ -5,7 +5,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { DEPTHS, LINES, linesArticle, linesFiles, linesRows, withLines } from '../tools/face-lines/build.mjs';
 import { ARTICLE_CONTAINERS, SLOT_PARTS, rowsWithLines, slotAssignments } from '../public/js/avatar-rig.js?v=c3559f28';
 import { LOOK_TYPES, OPTIONAL_TYPES, expandCatalog, lookKey, normalizeVectorFields, randomVectorFields, resolveLook } from '../public/js/avatar-looks.js?v=e43f1b38';
-import { NONE_TYPES, pickPart, tileFields, tileFrame } from '../public/js/avatar-tiles.js?v=c743e830';
+import { NONE_TYPES, pickPart, tileFields, tileFrame } from '../public/js/avatar-tiles.js?v=2e442dbb';
 import { CLOTHING_TYPES, FACE_LOOK_TYPES } from '../public/js/clothing-sets.js?v=1df5bdea';
 
 const root = new URL('..', import.meta.url).pathname;

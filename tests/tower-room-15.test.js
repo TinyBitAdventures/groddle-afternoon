@@ -8,12 +8,12 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ROOM_15, ROOM_15_TSID, towerRoomByTsid } from '../public/js/tower-rooms.js?v=e636bd28';
 import { ROOM_15_ART } from '../public/js/tower-room-15-art.js?v=f0e847e8';
-import { towerRoomsFeature } from '../public/js/features/tower-rooms-feature.js?v=d98d4e1a';
-import { imaginationFeature } from '../public/js/features/imagination-feature.js?v=e9f5767a';
-import { assertStreetGeometry, barriersScreen, ladderTopDeck, platformsScreen, wallsScreen } from '../public/js/street-model.js?v=f049b36b';
-import { JUMP_SPEED, NORMAL_BUFF, TERMINAL_VY, avatarGround, jumpApex, stepAvatar, steerBody } from '../public/js/avatar-step.js?v=69c3b8bb';
+import { towerRoomsFeature } from '../public/js/features/tower-rooms-feature.js?v=24d8b3ac';
+import { imaginationFeature } from '../public/js/features/imagination-feature.js?v=3ea0ebd7';
+import { assertStreetGeometry, barriersScreen, ladderTopDeck, platformsScreen, wallsScreen } from '../public/js/street-model.js?v=baab7932';
+import { JUMP_SPEED, NORMAL_BUFF, TERMINAL_VY, avatarGround, jumpApex, stepAvatar, steerBody } from '../public/js/avatar-step.js?v=d8fed002';
 import { doorAt, insideBottomRect } from '../public/js/doors.js?v=c68aff30';
-import { inTowerSpot, towerSpotsFor } from '../public/js/home-tower.js?v=435573f9';
+import { inTowerSpot, towerSpotsFor } from '../public/js/home-tower.js?v=fef4b497';
 
 const root = join(import.meta.dirname, '..');
 const street = JSON.parse(readFileSync(join(root, `public/assets/streets/${ROOM_15_TSID}.json`), 'utf8'));

@@ -15,16 +15,16 @@
 import { cleanRoomNo, homeRoomKey } from './home-rooms.js?v=6bb87bd6';
 import { isRoomOf } from './home-kinds.js?v=c82a73fb';
 import { cleanModelLayout, keepModelHome, modelHomeOf, modelRoomAt } from './model-home-rooms.js?v=417b734e';
-import { dressChimney } from './home-front.js?v=cc2a6000';
-import { buildDoorSprite } from './door-view.js?v=54087be8';
-import { loadDecoManifest, oneArmSignpost } from './street-render.js?v=2190874e';
+import { dressChimney } from './home-front.js?v=9925e7d3';
+import { buildDoorSprite } from './door-view.js?v=89c3e4cd';
+import { loadDecoManifest, oneArmSignpost } from './street-render.js?v=6af05fc1';
 import { fetchRetry } from './load-retry.js?v=477aa7a7';
-import { snowHouseId } from './lot-houses.js?v=27435189';
-import { SNOW_LAYOUT, snowChimney, withSnowHome } from './snow-homes.js?v=2b7b128e';
-import { hangSnowWays } from './snow-hatch.js?v=f1453098';
+import { snowHouseId } from './lot-houses.js?v=8c5e4115';
+import { SNOW_LAYOUT, snowChimney, withSnowHome } from './snow-homes.js?v=6689d338';
+import { hangSnowWays } from './snow-hatch.js?v=4ef921b5';
 import { withRoofBeds } from './roof-beds.js?v=001fd706';
-import { wallsScreen } from './street-model.js?v=f049b36b';
-import { blockLabel, blockOf, modelHouseOf, modelLayoutOf, pickedHouse, quarterOfStreet } from './quarter.js?v=ad7593a3';
+import { wallsScreen } from './street-model.js?v=baab7932';
+import { blockLabel, blockOf, modelHouseOf, modelLayoutOf, pickedHouse, quarterOfStreet } from './quarter.js?v=73dca239';
 
 export const MODEL_HOME_DIR = 'assets/home-interiors/';
 export const MODEL_DOOR_CLASS = 'model_home_door';

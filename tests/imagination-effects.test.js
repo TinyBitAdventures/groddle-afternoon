@@ -19,18 +19,18 @@ import {
 } from '../public/js/imagination-effects.js?v=97efb054';
 import { IMAGINATION_UPGRADES } from '../public/js/imagination.js?v=e6e123db';
 import { REMAKE_STATUS_RULES, isOfferedInRemake, remakeStatus } from '../public/js/imagination-remake.js?v=6355d529';
-import { applyRewards } from '../public/js/quests.js?v=58d15107';
+import { applyRewards } from '../public/js/quests.js?v=b96bfb8f';
 import { createInventory, countItem, ensureItem } from '../public/js/inventory.js?v=f2b875a0';
 import { createMineRock, miningProfile, mineRock, smeltMetalRocks } from '../public/js/mining.js?v=18ef311d';
 import { craftRecipe, makingSkillAdjustments } from '../public/js/making.js?v=22d3c370';
 import { createToolConditionState, getToolCondition, repairToolCondition, setToolRemaining } from '../public/js/tools.js?v=b7d8e78e';
 import { quoteWoodTreeHarvest } from '../public/js/woodcutting.js?v=a7a80c02';
 import { resolveAnimalKinshipPackage } from '../public/js/animal-kinship.js?v=29956fb9';
-import { createGarden, getPlot, plantPlot, plotKey } from '../public/js/garden.js?v=f6fb6c8e';
-import { vendorBuy, vendorSell, vendorBuyUnitPrice } from '../public/js/vendor.js?v=42de4a80';
-import { normalizePlayerSnapshot } from '../public/js/player-save.js?v=5cdc92c6';
-import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=3a86ad8f';
-import { createSkillState, getStudyStatus, pauseSkillStudy, startSkillStudy } from '../public/js/skills.js?v=ccb056ba';
+import { createGarden, getPlot, plantPlot, plotKey } from '../public/js/garden.js?v=ff2fe975';
+import { vendorBuy, vendorSell, vendorBuyUnitPrice } from '../public/js/vendor.js?v=28a3e057';
+import { normalizePlayerSnapshot } from '../public/js/player-save.js?v=4441c7bc';
+import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=f7887cfb';
+import { createSkillState, getStudyStatus, pauseSkillStudy, startSkillStudy } from '../public/js/skills.js?v=b11b18b9';
 
 const root = join(import.meta.dirname, '..', 'public');
 const ALL_AK = ['animalkinship_1', 'animalkinship_2', 'animalkinship_3', 'animalkinship_4', 'animalkinship_5', 'animalkinship_6', 'animalkinship_7'];

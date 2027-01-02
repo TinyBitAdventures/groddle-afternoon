@@ -14,9 +14,9 @@
  */
 import { createStatWatch, mountStatBursts, STATS } from '../stat-burst.js?v=04a59511';
 import { reducedMotion, statRollsLive } from '../stat-roll.js?v=6efb69a0';
-import { setFaceLook } from '../mood-face.js?v=fc371f82';
+import { setFaceLook } from '../mood-face.js?v=cee48401';
 import { forceMetabolic } from '../metabolics.js?v=48f784bf';
-import { streetCardUp } from '../screen-fx.js?v=a5518bd8';
+import { streetCardUp } from '../screen-fx.js?v=c3dcfbad';
 
 /** What moves in the first second is the page settling (a save's catch-up, a demo's kit), not news. */
 const SETTLE_MS = 1000;

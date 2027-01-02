@@ -76,12 +76,12 @@
  * refused). QA: &streetmapexpand=1 expands it on each street.
  */
 
-import { STREET_ENTITY_KINDS } from '../street-render.js?v=2190874e';
+import { STREET_ENTITY_KINDS } from '../street-render.js?v=6af05fc1';
 import { DOOR_LOOKS, createPictureCache, createStreetMinimap, doorArtName, doorMarks, markArt, minimapVisibility, onStreetMapChange, sceneDoorMarks, sceneSignMarks, setStreetMap, signpostMarks, snapshotScale, snapshotStreetView, snapsWithScene, stationMarks, streetMapOn, teleporterMarks, withDoorArt } from '../ui/street-minimap.js?v=0bb1fa2b';
 import { classicArtHd, classicArtUrl } from '../classic/classic-art.js?v=37201593';
 import { onUiModeChange } from '../classic/ui-mode.js?v=beee5489';
 import { focusBack } from '../ui/focus-return.js?v=da190597';
-import { isPhoneDevice } from '../touch-controls.js?v=cf6209e4';
+import { isPhoneDevice } from '../touch-controls.js?v=d0066540';
 import { isFailed, isLoaded, onFailed, onLoaded } from '../textures.js?v=11bd5173';
 
 export const STREET_MINIMAP_FEATURE_ID = 'street-minimap';

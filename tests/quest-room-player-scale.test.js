@@ -11,14 +11,14 @@ import { after, before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { FakeEl, fakePixi } from './fake-scene.js';
-import { buildReachGraph, runArc } from '../public/js/builder/reach-graph.js?v=506831c4';
-import { NORMAL_BUFF } from '../public/js/avatar-step.js?v=69c3b8bb';
-import { avatarHeadReach } from '../public/js/street-model.js?v=f049b36b';
+import { buildReachGraph, runArc } from '../public/js/builder/reach-graph.js?v=22c18aff';
+import { NORMAL_BUFF } from '../public/js/avatar-step.js?v=d8fed002';
+import { avatarHeadReach } from '../public/js/street-model.js?v=baab7932';
 import * as kit from '../public/js/quest-rooms/kit.js?v=3009de7a';
-import { questInstancesFeature, roomPcScale } from '../public/js/features/quest-instances-feature.js?v=b614ef80';
-import * as mb from '../public/js/quest-rooms/mental-block.js?v=0724daba';
-import * as pp from '../public/js/quest-rooms/picto-pattern.js?v=7e2481ab';
-import { BODY_H } from '../public/js/quest-rooms/puzzle-kit.js?v=cc0a9b63';
+import { questInstancesFeature, roomPcScale } from '../public/js/features/quest-instances-feature.js?v=98765e2e';
+import * as mb from '../public/js/quest-rooms/mental-block.js?v=085799ff';
+import * as pp from '../public/js/quest-rooms/picto-pattern.js?v=3aa2ad40';
+import { BODY_H } from '../public/js/quest-rooms/puzzle-kit.js?v=24d49259';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 

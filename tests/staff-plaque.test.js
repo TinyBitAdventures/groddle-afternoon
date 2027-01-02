@@ -27,15 +27,15 @@ import { SITE_DIR, sitePath, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
 import { Display, fakePixi } from './fake-scene.js';
 import { HOME_PLAQUE, HOUSE_PLAQUES } from '../public/js/house-plaque-art.js?v=7610fb65';
-import { STAFF_PLAQUE, hasStaffPlaque, homePlaqueAt, ownStaffPlaque, ownerIsStaff, staffPlaqueAt, staffPlaqueView } from '../public/js/staff-plaque.js?v=ceaf91e1';
-import { ALAKOL_HOUSES, MEADOW_HOUSES, lotHouseArt } from '../public/js/lot-houses.js?v=27435189';
-import { normalizeLots } from '../public/js/quarter.js?v=ad7593a3';
-import { apartmentPlateWords } from '../public/js/apartment-name-plate.js?v=319b51fe';
-import { normalizeHomeView } from '../public/js/neighbours-mp.js?v=ac7c9f16';
-import { bootDataFrom } from '../public/js/online-boot.js?v=5c272acb';
-import { HOUSE_STYLE_IDS, composeHouse, houseBounds, lotHouse, randomHouseConfig } from '../public/js/home-house.js?v=836c4cca';
-import { houseContainer, visitorHomeState } from '../public/js/features/homes-feature.js?v=8e0cbb5e';
-import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=45874bb2';
+import { STAFF_PLAQUE, hasStaffPlaque, homePlaqueAt, ownStaffPlaque, ownerIsStaff, staffPlaqueAt, staffPlaqueView } from '../public/js/staff-plaque.js?v=9ca5d405';
+import { ALAKOL_HOUSES, MEADOW_HOUSES, lotHouseArt } from '../public/js/lot-houses.js?v=8c5e4115';
+import { normalizeLots } from '../public/js/quarter.js?v=73dca239';
+import { apartmentPlateWords } from '../public/js/apartment-name-plate.js?v=f452b268';
+import { normalizeHomeView } from '../public/js/neighbours-mp.js?v=e6fce431';
+import { bootDataFrom } from '../public/js/online-boot.js?v=40b74c37';
+import { HOUSE_STYLE_IDS, composeHouse, houseBounds, lotHouse, randomHouseConfig } from '../public/js/home-house.js?v=f74f5080';
+import { houseContainer, visitorHomeState } from '../public/js/features/homes-feature.js?v=cc17fc24';
+import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=de587712';
 
 const root = join(import.meta.dirname, '..');
 const TSID = 'GQRMM1200BLOCK1'; // Marylpole Mount Quarter, 1200 block (Austin's lot 1205: door_asset_house_large_01)

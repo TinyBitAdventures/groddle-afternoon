@@ -46,11 +46,11 @@ import {
   walkAngleAt,
   walkRotation,
   wallLeanDeg,
-} from '../public/js/climb-lab.js?v=90d82746';
-import { GRAVITY, JUMP_SPEED, TERMINAL_VY, WALK_MAX } from '../public/js/avatar-step.js?v=69c3b8bb';
-import { ANIM_FPS, ANIMS } from '../public/js/avatar-anims.js?v=6f84ecbc';
-import { climbLabBounds, climbLabLandmarks, climbLabPlatforms, climbLabSpawn, climbLabStreet } from '../public/js/climb-lab-street.js?v=31f25864';
-import { assertStreetGeometry, platformsScreen } from '../public/js/street-model.js?v=f049b36b';
+} from '../public/js/climb-lab.js?v=02ecffc2';
+import { GRAVITY, JUMP_SPEED, TERMINAL_VY, WALK_MAX } from '../public/js/avatar-step.js?v=d8fed002';
+import { ANIM_FPS, ANIMS } from '../public/js/avatar-anims.js?v=67a1e88f';
+import { climbLabBounds, climbLabLandmarks, climbLabPlatforms, climbLabSpawn, climbLabStreet } from '../public/js/climb-lab-street.js?v=e9688087';
+import { assertStreetGeometry, platformsScreen } from '../public/js/street-model.js?v=baab7932';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const pub = join(root, 'public');

@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { beforeEach, describe, it } from 'node:test';
 import { GIANT_SAYS_KEEP_MS, GIANT_SAYS_MAX, LOVE_GIANTS, giantSaysScreen } from '../public/js/giant-love.js?v=81bd781e';
-import { giantSaysHold, shrineHintFeature as feature } from '../public/js/features/shrine-hint-feature.js?v=d4e35239';
+import { giantSaysHold, shrineHintFeature as feature } from '../public/js/features/shrine-hint-feature.js?v=a4851ef3';
 
 const src = (p) => readFileSync(new URL(`../public/js/features/${p}`, import.meta.url), 'utf8');
 

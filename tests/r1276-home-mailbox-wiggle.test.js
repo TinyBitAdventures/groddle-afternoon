@@ -14,8 +14,8 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { homeMailboxClip } from '../public/js/mailbox-art.js?v=20d87296';
-import { MAILBOX_SHEETS, createMailboxView, mailboxClip } from '../public/js/street-furniture.js?v=5276c1a4';
+import { homeMailboxClip } from '../public/js/mailbox-art.js?v=690f6578';
+import { MAILBOX_SHEETS, createMailboxView, mailboxClip } from '../public/js/street-furniture.js?v=a86fa6fa';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');

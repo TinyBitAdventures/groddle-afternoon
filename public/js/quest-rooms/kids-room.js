@@ -37,14 +37,14 @@
  */
 
 import { runOutcome } from '../autoplay-log.js?v=55bb4823';
-import { applyRewards } from '../quests.js?v=58d15107';
+import { applyRewards } from '../quests.js?v=b96bfb8f';
 import { ITEM_CATALOG, isToolItem } from '../inventory.js?v=f2b875a0';
 import { frameTexture, isLoaded, onLoaded, sourceFromUrl } from '../textures.js?v=11bd5173';
 import { playPoofIn } from '../overlay-art.js?v=41a46319';
 import { measuredView } from '../measured-room.js?v=7f9b2b6e';
 import { KIDS_ROOM } from './kids-room-art.js?v=d414f3b5';
 import { plat } from './kit.js?v=3009de7a';
-import { standOnFeet } from '../sprite-feet.js?v=c11b1587';
+import { standOnFeet } from '../sprite-feet.js?v=d14cf546';
 
 const [W, H] = KIDS_ROOM.size;
 /** GSJS x 0, y 0 in the picture: the middle of the floor's bottom edge. */

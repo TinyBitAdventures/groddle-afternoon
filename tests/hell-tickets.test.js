@@ -8,9 +8,9 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadContentCatalogsFromDir, resetContentCatalogs, getQuestCatalog } from '../public/js/content-catalogs.js?v=3a86ad8f';
-import { createQuestState } from '../public/js/quests.js?v=58d15107';
-import { classifyQuests, eventCounters, isEventEmitted, questRoutingReport, requirementRoute } from '../public/js/quest-offers.js?v=1178b682';
+import { loadContentCatalogsFromDir, resetContentCatalogs, getQuestCatalog } from '../public/js/content-catalogs.js?v=f7887cfb';
+import { createQuestState } from '../public/js/quests.js?v=b96bfb8f';
+import { classifyQuests, eventCounters, isEventEmitted, questRoutingReport, requirementRoute } from '../public/js/quest-offers.js?v=94ec055b';
 import { HELL_LOCATION, HELL_QUESTS, createHellState, croak } from '../public/js/hell.js?v=500c9a3c';
 import { PANKA_TSID, HELL_BAR_TSID } from '../public/js/hell-bar.js?v=7f5d6774';
 import {
@@ -27,12 +27,12 @@ import {
   recognitionBranch,
   ticketDue,
 } from '../public/js/hell-tickets.js?v=453e7c14';
-import { hellTicketsFeature } from '../public/js/features/hell-tickets-feature.js?v=6628d949';
-import { hellFeature } from '../public/js/features/hell-feature.js?v=3562d870';
-import { hellBarFeature } from '../public/js/features/hell-bar-feature.js?v=21738f6e';
-import { questOffersFeature } from '../public/js/features/quest-offers-feature.js?v=426eae01';
+import { hellTicketsFeature } from '../public/js/features/hell-tickets-feature.js?v=44623701';
+import { hellFeature } from '../public/js/features/hell-feature.js?v=79cedf3f';
+import { hellBarFeature } from '../public/js/features/hell-bar-feature.js?v=adb8bdd5';
+import { questOffersFeature } from '../public/js/features/quest-offers-feature.js?v=350054c8';
 import { questFlagsFeature } from '../public/js/features/quest-flags-feature.js?v=17c6ef48';
-import { FEATURES } from '../public/js/features/index.js?v=59fceb26';
+import { FEATURES } from '../public/js/features/index.js?v=a0b9bd12';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
 const CONTENT = join(spike, 'public/assets/content');

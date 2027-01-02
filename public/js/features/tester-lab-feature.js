@@ -16,37 +16,37 @@
  */
 
 import { LEDGER_TEXT, currantsLedgerChoice } from '../currants-ledger.js?v=e2f78e52';
-import { ENCUMBERED_TEXT, encumberedChoice } from '../encumbered.js?v=c09c4c51';
-import { HOME_SWAP_TEXT, homeSwapChoice } from '../home-swap.js?v=0606863d';
-import { PLACES_SIGN_TEXT, placesSignChoice } from '../places-signpost.js?v=4f7772f4';
-import { madeChoice } from '../made-for-you.js?v=dbbbd7b4';
+import { ENCUMBERED_TEXT, encumberedChoice } from '../encumbered.js?v=ae88131d';
+import { HOME_SWAP_TEXT, homeSwapChoice } from '../home-swap.js?v=76c2fed3';
+import { PLACES_SIGN_TEXT, placesSignChoice } from '../places-signpost.js?v=f2346ec7';
+import { madeChoice } from '../made-for-you.js?v=e835cd16';
 import { LAB_COATS, LAB_COAT_RAIL } from '../lab-coats.js?v=96930e6d';
-import { MADE_TEXT } from './made-for-you-feature.js?v=b282a26c';
+import { MADE_TEXT } from './made-for-you-feature.js?v=7f609e57';
 import { addItem, ensureItem, itemIcon } from '../inventory.js?v=f2b875a0';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
-import { offMapStreet } from '../map-graph.js?v=0461e44d';
-import { MODEL_STREET, isLabHome, modelHome } from '../model-home.js?v=1c3fabc7';
-import { isRetiredSnowPlace } from '../snow-homes.js?v=2b7b128e';
-import { STREET_INDEX } from '../street-loader.js?v=59ab0eb2';
+import { offMapStreet } from '../map-graph.js?v=7f854de5';
+import { MODEL_STREET, isLabHome, modelHome } from '../model-home.js?v=2721a098';
+import { isRetiredSnowPlace } from '../snow-homes.js?v=6689d338';
+import { STREET_INDEX } from '../street-loader.js?v=cb1145ad';
 import { createMinnAccount } from '../minn-account.js?v=d29d2312';
 import { textureFromUrl } from '../textures.js?v=11bd5173';
-import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=c11b1587';
+import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=d14cf546';
 import { sceneAnim } from '../deco-anim.js?v=0175563b';
 import { getAmbientMusicConfig } from '../ambient-music.js?v=e3e11f77';
 import { radioPlaylist } from '../vine-radio.js?v=73986513';
-import { FURNITURE_UPGRADES, TESTER_LAB_EXTRA_UPGRADES } from '../furniture-upgrades.js?v=534a2de3';
+import { FURNITURE_UPGRADES, TESTER_LAB_EXTRA_UPGRADES } from '../furniture-upgrades.js?v=b26877b1';
 import { INTERROGATION_FALLBACK } from '../interrogation-room.js?v=f621c3b9';
 import { mayTune, normalizeRadio, partyPick, radioSeekSec } from '../birthday-party.js?v=2505079e';
 import { APT_TEXTURES, aptSwatchUrl } from '../apartment-style.js?v=01485fb3';
 import { HALL_TEXTURES, LIBRARY_TEXTURES, hallSwatchUrl } from '../group-hall-style.js?v=d0fdbcb9';
-import { labQuarterHouseChoices } from '../home-house.js?v=836c4cca';
-import { lotHouseArt } from '../lot-houses.js?v=27435189';
-import { ownStaffPlaque } from '../staff-plaque.js?v=ceaf91e1';
-import { enterEventRoom, openGuestInviteCard, openHostEventPlan } from './host-event-feature.js?v=fe0ccb59';
+import { labQuarterHouseChoices } from '../home-house.js?v=f74f5080';
+import { lotHouseArt } from '../lot-houses.js?v=8c5e4115';
+import { ownStaffPlaque } from '../staff-plaque.js?v=9ca5d405';
+import { enterEventRoom, openGuestInviteCard, openHostEventPlan } from './host-event-feature.js?v=b38345a3';
 import { hallStreetJob } from '../group-hall-street.js?v=e3313d1f';
-import { hallRoomJob as hallClubJob } from '../group-hall-social.js?v=28f20fa4';
-import { libraryJob } from '../group-hall-library.js?v=f4c6260c';
+import { hallRoomJob as hallClubJob } from '../group-hall-social.js?v=1ee5b5b8';
+import { libraryJob } from '../group-hall-library.js?v=88ed18ef';
 import { hallRoomJob as machineRoomJob } from '../group-hall-room.js?v=455924f5';
 import { mapsYouMadeCard } from '../tester-lab-maps.js?v=be0e7b3f';
 import {
@@ -92,7 +92,7 @@ import {
   testerLabTierInfo,
   testerLabUnlockedTier,
   weirdRoomByTsid,
-} from '../tester-lab.js?v=537e0ead';
+} from '../tester-lab.js?v=eeb6b6ee';
 
 export const TESTER_LAB_FEATURE_ID = 'tester-lab';
 const HOLD = 'tester_lab';

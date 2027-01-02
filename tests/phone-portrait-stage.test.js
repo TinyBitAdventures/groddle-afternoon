@@ -11,8 +11,8 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { MIN_PACK_HEIGHT, PHONE_PORTRAIT_MIN_VIEW_W, VIEW_FLOOR_H, VIEW_HOLD_H, phoneStage, stageFor } from '../public/js/location-view.js?v=8ceb4714';
-import { phoneScreenFrame } from '../public/js/touch-controls.js?v=cf6209e4';
-import { tutorialPillSpot } from '../public/js/newxp.js?v=b19ee811';
+import { phoneScreenFrame } from '../public/js/touch-controls.js?v=d0066540';
+import { tutorialPillSpot } from '../public/js/newxp.js?v=da65876b';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const game = readFileSync(join(root, 'public/game.js'), 'utf8');

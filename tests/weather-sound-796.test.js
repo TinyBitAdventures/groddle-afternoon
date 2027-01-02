@@ -56,7 +56,7 @@ import {
   thunderPlan,
   weatherSoundFor,
 } from '../public/js/weather-beds.js?v=299379fb';
-import { FIRE_PRESETS, WEATHER_NAMES } from '../public/js/weather.js?v=eba88863';
+import { FIRE_PRESETS, WEATHER_NAMES } from '../public/js/weather.js?v=e801751f';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

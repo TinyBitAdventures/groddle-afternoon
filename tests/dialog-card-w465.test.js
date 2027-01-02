@@ -5,7 +5,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { HEADLINE_MAX, ROW_LABEL_MAX, artFor, artOfClass, cardHeading, choiceLayout } from '../public/js/ui/dialog-card.js?v=88d134b3';
-import { buyButton, homeBuyCard } from '../public/js/quarter.js?v=ad7593a3';
+import { buyButton, homeBuyCard } from '../public/js/quarter.js?v=73dca239';
 import { HOME_SALE_KINDS, homeSaleDialog, homeSaleLead, homeSaleLines, homeSaleParts } from '../public/js/home-sale.js?v=6590b348';
 
 const PUB = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');

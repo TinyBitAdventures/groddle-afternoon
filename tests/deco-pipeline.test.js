@@ -14,7 +14,7 @@ import { DECO_BLEEDS } from '../public/js/deco-bleed-data.js?v=56295166';
 import { decoTextureLimit, decoUrl, installHiresDecos, setDecoTextureLimit, wantsHiresDecos } from '../public/js/deco-hires.js?v=947abcac';
 import { SMALL_GPU_DECOS } from '../public/js/deco-small-list.js?v=bcbf9c16';
 import { resolutionOfUrl } from '../public/js/textures.js?v=11bd5173';
-import { recolourBudgetBytes } from '../public/js/street-render.js?v=2190874e';
+import { recolourBudgetBytes } from '../public/js/street-render.js?v=6af05fc1';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const decoDir = join(root, 'public/assets/decos/groddle');

@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { before, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { getSkillCatalog, loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=3a86ad8f';
+import { getSkillCatalog, loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=f7887cfb';
 import {
   BETTER_LEARNING_BASE_SECONDS,
   BETTER_LEARNING_DISCOUNTS,
@@ -16,14 +16,14 @@ import {
   betterLearningDiscount,
   betterLearningRank,
 } from '../public/js/better-learning.js?v=044ff9ff';
-import { canLearnSkill, createSkillState, grantSkill, startSkillStudy, tickSkillStudy } from '../public/js/skills.js?v=ccb056ba';
+import { canLearnSkill, createSkillState, grantSkill, startSkillStudy, tickSkillStudy } from '../public/js/skills.js?v=b11b18b9';
 import { skillTimeFactor } from '../public/js/imagination-effects.js?v=97efb054';
 import { learnTimeReductions } from '../public/js/imagination.js?v=e6e123db';
-import { emblemUnlockSkillFor, skillRemakeNote, skillTitle, skillTreeEntry, spendEmblemForSkill } from '../public/js/skill-tree.js?v=07ad28c4';
-import { acceptOffer, pendingQuestOffers } from '../public/js/quest-offers.js?v=1178b682';
-import { createQuestState } from '../public/js/quests.js?v=58d15107';
+import { emblemUnlockSkillFor, skillRemakeNote, skillTitle, skillTreeEntry, spendEmblemForSkill } from '../public/js/skill-tree.js?v=048656d2';
+import { acceptOffer, pendingQuestOffers } from '../public/js/quest-offers.js?v=94ec055b';
+import { createQuestState } from '../public/js/quests.js?v=b96bfb8f';
 import { normalizeStreetJobState, phaseRequirements, workCheck } from '../public/js/street-jobs.js?v=a45bfb57';
-import { skillArtFor } from '../public/js/familiar.js?v=3e8b85a8';
+import { skillArtFor } from '../public/js/familiar.js?v=0a5f9e39';
 import { CARD_ART_LAYERS } from '../public/js/imagination-data.js?v=97e742bd';
 
 const root = join(import.meta.dirname, '..');

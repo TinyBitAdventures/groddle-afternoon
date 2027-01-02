@@ -6,8 +6,8 @@
 import { afterEach, beforeEach, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { greetersFeature } from '../public/js/features/greeters-feature.js?v=76e324ad';
-import { NEW_PLAYERS_TEXT, newPlayersOf } from '../public/js/greeters.js?v=23f2c97a';
+import { greetersFeature } from '../public/js/features/greeters-feature.js?v=e842b070';
+import { NEW_PLAYERS_TEXT, newPlayersOf } from '../public/js/greeters.js?v=4c58034f';
 import { page } from './social-fake-dom.js';
 
 function setup({ gr = 'f' } = {}) {

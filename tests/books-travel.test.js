@@ -22,20 +22,20 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 
 import { FakeEl, fakePixi } from './fake-scene.js';
-import { BOOK_CLASS, bindBook, copyBook, shelvePayload } from '../public/js/books.js?v=fba540f4';
+import { BOOK_CLASS, bindBook, copyBook, shelvePayload } from '../public/js/books.js?v=d5810a9e';
 import { bookAwaitsWords, cleanCopyTagOf } from '../public/js/copy-tags.js?v=4883dc8f';
 import { arrivedCopyTag, bindToolInventory, copyTags, createToolConditionState, leavingCopyTag, setCopyTag } from '../public/js/tools.js?v=b7d8e78e';
-import { leavingWire, receiveWire } from '../public/js/copy-picks.js?v=11cea385';
+import { leavingWire, receiveWire } from '../public/js/copy-picks.js?v=936a411c';
 import { addItem } from '../public/js/inventory.js?v=f2b875a0';
 import { BOOK_WAIT, keptLine } from '../public/js/kept-with-you.js?v=62cbfd95';
-import { bookNeedsKey, bookOp, findCopy, nextBookTask, publishBody, wordsFromRecord } from '../public/js/book-travel.js?v=406ff9dc';
-import { hallBooksFeature as feature } from '../public/js/features/hall-books-feature.js?v=705a6a76';
-import { normalizeOwnerStacks, ownerStacksFor } from '../public/js/neighbours-mp.js?v=ac7c9f16';
-import { normalizeGroundStack, shareReason } from '../public/js/drops-mp.js?v=99f9a876';
+import { bookNeedsKey, bookOp, findCopy, nextBookTask, publishBody, wordsFromRecord } from '../public/js/book-travel.js?v=135ad09a';
+import { hallBooksFeature as feature } from '../public/js/features/hall-books-feature.js?v=2fcd4e95';
+import { normalizeOwnerStacks, ownerStacksFor } from '../public/js/neighbours-mp.js?v=e6fce431';
+import { normalizeGroundStack, shareReason } from '../public/js/drops-mp.js?v=9661b550';
 import { giveReason } from '../public/js/gifts.js?v=e44d6e30';
 import { untradeableReason } from '../public/js/trade.js?v=7c54884a';
 import { mailAttachSlots } from '../public/js/mailbox.js?v=5629e4f6';
-import { auctionable } from '../public/js/auctions.js?v=76e890e4';
+import { auctionable } from '../public/js/auctions.js?v=a673f94e';
 import { GAME_DIR, HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
 

@@ -14,7 +14,7 @@ import { LAYOUT as WEST } from '../public/js/quest-rooms/esquibeth-west-art.js?v
 import { LAYOUT as CLIMB } from '../public/js/quest-rooms/esquibeth-climb-art.js?v=6a7260b0';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const mod = await import('../public/js/quest-rooms/esquibeth.js?v=a5eca6cf');
+const mod = await import('../public/js/quest-rooms/esquibeth.js?v=84c18db0');
 const src = readFileSync(join(root, 'public/js/quest-rooms/esquibeth.js'), 'utf8');
 const pieces = (layout) => layout.layers.flatMap((l) => l.decos);
 const WET = [['waterfall_01', EAST], ['waterfall_02', WEST]];

@@ -18,15 +18,15 @@ import { execFileSync } from 'node:child_process';
 import { GAME_DIR, SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import {
   CREATURE_LIMITS, HELLO_VERB, clipFrame, clipReach, createCreatureMind, creatureAnswer, creatureVerbs, fieldGuide, frameBox, normaliseCreature, sheetFrames,
-} from '../public/js/map-creatures.js?v=ac21a92d';
+} from '../public/js/map-creatures.js?v=94f38416';
 import { oneClickChoice } from '../public/js/world-context-menu.js?v=461badc8';
-import { wayFrom, closedArm } from '../public/js/map-real.js?v=e1c1561a';
-import { registerDraftStreets } from '../public/js/street-loader.js?v=59ab0eb2';
+import { wayFrom, closedArm } from '../public/js/map-real.js?v=05b54124';
+import { registerDraftStreets } from '../public/js/street-loader.js?v=cb1145ad';
 import { CONDITION, MAP_CONDITION, createVisit, inRound, plainWorld } from '../public/js/map-routines.js?v=10922ab7';
 import { createFieldGuide, GUIDE_COPY } from '../public/js/map-field-guide.js?v=882a5eec';
-import { lampShare } from '../public/js/features/map-creatures-feature.js?v=059d274f';
-import { clipLines, parseClips, parseVerbs, verbLines, frameSize } from '../public/js/builder/editor-creatures.js?v=cf9b18da';
-import { playerRefusal } from '../public/js/builder/player-mode.js?v=09232b5a';
+import { lampShare } from '../public/js/features/map-creatures-feature.js?v=cac0e91f';
+import { clipLines, parseClips, parseVerbs, verbLines, frameSize } from '../public/js/builder/editor-creatures.js?v=98fce217';
+import { playerRefusal } from '../public/js/builder/player-mode.js?v=186d852e';
 import { HAS_PHP, PHP } from './php.js';
 
 const goat = (extra = {}) => ({
@@ -372,7 +372,7 @@ describe('a timetable, and the way off (round:, goes, bare)', () => {
     const line = { id: 'plat_1', x1: -100, y1: -50, x2: 100, y2: -50, pc_perm: -1, item_perm: -1 };
     const street = { tsid: 'GZTESTBARE1', label: 'Truck', bounds: { l: -500, r: 500, t: -400, b: 0 }, platforms: [line], ladders: [], layers: [{ id: 'middleground', name: 'middleground', z: 0, w: 1000, h: 400, decos: [{ id: 'd_1', sprite: 'x', x: 0, y: 0, w: 1, h: 1 }] }], signposts: [{ id: 'signpost_1', x: 0, y: -50, w: 1, h: 1, bare: true, connects: arms }, { id: 'signpost_2', x: 50, y: -50, w: 1, h: 1, connects: arms }] };
     registerDraftStreets({}, { GZTESTBARE1: street });
-    return import('../public/js/street-loader.js?v=59ab0eb2').then(async (m) => {
+    return import('../public/js/street-loader.js?v=cb1145ad').then(async (m) => {
       const s = await m.loadStreetData('GZTESTBARE1');
       assert.deepEqual([s.signposts.map((p) => p.id), s.ways.map((p) => p.id)], [['signpost_2'], ['signpost_1']]);
     });

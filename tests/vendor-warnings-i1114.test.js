@@ -7,7 +7,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { shopWarnings } from '../public/js/item-info.js?v=071114a1';
-import { VENDOR_PROFILES } from '../public/js/vendor.js?v=42de4a80';
+import { VENDOR_PROFILES } from '../public/js/vendor.js?v=28a3e057';
 
 const read = (f) => readFileSync(new URL(`../public/${f}`, import.meta.url), 'utf8');
 const items = JSON.parse(read('assets/content/item-info.json')).items;

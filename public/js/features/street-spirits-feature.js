@@ -70,7 +70,7 @@
  */
 
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=c1e7c6b1';
-import { nearestSurfaceY, walkSurfaceY } from '../walk-surface.js?v=b3938bb1';
+import { nearestSurfaceY, walkSurfaceY } from '../walk-surface.js?v=16fd1968';
 import { STREET_SPIRIT_SPEECH_OFFSET } from '../speech-placement.js?v=8f66f47b';
 import {
   GRODDLE_PACE,
@@ -100,7 +100,7 @@ import {
   leanMs,
   mixPose,
   poseOffset,
-} from '../street-spirits.js?v=4f233f1d';
+} from '../street-spirits.js?v=b0464e31';
 import {
   TALK_CLASSES,
   TALK_ORDER,
@@ -126,11 +126,11 @@ import {
   setCurrentState,
 } from '../conversations.js?v=8b5536cc';
 import { pcLabel } from '../pc-label.js?v=d54da634';
-import { acceptOffer, npcQuestOffers, questStatus } from '../quest-offers.js?v=1178b682';
-import { getQuestCatalog } from '../content-catalogs.js?v=3a86ad8f';
-import { questRoomConverse } from './quest-instances-feature.js?v=b614ef80';
-import { SPIRIT_REMINISCE_TEXT, isStreetSpiritClass, spiritReminisceOffers, withReminisceVerb } from '../spirit-reminisce.js?v=45d53f46';
-import { questDoneAt } from '../quests.js?v=58d15107';
+import { acceptOffer, npcQuestOffers, questStatus } from '../quest-offers.js?v=94ec055b';
+import { getQuestCatalog } from '../content-catalogs.js?v=f7887cfb';
+import { questRoomConverse } from './quest-instances-feature.js?v=98765e2e';
+import { SPIRIT_REMINISCE_TEXT, isStreetSpiritClass, spiritReminisceOffers, withReminisceVerb } from '../spirit-reminisce.js?v=f631622c';
+import { questDoneAt } from '../quests.js?v=b96bfb8f';
 import { SPIRIT_MEMORY, SUMMERS_DAY_QUEST_ID, noteSpiritMemoryNo, spiritMemoryLine } from '../summers-day.js?v=4c76cff7';
 import { APRIL_TALK, aprilFirstOn, aprilRole, createAprilTalk, stepAprilTalk } from '../april-first.js?v=0fcccf0a';
 

@@ -28,8 +28,8 @@
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { streetStats, editsOn } from '../../public/js/builder/zone.js?v=e7261e97';
-import { arriveFor } from '../../public/js/builder/geometry-handles.js?v=62117284';
+import { streetStats, editsOn } from '../../public/js/builder/zone.js?v=7c72f168';
+import { arriveFor } from '../../public/js/builder/geometry-handles.js?v=be8ce3b1';
 import { isZoneTsid, withoutZoneConnects } from '../../public/js/zone-streets.js?v=b40010d5';
 
 export const ZONES_DIR = 'public/assets/zones';

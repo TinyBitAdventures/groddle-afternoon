@@ -34,7 +34,7 @@
  * render page (/builder-render/).
  */
 import { MAP_CONDITION } from './map-routines.js?v=10922ab7';
-import { worldToScreen } from './street-model.js?v=f049b36b';
+import { worldToScreen } from './street-model.js?v=baab7932';
 import { frameTexture, textureFromUrl, isLoaded, isFailed, onLoaded } from './textures.js?v=11bd5173';
 
 export const EFFECT_KINDS = Object.freeze(['steam', 'lava', 'embers', 'fall']);

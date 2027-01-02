@@ -37,14 +37,14 @@ import {
   restAt,
   sharedCreatureLabel,
   walkerAt,
-} from '../public/js/street-creatures.js?v=e5e32d32';
-import { actMessage, createStreetCopy, guanoPiles, idKind, reconcile, takeObjs } from '../public/js/street-objects.js?v=18b25817';
-import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=73d3b0b4';
-import { FEATURES } from '../public/js/features/index.js?v=59fceb26';
+} from '../public/js/street-creatures.js?v=c9e08d78';
+import { actMessage, createStreetCopy, guanoPiles, idKind, reconcile, takeObjs } from '../public/js/street-objects.js?v=1fc97115';
+import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=0edad3fc';
+import { FEATURES } from '../public/js/features/index.js?v=a0b9bd12';
 import { GAME_EPOCH_MS } from '../public/js/game-day.js?v=fbd5cf0d';
 import { creatureRequests, setCreatureEcology, streetObjectLayout } from '../tools/build-realtime-objects.mjs';
-import { STREET_INDEX, applyStreetIndex, loadStreetDataFromFs } from '../public/js/street-loader.js?v=59ab0eb2';
-import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=70b96171';
+import { STREET_INDEX, applyStreetIndex, loadStreetDataFromFs } from '../public/js/street-loader.js?v=cb1145ad';
+import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=5370a549';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
 
 const root = join(import.meta.dirname, '..');
@@ -285,7 +285,7 @@ describe('street animals: a Chicken\'s walk, turns and pauses (lane CHICKWALK)',
   });
 
   it('the art turns on the spot: the sprite is anchored under the bird (Chicken sheets are cut 27 px off centre)', async () => {
-    const { footOf } = await import('../public/js/sprite-feet.js?v=c11b1587');
+    const { footOf } = await import('../public/js/sprite-feet.js?v=d14cf546');
     const cell = { width: 148, height: 110 };
     const walk = footOf('assets/sprites/npc_chicken__x1_walk_png_1354830385.webp', cell);
     // The bird's middle across the walk (G515 measured 101 of the 148 px cell; R12's builder 101.5).

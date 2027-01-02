@@ -21,7 +21,7 @@ import { describe, it } from 'node:test';
 import { builtForEveryone, closedForEveryone, exemptForEveryone, freeWays, keptForYou, openWorld, projectReachable } from '../public/js/open-roads.js?v=47e24943';
 import { closedStreets, isJobBuilt, jobStatus, normalizeStreetJobState } from '../public/js/street-jobs.js?v=a45bfb57';
 import { projectEntry, PROJECTS_TEXT } from '../public/js/projects-tracker.js?v=32131e76';
-import { TELEPORTERS } from '../public/js/hidden-floors.js?v=b2573d6b';
+import { TELEPORTERS } from '../public/js/hidden-floors.js?v=75f21460';
 import { WINTRY_PORTAL_TELEPORTERS } from '../public/js/wintry-portal.js?v=1437deda';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
 

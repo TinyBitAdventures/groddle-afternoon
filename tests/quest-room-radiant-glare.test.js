@@ -33,7 +33,7 @@ import {
   pieceStates,
   solidRects,
   stepButton,
-} from '../public/js/quest-rooms/radiant-glare.js?v=2732bd02';
+} from '../public/js/quest-rooms/radiant-glare.js?v=f0d07694';
 import { QUEST_ROOMS, roomModulePath } from '../public/js/quest-rooms/catalog.js?v=c1d5dc9c';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

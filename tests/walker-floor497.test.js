@@ -6,8 +6,8 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { walkerFloorY, WALKER_REACH_PX } from '../public/js/walk-surface.js?v=b3938bb1';
-import { platformYAt } from '../public/js/street-model.js?v=f049b36b';
+import { walkerFloorY, WALKER_REACH_PX } from '../public/js/walk-surface.js?v=16fd1968';
+import { platformYAt } from '../public/js/street-model.js?v=baab7932';
 
 const root = join(import.meta.dirname, '..');
 const street = JSON.parse(readFileSync(join(root, 'public/assets/streets/GCR11JA67NJ15N3.json'), 'utf8'));

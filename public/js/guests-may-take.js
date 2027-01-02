@@ -13,7 +13,7 @@
  * present, a rare thing (only its owner can pick one up), a tool (its wear) or a thing with words of its own.
  */
 import { GIFT_WRAPPED } from './gifts.js?v=e44d6e30';
-import { isRareItem } from './ground-rules.js?v=bc823614';
+import { isRareItem } from './ground-rules.js?v=a5ee21e6';
 import { isBagClass } from './pack-slots.js?v=0b3145e8';
 import { TOOL_CONDITION_CATALOG } from './tools.js?v=b7d8e78e';
 

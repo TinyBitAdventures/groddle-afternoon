@@ -25,8 +25,8 @@
  */
 
 import { addItem, countItem, ensureItem, removeItem } from './inventory.js?v=f2b875a0';
-import { HOME_STYLES, imagineHome, normalizeHomeState } from './homes.js?v=4984e897';
-import { LINES, talkPages } from './newxp.js?v=b19ee811';
+import { HOME_STYLES, imagineHome, normalizeHomeState } from './homes.js?v=25fc3f8b';
+import { LINES, talkPages } from './newxp.js?v=da65876b';
 import { SOLO_PC_LABEL, sentenceLabel } from './pc-label.js?v=d54da634';
 
 export const HOME_TICKET_CLASS = 'homestreet_ticket';

@@ -39,15 +39,15 @@ import { addItem, countItem, createInventory, removeItem } from '../public/js/in
 import { copyFromLedger, spendCopyCharge } from '../public/js/copy-charges.js?v=8cca5fc8';
 import { createDroppedItemState, dropInventoryStack, pickupDroppedStack } from '../public/js/world-items.js?v=e8a25446';
 import { useBottle, bottleUsesLeft } from '../public/js/tree-poison.js?v=62aa3f8d';
-import { usePotion as useGardenPotion, potionUsesLeft as gardenUsesLeft } from '../public/js/master-garden.js?v=4bf88bed';
-import { potionsFeature, usePotionNow } from '../public/js/features/potions-feature.js?v=828824cf';
-import { powdersFeature } from '../public/js/features/powders-feature.js?v=e3e9ec27';
-import { treeDeathFeature } from '../public/js/features/tree-death-feature.js?v=32aa8513';
-import { masterGardenFeature } from '../public/js/features/master-garden-feature.js?v=06c0acac';
-import { itemVerbsMoreFeature } from '../public/js/features/item-verbs-more-feature.js?v=d6451697';
-import { supplyFeature } from '../public/js/features/supply-feature.js?v=0d7b5aff';
-import { cubimalRaceFeature } from '../public/js/features/cubimal-race-feature.js?v=e8f2fbba';
-import { seasonsFeature } from '../public/js/features/seasons-feature.js?v=2fc468cb';
+import { usePotion as useGardenPotion, potionUsesLeft as gardenUsesLeft } from '../public/js/master-garden.js?v=cb415519';
+import { potionsFeature, usePotionNow } from '../public/js/features/potions-feature.js?v=9c7a113b';
+import { powdersFeature } from '../public/js/features/powders-feature.js?v=5f5c97a9';
+import { treeDeathFeature } from '../public/js/features/tree-death-feature.js?v=5a16a625';
+import { masterGardenFeature } from '../public/js/features/master-garden-feature.js?v=588187af';
+import { itemVerbsMoreFeature } from '../public/js/features/item-verbs-more-feature.js?v=948cdce9';
+import { supplyFeature } from '../public/js/features/supply-feature.js?v=0a0eb1ac';
+import { cubimalRaceFeature } from '../public/js/features/cubimal-race-feature.js?v=d8b3d12a';
+import { seasonsFeature } from '../public/js/features/seasons-feature.js?v=4ac1c221';
 
 const root = join(import.meta.dirname, '..');
 

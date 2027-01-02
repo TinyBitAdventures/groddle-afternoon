@@ -12,15 +12,15 @@
  * - QA data while in one: modelHome ('1', '' elsewhere). QA: ?streetdemo=<tsid>&timedemo=day.
  */
 import { lightFor, markHomeLight } from '../home-night.js?v=9f1e9808';
-import { MODEL_HOMES, MODEL_HOME_TEXT, MODEL_STREET, isModelHome, isModelStreet, modelHome, modelHomeCard, modelHomeEcology, modelHomeNight, modelWay } from '../model-home.js?v=1c3fabc7';
+import { MODEL_HOMES, MODEL_HOME_TEXT, MODEL_STREET, isModelHome, isModelStreet, modelHome, modelHomeCard, modelHomeEcology, modelHomeNight, modelWay } from '../model-home.js?v=2721a098';
 import { ESTATE_CLOSET_TEXT } from '../estate-closet.js?v=9be9b798';
-import { SNOW_HATCH, SNOW_LAYOUT, SNOW_ROOF_PREFIX, hasSnowHatch, snowChimney } from '../snow-homes.js?v=2b7b128e';
-import { SNOW_HATCH_TEXT, SNOW_WAY_CLASS, battlementsAt, drawBattlementHatch, hangSnowWays, snowHatchVerb, snowWayVerbs } from '../snow-hatch.js?v=f1453098';
-import { chimneyOwner, climbDownChimney, dropChimneyClimb } from '../snow-chimney.js?v=57ac48e3';
-import { dressChimney } from '../home-front.js?v=cc2a6000';
+import { SNOW_HATCH, SNOW_LAYOUT, SNOW_ROOF_PREFIX, hasSnowHatch, snowChimney } from '../snow-homes.js?v=6689d338';
+import { SNOW_HATCH_TEXT, SNOW_WAY_CLASS, battlementsAt, drawBattlementHatch, hangSnowWays, snowHatchVerb, snowWayVerbs } from '../snow-hatch.js?v=4ef921b5';
+import { chimneyOwner, climbDownChimney, dropChimneyClimb } from '../snow-chimney.js?v=e26e6dcb';
+import { dressChimney } from '../home-front.js?v=9925e7d3';
 import { CHIMNEYS } from '../chimney-smoke.js?v=6c2d53f1';
-import { DOOR_Z } from '../door-view.js?v=54087be8';
-import { platformsScreen, worldToScreen } from '../street-model.js?v=f049b36b';
+import { DOOR_Z } from '../door-view.js?v=89c3e4cd';
+import { platformsScreen, worldToScreen } from '../street-model.js?v=baab7932';
 
 export const MODEL_HOME_FEATURE_ID = 'model-home';
 

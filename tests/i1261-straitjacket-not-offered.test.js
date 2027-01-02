@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { NOT_OFFERED, catalogItem, expandCatalog, normalizeVectorFields, offeredArticles, randomVectorFields } from '../public/js/avatar-looks.js?v=e43f1b38';
-import { filterOptions } from '../public/js/avatar-tiles.js?v=c743e830';
+import { filterOptions } from '../public/js/avatar-tiles.js?v=2e442dbb';
 import { mulberry32 } from '../public/js/npc-glitch-looks.js?v=c26b9c04';
 import { SECTION, wardrobeArticles } from '../tools/encyclopedia/wardrobe.mjs';
 

@@ -7,7 +7,7 @@ import { describe, it } from 'node:test';
 import { SOUND_CATEGORIES } from '../public/js/sound-keys.js?v=205d42d6';
 import { SOUND_GROUP_LISTS, soundGroupOf } from '../public/js/sound-groups.js?v=f8ce4774';
 import { loadAudioLevels, saveAudioLevel } from '../public/js/audio-pref.js?v=02e3771f';
-import { createAudioBuses } from '../public/js/audio-buses.js?v=d6463138';
+import { createAudioBuses } from '../public/js/audio-buses.js?v=16d53112';
 import { createSoundBoard } from '../public/js/sound-board.js?v=b549b306';
 
 function fakeCtx() {

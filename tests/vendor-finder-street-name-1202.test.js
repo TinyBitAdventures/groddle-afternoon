@@ -11,10 +11,10 @@
 import { afterEach, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { VENDOR_FINDER_TEXT, streetNamesVendor } from '../public/js/vendor-finder.js?v=45a03e4c';
-import { vendorFinderFeature } from '../public/js/features/vendor-finder-feature.js?v=4dd84774';
-import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=70b96171';
-import { applyStreetIndex } from '../public/js/street-loader.js?v=59ab0eb2';
+import { VENDOR_FINDER_TEXT, streetNamesVendor } from '../public/js/vendor-finder.js?v=8c7e2086';
+import { vendorFinderFeature } from '../public/js/features/vendor-finder-feature.js?v=a9161eb0';
+import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=5370a549';
+import { applyStreetIndex } from '../public/js/street-loader.js?v=cb1145ad';
 
 const PUB = new URL('../public/', import.meta.url);
 const read = (rel) => readFileSync(new URL(rel, PUB), 'utf8');

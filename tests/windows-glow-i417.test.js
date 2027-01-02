@@ -13,10 +13,10 @@ import { anyLampOn, lampIsOn } from '../public/js/house-lamps.js?v=76ce2b1d';
 import { HOME_NIGHT_LIGHTS } from '../public/js/home-night-lights-data.js?v=aaed28e4';
 import { HOUSE_WINDOWS, HOUSE_WINDOWS_LIKE } from '../public/js/house-windows-data.js?v=9cc1f3ba';
 import { panesOf, windowBoxes, windowLight } from '../public/js/house-windows.js?v=d997dde9';
-import { composeHouse } from '../public/js/home-house.js?v=836c4cca';
-import { LOT_HOUSE_CHASSIS } from '../public/js/lot-houses.js?v=27435189';
+import { composeHouse } from '../public/js/home-house.js?v=f74f5080';
+import { LOT_HOUSE_CHASSIS } from '../public/js/lot-houses.js?v=8c5e4115';
 import { HOUSE_ART } from '../public/js/home-house-art.js?v=404470df';
-import { visitorHomeState } from '../public/js/features/homes-feature.js?v=8e0cbb5e';
+import { visitorHomeState } from '../public/js/features/homes-feature.js?v=cc17fc24';
 import { HAS_PHP, PHP } from './php.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

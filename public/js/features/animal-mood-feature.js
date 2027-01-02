@@ -106,19 +106,19 @@
  */
 
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=c1e7c6b1';
-import { animalFloorY, nearestSurfaceY } from '../walk-surface.js?v=b3938bb1';
+import { animalFloorY, nearestSurfaceY } from '../walk-surface.js?v=16fd1968';
 import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=41a46319';
 import { isInHell } from '../hell.js?v=500c9a3c';
 import { HOG_HAUL_STREET_ID } from '../hog-haul.js?v=50d2e072';
 import { TRANT_META, trantStatusLabel } from '../trants.js?v=b9577da7';
-import { animalStatusLabel } from '../animals.js?v=d5298338';
+import { animalStatusLabel } from '../animals.js?v=0380b501';
 import { LOCAL_STATES } from '../shared-quoins.js?v=8c82ddbf';
 import { publicStreet } from '../shared-street.js?v=db8ffbbe';
 import { quoteAnimalKinship } from '../animal-kinship.js?v=29956fb9';
 import { VERB_RESPONSE_POOLS } from '../verb-responses-data.js?v=53e93b4b';
-import { captureVerbState, insideStickWindow, isFoodItem, itemLabel, herdHomeKey, namedAnimalLabel } from '../animal-husbandry.js?v=09b1b4f7';
-import { ROOK_SHEETS, rookAttackFeature } from './rook-attack-feature.js?v=1d370d8c';
-import { ANIMAL_BODY, ANIMAL_PATROL, TREE_FOOTPRINT } from '../street-ecology.js?v=70b96171';
+import { captureVerbState, insideStickWindow, isFoodItem, itemLabel, herdHomeKey, namedAnimalLabel } from '../animal-husbandry.js?v=5b1b40c5';
+import { ROOK_SHEETS, rookAttackFeature } from './rook-attack-feature.js?v=809da8bc';
+import { ANIMAL_BODY, ANIMAL_PATROL, TREE_FOOTPRINT } from '../street-ecology.js?v=5370a549';
 import {
   CHECK_ON_REMOVE,
   CROWD_CLASSES,
@@ -165,8 +165,8 @@ import {
   satePiggy,
 } from '../animal-mood.js?v=c8cc8797';
 import { groundKey, ownGroundRows, pruneOwnGround } from '../ground-stacks.js?v=22792362';
-import { wallBetween } from '../yard-wander.js?v=c94fdca7';
-import { animalStretch, insideStretch, itemWalls, onStretch } from '../item-walls.js?v=810ed3c5';
+import { wallBetween } from '../yard-wander.js?v=fc17972d';
+import { animalStretch, insideStretch, itemWalls, onStretch } from '../item-walls.js?v=d239607a';
 
 export const ANIMAL_MOOD_FEATURE_ID = 'animal-mood';
 const YARD_TSID = 'RH_HOME_EXT';

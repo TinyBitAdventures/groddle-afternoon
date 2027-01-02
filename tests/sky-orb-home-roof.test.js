@@ -59,8 +59,8 @@ describe('a home with a roof to climb on', () => {
 describe('which homes', () => {
   it('each winter home, from its yard to its highest roof; no other street, and not the street of them', async () => {
     const { readFileSync } = await import('node:fs');
-    const { snowSkyHome, SNOW_SHOW_HOMES } = await import('../public/js/snow-homes.js?v=2b7b128e');
-    const { platformsScreen } = await import('../public/js/street-model.js?v=f049b36b');
+    const { snowSkyHome, SNOW_SHOW_HOMES } = await import('../public/js/snow-homes.js?v=6689d338');
+    const { platformsScreen } = await import('../public/js/street-model.js?v=baab7932');
     const at = (tsid) => snowSkyHome(platformsScreen(JSON.parse(readFileSync(new URL(`../public/assets/streets/${tsid}.json`, import.meta.url), 'utf8'))));
     const tops = Object.fromEntries(SNOW_SHOW_HOMES.map((h) => [h.house, at(h.tsid)]));
     assert.deepEqual(tops.castle, { ground: 1285, top: 318 });

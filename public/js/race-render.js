@@ -13,7 +13,7 @@ import { measuredView } from './measured-room.js?v=7f9b2b6e';
 import { animInfo, clockFrame } from './deco-anim.js?v=0175563b';
 import { textureFromUrl } from './textures.js?v=11bd5173';
 import { playSheetOverlay } from './overlay-art.js?v=41a46319';
-import { anchorBottomCentre } from './sprite-feet.js?v=c11b1587';
+import { anchorBottomCentre } from './sprite-feet.js?v=d14cf546';
 import { WORLD_FONT_FAMILY } from './world-text.js?v=965e337a';
 
 const DECO_DIR = 'assets/decos/groddle/';

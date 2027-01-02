@@ -8,9 +8,9 @@
  * train or a quest's own room is no street of the index, so it has no name here.
  */
 import { locationChatLink } from './chat-game-links.js?v=f6935cd8';
-import { PUBLIC_HUBS, unlistedStreet } from './map-graph.js?v=0461e44d';
+import { PUBLIC_HUBS, unlistedStreet } from './map-graph.js?v=7f854de5';
 import { isPrivateStreet } from './private-streets.js?v=e0a38930';
-import { STREET_INDEX } from './street-loader.js?v=59ab0eb2';
+import { STREET_INDEX } from './street-loader.js?v=cb1145ad';
 
 const G = (tsid) => String(tsid || '').replace(/^L/, 'G');
 

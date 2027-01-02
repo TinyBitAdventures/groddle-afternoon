@@ -31,10 +31,10 @@ import {
   TEND_TOUCH,
   TEND_WHOLE_VERBS,
 } from '../public/js/tend-status.js?v=5adb0533';
-import { machineTank, normalizeWaitingClass, roomMachineVerbs, waitingClassFor } from '../public/js/machine-rooms.js?v=31735efc';
+import { machineTank, normalizeWaitingClass, roomMachineVerbs, waitingClassFor } from '../public/js/machine-rooms.js?v=08bf33af';
 import { ART_HEIGHT_CLASS } from '../public/js/speech-placement.js?v=8f66f47b';
-import { getVerbsFor } from '../public/content.js?v=50e2d35a';
-import { applyPigState, applyTreeState } from '../public/js/street-objects.js?v=18b25817';
+import { getVerbsFor } from '../public/content.js?v=05fb4d30';
+import { applyPigState, applyTreeState } from '../public/js/street-objects.js?v=1fc97115';
 import { PIGGY_LINES } from '../public/js/animal-mood.js?v=c8cc8797';
 
 const here = dirname(fileURLToPath(import.meta.url));

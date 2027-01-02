@@ -16,7 +16,7 @@ import { INVENTORY_DB } from '../tools/catalog/build.mjs';
 import { SOLO_FEATS } from '../public/js/solo-feats.js?v=c0bd6509';
 import { mpGoals } from '../public/js/feats-mp.js?v=67ad32a9';
 import { soloNeed } from '../public/js/street-jobs.js?v=a45bfb57';
-import { TOWER_JOBS } from '../public/js/home-tower.js?v=435573f9';
+import { TOWER_JOBS } from '../public/js/home-tower.js?v=fef4b497';
 import { EPICS } from '../tools/encyclopedia/epics.mjs';
 import { denied, pageText } from './player-copy-dev-refs.js';
 import { servedByMinn } from './minn-served.js';

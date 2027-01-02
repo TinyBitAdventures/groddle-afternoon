@@ -9,12 +9,12 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { SLOPE_STICK, holdCloseToFloor, stickToSlope } from '../public/js/slope-walk.js?v=7264fce1';
-import { isStandable, platformYAt, platformsScreen, resolveGround } from '../public/js/street-model.js?v=f049b36b';
-import { NORMAL_BUFF, avatarGround, stepAvatar } from '../public/js/avatar-step.js?v=69c3b8bb';
+import { SLOPE_STICK, holdCloseToFloor, stickToSlope } from '../public/js/slope-walk.js?v=39947c78';
+import { isStandable, platformYAt, platformsScreen, resolveGround } from '../public/js/street-model.js?v=baab7932';
+import { NORMAL_BUFF, avatarGround, stepAvatar } from '../public/js/avatar-step.js?v=d8fed002';
 import { convertLocationXml } from '../public/js/location-xml.js?v=cf8168ae';
-import { avatarAnimState } from '../public/js/avatar-anims.js?v=6f84ecbc';
-import { landingY } from '../public/js/walk-surface.js?v=b3938bb1';
+import { avatarAnimState } from '../public/js/avatar-anims.js?v=67a1e88f';
+import { landingY } from '../public/js/walk-surface.js?v=16fd1968';
 
 const root = join(import.meta.dirname, '..');
 const babySteppes = JSON.parse(readFileSync(join(root, 'public/assets/streets/GM416LNIKVLM1.json'), 'utf8'));

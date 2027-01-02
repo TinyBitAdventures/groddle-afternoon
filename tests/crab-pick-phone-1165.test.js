@@ -10,7 +10,7 @@ import { after, before, describe, it } from 'node:test';
 import { join } from 'node:path';
 import { readFileSync } from 'node:fs';
 
-import { placeCardBySpeaker, placeCardOverSpeaker } from '../public/js/speaker-card.js?v=1b69fa6e';
+import { placeCardBySpeaker, placeCardOverSpeaker } from '../public/js/speaker-card.js?v=c3488a72';
 
 const root = join(import.meta.dirname, '..');
 let chromium = null;

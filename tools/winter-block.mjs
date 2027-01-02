@@ -5,9 +5,9 @@
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=68e6d462';
 import {
   QUARTER_BLOCK_SIGN_ID, QUARTER_END_SIGN_IDS, QUARTER_PARENT_SIGN_ID, WAITING_QUARTERS, blockLabel, blockLots, groundYAt, quarterEnds, quarterInfo, quarterPriceField, quarterSignpost,
-} from '../public/js/quarter.js?v=ad7593a3';
-import { QUARTER_HOUSES, SNOW_HOUSE_PICKS, lotHouseRoofLines } from '../public/js/lot-houses.js?v=27435189';
-import { SNOW_MODEL_STREET, SNOW_ROOF_PREFIX } from '../public/js/snow-homes.js?v=2b7b128e';
+} from '../public/js/quarter.js?v=73dca239';
+import { QUARTER_HOUSES, SNOW_HOUSE_PICKS, lotHouseRoofLines } from '../public/js/lot-houses.js?v=8c5e4115';
+import { SNOW_MODEL_STREET, SNOW_ROOF_PREFIX } from '../public/js/snow-homes.js?v=6689d338';
 import { WINTER_QUARTERS } from '../public/js/winter-block.js?v=822a58b9';
 
 const VIEW_W = 1440; // tools/map-parity's stage: a far layer moves by its width less this over the street's

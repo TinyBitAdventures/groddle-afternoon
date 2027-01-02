@@ -8,8 +8,8 @@
  * mail waited (setPCState 331-343); the recording is on its Encyclopedia page, and new mail still chimes once.
  */
 import { createSheetLoader, pixiSpeed } from './sprite-sheets.js?v=c1e7c6b1';
-import { standOnFeet } from './sprite-feet.js?v=c11b1587';
-import { MAILBOX_SHEETS, mailboxClip } from './street-furniture.js?v=5276c1a4';
+import { standOnFeet } from './sprite-feet.js?v=d14cf546';
+import { MAILBOX_SHEETS, mailboxClip } from './street-furniture.js?v=a86fa6fa';
 
 /** The wobble plays at 30 fps (the street's), so a has_mail loop is 73 / 30 s long. */
 export const MAILBOX_FPS = 30;

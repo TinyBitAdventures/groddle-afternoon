@@ -8,7 +8,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { assertStreetGeometry, platformsScreen } from '../public/js/street-model.js?v=f049b36b';
+import { assertStreetGeometry, platformsScreen } from '../public/js/street-model.js?v=baab7932';
 import {
   ROOM_15_TSID,
   STEPS_PROFILE,
@@ -24,8 +24,8 @@ import {
   turned,
 } from '../public/js/tower-rooms.js?v=e636bd28';
 import { ROOM_15_ART } from '../public/js/tower-room-15-art.js?v=f0e847e8';
-import { inTowerSpot, towerSpotsFor } from '../public/js/home-tower.js?v=435573f9';
-import { restockGarden, towerRoomsFeature } from '../public/js/features/tower-rooms-feature.js?v=d98d4e1a';
+import { inTowerSpot, towerSpotsFor } from '../public/js/home-tower.js?v=fef4b497';
+import { restockGarden, towerRoomsFeature } from '../public/js/features/tower-rooms-feature.js?v=24d8b3ac';
 import {
   ALL_TOWER_ROOMS,
   CHALLENGE_ROOMS,
@@ -42,8 +42,8 @@ import {
   anyTowerRoomStreet,
   flats,
 } from '../public/js/tower-challenge-rooms.js?v=ed190f2e';
-import { ladderTopDeck } from '../public/js/street-model.js?v=f049b36b';
-import { GRAVITY, JUMP_SPEED, NORMAL_BUFF, TERMINAL_VY, WALK_MAX, jumpApex } from '../public/js/avatar-step.js?v=69c3b8bb';
+import { ladderTopDeck } from '../public/js/street-model.js?v=baab7932';
+import { GRAVITY, JUMP_SPEED, NORMAL_BUFF, TERMINAL_VY, WALK_MAX, jumpApex } from '../public/js/avatar-step.js?v=d8fed002';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
 const streets = join(spike, 'public/assets/streets');

@@ -17,8 +17,8 @@ import {
   ladderTopSignpostLadder,
   ladderTopSignposts,
   walkUpSignpostStreet,
-} from '../public/js/ladder-top-signposts.js?v=b6ead779';
-import { navigableSignposts, signpostNear, wallsScreen, worldToScreen } from '../public/js/street-model.js?v=f049b36b';
+} from '../public/js/ladder-top-signposts.js?v=b4b5cf19';
+import { navigableSignposts, signpostNear, wallsScreen, worldToScreen } from '../public/js/street-model.js?v=baab7932';
 import { planSignpostTravel } from '../public/js/travel.js?v=7fd6e363';
 import { visibleDoors } from '../public/js/doors.js?v=c68aff30';
 

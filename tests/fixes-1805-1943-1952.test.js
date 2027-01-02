@@ -16,10 +16,10 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { NONE_TYPES } from '../public/js/avatar-tiles.js?v=c743e830';
-import { madeForYouFeature } from '../public/js/features/made-for-you-feature.js?v=b282a26c';
-import { puzzlesFeature } from '../public/js/features/puzzles-feature.js?v=369cdd3c';
-import { questInstancesFeature } from '../public/js/features/quest-instances-feature.js?v=b614ef80';
+import { NONE_TYPES } from '../public/js/avatar-tiles.js?v=2e442dbb';
+import { madeForYouFeature } from '../public/js/features/made-for-you-feature.js?v=7f609e57';
+import { puzzlesFeature } from '../public/js/features/puzzles-feature.js?v=39eec257';
+import { questInstancesFeature } from '../public/js/features/quest-instances-feature.js?v=98765e2e';
 import { COLOUR_LEVEL_STREETS } from '../public/js/puzzle-triggers.js?v=7a6034de';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

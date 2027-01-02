@@ -13,7 +13,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, it } from 'node:test';
 
-import { colourwayJob } from '../public/js/avatar-tiles.js?v=c743e830';
+import { colourwayJob } from '../public/js/avatar-tiles.js?v=2e442dbb';
 import { SWATCH_NEAR, chipBands, colourDistance, colourwaySwatches, colourwaysChangeArt, expandCatalog, slotColour, swatchBackground } from '../public/js/avatar-looks.js?v=e43f1b38';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

@@ -41,9 +41,9 @@ import { ITEM_BASE_COSTS } from '../store-catalog.js?v=45414817';
 import { shiftMetabolic } from '../metabolics.js?v=48f784bf';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=c1e7c6b1';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=11bd5173';
-import { landingY, nearestSurfaceY } from '../walk-surface.js?v=b3938bb1';
-import { STREET_INDEX } from '../street-loader.js?v=59ab0eb2';
-import { GENTLE_ISLAND_TSIDS, isNewxpSceneTsid } from '../newxp.js?v=b19ee811';
+import { landingY, nearestSurfaceY } from '../walk-surface.js?v=16fd1968';
+import { STREET_INDEX } from '../street-loader.js?v=cb1145ad';
+import { GENTLE_ISLAND_TSIDS, isNewxpSceneTsid } from '../newxp.js?v=da65876b';
 import { OVERLAY_BASE, cellRect, loadOverlayManifest, overlayAlpha, overlayFrameAt, standPlacement, trackOverlay } from '../overlay-art.js?v=41a46319';
 import {
   AWARD_ITEM,

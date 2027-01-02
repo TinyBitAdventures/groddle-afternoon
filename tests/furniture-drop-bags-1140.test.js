@@ -27,9 +27,9 @@ import { join } from 'node:path';
 import {
   INTERIOR, createHomeDecorState, displayRefusal, furniturePlatforms, isFurnitureLine,
   moveFurniture, pickUpFurniture, placeFurniture, settleStacks, surfaceHeight,
-} from '../public/js/home-decor.js?v=715632c8';
+} from '../public/js/home-decor.js?v=9f15b655';
 import { FURNITURE_PLATS } from '../public/js/furniture-plats-data.js?v=c15fdb7d';
-import * as walkSurface from '../public/js/walk-surface.js?v=b3938bb1';
+import * as walkSurface from '../public/js/walk-surface.js?v=16fd1968';
 const { landingY, restingStackYAt } = walkSurface;
 import { createDroppedItemState, placeDroppedBag } from '../public/js/world-items.js?v=e8a25446';
 import { packToSharedFloor } from '../public/js/home-floor-share.js?v=344b7857';

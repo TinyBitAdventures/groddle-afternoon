@@ -30,17 +30,17 @@ import {
   rangerGreeting,
   splitConversation,
   stepFox,
-} from '../public/js/foxes.js?v=b99e260a';
+} from '../public/js/foxes.js?v=bbe2c2a0';
 import { createToolConditionState, getToolCondition } from '../public/js/tools.js?v=b7d8e78e';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=f2b875a0';
-import { getAchievementCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=3a86ad8f';
+import { getAchievementCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=f7887cfb';
 import {
   isPreserveRow,
   preserveEcologyEntry,
-} from '../public/js/features/foxes-feature.js?v=ad436c8f';
-import { wildlifeFor } from '../public/js/wildlife.js?v=6be622bf';
+} from '../public/js/features/foxes-feature.js?v=a27feae1';
+import { wildlifeFor } from '../public/js/wildlife.js?v=df8ae632';
 import { createFeatureHost } from '../public/js/feature-host.js?v=658580e9';
-import { foxesFeature } from '../public/js/features/foxes-feature.js?v=ad436c8f';
+import { foxesFeature } from '../public/js/features/foxes-feature.js?v=a27feae1';
 import { bubbleMs, readMs } from '../public/js/read-time.js?v=3151fb1a';
 
 const ecology = JSON.parse(readFileSync(new URL('../public/assets/content/street-ecology.json', import.meta.url)));
@@ -451,12 +451,12 @@ describe("how long the Fox's and the Ranger's lines are sent for (G636)", () => 
 describe('#1398 Fox Ranger clears foreground trees across all 51 preserves', () => {
   it('places every preserve Ranger at frontArtShare <= 0.15 on the standable entrance floor, with Gaji, Tuara and Fasena at 0%', async () => {
     const { join } = await import('node:path');
-    const { applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown, STREET_INDEX } = await import('../public/js/street-loader.js?v=59ab0eb2');
-    const { isStandable, platformsScreen, streetWidth } = await import('../public/js/street-model.js?v=f049b36b');
-    const { frontArtShare, frontDecoCovers } = await import('../public/js/street-ecology.js?v=70b96171');
-    const { followFloorY, nearestSurfaceY } = await import('../public/js/walk-surface.js?v=b3938bb1');
-    const { entranceScreenX, entranceScreenY } = await import('../public/js/features/foxes-feature.js?v=ad436c8f');
-    const { RANGER_BOX, RANGER_CLEAR_SHARE, insideSign } = await import('../public/js/foxes.js?v=b99e260a');
+    const { applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown, STREET_INDEX } = await import('../public/js/street-loader.js?v=cb1145ad');
+    const { isStandable, platformsScreen, streetWidth } = await import('../public/js/street-model.js?v=baab7932');
+    const { frontArtShare, frontDecoCovers } = await import('../public/js/street-ecology.js?v=5370a549');
+    const { followFloorY, nearestSurfaceY } = await import('../public/js/walk-surface.js?v=16fd1968');
+    const { entranceScreenX, entranceScreenY } = await import('../public/js/features/foxes-feature.js?v=a27feae1');
+    const { RANGER_BOX, RANGER_CLEAR_SHARE, insideSign } = await import('../public/js/foxes.js?v=bbe2c2a0');
 
     setZoneStreetsShown(false);
     const streetsDir = join(import.meta.dirname, '..', 'public', 'assets', 'streets');

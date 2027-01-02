@@ -8,7 +8,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { HEADPHONES, headphonesArticle, withHeadphones } from '../tools/headphones/build.mjs';
 import { SLOT_PARTS, expandRig, frameDrawList, lookMatrices, slotAssignments } from '../public/js/avatar-rig.js?v=c3559f28';
 import { normalizeVectorFields, randomVectorFields } from '../public/js/avatar-looks.js?v=e43f1b38';
-import { filterOptions } from '../public/js/avatar-tiles.js?v=c743e830';
+import { filterOptions } from '../public/js/avatar-tiles.js?v=2e442dbb';
 
 const read = (f) => JSON.parse(readFileSync(new URL(`../public/assets/avatar/${f}`, import.meta.url), 'utf8'));
 const catalog = read('catalog.json');

@@ -5,7 +5,7 @@
  * QA: canvas data snowChimney ('in', 'out').
  */
 import { playSheetOverlay } from './overlay-art.js?v=41a46319';
-import { CHIMNEY_ART } from './snow-hatch.js?v=f1453098';
+import { CHIMNEY_ART } from './snow-hatch.js?v=4ef921b5';
 import { textureFromUrl } from './textures.js?v=11bd5173';
 
 /** In 60 fps frames: the hop onto it, and going down in it. `deep` is how far the feet go under the opening, past the whole of a Glitch. */

@@ -12,7 +12,7 @@
  *  - The one-click samples are real pieces now (js/clothing-reskin.js RESKIN_SAMPLES, #1683)
  */
 
-import { CORE_FRAMES, IDLE_FRAMES } from './avatar-anims.js?v=6f84ecbc';
+import { CORE_FRAMES, IDLE_FRAMES } from './avatar-anims.js?v=67a1e88f';
 import { normalizeDrawnRecord } from './outfit-svg.js?v=d3925df4';
 import { normalizeReskinRecord } from './clothing-reskin.js?v=a8b707a0';
 

@@ -31,12 +31,12 @@
  *
  * Pure: no DOM, no Pixi.
  */
-import { gadgetReach } from '../map-gadgets.js?v=970376ff';
+import { gadgetReach } from '../map-gadgets.js?v=f60f9c54';
 import { longReach } from '../map-long.js?v=dbdf1f02';
-import { normaliseCreature } from '../map-creatures.js?v=ac21a92d';
-import { platformsScreen, barriersScreen, wallsScreen, isStandable, platformYAt, resolveGround, ladderTopDeck, worldToScreen, streetWidth, streetHeight, navigableSignposts, isBuriedSignpost, blockBarrierCrossing, LADDER_GRAB_BELOW, avatarHeadReach } from '../street-model.js?v=f049b36b';
-import { stepAvatar, avatarGround, steerAccel, steerBody, FLOOR_ACCEL_ADD, NORMAL_BUFF, JUMP_SPEED, WALK_MAX, OFF_LADDER_RATIO, UNDER_LINE_SLACK, FOOT_RADIUS, STREET_END_FEET } from '../avatar-step.js?v=69c3b8bb';
-import { ladderTopSignpostLadder } from '../ladder-top-signposts.js?v=b6ead779';
+import { normaliseCreature } from '../map-creatures.js?v=94f38416';
+import { platformsScreen, barriersScreen, wallsScreen, isStandable, platformYAt, resolveGround, ladderTopDeck, worldToScreen, streetWidth, streetHeight, navigableSignposts, isBuriedSignpost, blockBarrierCrossing, LADDER_GRAB_BELOW, avatarHeadReach } from '../street-model.js?v=baab7932';
+import { stepAvatar, avatarGround, steerAccel, steerBody, FLOOR_ACCEL_ADD, NORMAL_BUFF, JUMP_SPEED, WALK_MAX, OFF_LADDER_RATIO, UNDER_LINE_SLACK, FOOT_RADIUS, STREET_END_FEET } from '../avatar-step.js?v=d8fed002';
+import { ladderTopSignpostLadder } from '../ladder-top-signposts.js?v=b4b5cf19';
 import { physicsMultipliers } from '../location-events.js?v=51d98b1c';
 import { PLAY_JUMP } from './play-jump.js?v=a55134ee';
 import { GUT_AVATAR_HEIGHT, GRAVITY_FLIP_GAP_MS, ceilingYAt, gutBodyHeight, gutCeilingIds } from '../gut-gravity.js?v=a4f3939b';

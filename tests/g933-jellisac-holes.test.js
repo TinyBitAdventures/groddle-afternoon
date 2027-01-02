@@ -29,7 +29,7 @@ import {
   seatInHoles,
   streetHoles,
 } from '../tools/build-jellisac-hole-spots.mjs';
-import { JELLISAC_SPOTS } from '../public/js/node-spots-data.js?v=97d4281c';
+import { JELLISAC_SPOTS } from '../public/js/node-spots-data.js?v=ddf768b3';
 import { JELLISAC_HOLE_SPOTS } from '../public/js/jellisac-hole-spots-data.js?v=256c00e9';
 import {
   STEADY_FLOOR_GROUPS,
@@ -41,10 +41,10 @@ import {
   populationForStreet,
   setStreetEcologyCatalog,
   streetReservedSpots,
-} from '../public/js/street-ecology.js?v=70b96171';
-import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=f049b36b';
+} from '../public/js/street-ecology.js?v=5370a549';
+import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=baab7932';
 import { placementRequests } from '../tools/build-realtime-objects.mjs';
-import { applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=59ab0eb2';
+import { applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=cb1145ad';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

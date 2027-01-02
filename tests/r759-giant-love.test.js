@@ -11,7 +11,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { GIANT_CUT, GIANT_SCREEN_TIMES, LOVE_GIANTS, giantCutArt, giantLoveResponse, giantScreenLayout } from '../public/js/giant-love.js?v=81bd781e';
-import { sayLoveLine } from '../public/js/features/shrine-hint-feature.js?v=d4e35239';
+import { sayLoveLine } from '../public/js/features/shrine-hint-feature.js?v=a4851ef3';
 
 const ROOT = join(import.meta.dirname, '..');
 const PORTRAITS = join(ROOT, 'public', 'assets', 'sprites', 'giant-portraits');

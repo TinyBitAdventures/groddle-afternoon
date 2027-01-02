@@ -26,7 +26,7 @@
  * A stack that is gone (used up, moved away) marks nothing: the class's usual order decides.
  */
 import { TOOL_CONDITION_CATALOG, copyTags, takeToolCopy, toolCopies } from './tools.js?v=b7d8e78e';
-import { markLeaving, takeCopies } from './copy-picks.js?v=11cea385';
+import { markLeaving, takeCopies } from './copy-picks.js?v=936a411c';
 import { unitRankAt } from './pack-slots.js?v=0b3145e8';
 import { answerWaitMs } from './online-request.js?v=5fa7a635';
 

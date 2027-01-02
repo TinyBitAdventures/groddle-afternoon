@@ -7,9 +7,9 @@
  *   too (features/model-home-feature.js, and features/quarter-feature.js for a castle of your own).
  * - The chimney (I1619): down it, and out by the fireplace in the great room. Down only. The Gingerbread House has none.
  */
-import { ROOF_HATCH, ROOF_HATCH_TEXT, roofHatchExit, roofHatchUrl } from './roof-hatch.js?v=dfce2f9c';
-import { SNOW_ART, SNOW_HATCH, SNOW_HEARTH, hasSnowHatch, snowChimney } from './snow-homes.js?v=2b7b128e';
-import { anchorBottomCentre } from './sprite-feet.js?v=c11b1587';
+import { ROOF_HATCH, ROOF_HATCH_TEXT, roofHatchExit, roofHatchUrl } from './roof-hatch.js?v=a69eadc9';
+import { SNOW_ART, SNOW_HATCH, SNOW_HEARTH, hasSnowHatch, snowChimney } from './snow-homes.js?v=6689d338';
+import { anchorBottomCentre } from './sprite-feet.js?v=d14cf546';
 import { textureFromUrl } from './textures.js?v=11bd5173';
 
 export const SNOW_HATCH_TEXT = Object.freeze({ label: ROOF_HATCH_TEXT.label, out: 'Out onto the battlements', back: 'Back down into the loft' });

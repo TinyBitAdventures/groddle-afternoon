@@ -83,8 +83,8 @@ import {
 } from '../trade.js?v=7c54884a';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { beginDrag, registerDropTarget } from '../drop-targets.js?v=ccad6d32';
-import { draggedCount, draggedStack, takeDragged } from '../drag-stack.js?v=d4f85ced';
-import { copyIcon } from '../books.js?v=fba540f4';
+import { draggedCount, draggedStack, takeDragged } from '../drag-stack.js?v=948103e6';
+import { copyIcon } from '../books.js?v=d5810a9e';
 
 export const TRADE_FEATURE_ID = 'trade';
 export const TRADE_VERB = 'trade_start';

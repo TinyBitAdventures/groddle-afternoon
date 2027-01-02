@@ -10,8 +10,8 @@ import {
   platformsScreen,
   signpostNear,
   pickConnection,
-} from './street-model.js?v=f049b36b';
-import { availableStreetTsids } from './street-loader.js?v=59ab0eb2';
+} from './street-model.js?v=baab7932';
+import { availableStreetTsids } from './street-loader.js?v=cb1145ad';
 import { frameTexture, isLoaded, onFailed, onLoaded, textureFromUrl } from './textures.js?v=11bd5173';
 import { admitSharp, decoUrl, FAR_SLACKS, isSharpDeco, maxTextureSizeOf, sharpDeco, NEW_DECOS } from './deco-hires.js?v=947abcac';
 import { LADDER_TILE_Z, ladderTilePieces } from './ladder-tiling.js?v=4f9e07fa';
@@ -20,19 +20,19 @@ import { createVectorClips, vectorRenderer, wantsVector } from './deco-vector.js
 import { drawnLayerOffset, layerScreenDir } from './camera-feel.js?v=b4da5b89';
 import { ensureDepthStencil, readbackPixels } from './render-probe.js?v=a3ce655a';
 import { QUAD_SPAN, quadSpans, wideRect } from './wide-quads.js?v=f34556e6';
-import { anchorBottomCentre, standOnFeet } from './sprite-feet.js?v=c11b1587';
+import { anchorBottomCentre, standOnFeet } from './sprite-feet.js?v=d14cf546';
 import { blurFix, blurredDecoCanvas } from './deco-blur.js?v=4f5d88ea';
 import { decoBleed } from './deco-bleed.js?v=4b66b688';
 import { signWords } from './deco-sign.js?v=457c4e93';
 import { loadWorldFont, makeWorldLabel, markWorldLabel, WORLD_FONT_FAMILY } from './world-text.js?v=965e337a';
-import { buildDoorSprite } from './door-view.js?v=54087be8';
+import { buildDoorSprite } from './door-view.js?v=89c3e4cd';
 import { visibleDoors } from './doors.js?v=c68aff30';
-import { machineRoomLayout } from './machine-rooms.js?v=31735efc';
+import { machineRoomLayout } from './machine-rooms.js?v=08bf33af';
 import { MACHINE_ART_SHEETS } from './machine-art-sheets.js?v=3d207dc3';
-import { BOARD_ART, BOARD_CAPACITY, BOARD_CLASS, boardPinSeeds } from './street-furniture.js?v=5276c1a4';
-import { HOPPER_ART, HOPPER_WORLD_X } from './hall-extras.js?v=ad9f28db';
+import { BOARD_ART, BOARD_CAPACITY, BOARD_CLASS, boardPinSeeds } from './street-furniture.js?v=a86fa6fa';
+import { HOPPER_ART, HOPPER_WORLD_X } from './hall-extras.js?v=a0f9a4d4';
 import { hallRoomJob } from './group-hall-room.js?v=455924f5';
-import { nearestSurfaceY } from './walk-surface.js?v=b3938bb1';
+import { nearestSurfaceY } from './walk-surface.js?v=16fd1968';
 import { itemZ } from './item-bands.js?v=ef8603a4';
 import { farLayerTint, gradientColourAt, starField, starFieldOffsetX, starFieldWidth } from './sky-clock.js?v=1cff67cf';
 import { ORB_DEPTH, ORB_SKY_H, streetSkyHorizon } from './sky-orb.js?v=f8a85fad';

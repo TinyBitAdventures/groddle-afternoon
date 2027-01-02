@@ -13,8 +13,8 @@ import { fileURLToPath } from 'node:url';
 import { DEVICE_RULES, MAX_RENDER_RESOLUTION, TABLET_RENDER_RESOLUTION, deviceKind, rulesFor } from '../public/js/device-rules.js?v=825712a6';
 import { resolutionCap } from '../public/js/render-density.js?v=4f1e6e0a';
 import { liteGraphicsHints, liteMemory } from '../public/js/lite-memory.js?v=f8e688e4';
-import { remoteIdleCap } from '../public/js/remote-idles.js?v=b86df010';
-import { isTouchDevice } from '../public/js/touch-controls.js?v=cf6209e4';
+import { remoteIdleCap } from '../public/js/remote-idles.js?v=6b4eb708';
+import { isTouchDevice } from '../public/js/touch-controls.js?v=d0066540';
 import { PAGE_LIFE_KEY, endedUnclosed, lifeSpan, pageLifeLine, startPageLife } from '../public/js/page-life.js?v=628cc44f';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

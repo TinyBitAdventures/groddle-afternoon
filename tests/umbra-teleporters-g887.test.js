@@ -12,12 +12,12 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { UMBRA_TSID, SEEYAM_FAR_TSID, GIMBAP_BOP_TSID, collisionTeleportersOn, TELEPORTER_CENSUS } from '../public/js/collision-teleporters.js?v=bc9c3d63';
-import { hiddenFloorsFeature, walkInTeleportersOn, mapShowsTeleporter } from '../public/js/features/hidden-floors-feature.js?v=fa76a629';
-import { exitCuesOn, inTeleporter } from '../public/js/hidden-floors.js?v=b2573d6b';
+import { hiddenFloorsFeature, walkInTeleportersOn, mapShowsTeleporter } from '../public/js/features/hidden-floors-feature.js?v=eb977132';
+import { exitCuesOn, inTeleporter } from '../public/js/hidden-floors.js?v=75f21460';
 import { WORLD_LABEL_FLAG } from '../public/js/world-text.js?v=965e337a';
-import { reachStreet, streetBuff } from '../public/js/builder/reach-graph.js?v=506831c4';
-import { resolveGround } from '../public/js/street-model.js?v=f049b36b';
-import { buildReachGraph } from '../public/js/builder/reach-graph.js?v=506831c4';
+import { reachStreet, streetBuff } from '../public/js/builder/reach-graph.js?v=22c18aff';
+import { resolveGround } from '../public/js/street-model.js?v=baab7932';
+import { buildReachGraph } from '../public/js/builder/reach-graph.js?v=22c18aff';
 
 const pub = join(import.meta.dirname, '..', 'public');
 const street = (tsid) => JSON.parse(readFileSync(join(pub, 'assets/streets', `${tsid}.json`), 'utf8'));

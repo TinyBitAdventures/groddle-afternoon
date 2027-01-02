@@ -12,7 +12,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { createMusicVoice } from '../public/js/music-voice.js?v=de904e14';
+import { createMusicVoice } from '../public/js/music-voice.js?v=d911a770';
 
 const root = join(import.meta.dirname, '..');
 const game = readFileSync(join(root, 'public/game.js'), 'utf8');

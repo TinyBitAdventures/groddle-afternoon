@@ -12,11 +12,11 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { applyStreetIndex, setZoneStreetsShown } from '../public/js/street-loader.js?v=59ab0eb2';
-import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=f049b36b';
-import { PLACEMENT_FOOTPRINTS, ecologyForStreet, planStreetPlacements, populationForStreet, setStreetEcologyCatalog, streetReservedSpots } from '../public/js/street-ecology.js?v=70b96171';
+import { applyStreetIndex, setZoneStreetsShown } from '../public/js/street-loader.js?v=cb1145ad';
+import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=baab7932';
+import { PLACEMENT_FOOTPRINTS, ecologyForStreet, planStreetPlacements, populationForStreet, setStreetEcologyCatalog, streetReservedSpots } from '../public/js/street-ecology.js?v=5370a549';
 import { placementRequests } from '../tools/build-realtime-objects.mjs';
-import { FEAST_SPOTS, PILE_HALF, PILE_MARGIN } from '../public/js/feast-day.js?v=c236a586';
+import { FEAST_SPOTS, PILE_HALF, PILE_MARGIN } from '../public/js/feast-day.js?v=8d637979';
 import { TABLE_AT, TABLE_STREET } from '../public/js/pot-luck-feast.js?v=971888be';
 import { worldArtFor } from '../public/js/world-art.js?v=a1b0f089';
 

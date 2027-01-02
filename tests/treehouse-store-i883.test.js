@@ -10,13 +10,13 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
-import { TREEHOUSE, setTreehouseGround, treehouseFloorLines, treehouseYard, treehouseYardWalls } from '../public/js/treehouse.js?v=9294dde3';
+import { TREEHOUSE, setTreehouseGround, treehouseFloorLines, treehouseYard, treehouseYardWalls } from '../public/js/treehouse.js?v=fa707e58';
 import { TREEHOUSE_STORE as S, TREEHOUSE_STORE_CLASS, TREEHOUSE_STORE_TEXT, inTreehouseStore, treehouseStoreDrop, treehouseStoreLadder, treehouseStoreStep, treehouseStoreVerbs } from '../public/js/treehouse-store.js?v=f6203f08';
-import { landingY, underFloorRestY } from '../public/js/walk-surface.js?v=b3938bb1';
+import { landingY, underFloorRestY } from '../public/js/walk-surface.js?v=16fd1968';
 import { createFeatureHost } from '../public/js/feature-host.js?v=658580e9';
 import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?fresh=store883';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=8e0cbb5e';
-import { DROP_TEXT, atticPickupRule, isHouseAtticStack, isOwnerOnlyStack, isTreehouseStoreStack } from '../public/js/drops-mp.js?v=99f9a876';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=cc17fc24';
+import { DROP_TEXT, atticPickupRule, isHouseAtticStack, isOwnerOnlyStack, isTreehouseStoreStack } from '../public/js/drops-mp.js?v=9661b550';
 import { jumpChain, strandedRuns, sweepJumps, walk } from './jump-sweep.js';
 
 const DECK = 620;

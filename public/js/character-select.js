@@ -12,8 +12,8 @@
  * appears as its look is painted (js/avatar-compositor.js, the game's own; the files it reads are the ones the game
  * reads next). This must never import js/save-store.js, nor anything that does (online-boot.js says why).
  */
-import { ANIMS } from './avatar-anims.js?v=6f84ecbc';
-import { loadCatalog, paintPreview, prepareIdle, prepareLook } from './avatar-compositor.js?v=491baaae';
+import { ANIMS } from './avatar-anims.js?v=67a1e88f';
+import { loadCatalog, paintPreview, prepareIdle, prepareLook } from './avatar-compositor.js?v=5076eb67';
 import { normalizeVectorFields, resolveLook } from './avatar-looks.js?v=e43f1b38';
 import { MANAGE_COPY, askDelete, askRestore, openCharacterMenu } from './character-manage.js?v=0aac12ec';
 
@@ -297,7 +297,7 @@ export function showCharacterSelect({ rows, canCreate = false, freshNote = '', l
         let look = resolveLook(normalizeVectorFields(row ? vectorOf(row.look) : {}, catalog), catalog);
         // A piece made for this character and nobody else (js/made-for-you.js); its code comes only when somebody wears one.
         if (row?.made && loadMade) {
-          const m = await import('./made-for-you.js?v=dbbbd7b4');
+          const m = await import('./made-for-you.js?v=e835cd16');
           m.bindMade({ fetchPiece: loadMade });
           await m.askMade(row.made);
           look = m.madeLook(look, m.madeFor(row.made, row.id));

@@ -6,7 +6,7 @@
  * stack size in the header.
  * Run: node --test tests/catalog-item-pages.test.js
  */
-import { SEED_CATALOG, growHoursToMs } from '../public/js/garden.js?v=f6fb6c8e';
+import { SEED_CATALOG, growHoursToMs } from '../public/js/garden.js?v=ff2fe975';
 import { formatInfoTime } from '../public/js/item-info.js?v=071114a1';
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
@@ -25,7 +25,7 @@ const inRemake = data.items.filter((i) => i.status === 'source');
 const recipes = JSON.parse(readFileSync(join(pub, 'assets/content/recipes.json'), 'utf8'));
 const costs = await loadCosts(spike);
 const making = await import('../public/js/making.js?v=22d3c370');
-const vendor = await import('../public/js/vendor.js?v=42de4a80');
+const vendor = await import('../public/js/vendor.js?v=28a3e057');
 const pack = await import('../public/js/pack-slots.js?v=0b3145e8');
 const storage = await import('../public/js/home-storage.js?v=f7a77faa');
 const unescape = (s) => s.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"');
@@ -81,7 +81,7 @@ describe('What it is for', () => {
     // online, against an item with no use at all (the verbs every item has, Find Sellers and the
     // chat link): a lane that adds a use fails here until uses.json says what it is for.
     const inventory = await import('../public/js/inventory.js?v=f2b875a0');
-    const { FEATURES } = await import('../public/js/features/index.js?v=59fceb26');
+    const { FEATURES } = await import('../public/js/features/index.js?v=a0b9bd12');
     const PROBE = 'zz_catalog_use_probe';
     inventory.ensureItem(PROBE, { label: 'Probe', baseCost: 10 });
     const verbsOf = (cls, mode) => {

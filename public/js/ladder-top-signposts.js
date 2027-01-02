@@ -20,7 +20,7 @@
  * Pure data rules (world space, as in the street JSON); no DOM or Pixi.
  */
 
-import { isStandable } from './street-model.js?v=f049b36b';
+import { isStandable } from './street-model.js?v=baab7932';
 
 /** How far beside the post a floor still counts as standing at it. */
 const DECK_REACH_X = 30;

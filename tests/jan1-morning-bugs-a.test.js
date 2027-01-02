@@ -14,17 +14,17 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { GAME_DAY_MS, advanceYard } from '../public/js/animal-husbandry.js?v=09b1b4f7';
-import { animalHusbandryFeature } from '../public/js/features/animal-husbandry-feature.js?v=ad92af99';
-import { animalMoodFeature } from '../public/js/features/animal-mood-feature.js?v=f92086d3';
-import { doorDrinkFeature } from '../public/js/features/door-drink-feature.js?v=2c303865';
-import { greetersFeature } from '../public/js/features/greeters-feature.js?v=76e324ad';
-import { questInstancesFeature } from '../public/js/features/quest-instances-feature.js?v=b614ef80';
-import { room as visionQuestRoom, objectSpot } from '../public/js/quest-rooms/vision-quest.js?v=b9d3955b';
+import { GAME_DAY_MS, advanceYard } from '../public/js/animal-husbandry.js?v=5b1b40c5';
+import { animalHusbandryFeature } from '../public/js/features/animal-husbandry-feature.js?v=545bf0b5';
+import { animalMoodFeature } from '../public/js/features/animal-mood-feature.js?v=f65cfb61';
+import { doorDrinkFeature } from '../public/js/features/door-drink-feature.js?v=cbdb465a';
+import { greetersFeature } from '../public/js/features/greeters-feature.js?v=e842b070';
+import { questInstancesFeature } from '../public/js/features/quest-instances-feature.js?v=98765e2e';
+import { room as visionQuestRoom, objectSpot } from '../public/js/quest-rooms/vision-quest.js?v=a6e022c6';
 import { LANDSCAPE_PHONE_FIT_MIN_SHARE, landscapePhoneStage, stageFor } from '../public/js/location-view.js?v=8ceb4714';
 import { applyStreetFixes, streetFixBarriers, streetFixPlatforms } from '../public/js/street-fixes.js?v=68034705';
-import { JUMP_SPEED, NORMAL_BUFF, avatarGround, steerBody, stepAvatar } from '../public/js/avatar-step.js?v=69c3b8bb';
-import { barriersScreen, platformsScreen } from '../public/js/street-model.js?v=f049b36b';
+import { JUMP_SPEED, NORMAL_BUFF, avatarGround, steerBody, stepAvatar } from '../public/js/avatar-step.js?v=d8fed002';
+import { barriersScreen, platformsScreen } from '../public/js/street-model.js?v=baab7932';
 import { page } from './social-fake-dom.js';
 
 const ROOT = join(import.meta.dirname, '..');

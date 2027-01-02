@@ -7,9 +7,9 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { beforeEach, describe, it } from 'node:test';
 import { GIANTS_INFO, LOVE_GIANTS, giantMeetsScreen, giantNature } from '../public/js/giant-love.js?v=81bd781e';
-import { GIANTS, GIANT_TIPS, createShrineState, takeGiantTip } from '../public/js/shrines.js?v=79ee825c';
-import { GIANT_QUEST, giantStillToMeet } from '../public/js/quest-offers.js?v=1178b682';
-import { shrineHintFeature as feature } from '../public/js/features/shrine-hint-feature.js?v=d4e35239';
+import { GIANTS, GIANT_TIPS, createShrineState, takeGiantTip } from '../public/js/shrines.js?v=e87b0c8f';
+import { GIANT_QUEST, giantStillToMeet } from '../public/js/quest-offers.js?v=94ec055b';
+import { shrineHintFeature as feature } from '../public/js/features/shrine-hint-feature.js?v=a4851ef3';
 import { giantsInfoBlock } from '../tools/giants/meets.mjs';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');

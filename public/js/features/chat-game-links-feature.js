@@ -21,8 +21,8 @@
  */
 
 import { ITEM_CATALOG } from '../inventory.js?v=f2b875a0';
-import { namedPlace } from '../named-place.js?v=af722600';
-import { STREET_INDEX } from '../street-loader.js?v=59ab0eb2';
+import { namedPlace } from '../named-place.js?v=860b0fd2';
+import { STREET_INDEX } from '../street-loader.js?v=cb1145ad';
 import {
   GAME_LINK_TEXT,
   GAME_LINK_WRAP,
@@ -36,7 +36,7 @@ import {
   rememberChatLink,
   routeChatLink,
 } from '../chat-game-links.js?v=f6935cd8';
-import { CHAT_MAX_CHARS } from '../ui/chat-input.js?v=230c3a36';
+import { CHAT_MAX_CHARS } from '../ui/chat-input.js?v=f9d7e0d3';
 import { GAME_LINK_EVENT, setPlaceFinder } from '../chat-links.js?v=b227b1a5';
 
 export const CHAT_GAME_LINKS_FEATURE_ID = 'chat-game-links';

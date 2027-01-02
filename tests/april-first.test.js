@@ -13,7 +13,7 @@ import { APRIL_CAST, APRIL_TALK, aprilFirstOn, aprilRole, createAprilTalk, isApr
 import { SEASONS, calendarSeasons, parseSeasonDate } from '../public/js/seasons.js?v=05dd1fae';
 import { HALL_EXHIBITS } from '../public/js/hall-rejected-concepts.js?v=1e067007';
 import { VENDOR_NPCS } from '../public/js/vendor-npcs.js?v=90b0c123';
-import { spiritVariantForHub } from '../public/js/street-spirits.js?v=4f233f1d';
+import { spiritVariantForHub } from '../public/js/street-spirits.js?v=b0464e31';
 
 const PUBLIC = join(dirname(fileURLToPath(import.meta.url)), '../public');
 const read = (p) => readFileSync(join(PUBLIC, p), 'utf8');

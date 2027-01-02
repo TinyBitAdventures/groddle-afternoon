@@ -64,7 +64,7 @@ import {
   runLocationEvent,
   streetOwner,
 } from '../location-events.js?v=51d98b1c';
-import { JUMP_SPEED } from '../avatar-step.js?v=69c3b8bb';
+import { JUMP_SPEED } from '../avatar-step.js?v=d8fed002';
 import { STREET_SOUND, streetSoundEvent, streetSoundsFor } from '../street-sounds-mp.js?v=586e9b07';
 
 export const LOCATION_EVENTS_FEATURE_ID = 'location-events';

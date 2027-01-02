@@ -17,9 +17,9 @@
  * in the same bubble.
  */
 
-import { MAKE_TOOL_SHEETS } from './make-tool-sheets.js?v=6f758e09';
+import { MAKE_TOOL_SHEETS } from './make-tool-sheets.js?v=bfc87175';
 import { OVERLAY_BUBBLE_URL, overlayBubbleBox } from './overlays.js?v=fdf747d6';
-import { anchorBottomCentre } from './sprite-feet.js?v=c11b1587';
+import { anchorBottomCentre } from './sprite-feet.js?v=d14cf546';
 import { frameTexture, isLoaded, onLoaded, sourceFromUrl, textureFromUrl } from './textures.js?v=11bd5173';
 import { ORB_TOOL_SHEET } from './meditation.js?v=161f415a';
 import { SOUND_ALIASES, SOUND_FILES } from './sound-keys.js?v=205d42d6';

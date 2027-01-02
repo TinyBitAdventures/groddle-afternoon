@@ -68,14 +68,14 @@ import { slugsFromEffects } from '../speech-slugs.js?v=2fb98575';
 import { addItem, countItem, ensureItem, removeItem, ITEM_CATALOG } from '../inventory.js?v=f2b875a0';
 import { bindCountField, countKeyValue, countStart, countStepMarkup, isJustOneKey, justOneMarkup, openCountField } from '../ui/count-chooser.js?v=aa3089ab';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=c1e7c6b1';
-import { landingY, nearestSurfaceY } from '../walk-surface.js?v=b3938bb1';
-import { donationValueFor } from '../shrines.js?v=79ee825c';
+import { landingY, nearestSurfaceY } from '../walk-surface.js?v=16fd1968';
+import { donationValueFor } from '../shrines.js?v=e87b0c8f';
 import { giantDisplayName } from '../giant-names.js?v=0e295891';
 import { TRANT_META, trantStatusLabel } from '../trants.js?v=b9577da7';
 import { hallStreetJob } from '../group-hall-street.js?v=e3313d1f';
 import { hallRoomJob as machineRoomJob } from '../group-hall-room.js?v=455924f5';
-import { hallRoomJob as hallClubJob } from '../group-hall-social.js?v=28f20fa4';
-import { libraryJob } from '../group-hall-library.js?v=f4c6260c';
+import { hallRoomJob as hallClubJob } from '../group-hall-social.js?v=1ee5b5b8';
+import { libraryJob } from '../group-hall-library.js?v=88ed18ef';
 import {
   FOREHORSEMAN_LINES,
   ROOK_COLORS,
@@ -146,12 +146,12 @@ import { EMOTIONAL_BEAR_ITEM_ID, emotionalBearAnimationUrl } from '../emotional-
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { copyChargesLeft, copyFromLedger, keepsCopies, spendCopyCharge, verbCopy } from '../copy-charges.js?v=8cca5fc8';
 import { migrateClassValue } from '../tools.js?v=b7d8e78e';
-import { playPotionBottle } from '../potion-bottle-fx.js?v=ee393792';
+import { playPotionBottle } from '../potion-bottle-fx.js?v=a8cb989d';
 import { feedZone, placeRookBadge, unionBox } from '../rook-badge-place.js?v=e2bcbbaa';
 import { drawRookStars, litStars, ROOK_STAR_SHAPES, ROOK_STARS, stepStunStars, stunStarsState } from '../rook-stun-stars.js?v=920d7d77';
 import { frameTexture } from '../textures.js?v=11bd5173';
 import { publicStreet } from '../shared-street.js?v=db8ffbbe';
-import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=c11b1587';
+import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=d14cf546';
 import { makeWorldLabel, markWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { offlineLine, sharedOffline } from '../online-request.js?v=5fa7a635';
 

@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { VENDOR_PROFILES } from '../public/js/vendor.js?v=42de4a80';
+import { VENDOR_PROFILES } from '../public/js/vendor.js?v=28a3e057';
 import { plan, planHtml, queryFor, readQuery } from '../public/encyclopedia/planner-core.js?v=5dc16046';
 
 const pub = join(import.meta.dirname, '..', 'public');

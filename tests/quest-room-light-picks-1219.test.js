@@ -29,9 +29,9 @@ globalThis.PIXI ??= testPixi;
 globalThis.document ??= { createElement: (tag) => new FakeEl(tag) };
 
 const art = await import('../public/js/quest-rooms/light-rig-art.js?v=15139d16');
-const glare = await import('../public/js/quest-rooms/radiant-glare.js?v=2732bd02');
+const glare = await import('../public/js/quest-rooms/radiant-glare.js?v=f0d07694');
 const glareArt = await import('../public/js/quest-rooms/radiant-glare-layout.js?v=a87e978f');
-const lp = await import('../public/js/quest-rooms/light-perspective.js?v=c2c7b498');
+const lp = await import('../public/js/quest-rooms/light-perspective.js?v=4c1095ec');
 const lpArt = await import('../public/js/quest-rooms/light-perspective-art.js?v=3e20e947');
 
 /** A 0-1 pixel through a 4x5 matrix (offsets 0-1), clamped. */

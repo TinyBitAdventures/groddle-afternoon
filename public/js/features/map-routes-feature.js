@@ -86,18 +86,18 @@
  */
 
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
-import { isTouchDevice } from '../touch-controls.js?v=cf6209e4';
-import { STREET_INDEX } from '../street-loader.js?v=59ab0eb2';
+import { isTouchDevice } from '../touch-controls.js?v=d0066540';
+import { STREET_INDEX } from '../street-loader.js?v=cb1145ad';
 import { SUBWAY_STREETS } from '../street-jobs.js?v=a45bfb57';
 import { CARD_BADGE, STATIONS, SUBWAY_LINE, TEXT as SUBWAY_TEXT, gateFor, isCarTsid, papersHint, stationByTsid, surfaceStation } from '../subway.js?v=0e5cd8a5';
 import { countItem, itemIcon } from '../inventory.js?v=f2b875a0';
-import { hellFeature } from './hell-feature.js?v=3562d870';
-import { postReachY } from '../street-model.js?v=f049b36b';
+import { hellFeature } from './hell-feature.js?v=79cedf3f';
+import { postReachY } from '../street-model.js?v=baab7932';
 import { communityMap, travelAllowed } from '../community-map.js?v=d452f4a4';
-import { offMapStreet } from '../map-graph.js?v=0461e44d';
+import { offMapStreet } from '../map-graph.js?v=7f854de5';
 import { routeChatLink } from '../chat-game-links.js?v=f6935cd8';
 import { setRouteStreetNames } from '../chat-links.js?v=b227b1a5';
-import { namedPlace } from '../named-place.js?v=af722600';
+import { namedPlace } from '../named-place.js?v=860b0fd2';
 import { ROUTE_CARD_TEXT, openRouteCard } from '../ui/route-card.js?v=17630c46';
 import {
   ROUTE_COLOR,
@@ -149,7 +149,7 @@ import {
   upsertSavedRoute,
 } from '../map-routes.js?v=e17118ab';
 import { ERRAND_MAX, ERRAND_TEXT, GOAL_NEAR_Y, besideGoal, errandOf, findGoal, goalElsewhere, goalOf, normalizeGoal, withErrand } from '../map-errand.js?v=8262edbc';
-import { getQuestCatalog } from '../content-catalogs.js?v=3a86ad8f';
+import { getQuestCatalog } from '../content-catalogs.js?v=f7887cfb';
 import { ROUTE_PREF_CHOICES, ROUTE_PREF_SHORTEST, ROUTE_PREF_STREETS, parseRoutePref, routePref } from '../route-pref.js?v=3db01881';
 import { _useStreetGraph, isClosed, loadStreetGraph, roadsFor, streetGraphLoaded, worldRoads } from '../street-graph.js?v=f8e1e050';
 

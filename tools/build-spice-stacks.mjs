@@ -36,7 +36,7 @@ import { GAME_DIR } from './repos.mjs';
 
 import { SPICE_CLASSES } from '../public/js/pack-slots-data.js?v=f8e7a16b';
 import { PARTY_SPACES } from '../public/js/party-spaces.js?v=d3bbc51d';
-import { isStandable, platformYAt, platformsScreen, worldToScreen } from '../public/js/street-model.js?v=f049b36b';
+import { isStandable, platformYAt, platformsScreen, worldToScreen } from '../public/js/street-model.js?v=baab7932';
 
 const LOCATIONS = process.env.GRODDLE_LOCATION_XML || join(GAME_DIR, '..', 'streets/mnt/stos/location_data');
 const GSJS_ITEMS = join(process.env.GRODDLE_GSJS || join(GAME_DIR, '..', 'glitch-GameServerJS'), 'items');

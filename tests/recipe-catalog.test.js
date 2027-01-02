@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { MAKE_TOOL_SHEETS } from '../public/js/make-tool-sheets.js?v=6f758e09';
+import { MAKE_TOOL_SHEETS } from '../public/js/make-tool-sheets.js?v=bfc87175';
 import {
   RECIPE_CATALOG,
   TOOL_CATALOG,

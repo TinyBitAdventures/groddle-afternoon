@@ -49,12 +49,12 @@
 import { runOutcome } from '../autoplay-log.js?v=55bb4823';
 import { frameTexture, onLoaded, textureFromUrl } from '../textures.js?v=11bd5173';
 import { measuredView } from '../measured-room.js?v=7f9b2b6e';
-import { oneArmSignpost } from '../street-render.js?v=2190874e';
+import { oneArmSignpost } from '../street-render.js?v=6af05fc1';
 import { FIREPLACE_FIRE } from '../fireplace-fire-data.js?v=5a1c203d';
 import { LAYOUT as CLUB_ART } from './clubhouse-art.js?v=77a500fb';
 import { LAYOUT as PROSA_ART } from './pintura-prosa-room-art.js?v=2dc5a726';
-import { butlerApi } from '../features/butler-feature.js?v=231c7679';
-import { anchorBottomCentre } from '../sprite-feet.js?v=c11b1587';
+import { butlerApi } from '../features/butler-feature.js?v=c2b5f65e';
+import { anchorBottomCentre } from '../sprite-feet.js?v=d14cf546';
 
 // source: questInstanceLocation(..., 5*60) -> instances_schedule_exit_prompt (a prompt, not a clock).
 export const EXIT_PROMPT_MS = 5 * 60 * 1000;

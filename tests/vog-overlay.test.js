@@ -13,7 +13,7 @@ import {
   createVogOverlay,
   vogKeyAction,
   vogLines,
-} from '../public/js/vog-overlay.js?v=d6f532f7';
+} from '../public/js/vog-overlay.js?v=40c9408d';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const pub = join(here, '../public');
@@ -234,7 +234,7 @@ describe('Enter during the crab\'s call-out', () => {
   it('the crab holds no Enter, so Enter opens its menu while the call-out is up', async () => {
     const crabs = read('js/features/crabs-feature.js');
     assert.doesNotMatch(crabs, /holdsEnter\(/);
-    const { crabsFeature } = await import('../public/js/features/crabs-feature.js?v=1d4ef79b');
+    const { crabsFeature } = await import('../public/js/features/crabs-feature.js?v=0b6e8a79');
     assert.equal(crabsFeature.holdsEnter, undefined);
     // The generic hook stays for any later feature; nothing answers it now.
     assert.match(game, /function enterHeldBy\(\) \{\s*return features\.query\('holdsEnter', engine\) \|\| null;\s*\}/);

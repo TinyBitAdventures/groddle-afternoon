@@ -22,7 +22,7 @@
  */
 
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
-import { snowSkyHome } from '../snow-homes.js?v=2b7b128e';
+import { snowSkyHome } from '../snow-homes.js?v=6689d338';
 import { textureFromUrl } from '../textures.js?v=11bd5173';
 import { dametimeParts } from '../game-day.js?v=fbd5cf0d';
 import { onSkyOrbChange, skyOrbOn } from '../sky-orb-setting.js?v=85bf37d6';

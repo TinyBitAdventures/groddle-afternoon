@@ -25,19 +25,19 @@ import {
   shakeElement,
   shakePouch,
 } from '../public/js/elemental-pouch.js?v=7634f49a';
-import { bagsFeature } from '../public/js/features/bags-feature.js?v=4d9f4c75';
-import { runMoreVerb } from '../public/js/features/item-verbs-more-feature.js?v=d6451697';
-import { pouchFeature } from '../public/js/features/elemental-pouch-feature.js?v=07a8c864';
-import { FEATURES } from '../public/js/features/index.js?v=59fceb26';
+import { bagsFeature } from '../public/js/features/bags-feature.js?v=afa230ae';
+import { runMoreVerb } from '../public/js/features/item-verbs-more-feature.js?v=948cdce9';
+import { pouchFeature } from '../public/js/features/elemental-pouch-feature.js?v=979d1495';
+import { FEATURES } from '../public/js/features/index.js?v=a0b9bd12';
 import { ITEM_CATALOG, countItem, createInventory } from '../public/js/inventory.js?v=f2b875a0';
 import { STORE_CATALOG } from '../public/js/store-catalog.js?v=45414817';
-import { VENDOR_PROFILES, vendorBuy } from '../public/js/vendor.js?v=42de4a80';
+import { VENDOR_PROFILES, vendorBuy } from '../public/js/vendor.js?v=28a3e057';
 import { IMAGINATION_UPGRADES } from '../public/js/imagination.js?v=e6e123db';
 import { isOfferedInRemake, remakeStatus } from '../public/js/imagination-remake.js?v=6355d529';
-import { SKILL_REMAKE_NOTES } from '../public/js/skill-tree.js?v=07ad28c4';
-import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=3a86ad8f';
-import { createQuestState } from '../public/js/quests.js?v=58d15107';
-import { acceptOffer, pendingQuestOffers, syncItemRequirements, turnInQuest } from '../public/js/quest-offers.js?v=1178b682';
+import { SKILL_REMAKE_NOTES } from '../public/js/skill-tree.js?v=048656d2';
+import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=f7887cfb';
+import { createQuestState } from '../public/js/quests.js?v=b96bfb8f';
+import { acceptOffer, pendingQuestOffers, syncItemRequirements, turnInQuest } from '../public/js/quest-offers.js?v=94ec055b';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GSJS = decodeURIComponent(new URL('../../glitch-GameServerJS', import.meta.url).pathname);

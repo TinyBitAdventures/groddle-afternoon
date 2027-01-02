@@ -11,7 +11,7 @@ import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import { actionDurationFor } from '../public/js/action-timing.js?v=1168ef77';
 import { cabinetVerbs, sdbVerbs } from '../public/js/home-storage.js?v=f7a77faa';
-import { saleVerbs } from '../public/js/home-street-mp.js?v=19eb1aca';
+import { saleVerbs } from '../public/js/home-street-mp.js?v=e522299c';
 
 const read = (p) => readFileSync(join(import.meta.dirname, '../public', p), 'utf8');
 

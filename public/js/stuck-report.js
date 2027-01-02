@@ -14,7 +14,7 @@
  * sent; the player's id and name come from the session on the site, shown only to administrators.
  */
 
-import { platformYAt } from './street-model.js?v=f049b36b';
+import { platformYAt } from './street-model.js?v=baab7932';
 
 /** The limits: presses sent a day, the trail's length and spacing, how long the line waits for the site. */
 export const STUCK_REPORT = Object.freeze({

@@ -41,7 +41,7 @@ import {
   GARDEN_FERTILIZE_MS,
   fertilizeCheck,
   fertilizePlot,
-} from './js/garden.js?v=f6fb6c8e';
+} from './js/garden.js?v=ff2fe975';
 import { firstWorkingTool, HOE_TOOLS, WATERING_CAN_TOOLS } from './js/tools.js?v=b7d8e78e';
 import { miningGemHint } from './js/gem-hints.js?v=01a8d317';
 import {
@@ -63,14 +63,14 @@ import {
   ensureAnimalState,
   listAnimalFeedOptions,
   feedAnimal,
-} from './js/animals.js?v=d5298338';
+} from './js/animals.js?v=0380b501';
 import {
   quoteAnimalKinship,
   ANIMAL_KINSHIP_CLICK_REFUSALS,
   performAnimalKinship,
   highestAnimalKinshipRank,
 } from './js/animal-kinship.js?v=29956fb9';
-import { fedFromStarving } from './js/bacon-saver.js?v=0f823a53';
+import { fedFromStarving } from './js/bacon-saver.js?v=af8f2cc1';
 import { MUSICBLOCK_CATALOG } from './js/musicblocks.js?v=70f7289a';
 import { nextDialogue, formatSpokenLine } from './js/dialogue.js?v=fcfed1af';
 import {
@@ -89,7 +89,7 @@ import {
   namingVerbs,
   queuePlops,
   startIncubation,
-} from './js/animal-husbandry.js?v=09b1b4f7';
+} from './js/animal-husbandry.js?v=5b1b40c5';
 import { loseEnergy, metabolicGain, moodMax } from './js/metabolics.js?v=48f784bf';
 import { SET_FREE, setFreeVerbState } from './js/animal-set-free.js?v=80b4607c';
 import { BUTTER_UP, SING_TO, butterUpVerbState, butterUpChicken, singToVerbState, singToButterfly } from './js/animal-flattery.js?v=00eec4db';

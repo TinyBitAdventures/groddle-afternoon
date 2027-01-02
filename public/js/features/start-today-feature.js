@@ -25,8 +25,8 @@
  */
 
 import { androidBrowser, badgeCandidates, featTile, pickNudge, pickTip, projectTile, skillTile, START_TIPS, tipText } from '../start-today.js?v=bdadcee0';
-import { listQuestTracker } from '../quests.js?v=58d15107';
-import { skillArtFor } from '../familiar.js?v=3e8b85a8';
+import { listQuestTracker } from '../quests.js?v=b96bfb8f';
+import { skillArtFor } from '../familiar.js?v=0a5f9e39';
 import { CARD_ART_LAYERS } from '../imagination-data.js?v=97e742bd';
 
 export const START_TODAY_ID = 'start-today';

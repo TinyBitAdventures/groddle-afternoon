@@ -6,7 +6,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { giveBag, layoutPack, normalizePrefs, seatStack } from '../public/js/pack-slots.js?v=0b3145e8';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=f2b875a0';
-import { bagsFeature } from '../public/js/features/bags-feature.js?v=4d9f4c75';
+import { bagsFeature } from '../public/js/features/bags-feature.js?v=afa230ae';
 import { packAimWords, packPlaceOf } from '../public/js/ui/pack-aim.js?v=88cd6659';
 
 const o = (packing = 'fixed') => ({ catalog: ITEM_CATALOG, isTool: (c) => c === 'saucepan' || c === 'hoe', packing });

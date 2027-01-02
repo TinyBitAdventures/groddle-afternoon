@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
-import { EVENT_PIECES, decorXLimit, normalizeEventDecor } from '../public/js/host-event.js?v=5ebe6437';
-import { homeToFeatures } from '../public/js/exploration.js?v=9cc05946';
+import { EVENT_PIECES, decorXLimit, normalizeEventDecor } from '../public/js/host-event.js?v=1ee27fb6';
+import { homeToFeatures } from '../public/js/exploration.js?v=22f7a4f4';
 
 const root = join(import.meta.dirname, '..');
 

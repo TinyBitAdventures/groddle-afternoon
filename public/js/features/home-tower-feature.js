@@ -53,8 +53,8 @@ import { itemName } from '../item-names.js?v=02574403';
 import { playOverlay } from '../overlays.js?v=fdf747d6';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon } from '../inventory.js?v=f2b875a0';
 import { canUseTool, useToolCondition, workStepCost } from '../tools.js?v=b7d8e78e';
-import { acceptOffer, npcQuestOffers } from '../quest-offers.js?v=1178b682';
-import { getQuestCatalog, getSkillCatalog } from '../content-catalogs.js?v=3a86ad8f';
+import { acceptOffer, npcQuestOffers } from '../quest-offers.js?v=94ec055b';
+import { getQuestCatalog, getSkillCatalog } from '../content-catalogs.js?v=f7887cfb';
 import { listRecipesProducing } from '../making.js?v=22d3c370';
 import { JOB_ASK_TEXT, askOffReason, itemAskSubject, itemGetHref, itemMakeNote, skillRankLabel } from '../street-job-asks.js?v=f57a918e';
 import { markOff, markWhyRow, WHY_HOST, WHY_NOTE } from '../ui/why-off.js?v=98613a13';
@@ -122,9 +122,9 @@ import {
   towerSecretText,
   towerSpotsFor,
   workCheck,
-} from '../home-tower.js?v=435573f9';
+} from '../home-tower.js?v=fef4b497';
 import { OBJECT_NAME_NEEDS_MSG, sanitizeObjectName, strippedNameNotice } from '../object-names.js?v=7bf96d88';
-import { ROOF_HATCH, ROOF_HATCH_TEXT, roofHatchExit, roofHatchUrl, towerHatchX, towerRoofEntryFloor } from '../roof-hatch.js?v=dfce2f9c';
+import { ROOF_HATCH, ROOF_HATCH_TEXT, roofHatchExit, roofHatchUrl, towerHatchX, towerRoofEntryFloor } from '../roof-hatch.js?v=a69eadc9';
 import { textureFromUrl } from '../textures.js?v=11bd5173';
 import { denseSprite } from '../sprite-dense.js?v=c985ae8e';
 import { pieceUrl } from '../home-wallpaper.js?v=95782d61';
@@ -132,13 +132,13 @@ import { wantsHiresDecos } from '../deco-hires.js?v=947abcac';
 import { WOTD_TEXT } from '../wine-pour.js?v=6daa23a7';
 import { bindCountField, countFromField, countKeyValue, countStart, countStepMarkup, isJustOneKey, justOneMarkup, syncCountStep } from '../ui/count-chooser.js?v=aa3089ab';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
-import { avatarDrawnHeight, buildJobWorkBubble, jobWorkBubbleY, jobWorkFloatPoint, jobWorkToolSheet } from '../job-work-fx.js?v=0694974a';
-import { syncWorkCard } from '../ui/work-card.js?v=86258f87';
-import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=c11b1587';
+import { avatarDrawnHeight, buildJobWorkBubble, jobWorkBubbleY, jobWorkFloatPoint, jobWorkToolSheet } from '../job-work-fx.js?v=2a64db99';
+import { syncWorkCard } from '../ui/work-card.js?v=e8aea308';
+import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=d14cf546';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { CHASSIS_ICONS } from '../chassis-icons.js?v=1a19ac08';
 import { sitePageWhere } from '../site-pages.js?v=639cc988';
-import { dressTower } from '../home-front.js?v=cc2a6000';
+import { dressTower } from '../home-front.js?v=9925e7d3';
 
 /** 3x tower pieces where the screen has more than 2.25 backing pixels per world pixel. */
 function hires(engine) {
