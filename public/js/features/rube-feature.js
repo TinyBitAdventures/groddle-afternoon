@@ -34,6 +34,8 @@ import { libraryJob } from '../group-hall-library.js?v=b98aeac4';
 import { RUBE_OFFER_RANGE_PX, RUBE_PACE, rubeBeside, rubeNav, rubePath, rubeSpawnSpot } from '../rube-path.js?v=74289f96';
 import { navStepMs, navStepPoint } from '../nav-graph.js?v=1b4ad0b8';
 import { wallsScreen } from '../street-model.js?v=baab7932';
+import { pageArtUrl } from '../sharp-art.js?v=c21a3d1c';
+import { dressDialogCard } from '../ui/dialog-card.js?v=88d134b3';
 import {
   RUBE_CLASS,
   RUBE_FADE_MS,
@@ -499,6 +501,11 @@ function closeModal() {
   if (modal) modal.open = false;
 }
 
+const RUBE_NAME = 'The Rube';
+const RUBE_ART = 'assets/sprites/icons/npc_rube@3x.webp';
+/** The two arrows between what you get and what he wants. */
+const SWAP_ICON = '<svg viewBox="0 0 32 24" aria-hidden="true"><path d="M3 8h26M23 2l6 6-6 6M29 17H3M9 11l-6 6 6 6"/></svg>';
+
 function iconFor(id) {
   return ITEM_CATALOG[id]?.icon || `assets/sprites/icons/${id}.webp`;
 }
@@ -509,17 +516,18 @@ function ensureModal() {
   const el = document.createElement('div');
   el.id = 'rube-trade';
   el.className = 'quest-dialogue glitch-modal';
+  el.dataset.look = 'plain'; // the dialog card (style.css "DIALOG CARD"; Classic draws its own)
   el.hidden = true;
   el.setAttribute('role', 'dialog');
   el.setAttribute('aria-modal', 'true');
   el.innerHTML = `
     <div class="quest-dialogue-shade"></div>
-    <div class="quest-dialogue-card" style="background:linear-gradient(160deg,#fffdf4,#f3ead2);box-shadow:0 22px 70px rgba(0,0,0,.42),inset 0 0 0 1px #d9c48f">
-      <img src="assets/sprites/icons/npc_rube.webp" alt="" style="height:76px;margin:-4px auto 2px;display:block" />
-      <p class="mr-kicker">The Rube</p>
-      <div data-rube-items style="display:flex;justify-content:center;align-items:center;gap:14px;margin:4px 0 8px"></div>
-      <p data-rube-copy class="quest-dialogue-copy" style="min-height:3.2em"></p>
-      <div data-rube-buttons style="display:flex;flex-direction:column;align-items:center;gap:6px"></div>
+    <div class="quest-dialogue-card">
+      <p class="mr-kicker"></p>
+      <h2></h2>
+      <p data-rube-copy class="quest-dialogue-copy"></p>
+      <div data-rube-items class="qd-trade"></div>
+      <div data-rube-buttons class="quest-dialogue-actions"></div>
     </div>`;
   host.appendChild(el);
   // DIALOGENTER: Escape is the card's way out, No thanks (or OK); game.js escapeOpenFeatureDialog hands it the key.
@@ -537,9 +545,8 @@ function ensureModal() {
 
 function itemTile(id, caption) {
   const label = catalog?.[id]?.label || itemName(id);
-  return `<figure style="margin:0;display:grid;justify-items:center;gap:2px;width:96px">
-    <span style="display:grid;place-items:center;width:58px;height:58px;border-radius:12px;background:#fff;box-shadow:inset 0 0 0 2px #e4d6ad"><img src="${iconFor(id)}" alt="" style="max-width:48px;max-height:48px" /></span>
-    <figcaption style="font-size:.75rem;line-height:1.15;color:#6b5a3a">${caption}<br><b style="color:#3f3220">${label}</b></figcaption></figure>`;
+  const icon = iconFor(id);
+  return `<figure><span><img src="${pageArtUrl(icon) || icon}" alt="" /></span><figcaption>${caption}<b>${label}</b></figcaption></figure>`;
 }
 
 function showModal(engine, text, { offer = true } = {}) {
@@ -547,14 +554,19 @@ function showModal(engine, text, { offer = true } = {}) {
   const v = rube?.visit;
   const items = m.el.querySelector('[data-rube-items]');
   items.innerHTML = offer && v?.offerGive
-    ? `${itemTile(v.offerGive, 'You get')}<span style="font-size:1.6rem;color:#a08a55">⇄</span>${itemTile(v.offerReceive, 'He wants')}`
+    ? `${itemTile(v.offerGive, 'You get')}${SWAP_ICON}${itemTile(v.offerReceive, 'He wants')}`
     : '';
+  items.hidden = !items.innerHTML;
+  m.el.querySelector('.mr-kicker').textContent = RUBE_NAME;
+  m.el.querySelector('h2').textContent = RUBE_NAME;
   m.el.querySelector('[data-rube-copy]').textContent = text;
+  dressDialogCard(m.el, { title: RUBE_NAME, kicker: RUBE_NAME, text, card: { art: RUBE_ART } });
   const buttons = m.el.querySelector('[data-rube-buttons]');
+  buttons.toggleAttribute('data-out-below', offer);
   if (offer) {
     buttons.innerHTML = `
       <button type="button" class="btn-glitch-primary" data-rube="yes">${RUBE_TEXT.yes}</button>
-      <button type="button" class="btn-glitch-primary" data-rube="redo" style="filter:saturate(.6)">${RUBE_TEXT.redo}</button>
+      <button type="button" data-rube="redo">${RUBE_TEXT.redo}</button>
       <button type="button" class="quest-dialogue-cancel" data-rube="no" data-enter-cancel>${RUBE_TEXT.no}</button>`;
   } else {
     // callfixes: data-enter-cancel is the way out Escape clicks (js/ui/enter-primary.js ENTER_CANCEL).

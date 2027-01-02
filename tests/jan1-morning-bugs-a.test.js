@@ -19,7 +19,7 @@ import { animalHusbandryFeature } from '../public/js/features/animal-husbandry-f
 import { animalMoodFeature } from '../public/js/features/animal-mood-feature.js?v=61d1a279';
 import { doorDrinkFeature } from '../public/js/features/door-drink-feature.js?v=cbdb465a';
 import { greetersFeature } from '../public/js/features/greeters-feature.js?v=75f84b8b';
-import { questInstancesFeature } from '../public/js/features/quest-instances-feature.js?v=9e3bc98a';
+import { questInstancesFeature } from '../public/js/features/quest-instances-feature.js?v=918835ce';
 import { room as visionQuestRoom, objectSpot } from '../public/js/quest-rooms/vision-quest.js?v=a6e022c6';
 import { LANDSCAPE_PHONE_FIT_MIN_SHARE, landscapePhoneStage, stageFor } from '../public/js/location-view.js?v=8ceb4714';
 import { applyStreetFixes, streetFixBarriers, streetFixPlatforms } from '../public/js/street-fixes.js?v=68034705';

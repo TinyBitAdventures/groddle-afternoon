@@ -14,7 +14,7 @@ import {
 } from '../public/js/summers-day.js?v=4c76cff7';
 import { resetConversationRecord } from '../public/js/conversations.js?v=8b5536cc';
 import { TALK_ORDER } from '../public/js/street-spirit-talks.js?v=080cb1a2';
-import { streetSpiritsFeature as feature } from '../public/js/features/street-spirits-feature.js?v=4e853374';
+import { streetSpiritsFeature as feature } from '../public/js/features/street-spirits-feature.js?v=76e0f67f';
 
 const game = readFileSync(new URL('../public/game.js', import.meta.url), 'utf8');
 const T = 1_900_000_000_000;

@@ -17,7 +17,7 @@ import {
   ARRIVAL, FALL, FALL_SPEED, FLOOR, FLOOR_Y, H, LAYOUT, NUMBERS, TELEPORTER, TONGUE, TONGUE_ART, TONGUE_MID, TONGUE_TOP, VY_MAX, W,
   fallPlatforms, numberAt, numberMarks, pieceBox, sx, sy, tonguePoint,
 } from '../public/js/quest-rooms/falling-room-scene.js?v=587d52eb';
-import { room as fireflyRoom } from '../public/js/quest-rooms/firefly-whistle.js?v=39775fac';
+import { room as fireflyRoom } from '../public/js/quest-rooms/firefly-whistle.js?v=24613443';
 import * as kit from '../public/js/quest-rooms/kit.js?v=3009de7a';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

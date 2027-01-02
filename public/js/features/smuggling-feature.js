@@ -50,7 +50,7 @@ import { libraryJob } from '../group-hall-library.js?v=b98aeac4';
 import { isStandable, worldToScreen } from '../street-model.js?v=baab7932';
 import { landingY, walkSurfaceY } from '../walk-surface.js?v=16fd1968';
 import { hellFeature } from './hell-feature.js?v=79cedf3f';
-import { questRoomConverse } from './quest-instances-feature.js?v=9e3bc98a';
+import { questRoomConverse } from './quest-instances-feature.js?v=918835ce';
 import {
   CONTRABAND,
   CONTRABAND_ITEM,

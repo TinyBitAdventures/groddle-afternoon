@@ -33,7 +33,7 @@ import { WINTER_HAVEN_TSID } from '../public/js/winter-walk-streets.js?v=b00dd0c
 import { CAR_TSID, STATIONS } from '../public/js/subway.js?v=0e5cd8a5';
 import { applyIndexHub } from '../public/js/street-loader.js?v=cb1145ad';
 import { ecologyForStreet, setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=5370a549';
-import { FEATURES } from '../public/js/features/index.js?v=69346304';
+import { FEATURES } from '../public/js/features/index.js?v=61d69b3b';
 import { createFeatureHost } from '../public/js/feature-host.js?v=658580e9';
 
 const root = join(import.meta.dirname, '..');

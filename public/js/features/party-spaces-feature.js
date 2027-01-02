@@ -99,6 +99,7 @@ import { energyMax as tankEnergyMax, loseEnergy } from '../metabolics.js?v=48f78
 import { MP_PARTY_TEXT, MP_SPACE_STREET_RE, kickVerb, mpActivationBlock, normalizeSpace, partyFromSpace } from '../party-spaces-mp.js?v=81f808c6';
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=d14cf546';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
+import { dressDialogCard } from '../ui/dialog-card.js?v=88d134b3';
 import { markOff } from '../ui/why-off.js?v=98613a13';
 import { ENTER_CHOICE, ENTER_PRIMARY, armEnterCard, resetEnterHighlight, setEnterCancel } from '../ui/enter-primary.js?v=498e0525';
 
@@ -246,11 +247,13 @@ const STYLE = `
 .party-hud [data-party-clock].is-late { background: var(--c-red-52b); color: var(--text-inverse); }
 .party-hud button { border: 0; border-radius: var(--radius-pill); padding: var(--sp-2) var(--sp-5); font: inherit; font-size: var(--fs-sm); cursor: pointer;
   color: var(--text-inverse); background: var(--c-violet-54); }
-.party-modal-options { display: flex; flex-direction: column; align-items: center; gap: var(--sp-3); }
-.party-modal-scroll { max-height: min(210px, 34vh); overflow-y: auto; margin: 0 0 var(--sp-3); padding-right: var(--sp-2); }
-.party-modal-list { text-align: left; font-size: var(--fs-base); line-height: var(--lh-normal); margin: 0 0 var(--sp-4); padding-left: 1.1em; }
+.party-modal-list { text-align: left; margin: 0 0 var(--sp-4); padding-left: 1.3em; }
 .party-modal-list li { margin: 0 0 var(--sp-3); }
-.party-modal-small { text-align: left; font-size: var(--fs-sm); line-height: var(--lh-snug); color: var(--c-umber-48); margin: 0 0 var(--sp-5); }
+.party-modal-small { text-align: left; font-size: var(--fs-l); line-height: var(--lh-snug); }
+#party-modal .quest-dialogue-copy { white-space: normal; }
+#party-modal .quest-dialogue-copy p { margin: 0 0 var(--sp-3); }
+#party-modal .quest-dialogue-copy .party-modal-last { margin: 0; font-weight: var(--fw-bold); }
+[data-ui="classic"] #party-modal .party-modal-scroll { max-height: min(150px, 20vh); margin: 0 0 var(--sp-3); padding-right: var(--sp-2); overflow-y: auto; }
 .party-map-card { display: flex; align-items: center; gap: var(--sp-5); margin: 0 0 var(--sp-5); padding: var(--sp-4) var(--sp-5); border-radius: var(--radius-xl);
   background: linear-gradient(120deg, var(--c-cream-97), var(--c-mauve-94)); box-shadow: inset 0 0 0 2px var(--c-gold-86b); color: var(--c-brown-28); }
 .party-map-card img { width: 44px; height: auto; }
@@ -303,14 +306,16 @@ function renderHud(engine) {
 function ensureModal() {
   if (modal?.el?.isConnected) return modal;
   const host = document.getElementById('quest-dialogue')?.parentNode || document.body;
-  const node = el('div', { id: 'party-modal', class: 'quest-dialogue glitch-modal', hidden: true, role: 'dialog', 'aria-modal': 'true' }, `
+  const node = el('div', { id: 'party-modal', class: 'quest-dialogue glitch-modal', hidden: true, role: 'dialog', 'aria-modal': 'true', 'data-look': 'plain' }, `
     <div class="quest-dialogue-shade"></div>
-    <div class="quest-dialogue-card" style="background:linear-gradient(160deg,#fffdf4,#f3ead2);box-shadow:0 22px 70px rgba(0,0,0,.42),inset 0 0 0 1px #d9c48f">
-      <img data-party-modal-art alt="" style="height:56px;margin:-4px auto 2px;display:block" />
-      <p class="mr-kicker" data-party-modal-kicker></p>
-      <div data-party-modal-body></div>
-      <p data-party-modal-copy class="quest-dialogue-copy" style="min-height:0;margin-bottom:.7rem"></p>
-      <div data-party-modal-buttons class="party-modal-options"></div>
+    <div class="quest-dialogue-card">
+      <p class="mr-kicker"></p>
+      <h2></h2>
+      <div class="quest-dialogue-copy">
+        <div data-party-modal-body></div>
+        <p data-party-modal-copy class="party-modal-last"></p>
+      </div>
+      <div data-party-modal-buttons class="quest-dialogue-actions"></div>
     </div>`);
   host.appendChild(node);
   modal = { el: node, open: false, kind: '', cancel: null };
@@ -327,19 +332,23 @@ function ensureModal() {
   return modal;
 }
 
-function showModal(engine, { kind, art, kicker, body = '', copy = '', buttons = [] }) {
+/** One party card: `title` its headline, `kicker` the line over it, `art` the picture on its top edge (js/ui/dialog-card.js). */
+function showModal(engine, { kind, art, title, kicker = '', body = '', copy = '', buttons = [] }) {
   const m = ensureModal();
   m.kind = kind;
-  m.el.querySelector('[data-party-modal-art]').src = art;
-  m.el.querySelector('[data-party-modal-kicker]').textContent = kicker;
+  m.el.querySelector('.mr-kicker').textContent = kicker;
+  m.el.querySelector('h2').textContent = title;
   m.el.querySelector('[data-party-modal-body]').innerHTML = body;
-  m.el.querySelector('[data-party-modal-copy]').textContent = copy;
+  const last = m.el.querySelector('[data-party-modal-copy]');
+  last.textContent = copy;
+  last.hidden = !copy;
+  dressDialogCard(m.el, { title, kicker, text: null, card: { art } });
   const box = m.el.querySelector('[data-party-modal-buttons]');
   box.innerHTML = '';
   m.cancel = buttons.find((b) => b.cancel && !b.disabled) || null;
   let wayOut = null;
   for (const b of buttons) {
-    const btn = el('button', { type: 'button', class: b.cancel ? 'quest-dialogue-cancel' : 'btn-glitch-primary', 'data-party-choice': b.id });
+    const btn = el('button', { type: 'button', class: b.cancel ? 'quest-dialogue-cancel' : buttons.length > 2 ? 'party-option' : 'btn-glitch-primary', 'data-party-choice': b.id });
     btn.textContent = b.label;
     if (b.disabled) btn.disabled = true;
     btn.addEventListener('click', () => b.run());
@@ -348,6 +357,9 @@ function showModal(engine, { kind, art, kicker, body = '', copy = '', buttons = 
   }
   // callfixes: Escape clicks the choice marked cancel (js/ui/enter-primary.js ENTER_CANCEL), as a click does.
   setEnterCancel(m.el, wayOut);
+  // More than two: each a row of the same kind, and the way out under them.
+  if (buttons.length > 2) box.setAttribute('data-out-below', 'list');
+  else box.removeAttribute?.('data-out-below');
   // DIALOGENTER (js/ui/enter-primary.js): Enter presses the ringed choice; the arrows and Tab move the ring. An
   // invite starts on Go; a card that spends (a party pack, the ATM's minutes) starts on its way out, as the
   // quest card's yes/no prompts do (questCardEnter).
@@ -510,7 +522,7 @@ function activatePack(engine, classTsid, { skipInstructions = false } = {}) {
     showModal(engine, {
       kind: 'instructions',
       art: itemIcon(classTsid),
-      kicker: PARTY_TEXT.instructionsTitle,
+      title: PARTY_TEXT.instructionsTitle,
       body: instructionsBody(),
       copy: PARTY_TEXT.permits,
       buttons: [
@@ -1039,8 +1051,8 @@ function openAtm(engine) {
     kind: 'atm',
     art: `${ART}party_atm.webp`,
     kicker: PARTY_TEXT.atmLabel,
-    body: `<p style="margin:0 0 4px;font-weight:800">${formatPartyClock(partyRemainingMs(p))} left · you have ${priceText(engine.pc.currants)}</p>`,
-    copy: PARTY_TEXT.atmQuestion,
+    title: PARTY_TEXT.atmQuestion,
+    body: `<p>${formatPartyClock(partyRemainingMs(p))} left · you have ${priceText(engine.pc.currants)}</p>`,
     buttons: [
       ...options.map((o) => ({ id: String(o.minutes), label: o.label, run: () => chooseExtend(engine, o.minutes) })),
       { id: 'no', label: PARTY_TEXT.atmNo, cancel: true, run: () => closeModal(engine) },
@@ -1211,8 +1223,8 @@ function spacePrompt(engine, msg) {
   showModal(engine, {
     kind: 'invite',
     art: itemIcon(s.pack || `party_pack_${DEMO_SLUGS[s.template]}`),
-    kicker: MP_PARTY_TEXT.inviteKicker(s.label),
-    body: `<p class="party-modal-small" style="font-size:.84rem">${esc(PARTY_SPACES[s.template].desc)}</p><p class="party-modal-small">${esc(MP_PARTY_TEXT.partying(names))}</p>`,
+    title: MP_PARTY_TEXT.inviteKicker(s.label),
+    body: `<p>${esc(PARTY_SPACES[s.template].desc)}</p><p>${esc(MP_PARTY_TEXT.partying(names))}</p>`,
     copy: MP_PARTY_TEXT.inviteCost(cost),
     buttons: [
       // #254: too little energy keeps the invite up, so eating first still gets you there

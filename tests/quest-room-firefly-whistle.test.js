@@ -34,7 +34,7 @@ import {
   codeMatches,
   hintFor,
   room,
-} from '../public/js/quest-rooms/firefly-whistle.js?v=39775fac';
+} from '../public/js/quest-rooms/firefly-whistle.js?v=24613443';
 import { ENTRY, FLOOR, FLOOR_Y, H, LAB, W, entryPath, labPlatforms, sx, sy } from '../public/js/quest-rooms/firefly-whistle-scene.js?v=7b9722f7';
 import { LAYOUT as LAB_ART } from '../public/js/quest-rooms/firefly-lab-art.js?v=2b2e6b45';
 import * as kit from '../public/js/quest-rooms/kit.js?v=3009de7a';

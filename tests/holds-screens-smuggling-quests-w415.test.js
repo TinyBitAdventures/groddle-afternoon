@@ -21,8 +21,8 @@ import { createInventory, addItem } from '../public/js/inventory.js?v=f2b875a0';
 import { createQuestState } from '../public/js/quests.js?v=b96bfb8f';
 import { acceptOffer, ensureQuestOfferState } from '../public/js/quest-offers.js?v=607432c2';
 import { CONTRABAND, DEIMAGINATOR, SMUGGLING_QUEST } from '../public/js/smuggling.js?v=0c9a3870';
-import { smugglingFeature } from '../public/js/features/smuggling-feature.js?v=c54f8612';
-import { closeQuestRoomConverse, questInstancesFeature } from '../public/js/features/quest-instances-feature.js?v=9e3bc98a';
+import { smugglingFeature } from '../public/js/features/smuggling-feature.js?v=f0df5818';
+import { closeQuestRoomConverse, questInstancesFeature } from '../public/js/features/quest-instances-feature.js?v=918835ce';
 import { CROWN_Y } from '../public/js/quest-rooms/top-of-tree.js?v=6392c69d';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

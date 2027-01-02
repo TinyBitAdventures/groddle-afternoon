@@ -300,6 +300,7 @@ function askCode(ctx) {
   const host = document.getElementById('quest-dialogue')?.parentNode || document.body;
   const wrap = document.createElement('div');
   wrap.className = 'quest-dialogue glitch-modal ffw-code';
+  wrap.dataset.look = 'plain'; // the dialog card (style.css "DIALOG CARD")
   wrap.id = 'ffw-code';
   wrap.setAttribute('role', 'dialog');
   wrap.setAttribute('aria-modal', 'true');
@@ -308,11 +309,11 @@ function askCode(ctx) {
     <div class="quest-dialogue-card">
       <p class="mr-kicker"></p>
       <h2></h2>
-      <form style="display:grid;gap:.6rem;margin-top:.4rem">
-        <label style="font-weight:800"></label>
+      <form style="display:grid;gap:var(--sp-5);margin-top:var(--sp-5)">
+        <label style="font-weight:var(--fw-bold)"></label>
         <input type="text" maxlength="12" autocomplete="off" spellcheck="false" autocapitalize="characters"
-          style="font:inherit;font-size:1.1rem;letter-spacing:.2em;text-align:center;padding:.5rem .7rem;border:1px solid #c9d3dc;border-radius:10px;background:#fff" />
-        <div class="quest-dialogue-actions" style="display:flex;gap:.5rem;justify-content:center">
+          style="font:inherit;font-size:1.1rem;letter-spacing:.2em;text-align:center;padding:.5rem .7rem;border:1.5px solid var(--border-strong);border-radius:var(--radius-m);color:var(--text);background:var(--surface-bright)" />
+        <div class="quest-dialogue-actions">
           <button type="submit" class="btn-glitch-primary">OK</button>
           <button type="button" class="quest-dialogue-cancel" data-cancel>Cancel</button>
         </div>

@@ -5611,6 +5611,25 @@ html[data-street-cards] .quest-dialogue { visibility: hidden; }
 [data-ui="modern"] .quest-dialogue[data-look="plain"][data-danger] #quest-dialogue-next.btn-danger { border: 1.5px solid var(--danger) !important; color: var(--danger) !important; }
 [data-ui="modern"] .quest-dialogue[data-look="plain"][data-danger] #quest-dialogue-next.btn-danger:not(:disabled):is(:hover, :focus-visible) { background: var(--danger) !important; color: var(--accent-text) !important; }
 [data-ui="modern"] .quest-dialogue[data-look="plain"] button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+/* Two answers side by side and the way out quiet under them (the Rube), or a list of them (the Party ATM). */
+[data-ui="modern"] .quest-dialogue[data-look="plain"] .quest-dialogue-actions[data-out-below] { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px !important; }
+[data-ui="modern"] .quest-dialogue[data-look="plain"] .quest-dialogue-actions[data-out-below="list"] { grid-template-columns: minmax(0, 1fr); gap: 8px !important; }
+[data-ui="modern"] .quest-dialogue[data-look="plain"] .quest-dialogue-actions[data-out-below] button:not([hidden]) { max-width: none; }
+[data-ui="modern"] .quest-dialogue[data-look="plain"] .quest-dialogue-actions[data-out-below=""] .btn-glitch-primary { order: 1; }
+[data-ui="modern"] .quest-dialogue[data-look="plain"] .quest-dialogue-actions[data-out-below] .quest-dialogue-cancel { order: 2; grid-column: 1 / -1; justify-self: center; min-width: 160px; border-color: transparent; color: var(--text-muted); }
+/* What you get for what you give: two things and the arrows between them. */
+.qd-trade { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 14px; margin-top: var(--space-4); text-align: center; }
+.qd-trade[hidden] { display: none; }
+.qd-trade figure { display: grid; justify-items: center; align-content: start; gap: 8px; margin: 0; }
+.qd-trade span { display: grid; place-items: center; width: 96px; height: 96px; border-radius: var(--radius-l); background: var(--surface-sunken); }
+.qd-trade img { width: 72px; height: 72px; object-fit: contain; }
+.qd-trade figcaption { font-size: var(--fs-l); line-height: var(--lh-snug); color: var(--text-muted); }
+.qd-trade b { display: block; font-size: var(--fs-lg); font-weight: var(--fw-heavy); color: var(--text); text-wrap: balance; }
+.qd-trade svg { width: 30px; height: 96px; fill: none; stroke: var(--text-muted); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+[data-ui="classic"] .qd-trade :is(figcaption, b) { color: inherit; }
+[data-ui="classic"] .qd-trade span { width: 64px; height: 64px; border-radius: 6px; background: var(--c-white); }
+[data-ui="classic"] .qd-trade img { width: 48px; height: 48px; }
+[data-ui="classic"] .qd-trade svg { height: 64px; stroke: currentColor; }
 /* More than two: every answer a row of the same kind, and "Never mind" quiet under them. */
 [data-ui="modern"] .quest-dialogue[data-look="plain"] [data-qi-choices][data-qd="list"] { flex: 0 1 auto; flex-flow: column nowrap !important; gap: 8px !important; min-height: 0; }
 [data-ui="modern"] .quest-dialogue[data-look="plain"] [data-qi-choices][data-qd="list"]:not(:has(> .qi-choice-list)),
@@ -5633,12 +5652,32 @@ html[data-street-cards] .quest-dialogue { visibility: hidden; }
   [data-ui="modern"] .quest-dialogue[data-look="plain"]:not([data-qd-head]) .quest-dialogue-copy { font-size: var(--fs-lg); }
   .qd-cols, [data-ui="modern"] .quest-dialogue[data-look="plain"] [data-qi-choices][data-cols="2"]:not(:has(> .qi-choice-list)),
   [data-ui="modern"] .quest-dialogue[data-look="plain"] [data-qi-choices][data-cols="2"] .qi-choice-list { grid-template-columns: minmax(0, 1fr); }
+  [data-ui="modern"] .quest-dialogue[data-look="plain"] .quest-dialogue-actions[data-out-below] { grid-template-columns: minmax(0, 1fr); }
+  [data-ui="modern"] .quest-dialogue[data-look="plain"] .quest-dialogue-actions[data-out-below=""] .btn-glitch-primary { order: 0; }
   /* One over the other, the yes first; what gives a home up stays last, apart from Keep it. */
   [data-ui="modern"] .quest-dialogue[data-look="plain"] .quest-dialogue-actions:has(> button + button:not([hidden])) { flex-direction: column !important; }
   [data-ui="modern"] .quest-dialogue[data-look="plain"] .quest-dialogue-actions:has(> button + button:not([hidden])) button { flex: none; max-width: none; }
 }
 /* A low screen (a phone on its side): a smaller picture, so the words have the room. */
-@media (max-height: 520px) { [data-ui="modern"] { --qd-art: 84px; --qd-rise: 48px; } }
+@media (max-height: 520px) {
+  [data-ui="modern"] { --qd-art: 84px; --qd-rise: 48px; }
+  .qd-trade { margin-top: 10px; }
+  .qd-trade figure { grid-template-columns: auto auto; align-items: center; align-content: center; justify-content: center; gap: 12px; text-align: left; }
+  [data-ui="modern"] .qd-trade :is(span, svg) { height: 56px; }
+  [data-ui="modern"] .qd-trade span { width: 56px; }
+  [data-ui="modern"] .qd-trade img { width: 44px; height: 44px; }
+  /* The cards with more on them than a question: wider, one line of title, every answer in one row. */
+  [data-ui="modern"] :is(#rube-trade, #party-modal).quest-dialogue[data-look="plain"] .quest-dialogue-card { width: min(680px, 100%); padding-bottom: 16px; }
+  [data-ui="modern"] :is(#rube-trade, #party-modal).quest-dialogue[data-look="plain"] .mr-kicker { display: none; }
+  [data-ui="modern"] #rube-trade.quest-dialogue[data-look="plain"] .quest-dialogue-copy,
+  [data-ui="modern"] #party-modal.quest-dialogue[data-look="plain"] .quest-dialogue-card h2 { margin-top: 0; font-size: var(--fs-xl); }
+  [data-ui="modern"] #party-modal.quest-dialogue[data-look="plain"] .quest-dialogue-copy { margin-top: 4px; }
+  [data-ui="modern"] :is(#rube-trade, #party-modal).quest-dialogue[data-look="plain"] .quest-dialogue-actions,
+  [data-ui="modern"] :is(#rube-trade, #party-modal).quest-dialogue[data-look="plain"] .quest-dialogue-actions[data-out-below] { display: flex !important; flex-flow: row-reverse nowrap !important; margin-top: 12px; }
+  [data-ui="modern"] :is(#rube-trade, #party-modal).quest-dialogue[data-look="plain"] .quest-dialogue-actions[data-out-below] button:not([hidden]) { order: 0; flex: 1 1 0; min-width: 0; }
+  [data-ui="modern"] #party-modal.quest-dialogue[data-look="plain"] .quest-dialogue-actions[data-out-below="list"] { flex-direction: row !important; }
+  [data-ui="modern"] #party-modal.quest-dialogue[data-look="plain"] .quest-dialogue-actions[data-out-below="list"] .quest-dialogue-cancel:not([hidden]) { order: -1; }
+}
 @media (prefers-reduced-motion: no-preference) {
   [data-ui="modern"] .quest-dialogue[data-look="plain"]:not([data-speaker-place], [data-size="bubble"]) .quest-dialogue-card { animation: qdCardIn 180ms var(--ease-out) both; }
 }

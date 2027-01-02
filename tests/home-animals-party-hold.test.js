@@ -23,7 +23,7 @@ import assert from 'node:assert/strict';
 
 import { createFeatureHost } from '../public/js/feature-host.js?v=658580e9';
 import { startParty, PARTY_SPACES } from '../public/js/party-spaces.js?v=d3bbc51d';
-import { partySpacesFeature } from '../public/js/features/party-spaces-feature.js?v=1aa96a55';
+import { partySpacesFeature } from '../public/js/features/party-spaces-feature.js?v=10cd4360';
 import { animalMoodFeature, animalPlaceIsDepressing } from '../public/js/features/animal-mood-feature.js?v=61d1a279';
 import { createAnimalState } from '../public/js/animals.js?v=ff50a89d';
 
