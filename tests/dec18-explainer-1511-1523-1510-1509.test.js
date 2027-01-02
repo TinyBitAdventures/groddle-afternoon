@@ -20,12 +20,12 @@ import {
 import {
   closeUpgradePicker,
   openUpgradePicker,
-} from '../public/js/furniture-upgrade-picker.js?v=65e81bc9';
+} from '../public/js/furniture-upgrade-picker.js?v=833d58cb';
 import { stylesSection } from '../tools/catalog/styles.mjs';
 import { GUIDES } from '../tools/encyclopedia/guides.mjs';
 
 import { TESTER_LAB_KEEPSAKE_META } from '../public/js/tester-lab.js?v=eeb6b6ee';
-import '../public/js/features/tester-lab-feature.js?v=107cf73f';
+import '../public/js/features/tester-lab-feature.js?v=7869003f';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=f2b875a0';
 import { itemInfoCard } from '../public/js/item-info.js?v=071114a1';
 

@@ -123,7 +123,7 @@ describe('ticket 92: what OK says follows the count as it is typed', () => {
     assert.match(fn(game, 'setFeedPickerQty'), /if \(input && !typing\) input\.value = String\(n\);/);
     assert.match(game, /\[data-shrine-qty\]'\)\?\.addEventListener\('input', \(event\) => \{\n\s+const n = typedCount\(event\.target\.value, quote\.maxQty\);/);
     const sw = readFileSync(join(root, 'public/js/ui/storage-windows.js'), 'utf8');
-    assert.equal((sw.match(/bindCountField\([^\n]*preview/g) || []).length, 3, 'take out, buy and the How many dialog');
+    assert.equal((sw.match(/bindCountField\([^\n]*preview/g) || []).length, 4, 'take out, buy, the How many dialog and Put away');
     assert.match(sw, /buy\.textContent = text\.buyButton\(n, n \* cur\.cost\);/);
     const rook = readFileSync(join(root, 'public/js/features/rook-attack-feature.js'), 'utf8');
     assert.match(rook, /syncCount\(\{ typing: true \}\);/);

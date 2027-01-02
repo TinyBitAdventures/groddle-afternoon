@@ -9,7 +9,7 @@
  */
 
 import { applyUpgrade, cleanUpgradeId, currantsText, listUpgrades, pieceOwns, saveButtonText, UPGRADE_TEXT } from './furniture-upgrades.js?v=b26877b1';
-import { isSdbClass } from './home-storage.js?v=f7a77faa';
+import { isSdbClass } from './home-storage.js?v=75a53827';
 
 const things = (cls) => (isSdbClass(cls) ? 'boxes' : 'pieces');
 

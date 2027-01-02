@@ -21,11 +21,11 @@ import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 
-import { BOOK_CLASS, BOOK_TEXT, bindBook, bookLock, editBookPage, lockMarkText, lockVerb, lockedOut, pageEditVerb } from '../public/js/books.js?v=d5810a9e';
+import { BOOK_CLASS, BOOK_TEXT, bindBook, bookLock, editBookPage, lockMarkText, lockVerb, lockedOut, pageEditVerb } from '../public/js/books.js?v=730647c1';
 import { NOTE_TEXT } from '../public/js/street-furniture.js?v=a86fa6fa';
-import { bindToolInventory, copyTags, createToolConditionState, getToolCondition, setCopyTag } from '../public/js/tools.js?v=b7d8e78e';
+import { bindToolInventory, copyTags, createToolConditionState, getToolCondition, setCopyTag } from '../public/js/tools.js?v=ea13537f';
 import { addItem, countItem } from '../public/js/inventory.js?v=f2b875a0';
-import { hallBooksFeature as feature, packBooks, unbindHeldBook } from '../public/js/features/hall-books-feature.js?v=2fcd4e95';
+import { hallBooksFeature as feature, packBooks, unbindHeldBook } from '../public/js/features/hall-books-feature.js?v=612025f4';
 import { FakeEl, fakePixi } from './fake-scene.js';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
 import { GAME_DIR, HAS_SITE, SITE_DIR } from '../tools/repos.mjs';

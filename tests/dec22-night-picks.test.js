@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { before, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { buildCraftBatchResult, craftRecipe, loadRecipeCatalogFromFile, RECIPE_CATALOG } from '../public/js/making.js?v=22d3c370';
+import { buildCraftBatchResult, craftRecipe, loadRecipeCatalogFromFile, RECIPE_CATALOG } from '../public/js/making.js?v=fa88ae54';
 import { createInventory } from '../public/js/inventory.js?v=f2b875a0';
 import { MAKING_BONUS_IMAGINATION } from '../public/js/imagination-effects.js?v=97efb054';
 import { CLOTHING_TYPES, NO_CLOTHES, clothingKey, takeOffClothes } from '../public/js/clothing-sets.js?v=1df5bdea';

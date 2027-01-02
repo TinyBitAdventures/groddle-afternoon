@@ -10,9 +10,9 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { addItem, createInventory } from '../public/js/inventory.js?v=f2b875a0';
-import { bindToolInventory, copyTag, createToolConditionState, setCopyTag } from '../public/js/tools.js?v=b7d8e78e';
-import { cleanCopyTagOf } from '../public/js/copy-tags.js?v=4883dc8f';
-import { copyIcon } from '../public/js/books.js?v=d5810a9e';
+import { bindToolInventory, copyTag, createToolConditionState, setCopyTag } from '../public/js/tools.js?v=ea13537f';
+import { cleanCopyTagOf } from '../public/js/copy-tags.js?v=d8bf1c61';
+import { copyIcon } from '../public/js/books.js?v=730647c1';
 import { hiresIconUrl } from '../public/js/icon-hires.js?v=06107dec';
 import { worldArtFor } from '../public/js/world-art.js?v=a1b0f089';
 import {
@@ -26,8 +26,8 @@ import {
   scriptFromTag,
   scriptTag,
   useScript,
-} from '../public/js/teleportation.js?v=f2b7d6a2';
-import { teleportationFeature as feature } from '../public/js/features/teleportation-feature.js?v=96a5c636';
+} from '../public/js/teleportation.js?v=4f24ffa9';
+import { teleportationFeature as feature } from '../public/js/features/teleportation-feature.js?v=1648193f';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const T1 = ['teleportation_1'];

@@ -50,7 +50,7 @@ after(() => {
 
 const { TREEHOUSE_BLOCKS, TREEHOUSE_PICKS, TREEHOUSE_STYLES, TREEHOUSE_STYLE_NAMES, TREEHOUSE_TEXT, isTreehousePick, normalizeTreehouseHeld, normalizeTreehouseSlice, treehouseLot } = await import('../public/js/treehouse.js?v=fa707e58');
 const { HANG_ART, PORCH_DOOR_FOOT, QUARTER_ART, floorYAt, lotStyled, vineSideOf } = await import('../public/js/treehouse-quarter.js?v=823d8e20');
-const { treehouseFeature, resetTreehouseForTests, setTreehouseStyle, _treehouseOnline } = await import('../public/js/features/treehouse-feature.js?v=2488a098');
+const { treehouseFeature, resetTreehouseForTests, setTreehouseStyle, _treehouseOnline } = await import('../public/js/features/treehouse-feature.js?v=e9ccc9c8');
 const { treehousePickerCards } = await import('../public/js/ui/treehouse-picker.js?v=3906ec8a');
 
 /** Every block's street JSON as built (two or more once more blocks are built: nothing here is the 1100's alone). */

@@ -6,9 +6,9 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { WAY_IN_DOORS, isOneClickDoor, oneClickChoice } from '../public/js/world-context-menu.js?v=461badc8';
-import { isWayVerb } from '../public/js/action-timing.js?v=1168ef77';
+import { isWayVerb } from '../public/js/action-timing.js?v=3dff5dbb';
 import { LOT_CLASS } from '../public/js/group-hall-lot.js?v=12bd1d08';
-import { doorVerbs } from '../public/js/neighbours-mp.js?v=e6fce431';
+import { doorVerbs } from '../public/js/neighbours-mp.js?v=f4321834';
 
 const on = (id) => ({ id, enabled: true });
 const kind = (classId, verbs, state) => oneClickChoice({ classId, state }, verbs)?.kind;

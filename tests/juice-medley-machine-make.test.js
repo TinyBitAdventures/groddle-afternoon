@@ -20,8 +20,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=f7887cfb';
 import { createQuestState } from '../public/js/quests.js?v=b96bfb8f';
-import { acceptOffer, routeQuestEvent } from '../public/js/quest-offers.js?v=94ec055b';
-import { RECIPE_CATALOG, craftRecipe, loadRecipeCatalogFromFile } from '../public/js/making.js?v=22d3c370';
+import { acceptOffer, routeQuestEvent } from '../public/js/quest-offers.js?v=607432c2';
+import { RECIPE_CATALOG, craftRecipe, loadRecipeCatalogFromFile } from '../public/js/making.js?v=fa88ae54';
 import { stationForRecipe } from '../public/js/make-tools.js?v=86877c3e';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');

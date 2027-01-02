@@ -27,7 +27,7 @@ import {
 } from '../../public/js/furniture-upgrades.js?v=b26877b1';
 import { MADE_CASE, TROPHY_CASE_CLASSES, TROPHY_CASE_STYLES } from '../../public/js/trophy-case-styles.js?v=e411193a';
 import { OLD_CABINET_CLASSES } from '../../public/js/cabinet-styles.js?v=48f7c71c';
-import { furnitureDef } from '../../public/js/home-decor.js?v=9f15b655';
+import { furnitureDef } from '../../public/js/home-decor.js?v=17036bfa';
 import { styleLabBadge, stylePrice, stylesOf } from '../catalog/styles.mjs';
 import { loadCosts } from '../catalog/costs.mjs';
 import { andList, esc, fmt, inRemake, orList, statusLabel } from './parts.mjs';

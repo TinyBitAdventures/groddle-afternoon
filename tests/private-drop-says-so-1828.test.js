@@ -9,8 +9,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { it } from 'node:test';
-import { DROP_TEXT, isPublicStreet } from '../public/js/drops-mp.js?v=9661b550';
-import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?v=d332d8f0';
+import { DROP_TEXT, isPublicStreet } from '../public/js/drops-mp.js?v=dc77280b';
+import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?v=31f44f24';
 
 const game = readFileSync(join(import.meta.dirname, '..', 'public/game.js'), 'utf8');
 const feature = readFileSync(join(import.meta.dirname, '..', 'public/js/features/drops-mp-feature.js'), 'utf8');

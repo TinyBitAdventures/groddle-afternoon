@@ -44,13 +44,13 @@ const { TREEHOUSE_QUARTER, TREEHOUSE_LOTS: ALL_LOTS } = await import('../public/
 const TREEHOUSE_BLOCKS = TREEHOUSE_QUARTER.blocks;
 const TREEHOUSE_LOTS = ALL_LOTS.filter((l) => TREEHOUSE_BLOCKS.some((b) => b.tsid === l.street));
 const { floorYAt, lotDoorSpot } = await import('../public/js/treehouse-quarter.js?v=823d8e20');
-const { treehouseFeature, resetTreehouseForTests, _treehouseOnline, buyTreehouse } = await import('../public/js/features/treehouse-feature.js?v=2488a098');
+const { treehouseFeature, resetTreehouseForTests, _treehouseOnline, buyTreehouse } = await import('../public/js/features/treehouse-feature.js?v=e9ccc9c8');
 const { LISTING_DAY_MS, LISTING_EPOCH_MS, listingDay, treehouseListing } = await import('../public/js/treehouse-listing.js?v=64292848');
 const { loadStreetData } = await import('../public/js/street-loader.js?v=cb1145ad');
-const { gazetteFeature } = await import('../public/js/features/gazette-feature.js?v=33aa92a1');
+const { gazetteFeature } = await import('../public/js/features/gazette-feature.js?v=484bedd5');
 const { GAZETTE_CLASS } = await import('../public/js/gazette.js?v=baa2adef');
 const { addItem, countItem } = await import('../public/js/inventory.js?v=f2b875a0');
-const { bindToolInventory, copyTags, createToolConditionState, setCopyTag } = await import('../public/js/tools.js?v=b7d8e78e');
+const { bindToolInventory, copyTags, createToolConditionState, setCopyTag } = await import('../public/js/tools.js?v=ea13537f');
 const { ladderTopDeck } = await import('../public/js/street-model.js?v=baab7932');
 
 after(() => {

@@ -8,7 +8,7 @@
 import { getBuffItemInfo } from '../public/js/buffs.js?v=a191176b';
 import { getItemUseInfo } from '../public/js/inventory.js?v=f2b875a0';
 import { listSkills } from '../public/js/skills.js?v=b11b18b9';
-import { TOOL_CONDITION_CATALOG } from '../public/js/tools.js?v=b7d8e78e';
+import { TOOL_CONDITION_CATALOG } from '../public/js/tools.js?v=ea13537f';
 import { sortPackRows } from '../public/js/pack-verb-order.js?v=b11e6731';
 
 const SKILLS = listSkills().map((s) => s.classTsid || s.id || s);

@@ -83,7 +83,7 @@ import {
 } from '../follow-mp.js?v=f6eb2ef3';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { sharedStreet } from '../shared-street.js?v=db8ffbbe';
-import { isHallClubOrLibStreet, readAnyHomeStreet } from '../neighbours-mp.js?v=e6fce431';
+import { isHallClubOrLibStreet, readAnyHomeStreet } from '../neighbours-mp.js?v=f4321834';
 
 export const FOLLOW_MP_FEATURE_ID = 'follow-mp';
 
@@ -102,7 +102,7 @@ const PILL_CSS = `
 .mp-follow > button:hover { background: var(--surface-hover); }
 .mp-follow > button:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
 @media (pointer: coarse) { .mp-follow > button::before { content: ''; position: absolute; inset: -11px -6px; } }
-.mp-follow.is-hud { position: absolute; z-index: var(--z-hud); top: var(--follow-top, calc(var(--hud-h, 44px) + 12px)); right: max(var(--hud-inset, 8px), var(--inset-r, 0px)); box-sizing: border-box; max-width: min(300px, calc(100% - 32px)); min-height: 28px; padding: var(--sp-1) var(--sp-1) var(--sp-1) var(--sp-5); border: 1px solid var(--border); color: var(--text); background: var(--surface-card); font: 700 var(--fs-sm)/var(--lh-tight) var(--font-ui); }
+.mp-follow.is-hud { position: absolute; z-index: var(--z-hud); top: var(--follow-top, calc(var(--hud-h, 44px) + var(--safe-t, 0px) + 12px)); right: max(var(--hud-inset, 8px), var(--inset-r, 0px)); box-sizing: border-box; max-width: min(300px, calc(100% - 32px)); min-height: 28px; padding: var(--sp-1) var(--sp-1) var(--sp-1) var(--sp-5); border: 1px solid var(--border); color: var(--text); background: var(--surface-card); font: 700 var(--fs-sm)/var(--lh-tight) var(--font-ui); }
 .mp-bar .mp-follow button { padding: 0.05rem var(--sp-4); background: var(--surface-bright); box-shadow: inset 0 0 0 1px var(--c-violet-80); }
 `;
 

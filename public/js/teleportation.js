@@ -27,7 +27,7 @@
  * duplicate them.
  */
 
-import { cleanCopyTagOf } from './copy-tags.js?v=4883dc8f';
+import { cleanCopyTagOf } from './copy-tags.js?v=d8bf1c61';
 import { cleanErrand } from './map-errand.js?v=8262edbc';
 
 export const TELEPORT_SKILLS = Object.freeze([

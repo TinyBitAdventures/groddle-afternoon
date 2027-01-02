@@ -51,6 +51,7 @@ async function runTheme({ stored = {}, answer = { admin: false }, minnBar = fals
     querySelector(sel) {
       if (sel === '.site-nav-theme') return theme;
       if (sel === '.site-nav-console') return drawn || inserted.length ? {} : null;
+      if (sel === '.site-nav-search') return {}; // the search button (js site/palette.js) has its own test
       return null;
     },
   };
@@ -69,6 +70,7 @@ async function runTheme({ stored = {}, answer = { admin: false }, minnBar = fals
   const context = {
     document,
     location: { pathname: path },
+    navigator: { platform: '' },
     localStorage: { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k) },
     matchMedia: () => ({ matches: false, addEventListener: noop }),
     addEventListener: noop,

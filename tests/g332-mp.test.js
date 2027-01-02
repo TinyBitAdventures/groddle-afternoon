@@ -29,8 +29,8 @@ import {
   unwrapGrowl,
   unwrapPack,
   wrapBox,
-} from '../public/js/gifts.js?v=e44d6e30';
-import { giftsFeature } from '../public/js/features/gifts-feature.js?v=d126df80';
+} from '../public/js/gifts.js?v=47a936a7';
+import { giftsFeature } from '../public/js/features/gifts-feature.js?v=a546c1c4';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath, sitePath } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 

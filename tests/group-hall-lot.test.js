@@ -14,11 +14,11 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=f8055674';
+import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=e2883b54';
 import { LOT_ART, LOT_BUILDINGS, LOT_BUILDING_W, LOT_CLASS, LOT_PLACEMENT, LOT_SHOP_SPAN, LOT_SIGN_X, LOT_WALK_GAP, LOT_TEXT, floorYAt, lotBuilding, lotFit, lotHeadline, lotJobIds, lotLayout, lotShopSpan, lotShopXs, lotVerb } from '../public/js/group-hall-lot.js?v=12bd1d08';
-import { shopBoxXs } from '../public/js/group-hall-social.js?v=1ee5b5b8';
+import { shopBoxXs } from '../public/js/group-hall-social.js?v=7d9994bc';
 import { HALL_BUILDINGS } from '../public/js/group-hall-upgrades.js?v=cbf0c053';
-import { batterflyPlacementGroups } from '../public/js/features/animal-husbandry-feature.js?v=545bf0b5';
+import { batterflyPlacementGroups } from '../public/js/features/animal-husbandry-feature.js?v=bde1823f';
 import { imageSize } from '../tools/image-size.mjs';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 

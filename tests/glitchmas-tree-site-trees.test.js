@@ -4,6 +4,8 @@
  * site's snow patch and lumber pile. It is pinned 136 px left on the same walk line
  * (wood-tree-spots.js HALL_LOT_TREE_SPOTS), clear of the site and of the Gas Tree's canopy (tree 7),
  * as tree 3 (its id tree:3 and saved state kept), in the game's layout and the server's objects.json.
+ * Since 2027-01-02 (#2404, five Fruit, two Bean and a Wood Tree) tree 3 is a Fruit Tree and tree 7 the
+ * Wood Tree; the pin and what it keeps clear are the same.
  *
  * The site art (xmas_tree_site@3x.webp) is cut 240 px wide for the 232 px pine (tools/glitchmas-art/
  * build.py SITE_W, glitchmas-tree.js ART_FIT_W) and drawn in step with TREE_AT's pine
@@ -54,12 +56,12 @@ describe('beanmove: Groddle Forest Junction\'s trees stand clear of the Glitchma
     assert.deepEqual(SITE.map((v) => Math.round(v * 10) / 10), [-1637.6, -1182.4]);
   });
 
-  it('moves the Bean Tree as tree 3 (its state kept), about 140 px left of where the planner put it', () => {
-    const bean = tree(3);
-    assert.equal(bean[1], 'trant_bean', 'tree:3 is still the Bean Tree');
-    assert.equal(bean[2] + left, -1780);
-    assert.ok(Math.abs(bean[2] - 1356.3 + 140) <= 10, `moved ${1356.3 - bean[2]} px`);
-    assert.equal(tree(7)[1], 'trant_gas');
+  it('keeps tree 3 (its state kept) about 140 px left of where the planner put it', () => {
+    const pinned = tree(3);
+    assert.equal(pinned[1], 'trant_fruit', 'tree:3 is a Fruit Tree (#2404)');
+    assert.equal(pinned[2] + left, -1780);
+    assert.ok(Math.abs(pinned[2] - 1356.3 + 140) <= 10, `moved ${1356.3 - pinned[2]} px`);
+    assert.equal(tree(7)[1], 'wood_tree');
   });
 
   it('no tree\'s canopy reaches over the site', () => {
@@ -67,8 +69,8 @@ describe('beanmove: Groddle Forest Junction\'s trees stand clear of the Glitchma
     assert.deepEqual(over, []);
   });
 
-  it('the Bean Tree\'s canopy is clear of the Gas Tree\'s', () => {
-    assert.ok(!overlaps(canopy(tree(3)), canopy(tree(7))), `bean ${canopy(tree(3)).map(Math.round)} gas ${canopy(tree(7)).map(Math.round)}`);
+  it('tree 3\'s canopy is clear of the Wood Tree\'s', () => {
+    assert.ok(!overlaps(canopy(tree(3)), canopy(tree(7))), `tree 3 ${canopy(tree(3)).map(Math.round)} wood ${canopy(tree(7)).map(Math.round)}`);
   });
 
   it('it stands on the walk line, under no ledge', () => {
@@ -79,7 +81,7 @@ describe('beanmove: Groddle Forest Junction\'s trees stand clear of the Glitchma
     for (const dx of [-40, 0, 40]) {
       assert.deepEqual(linesAt(platforms, x + dx).filter((ly) => foot - ly >= 20 && foot - ly <= 150), [], `a ledge over tree 3 at x ${x + dx}`);
     }
-    assert.deepEqual(HALL_LOT_TREE_SPOTS[TREE_STREET].map((r) => [...r]), [[3, x, foot, 'trant_bean']]);
+    assert.deepEqual(HALL_LOT_TREE_SPOTS[TREE_STREET].map((r) => [...r]), [[3, x, foot, 'trant_fruit']]);
   });
 
   it('the server\'s shared layout (data/objects.json) has the same trees', { skip: skipWithoutServer }, () => {

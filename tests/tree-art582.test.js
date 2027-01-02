@@ -13,11 +13,11 @@ import { describe, it, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { createResourceNode, getResourceNodeDef, resourceNodeFrame, tickResourceNode } from '../public/js/resource-nodes.js?v=4e8d0f96';
+import { createResourceNode, getResourceNodeDef, resourceNodeFrame, tickResourceNode } from '../public/js/resource-nodes.js?v=78de46a7';
 import { setTrantTables, TRANT_META } from '../public/js/trants.js?v=b9577da7';
-import { treeFrameUrl } from '../public/js/features/patches-feature.js?v=9d0c5b8b';
+import { treeFrameUrl } from '../public/js/features/patches-feature.js?v=92f134a0';
 import { trantLook, trantLookFiles } from '../public/js/trant-looks.js?v=dd6ea978';
-import { soilSpritePaths, DEAD_TRANT_CLASSES } from '../public/js/patches.js?v=f28c55c6';
+import { soilSpritePaths, DEAD_TRANT_CLASSES } from '../public/js/patches.js?v=3d9c6a59';
 import { HIRES_SPRITES } from '../public/js/sprite-hires.js?v=8e0d2c0c';
 import { ENCHANTED_TREE_SHEETS } from '../public/js/enchanted-forests.js?v=f280df86';
 

@@ -13,20 +13,20 @@ import {
   quoteToolRepair,
   repairToolCondition,
   setToolRemaining,
-} from '../public/js/tools.js?v=b7d8e78e';
+} from '../public/js/tools.js?v=ea13537f';
 import { createInventory } from '../public/js/inventory.js?v=f2b875a0';
 import {
   createGarden,
   plantPlot,
   waterPlot,
-} from '../public/js/garden.js?v=ff2fe975';
+} from '../public/js/garden.js?v=4e573b5b';
 import {
   createMineRock,
   mineRock,
   MINING_COSTS,
-} from '../public/js/mining.js?v=18ef311d';
-import { craftRecipe } from '../public/js/making.js?v=22d3c370';
-import { createPlayerSave, normalizePlayerSave } from '../public/js/player-save.js?v=4441c7bc';
+} from '../public/js/mining.js?v=daa5a734';
+import { craftRecipe } from '../public/js/making.js?v=fa88ae54';
+import { createPlayerSave, normalizePlayerSave } from '../public/js/player-save.js?v=b858e4e9';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const publicDir = path.join(here, '..', 'public');

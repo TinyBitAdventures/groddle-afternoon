@@ -13,10 +13,10 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createFeatureHost } from '../public/js/feature-host.js?v=658580e9';
 import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?fresh=droppointed';
-import { packToSharedFloor } from '../public/js/home-floor-share.js?v=344b7857';
-import { createToolConditionState, getToolCondition, toolCopies } from '../public/js/tools.js?v=b7d8e78e';
-import { draggedStack } from '../public/js/drag-stack.js?v=948103e6';
-import { pickRanks } from '../public/js/copy-picks.js?v=936a411c';
+import { packToSharedFloor } from '../public/js/home-floor-share.js?v=4c0c031d';
+import { createToolConditionState, getToolCondition, toolCopies } from '../public/js/tools.js?v=ea13537f';
+import { draggedStack } from '../public/js/drag-stack.js?v=662f6240';
+import { pickRanks } from '../public/js/copy-picks.js?v=14db10cf';
 
 const root = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');
@@ -104,7 +104,7 @@ describe('online: the dragged tool goes down with its own wear', () => {
       const body = String(url).includes('trade-items.json') ? TABLE : { drops: [] };
       return { status: 200, ok: true, headers: { get: () => null }, json: async () => body, text: async () => JSON.stringify(body) };
     };
-    const { bindToolInventory, placeToolCopies } = await import('../public/js/tools.js?v=b7d8e78e');
+    const { bindToolInventory, placeToolCopies } = await import('../public/js/tools.js?v=ea13537f');
     bindToolInventory(toolState, inv);
     getToolCondition(toolState, 'hoe');
     placeToolCopies(toolState, 'hoe', [0, 1, 2], [50, 12, 31]);

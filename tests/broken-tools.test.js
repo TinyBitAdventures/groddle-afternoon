@@ -11,11 +11,11 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { getVerbsFor, runVerb } from '../public/content.js?v=05fb4d30';
+import { getVerbsFor, runVerb } from '../public/content.js?v=a1a1613f';
 import { createInventory } from '../public/js/inventory.js?v=f2b875a0';
-import { createMineRock, findWorkingPick, miningToolWear } from '../public/js/mining.js?v=18ef311d';
-import { clearPlot, createGarden, gardenActionProfile, getPlot, waterPlot } from '../public/js/garden.js?v=ff2fe975';
-import { BROKEN_TOOL_ICONS, TOOL_CONDITION_CATALOG, brokenToolIcon, createToolConditionState, setToolRemaining } from '../public/js/tools.js?v=b7d8e78e';
+import { createMineRock, findWorkingPick, miningToolWear } from '../public/js/mining.js?v=daa5a734';
+import { clearPlot, createGarden, gardenActionProfile, getPlot, waterPlot } from '../public/js/garden.js?v=4e573b5b';
+import { BROKEN_TOOL_ICONS, TOOL_CONDITION_CATALOG, brokenToolIcon, createToolConditionState, setToolRemaining } from '../public/js/tools.js?v=ea13537f';
 import { HIRES_ICONS } from '../public/js/icon-hires.js?v=06107dec';
 
 const root = join(import.meta.dirname, '..');

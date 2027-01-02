@@ -32,11 +32,11 @@ import {
   machineRoomPlace,
   machineRoomSlug,
   normalizeFixedMachine,
-} from '../public/js/machine-rooms.js?v=08bf33af';
+} from '../public/js/machine-rooms.js?v=e66c576d';
 import { HALL_ROOM_TSIDS } from '../public/js/group-hall-room.js?v=455924f5';
-import { machineRoomsFeature } from '../public/js/features/machine-rooms-feature.js?v=5b82258a';
-import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=d57eeff2';
-import { RECIPE_CATALOG, ensureMakingItems, loadRecipeCatalogFromFile } from '../public/js/making.js?v=22d3c370';
+import { machineRoomsFeature } from '../public/js/features/machine-rooms-feature.js?v=d3c9ed8c';
+import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=bf99e19e';
+import { RECIPE_CATALOG, ensureMakingItems, loadRecipeCatalogFromFile } from '../public/js/making.js?v=fa88ae54';
 import { platformsScreen } from '../public/js/street-model.js?v=baab7932';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';

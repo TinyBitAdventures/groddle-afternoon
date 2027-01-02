@@ -18,7 +18,7 @@ import {
   createCraftSession,
   makeProgressView,
   setRecipeCatalog,
-} from '../public/js/making.js?v=22d3c370';
+} from '../public/js/making.js?v=fa88ae54';
 
 const root = join(import.meta.dirname, '..');
 

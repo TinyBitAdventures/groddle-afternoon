@@ -12,7 +12,7 @@ import { TRIPLE_JUMP_UPGRADES, rawTripleJumpMultiplier, scaledTripleJumpMultipli
 import { barriersScreen, platformsScreen, wallsScreen } from '../public/js/street-model.js?v=baab7932';
 import { modelChimneys } from '../public/js/features/model-home-feature.js?v=7e9a6018';
 import { SNOW_ROOFS, SNOW_SHOW_HOMES, SNOW_MODEL_STREET, snowChimney, withSnowHome } from '../public/js/snow-homes.js?v=6689d338';
-import { MODEL_GATE_CLASS, isModelHomeDoor, modelHomeBarriers, modelHomeVerbs } from '../public/js/model-home-scene.js?v=0237b525';
+import { MODEL_GATE_CLASS, isModelHomeDoor, modelHomeBarriers, modelHomeVerbs } from '../public/js/model-home-scene.js?v=cf5ae69c';
 import { slideUnder } from '../public/js/roof-slide.js?v=120b6918';
 import { CHIMNEYS } from '../public/js/chimney-smoke.js?v=6c2d53f1';
 

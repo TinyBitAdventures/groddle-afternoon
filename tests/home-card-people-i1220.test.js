@@ -3,7 +3,7 @@ import { it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { polVisitLine, runStreetTransition } from '../public/js/screen-fx.js?v=c3dcfbad';
-import { signpostFaces } from '../public/js/home-street-mp.js?v=e522299c';
+import { signpostFaces } from '../public/js/home-street-mp.js?v=da081497';
 import { homeYardFeatures } from '../public/js/exploration.js?v=22f7a4f4';
 import { playerStillUrl } from '../public/js/buddy-list.js?v=cf1b1f9d';
 

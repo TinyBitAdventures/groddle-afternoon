@@ -42,7 +42,7 @@ import { sauceLabel, sauceStreetLine } from '../public/js/potions.js?v=ddd367ee'
 import { groupNameProblem } from '../public/js/groups.js?v=0ecc5e9d';
 import { characterNameProblem } from '../public/js/account-forms.js?v=9c510949';
 import { HAS_PHP, PHP } from './php.js';
-import { signTag } from '../public/js/glitchmas-cards.js?v=d9ebfcae';
+import { signTag } from '../public/js/glitchmas-cards.js?v=559b3f53';
 
 const ROOT = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(ROOT, rel), 'utf8');

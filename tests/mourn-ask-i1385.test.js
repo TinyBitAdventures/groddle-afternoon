@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { MOURN_ASK_WAIT_MS, MOURN_TEXT, createMournAsk, croakPrompt } from '../public/js/mourn-ask.js?v=f03f9dd1';
 import { namedPlace } from '../public/js/named-place.js?v=860b0fd2';
-import { gravesMpFeature } from '../public/js/features/graves-mp-feature.js?v=83ae3faf';
+import { gravesMpFeature } from '../public/js/features/graves-mp-feature.js?v=3f8a7be8';
 import { hellFeature } from '../public/js/features/hell-feature.js?v=79cedf3f';
 import { STREET_INDEX, applyStreetIndex } from '../public/js/street-loader.js?v=cb1145ad';
 import { gameLinkSegments } from '../public/js/chat-game-links.js?v=f6935cd8';

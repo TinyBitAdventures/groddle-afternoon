@@ -7,14 +7,14 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { beforeEach, describe, it, mock, afterEach } from 'node:test';
 import { createQuestState } from '../public/js/quests.js?v=b96bfb8f';
-import { normalizeQuestSnapshot } from '../public/js/player-save.js?v=4441c7bc';
+import { normalizeQuestSnapshot } from '../public/js/player-save.js?v=b858e4e9';
 import {
   SPIRIT_MEMORY, SUMMERS_DAY_FIRST_OFFER_COOLDOWN_MS as FOUR_HOURS, SUMMERS_DAY_QUEST_ID as PART1, SUMMERS_DAY_REPEAT_COOLDOWN_MS as HOUR, SUMMERS_DAY_REPEAT_QUEST_ID as PART2,
   canOfferSummersDay, createSummersDayRun, ensureSummersDayStory, failInterruptedSummersDay, finishSummersDay, markSummersDayOffered, noteSpiritMemoryNo, spiritMemoryLine,
 } from '../public/js/summers-day.js?v=4c76cff7';
 import { resetConversationRecord } from '../public/js/conversations.js?v=8b5536cc';
 import { TALK_ORDER } from '../public/js/street-spirit-talks.js?v=080cb1a2';
-import { streetSpiritsFeature as feature } from '../public/js/features/street-spirits-feature.js?v=4035db23';
+import { streetSpiritsFeature as feature } from '../public/js/features/street-spirits-feature.js?v=4e853374';
 
 const game = readFileSync(new URL('../public/game.js', import.meta.url), 'utf8');
 const T = 1_900_000_000_000;

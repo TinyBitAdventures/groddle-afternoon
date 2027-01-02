@@ -37,7 +37,7 @@
 
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=c1e7c6b1';
 import { loadWildlifeCatalog, wildlifeCatalog } from '../wildlife.js?v=df8ae632';
-import { VENDOR_PROFILES } from '../vendor.js?v=28a3e057';
+import { VENDOR_PROFILES } from '../vendor.js?v=09c4292e';
 import { addItem, countItem, removeItem } from '../inventory.js?v=f2b875a0';
 import { parseQuestConversation, questUnlockNotices } from '../quests.js?v=b96bfb8f';
 import { getQuestCatalog } from '../content-catalogs.js?v=f7887cfb';
@@ -48,7 +48,7 @@ import {
   npcQuestOffers,
   questAwardPayload,
   turnInQuest,
-} from '../quest-offers.js?v=94ec055b';
+} from '../quest-offers.js?v=607432c2';
 import {
   GOT_QUEST_TEXT,
   VENDOR_NPCS,

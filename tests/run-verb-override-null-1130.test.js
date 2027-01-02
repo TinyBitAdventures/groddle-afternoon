@@ -17,12 +17,12 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=0edad3fc';
-import { FEATURES } from '../public/js/features/index.js?v=a0b9bd12';
+import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=5c7dd1cc';
+import { FEATURES } from '../public/js/features/index.js?v=3b89bbee';
 import { createFeatureHost } from '../public/js/feature-host.js?v=658580e9';
 import { hallFeatures, setHallFeatures } from '../public/js/group-hall-lot.js?v=12bd1d08';
-import { createMineRock } from '../public/js/mining.js?v=18ef311d';
-import { createResourceNode } from '../public/js/resource-nodes.js?v=4e8d0f96';
+import { createMineRock } from '../public/js/mining.js?v=daa5a734';
+import { createResourceNode } from '../public/js/resource-nodes.js?v=78de46a7';
 
 const PUBLIC = fileURLToPath(new URL('../public/', import.meta.url));
 const HALLS_AT_LOAD = hallFeatures();

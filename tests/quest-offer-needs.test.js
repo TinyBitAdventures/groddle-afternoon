@@ -19,7 +19,7 @@ import { fileURLToPath } from 'node:url';
 import { OFFER_NEEDS } from '../tools/quest-gates/table.mjs';
 import { getQuestCatalog, getSkillCatalog, loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=f7887cfb';
 import { createQuestState } from '../public/js/quests.js?v=b96bfb8f';
-import { ensureQuestOfferState, markOffered, nextQuestOffer, offerNeedsMet, pendingQuestOffers } from '../public/js/quest-offers.js?v=94ec055b';
+import { ensureQuestOfferState, markOffered, nextQuestOffer, offerNeedsMet, pendingQuestOffers } from '../public/js/quest-offers.js?v=607432c2';
 import { levelInfoForXp } from '../public/js/progression.js?v=03407362';
 import { canLearnSkill } from '../public/js/skills.js?v=b11b18b9';
 

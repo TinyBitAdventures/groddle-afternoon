@@ -23,8 +23,8 @@ import {
   incrementFeat,
   normalizeSoloFeatState,
 } from '../public/js/solo-feats.js?v=c0bd6509';
-import { soloFeatsFeature } from '../public/js/features/solo-feats-feature.js?v=1df472d7';
-import { hiSignsFeature } from '../public/js/features/hi-signs-feature.js?v=68732992';
+import { soloFeatsFeature } from '../public/js/features/solo-feats-feature.js?v=b4700661';
+import { hiSignsFeature } from '../public/js/features/hi-signs-feature.js?v=68fcce3c';
 import { GAME_DAY_MS, GAME_EPOCH_MS } from '../public/js/game-day.js?v=fbd5cf0d';
 
 const PUBLIC = join(import.meta.dirname, '..', 'public');

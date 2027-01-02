@@ -23,8 +23,8 @@ import { asWritten } from './html-text.js?v=4835aba1';
 import { buddyFaceUrl } from './buddy-list.js?v=cf1b1f9d';
 import { packPickupRow } from './pickup-room.js?v=d72989e8';
 import { priceText } from './price.js?v=35cd2331';
-import { possessive } from './neighbours-mp.js?v=e6fce431';
-import { COPY_TAG_RULES, cleanCopyTagOf } from './copy-tags.js?v=4883dc8f';
+import { possessive } from './neighbours-mp.js?v=f4321834';
+import { COPY_TAG_RULES, cleanCopyTagOf } from './copy-tags.js?v=d8bf1c61';
 import { houseRadioRefusal } from './house-radio-rule.js?v=94bae63a';
 import { HOME_KINDS, ROOM_KINDS, isRoomOf } from './home-kinds.js?v=c82a73fb';
 

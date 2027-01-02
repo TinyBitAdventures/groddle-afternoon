@@ -12,8 +12,8 @@ import { describe, it, before } from 'node:test';
 import { join } from 'node:path';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=f7887cfb';
 import { createQuestState, assignQuest, completeQuest } from '../public/js/quests.js?v=b96bfb8f';
-import { acceptOffer, turnInQuest } from '../public/js/quest-offers.js?v=94ec055b';
-import { soloFeatsFeature } from '../public/js/features/solo-feats-feature.js?v=1df472d7';
+import { acceptOffer, turnInQuest } from '../public/js/quest-offers.js?v=607432c2';
+import { soloFeatsFeature } from '../public/js/features/solo-feats-feature.js?v=b4700661';
 
 const PUBLIC = join(import.meta.dirname, '..', 'public');
 

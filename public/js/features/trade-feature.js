@@ -50,9 +50,9 @@ import { itemName } from '../item-names.js?v=02574403';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { ITEM_CATALOG, addItem, countItem, itemIcon, listPackSlots, removeItem } from '../inventory.js?v=f2b875a0';
 import { keptCopies, keptLeaves, keptWhy } from '../kept-items.js?v=bbd9c621';
-import { TOOL_CONDITION_CATALOG, copyTagKind, copyTags, leavingToolWear, moveToolCopy, pickToolCopies, receiveToolCopies, receiveToolCopy, setCopyTag, setToolRemaining, takeToolCopy, toolCopies } from '../tools.js?v=b7d8e78e';
-import { noteTitleOf } from '../copy-tags.js?v=4883dc8f';
-import { scriptFromTag, scriptLabel } from '../teleportation.js?v=f2b7d6a2';
+import { TOOL_CONDITION_CATALOG, copyTagKind, copyTags, leavingToolWear, moveToolCopy, pickToolCopies, receiveToolCopies, receiveToolCopy, setCopyTag, setToolRemaining, takeToolCopy, toolCopies } from '../tools.js?v=ea13537f';
+import { noteTitleOf } from '../copy-tags.js?v=d8bf1c61';
+import { scriptFromTag, scriptLabel } from '../teleportation.js?v=4f24ffa9';
 import { saveStore, savedThrough } from '../save-store.js?v=26cb01ad';
 import { playOverlay } from '../overlays.js?v=fdf747d6';
 import {
@@ -80,11 +80,11 @@ import {
   tradeCommand,
   untradeableReason,
   goodsWithHeldTags,
-} from '../trade.js?v=7c54884a';
+} from '../trade.js?v=0cfeacbb';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { beginDrag, registerDropTarget } from '../drop-targets.js?v=ccad6d32';
-import { draggedCount, draggedStack, takeDragged } from '../drag-stack.js?v=948103e6';
-import { copyIcon } from '../books.js?v=d5810a9e';
+import { draggedCount, draggedStack, takeDragged } from '../drag-stack.js?v=662f6240';
+import { copyIcon } from '../books.js?v=730647c1';
 
 export const TRADE_FEATURE_ID = 'trade';
 export const TRADE_VERB = 'trade_start';

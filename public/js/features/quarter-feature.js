@@ -65,24 +65,24 @@ import { SNOW_HOUSES, SNOW_HOUSE_PICKS, lotHouseName, lotHouseRoofLines, snowHou
 import { textureFromUrl, isLoaded, onLoaded } from '../textures.js?v=11bd5173';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { createMinnAccount } from '../minn-account.js?v=d29d2312';
-import { hallDoorsOf } from '../door-gnome.js?v=a2bd26a6';
+import { hallDoorsOf } from '../door-gnome.js?v=8e95ead4';
 import { saveStore, savedThrough } from '../save-store.js?v=26cb01ad';
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
 import { closedHomeQuarterOf, closedQuarterGate, closedQuarterLine, closedRoadText } from '../home-quarter-road.js?v=adc359fe';
 import { ROOM_KINDS, isRoomOf } from '../home-kinds.js?v=c82a73fb';
 import { cleanRoomNo, freeRoomNo, homeRoomKey, homeRoomOfKey, placeName } from '../home-rooms.js?v=6bb87bd6';
-import { doorAccessVerb } from '../door-access.js?v=4e5480c3';
+import { doorAccessVerb } from '../door-access.js?v=f4c4d00f';
 import { HOME_APARTMENT_TSID } from '../homes.js?v=25fc3f8b';
 import { abodeReturnStillValid, snapshotAbodeOrigin } from '../abode-return.js?v=a1236db2';
 import { HOUSE_STYLES, houseLines, houseLot } from '../home-house.js?v=f74f5080';
 import { dressDeco, dressHouse } from '../home-front.js?v=9925e7d3';
-import { openHouseCustomize, STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=cc17fc24';
-import { SIGN_FIRST_ARM_Y, SIGN_POST_H, addQuarterBoard, addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=6af05fc1';
+import { openHouseCustomize, STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=9d98b838';
+import { SIGN_FIRST_ARM_Y, SIGN_POST_H, addQuarterBoard, addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=5645d70c';
 import { homeStreetLayout } from '../home-cultivation.js?v=cfa5b080';
 import { signpostX } from '../home-street-fixtures.js?v=db14c1f3';
 import { loadStreetData } from '../street-loader.js?v=cb1145ad';
 import { openNamePrompt } from '../ui/name-prompt.js?v=49f41661';
-import { HOMESTEADER, furnishedText } from '../old-house-storage.js?v=220823ed';
+import { HOMESTEADER, furnishedText } from '../old-house-storage.js?v=471a0bff';
 import { APARTMENT, APARTMENT_ROOM_TEXT } from '../apartment.js?v=ad662d81';
 import { aptPieceUrl } from '../apartment-style.js?v=01485fb3';
 import { wantsHiresDecos } from '../deco-hires.js?v=947abcac';
@@ -162,13 +162,13 @@ import {
   REAL_ESTATE_DEED_2,
   abodeDeedOfferFor,
 } from '../abode-deed-quests.js?v=0d391900';
-import { acceptOffer, declineOffer } from '../quest-offers.js?v=94ec055b';
+import { acceptOffer, declineOffer } from '../quest-offers.js?v=607432c2';
 import { parseQuestConversation } from '../quests.js?v=b96bfb8f';
-import { towerApi } from './home-tower-feature.js?v=df5b3c30';
+import { towerApi } from './home-tower-feature.js?v=f7df5203';
 import { TREEHOUSE_STYLES, TREEHOUSE_TEXT, isTreehouseBlock, treehouseLotName, treehouseQuarterOf } from '../treehouse.js?v=fa707e58';
 import { abodeDeedHint, abodeDeedModel, abodeRows } from '../ui/abode-slots.js?v=6583e136';
 import { homeSaleDialog } from '../home-sale.js?v=6590b348';
-import { buybackLine } from '../home-buyback.js?v=24c16272';
+import { buybackLine } from '../home-buyback.js?v=8d392321';
 import { MOVE_TEXT, canMove, moveChangesHouse, moveCost, moveKind, moveText, moveWhy } from '../home-move.js?v=c628053f';
 
 export const QUARTER_FEATURE_ID = 'quarter';

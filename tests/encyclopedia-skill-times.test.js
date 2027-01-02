@@ -9,8 +9,8 @@ import { describe, it } from 'node:test';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { SKILL_PACKAGES, skillPackageDetails } from '../public/js/skill-packages.js?v=bfb87281';
-import { GSJS_SKILL_PACKAGES } from '../public/js/skill-bubbles.js?v=2b2f7c6e';
-import { miningProfile } from '../public/js/mining.js?v=18ef311d';
+import { GSJS_SKILL_PACKAGES } from '../public/js/skill-bubbles.js?v=863d9261';
+import { miningProfile } from '../public/js/mining.js?v=daa5a734';
 import { pace, pacedSystemOf } from '../public/js/pace.js?v=c07dfbd8';
 import { TIME_TABLES, cardsFor, learnedFor, paceNote, tablesForCard, tablesForSkill, timeText } from '../tools/encyclopedia/skill-times.mjs';
 

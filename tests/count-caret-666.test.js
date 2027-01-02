@@ -105,7 +105,7 @@ describe('#666: the count field helpers (count-chooser.js)', () => {
 
   it('game.js: no pack menu redraw under a count being typed; the vendor\'s other redraws wait too', () => {
     assert.match(game, /if \(packSelected && !focusedCountField\(document\.getElementById\('pack-popover'\)\)\) renderPackPopover\(packSelected\);/);
-    assert.equal((game.match(/if \(isVendorOpen\(\) && !typingIn\('vendor-panel'\)\) renderVendorList\(\);/g) || []).length, 2, 'after eating and after a music block');
+    assert.equal((game.match(/if \(isVendorOpen\(\) && !typingIn\('vendor-panel'\)\) renderVendorList\(\);/g) || []).length, 3, 'after eating, after a music block, and when the warnings\' words arrive (I1114)');
     // Every count opens on its field: Shake / Compress, Drop, Drink more, Feed, the vendor.
     for (const hook of ['pack-count', 'pack-drop', 'pack-eat']) {
       assert.match(game, new RegExp(`openCountField\\(pop\\.querySelector\\('\\[data-${hook}-num\\]'\\), pop\\.querySelector\\('\\[data-${hook}-confirm\\]'\\)\\)`));

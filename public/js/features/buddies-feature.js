@@ -95,7 +95,7 @@ import {
 import { createBuddyTrail } from '../buddy-trail.js?v=8645fb32';
 import { namedPlace } from '../named-place.js?v=860b0fd2';
 import { BUDDY_PIN_TEXT, BUDDY_PIN_VERBS, pinVerbs } from '../buddy-pins.js?v=c29bd31b';
-import { AUCTION_TEXT } from '../auctions.js?v=a673f94e';
+import { AUCTION_TEXT } from '../auctions.js?v=e8f1f30e';
 import { BUDDY_FIND_MAX, BUDDY_FIND_TEXT, createBuddyFind, nameHeld, wholeName } from '../buddy-find.js?v=c215dd65';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { PLAYER_REPORT_TEXT, playerReportView } from '../player-report.js?v=d52afad8';

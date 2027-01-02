@@ -135,7 +135,7 @@
  */
 
 import { animalStretch, itemWalls } from '../item-walls.js?v=d239607a';
-import { fedFromStarving } from '../bacon-saver.js?v=af8f2cc1';
+import { fedFromStarving } from '../bacon-saver.js?v=bf1ce8d2';
 import { dressVerbCostume } from '../pot-luck.js?v=e704c060';
 import { OBJECT_NAME_MAX, sanitizeObjectName, strippedNameNotice } from '../object-names.js?v=7bf96d88';
 import {
@@ -178,15 +178,15 @@ import {
   treeSkill,
   usedToday,
   waitingIds,
-} from '../street-objects.js?v=1fc97115';
+} from '../street-objects.js?v=966bc792';
 import { ENDED_STATES, NO_REALTIME_STATES, answerWaitMs, createOnlineRequests, offlineLine, sharedOffline, waitLine } from '../online-request.js?v=5fa7a635';
-import { MEGA_ROCK_LINE, ROCK_CATALOG } from '../mining.js?v=18ef311d';
+import { MEGA_ROCK_LINE, ROCK_CATALOG } from '../mining.js?v=daa5a734';
 import { countItem, removeItem } from '../inventory.js?v=f2b875a0';
 import { TRANT_META, trantStatusLabel } from '../trants.js?v=b9577da7';
-import { quoteWoodTreeHarvest } from '../woodcutting.js?v=a7a80c02';
-import { highestLightGreenThumbRank, quoteTrantCare } from '../trant-care.js?v=ec1bff1f';
-import { animalStatusLabel, pickerMaxCount } from '../animals.js?v=0380b501';
-import { applyKinshipUses, highestAnimalKinshipRank, quoteAnimalKinship } from '../animal-kinship.js?v=29956fb9';
+import { quoteWoodTreeHarvest } from '../woodcutting.js?v=443c3d19';
+import { highestLightGreenThumbRank, quoteTrantCare } from '../trant-care.js?v=e249ad23';
+import { animalStatusLabel, pickerMaxCount } from '../animals.js?v=ff50a89d';
+import { applyKinshipUses, highestAnimalKinshipRank, quoteAnimalKinship } from '../animal-kinship.js?v=0058a517';
 import { CREW_NODES } from '../help-dig.js?v=7a854b00';
 import { animalPatrolRange, ANIMAL_BODY, flightGroundFor, TREE_FOOTPRINT } from '../street-ecology.js?v=5370a549';
 import { INCUBATION, PIGGY_FEED, incubationLostNotice, itemBaseCost, namedAnimalLabel, resetIncubation } from '../animal-husbandry.js?v=5b1b40c5';

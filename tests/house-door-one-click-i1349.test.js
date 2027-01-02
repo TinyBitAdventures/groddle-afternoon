@@ -8,8 +8,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { HOUSE_ONE_CLICK_DOORS, isOneClick, isOneClickDoor, oneClickChoice, oneClickVerbId, worldContextAction } from '../public/js/world-context-menu.js?v=461badc8';
-import { DOOR_CLASS } from '../public/js/home-floors.js?v=28871298';
-import { isWayVerb } from '../public/js/action-timing.js?v=1168ef77';
+import { DOOR_CLASS } from '../public/js/home-floors.js?v=c7420be6';
+import { isWayVerb } from '../public/js/action-timing.js?v=3dff5dbb';
 
 const read = (p) => readFileSync(join(import.meta.dirname, '..', p), 'utf8');
 const mine = { classId: DOOR_CLASS, state: { doorId: 'd1', floor: 0 } };

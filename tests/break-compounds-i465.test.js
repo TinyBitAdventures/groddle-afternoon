@@ -11,9 +11,9 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
-import { RECIPE_CATALOG, loadRecipeCatalogFromFile } from '../public/js/making.js?v=22d3c370';
-import { breakdownOf, compoundElements, isCompound } from '../public/js/compound-breakdown.js?v=63822435';
-import { BREAKDOWN_TEXT, makingBreakdownFeature as feature } from '../public/js/features/making-breakdown-feature.js?v=79a93b5b';
+import { RECIPE_CATALOG, loadRecipeCatalogFromFile } from '../public/js/making.js?v=fa88ae54';
+import { breakdownOf, compoundElements, isCompound } from '../public/js/compound-breakdown.js?v=bbd54c10';
+import { BREAKDOWN_TEXT, makingBreakdownFeature as feature } from '../public/js/features/making-breakdown-feature.js?v=c242300d';
 
 const recipesFile = new URL('../public/assets/content/recipes.json', import.meta.url).pathname;
 const ALL = ['groddlene', 'friendly_acid', 'abbasidose', 'spriggase', 'potoxin', 'alphose', 'rubemycin', 'tiite', 'ixite', 'humbabol', 'cosmox', 'zillene', 'lemene', 'grendalinunin', 'mabon', 'diabolic_acid'];

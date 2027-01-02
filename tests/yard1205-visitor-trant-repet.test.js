@@ -26,9 +26,9 @@ import assert from 'node:assert/strict';
 import { after, describe, it } from 'node:test';
 import { execFileSync } from 'node:child_process';
 
-import { applyYardAct, gameDayStart, normalizeYardView, turnVisitorTreeDay, visitorTreeState } from '../public/js/yard-verbs-mp.js?v=53cd4e22';
+import { applyYardAct, gameDayStart, normalizeYardView, turnVisitorTreeDay, visitorTreeState } from '../public/js/yard-verbs-mp.js?v=cf28b32d';
 import { GAME_DAY_MS } from '../public/js/game-day.js?v=fbd5cf0d';
-import { quoteTrantCare } from '../public/js/trant-care.js?v=ec1bff1f';
+import { quoteTrantCare } from '../public/js/trant-care.js?v=e249ad23';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 
@@ -167,7 +167,7 @@ describe('a visit\'s tree, animal and Patch verbs ask first and pay only on the 
     const client = { state: 'online', me: { id: 9 }, on: (ev, fn) => { handlers[ev] = fn; }, send: (type, m) => sent.push({ t: type, ...m }) };
     const counted = [];
     const toasts = [];
-    const { yardVerbsMpFeature } = await import('../public/js/features/yard-verbs-mp-feature.js?v=6553f170');
+    const { yardVerbsMpFeature } = await import('../public/js/features/yard-verbs-mp-feature.js?v=7ac05d55');
     const engine = {
       mode: 'multiplayer',
       started: true,

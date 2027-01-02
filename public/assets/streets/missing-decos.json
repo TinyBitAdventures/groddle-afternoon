@@ -1,7 +1,7 @@
 {
-  "referenced": 2996,
+  "referenced": 2995,
   "present": 2965,
-  "missingCount": 31,
+  "missingCount": 30,
   "missing": [
     "House_back_Large_noWindows_01",
     "House_back_Large_noWindows_02",
@@ -15,7 +15,6 @@
     "door_asset_market_ext_4",
     "door_asset_market_hall_2",
     "door_asset_market_hall_3",
-    "door_int_home",
     "flower_2",
     "freeny_grass_1_bg",
     "freeny_grass_2_bg",

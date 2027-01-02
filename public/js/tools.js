@@ -9,7 +9,7 @@ import { itemName as nameOfItem } from './item-names.js?v=02574403';
 import { GAME_MODE } from './game-mode.js?v=3c344dd8';
 import { repairGivesMood } from './imagination-effects.js?v=97efb054';
 import { energyMax, gainMetabolic, loseEnergy } from './metabolics.js?v=48f784bf';
-import { COPY_TAG_CLASSES, COPY_TAG_JSON_MAX, arrivedCopyTagOf, cleanCopyTagOf } from './copy-tags.js?v=4883dc8f';
+import { COPY_TAG_CLASSES, COPY_TAG_JSON_MAX, arrivedCopyTagOf, cleanCopyTagOf } from './copy-tags.js?v=d8bf1c61';
 
 export const TOOL_CONDITION_CATALOG = Object.freeze({
   butterfly_lotion: {

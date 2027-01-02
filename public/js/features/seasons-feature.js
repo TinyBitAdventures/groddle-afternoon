@@ -39,11 +39,11 @@
 import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=d72989e8';
 import { addItem, countItem, ensureItem, removeItem, registerItemUse, ITEM_CATALOG } from '../inventory.js?v=f2b875a0';
 import { gameNow, getGameDayKey } from '../game-day.js?v=fbd5cf0d';
-import { SEASONAL_SEEDS, seedInSeason, seedSeasonLine, seedSeasons, setSeasonalSeedCheck as setGardenSeasonGate } from '../garden.js?v=ff2fe975';
-import { setSeasonalSeedCheck as setMasterGardenSeasonGate } from '../garden.js?v=ff2fe975';
-import { setSeasonalRecipeCheck } from '../making.js?v=22d3c370';
-import { getToolCondition, copyForVerb, copyTag, copyTags, migrateClassTag, setCopyTag, takeToolCopy } from '../tools.js?v=b7d8e78e';
-import { cardAwaitsWords } from '../copy-tags.js?v=4883dc8f';
+import { SEASONAL_SEEDS, seedInSeason, seedSeasonLine, seedSeasons, setSeasonalSeedCheck as setGardenSeasonGate } from '../garden.js?v=4e573b5b';
+import { setSeasonalSeedCheck as setMasterGardenSeasonGate } from '../garden.js?v=4e573b5b';
+import { setSeasonalRecipeCheck } from '../making.js?v=fa88ae54';
+import { getToolCondition, copyForVerb, copyTag, copyTags, migrateClassTag, setCopyTag, takeToolCopy } from '../tools.js?v=ea13537f';
+import { cardAwaitsWords } from '../copy-tags.js?v=d8bf1c61';
 import {
   CARD_CLASS,
   CARD_LIMITS,
@@ -68,7 +68,7 @@ import {
   publishBody,
   signTag,
   signedByMe,
-} from '../glitchmas-cards.js?v=d9ebfcae';
+} from '../glitchmas-cards.js?v=559b3f53';
 import { setCopyWait } from '../kept-with-you.js?v=62cbfd95';
 import { createMinnAccount } from '../minn-account.js?v=d29d2312';
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=d14cf546';
@@ -117,7 +117,7 @@ import { emblemCostFor } from '../shrines.js?v=e87b0c8f';
 import { createDropResult, rollDropTable } from '../drop-tables.js?v=e2bd83de';
 import { openNoteView, noteViewOpen } from '../note-view.js?v=2c43f4c5';
 import { payDrop } from './drops-feature.js?v=5e38a161';
-import { fireflyJarCounts, setFireflyJar } from './resource-nodes-feature.js?v=154dfd89';
+import { fireflyJarCounts, setFireflyJar } from './resource-nodes-feature.js?v=99e2ef26';
 import { SEASON_DATA } from '../seasons-data.js?v=b5174bc9';
 import { partySpaceForStreet } from '../party-spaces.js?v=d3bbc51d';
 import { forceMetabolic, shiftMetabolic, topUpMetabolic } from '../metabolics.js?v=48f784bf';

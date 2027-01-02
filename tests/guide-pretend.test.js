@@ -17,9 +17,9 @@ import { join } from 'node:path';
 import vm from 'node:vm';
 
 import { resolveGameMode } from '../public/js/game-mode.js?v=3c344dd8';
-import { createRealtimeClient } from '../public/js/realtime-client.js?v=87628294';
+import { createRealtimeClient } from '../public/js/realtime-client.js?v=896ae350';
 import { createMinnAccount } from '../public/js/minn-account.js?v=d29d2312';
-import { normalizeListing, normalizeReceipt } from '../public/js/auctions.js?v=a673f94e';
+import { normalizeListing, normalizeReceipt } from '../public/js/auctions.js?v=e8f1f30e';
 import { letterRow } from '../public/js/player-mail.js?v=98f9fcf9';
 
 const root = join(import.meta.dirname, '..');

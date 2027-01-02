@@ -92,14 +92,14 @@ import {
   canCrop, cropFromShares, cropShares, darkroomChange, darkroomState, growCrop, isWhole, moveCrop, resizeCrop, shapeCrop, shapeOf, shapeRatio, wholeCrop,
 } from '../snap-darkroom.js?v=d9a67fe0';
 import { HOME_SHOT_COPY, buildingShotState, homeShotState } from '../home-shot.js?v=d093837b';
-import { renderHomeLocation, renderHomeShot } from '../home-shot-render.js?v=a1201cb3';
+import { renderHomeLocation, renderHomeShot } from '../home-shot-render.js?v=a6b71b7b';
 import { SNAP_SEND_STYLE, SNAP_SEND_TEXT, createSendPanel } from '../snap-send.js?v=798a2096';
 import { analyzeSnapSubjects } from '../snap-subjects.js?v=4cfc3d46';
 
 import { BUDDY_SNAPS_TEXT as BT, buddySnaps, joinSnaps } from '../buddy-snaps.js?v=121a02a6';
 import { openReportView } from '../note-view.js?v=2c43f4c5';
 import { SNAP_FRAME_TEXT, reportAnswerText } from '../snap-frame.js?v=6b274150';
-import { readVisitScene } from '../neighbours-mp.js?v=e6fce431';
+import { readVisitScene } from '../neighbours-mp.js?v=f4321834';
 
 export const SNAPS_FEATURE_ID = 'snaps';
 const VERB = 'take_picture';

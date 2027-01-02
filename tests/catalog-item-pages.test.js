@@ -6,7 +6,7 @@
  * stack size in the header.
  * Run: node --test tests/catalog-item-pages.test.js
  */
-import { SEED_CATALOG, growHoursToMs } from '../public/js/garden.js?v=ff2fe975';
+import { SEED_CATALOG, growHoursToMs } from '../public/js/garden.js?v=4e573b5b';
 import { formatInfoTime } from '../public/js/item-info.js?v=071114a1';
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
@@ -24,10 +24,10 @@ const page = (id) => readFileSync(join(items, id, 'index.html'), 'utf8');
 const inRemake = data.items.filter((i) => i.status === 'source');
 const recipes = JSON.parse(readFileSync(join(pub, 'assets/content/recipes.json'), 'utf8'));
 const costs = await loadCosts(spike);
-const making = await import('../public/js/making.js?v=22d3c370');
-const vendor = await import('../public/js/vendor.js?v=28a3e057');
+const making = await import('../public/js/making.js?v=fa88ae54');
+const vendor = await import('../public/js/vendor.js?v=09c4292e');
 const pack = await import('../public/js/pack-slots.js?v=0b3145e8');
-const storage = await import('../public/js/home-storage.js?v=f7a77faa');
+const storage = await import('../public/js/home-storage.js?v=75a53827');
 const unescape = (s) => s.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"');
 /** The "What it is for" list of a page, as plain lines. */
 const forLines = (html) => {
@@ -81,7 +81,7 @@ describe('What it is for', () => {
     // online, against an item with no use at all (the verbs every item has, Find Sellers and the
     // chat link): a lane that adds a use fails here until uses.json says what it is for.
     const inventory = await import('../public/js/inventory.js?v=f2b875a0');
-    const { FEATURES } = await import('../public/js/features/index.js?v=a0b9bd12');
+    const { FEATURES } = await import('../public/js/features/index.js?v=3b89bbee');
     const PROBE = 'zz_catalog_use_probe';
     inventory.ensureItem(PROBE, { label: 'Probe', baseCost: 10 });
     const verbsOf = (cls, mode) => {

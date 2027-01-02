@@ -13,7 +13,7 @@ import { loadFla } from '../tools/overlay-art/xfl-svg.mjs';
 import { SHRINE_SHEETS, shrineClassFor, shrineRegionForHub, shrineSheet, shrineVariantFor } from '../public/js/shrine-variants.js?v=9dcea9b8';
 import { checkVariants, variantFiles } from '../tools/shrine-variants/build.mjs';
 import { SLATHER_VERB, SPLATTER_STAGE_SIDE, splatterDy, slatherVerb } from '../public/js/features/quest-verbs-feature.js?v=9b65e688';
-import { OVERLAY_EMOTES, EMOTES } from '../public/js/realtime-client.js?v=87628294';
+import { OVERLAY_EMOTES, EMOTES } from '../public/js/realtime-client.js?v=896ae350';
 import {
   GAME_TELEPORTER_DECO,
   GAME_TELEPORTER_PRICE,

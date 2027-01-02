@@ -8,9 +8,9 @@
 
 import { mountNoteView, openNoteView, openReportView, closeNoteView } from './note-view.js?v=2c43f4c5';
 import { markOff } from './ui/why-off.js?v=98613a13';
-import { BOOK_COVERS, BOOK_COVER_DEFAULT, BOOK_COVER_LABELS, BOOK_LIMITS, BOOK_TEXT, bookIcon } from './books.js?v=d5810a9e';
-import { bookFront, coverPicturePicker } from './ui/book-front.js?v=519a2d33';
-import { CHARTER_TITLE_MAX, HALL_BOOKS_TEXT } from './group-hall-books.js?v=9572b384';
+import { BOOK_COVERS, BOOK_COVER_DEFAULT, BOOK_COVER_LABELS, BOOK_LIMITS, BOOK_TEXT, bookIcon } from './books.js?v=730647c1';
+import { bookFront, coverPicturePicker } from './ui/book-front.js?v=31c05c19';
+import { CHARTER_TITLE_MAX, HALL_BOOKS_TEXT } from './group-hall-books.js?v=1b98dea7';
 
 export { closeNoteView as closeBookView, openReportView as openBookReport };
 

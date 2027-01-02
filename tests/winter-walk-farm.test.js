@@ -19,7 +19,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { normalizeQuestSnapshot } from '../public/js/player-save.js?v=4441c7bc';
+import { normalizeQuestSnapshot } from '../public/js/player-save.js?v=b858e4e9';
 import {
   WINTER_WALK_OFFER_WAIT_MS,
   WINTER_WALK_QUEST_ID,

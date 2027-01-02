@@ -36,8 +36,8 @@ import {
 import { bigMidnight, firstUrDay, hatsOn, sparklyBatterflies } from '../public/js/new-ur.js?v=de16e575';
 import { SEASONAL_STOCK, seasonalConversions, seasonalSources } from '../public/js/seasons.js?v=05dd1fae';
 import { COSTUME_SHEETS, SHEET_COSTUMES, CHICKEN_SHEETS, costumeFrame } from '../public/js/pot-luck.js?v=e704c060';
-import { canCraft, setSeasonalRecipeCheck } from '../public/js/making.js?v=22d3c370';
-import { newUrPartyFeature, PARTY_HAT } from '../public/js/features/new-ur-party-feature.js?v=43d788dc';
+import { canCraft, setSeasonalRecipeCheck } from '../public/js/making.js?v=fa88ae54';
+import { newUrPartyFeature, PARTY_HAT } from '../public/js/features/new-ur-party-feature.js?v=8e3b7533';
 import { HIRES_ICONS } from '../public/js/icon-hires.js?v=06107dec';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');

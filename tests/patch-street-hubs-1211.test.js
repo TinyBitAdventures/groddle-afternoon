@@ -12,8 +12,8 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { SEASONED_BEANS, canPlantBean, plantingHub } from '../public/js/patches.js?v=f28c55c6';
-import { soilCountsForStreet } from '../public/js/features/patches-feature.js?v=9d0c5b8b';
+import { SEASONED_BEANS, canPlantBean, plantingHub } from '../public/js/patches.js?v=3d9c6a59';
+import { soilCountsForStreet } from '../public/js/features/patches-feature.js?v=92f134a0';
 import { GAME_DIR, HAS_SERVER, serverPath } from '../tools/repos.mjs';
 
 const INDEX = JSON.parse(readFileSync(join(GAME_DIR, 'public/assets/streets/index.json'), 'utf8')).streets;

@@ -5,7 +5,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { brokenBagWords } from '../public/js/tool-repairs.js?v=870dfda7';
+import { brokenBagWords } from '../public/js/tool-repairs.js?v=7f4c3fa7';
 import { packSlotTip } from '../public/js/ui/pack-row.js?v=7ce7477c';
 
 const game = readFileSync(new URL('../public/game.js', import.meta.url), 'utf8');

@@ -17,8 +17,8 @@ import { before, describe, it } from 'node:test';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { runDbFixture, skipDb } from './fixtures/mail-inbox/run.mjs';
 import { PHP, phpSkip } from './php.js';
-import { bindToolInventory, normalizeToolConditionState, toolCopies } from '../public/js/tools.js?v=b7d8e78e';
-import { APPLIED_KEEP } from '../public/js/trade.js?v=7c54884a';
+import { bindToolInventory, normalizeToolConditionState, toolCopies } from '../public/js/tools.js?v=ea13537f';
+import { APPLIED_KEEP } from '../public/js/trade.js?v=0cfeacbb';
 
 describe('a stack sent back to its dropper waits for their save', { skip: skipDb }, () => {
   let r;

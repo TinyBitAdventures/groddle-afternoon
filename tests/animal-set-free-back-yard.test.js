@@ -14,8 +14,8 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { createAnimalState } from '../public/js/animals.js?v=0380b501';
-import { getVerbsFor } from '../public/content.js?v=05fb4d30';
+import { createAnimalState } from '../public/js/animals.js?v=ff50a89d';
+import { getVerbsFor } from '../public/content.js?v=a1a1613f';
 import { SET_FREE, applySetFree, setFreePrompt } from '../public/js/animal-set-free.js?v=80b4607c';
 
 const GSJS = join(import.meta.dirname, '../../glitch-GameServerJS/items');

@@ -22,20 +22,20 @@ import { join } from 'node:path';
 
 import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=f7887cfb';
 import { createQuestState, getQuestProgress, listQuestTracker } from '../public/js/quests.js?v=b96bfb8f';
-import { acceptOffer, routeQuestEvent, PURPLE_JOURNEY_STREETS } from '../public/js/quest-offers.js?v=94ec055b';
+import { acceptOffer, routeQuestEvent, PURPLE_JOURNEY_STREETS } from '../public/js/quest-offers.js?v=607432c2';
 import { ARMED_STEPS } from '../public/js/quest-armed.js?v=08dee976';
 import { questStep, questProgress } from '../public/js/ui/quest-sheet.js?v=042255f5';
-import { PIT_STOP_HINT } from '../public/js/machine-rooms.js?v=08bf33af';
-import { HOME_MACHINE_TEXT, apartAct, apartFrame, normalizeMachine, placedMachineVerbs } from '../public/js/home-machines.js?v=37708e10';
+import { PIT_STOP_HINT } from '../public/js/machine-rooms.js?v=e66c576d';
+import { HOME_MACHINE_TEXT, apartAct, apartFrame, normalizeMachine, placedMachineVerbs } from '../public/js/home-machines.js?v=2e4dbfd6';
 import { MACHINE_APART_SHEETS } from '../public/js/machine-art.js?v=233ae16e';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 import { execFileSync } from 'node:child_process';
-import { supplyFeature } from '../public/js/features/supply-feature.js?v=0a0eb1ac';
-import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=d57eeff2';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=cc17fc24';
+import { supplyFeature } from '../public/js/features/supply-feature.js?v=721327b3';
+import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=bf99e19e';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=9d98b838';
 import { addItem, countItem } from '../public/js/inventory.js?v=f2b875a0';
-import { createToolConditionState } from '../public/js/tools.js?v=b7d8e78e';
+import { createToolConditionState } from '../public/js/tools.js?v=ea13537f';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 
 const PIT = 'engineering_assemble_machine';

@@ -9,9 +9,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
-import { actionDurationFor } from '../public/js/action-timing.js?v=1168ef77';
-import { cabinetVerbs, sdbVerbs } from '../public/js/home-storage.js?v=f7a77faa';
-import { saleVerbs } from '../public/js/home-street-mp.js?v=e522299c';
+import { actionDurationFor } from '../public/js/action-timing.js?v=3dff5dbb';
+import { cabinetVerbs, sdbVerbs } from '../public/js/home-storage.js?v=75a53827';
+import { saleVerbs } from '../public/js/home-street-mp.js?v=da081497';
 
 const read = (p) => readFileSync(join(import.meta.dirname, '../public', p), 'utf8');
 

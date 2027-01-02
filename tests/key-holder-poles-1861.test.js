@@ -10,13 +10,13 @@
 import assert from 'node:assert/strict';
 import { after, before, beforeEach, describe, it } from 'node:test';
 import { addItem, countItem, ensureItem } from '../public/js/inventory.js?v=f2b875a0';
-import { TOOL_CONDITION_CATALOG, bindToolInventory, copyTags, createToolConditionState, keepsOnlyLook, setCopyTag, setToolRemaining, toolCopies } from '../public/js/tools.js?v=b7d8e78e';
+import { TOOL_CONDITION_CATALOG, bindToolInventory, copyTags, createToolConditionState, keepsOnlyLook, setCopyTag, setToolRemaining, toolCopies } from '../public/js/tools.js?v=ea13537f';
 import { readFileSync } from 'node:fs';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
-import { NOTE_POLE_ITEM } from '../public/js/home-street-mp.js?v=e522299c';
-import { applyOwnerOp } from '../public/js/home-storage.js?v=f7a77faa';
-import { homeStorageFeature } from '../public/js/features/home-storage-feature.js?v=e8d37883';
-import { visitSceneTsid } from '../public/js/neighbours-mp.js?v=e6fce431';
+import { NOTE_POLE_ITEM } from '../public/js/home-street-mp.js?v=da081497';
+import { applyOwnerOp } from '../public/js/home-storage.js?v=75a53827';
+import { homeStorageFeature } from '../public/js/features/home-storage-feature.js?v=fab0521a';
+import { visitSceneTsid } from '../public/js/neighbours-mp.js?v=f4321834';
 import { chain, fakePixi } from './fake-scene.js';
 
 const C = 'note_pole';

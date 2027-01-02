@@ -74,8 +74,8 @@ import { giantDisplayName } from '../giant-names.js?v=0e295891';
 import { TRANT_META, trantStatusLabel } from '../trants.js?v=b9577da7';
 import { hallStreetJob } from '../group-hall-street.js?v=e3313d1f';
 import { hallRoomJob as machineRoomJob } from '../group-hall-room.js?v=455924f5';
-import { hallRoomJob as hallClubJob } from '../group-hall-social.js?v=1ee5b5b8';
-import { libraryJob } from '../group-hall-library.js?v=88ed18ef';
+import { hallRoomJob as hallClubJob } from '../group-hall-social.js?v=7d9994bc';
+import { libraryJob } from '../group-hall-library.js?v=b98aeac4';
 import {
   FOREHORSEMAN_LINES,
   ROOK_COLORS,
@@ -144,8 +144,8 @@ import { ROOK_WAVES, ROOK_WAVE_TEXT, downFromServer, giveLove, loveWindow, nextW
 import { createRookWavesView } from '../rook-waves-view.js?v=c3df96a3';
 import { EMOTIONAL_BEAR_ITEM_ID, emotionalBearAnimationUrl } from '../emotional-bear.js?v=982d25a0';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
-import { copyChargesLeft, copyFromLedger, keepsCopies, spendCopyCharge, verbCopy } from '../copy-charges.js?v=8cca5fc8';
-import { migrateClassValue } from '../tools.js?v=b7d8e78e';
+import { copyChargesLeft, copyFromLedger, keepsCopies, spendCopyCharge, verbCopy } from '../copy-charges.js?v=890bac64';
+import { migrateClassValue } from '../tools.js?v=ea13537f';
 import { playPotionBottle } from '../potion-bottle-fx.js?v=a8cb989d';
 import { feedZone, placeRookBadge, unionBox } from '../rook-badge-place.js?v=e2bcbbaa';
 import { drawRookStars, litStars, ROOK_STAR_SHAPES, ROOK_STARS, stepStunStars, stunStarsState } from '../rook-stun-stars.js?v=920d7d77';

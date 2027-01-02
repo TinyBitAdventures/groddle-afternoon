@@ -64,10 +64,10 @@ import { requireServer, serverPath } from './repos.mjs';
 
 import { readItemTags, readItems } from './inventory/gsjs-data.mjs';
 import { buildItemFloats } from './build-item-floats.mjs';
-import { TOOL_CONDITION_CATALOG, copyTagKind } from '../public/js/tools.js?v=b7d8e78e';
+import { TOOL_CONDITION_CATALOG, copyTagKind } from '../public/js/tools.js?v=ea13537f';
 import { PIGGY_CROP_SEEDS } from '../public/js/animal-husbandry.js?v=5b1b40c5';
 import { POT_LUCK_ITEMS } from '../public/js/pot-luck.js?v=e704c060';
-import { COPY_TAG_RULES } from '../public/js/copy-tags.js?v=4883dc8f';
+import { COPY_TAG_RULES } from '../public/js/copy-tags.js?v=d8bf1c61';
 import { KEEPSAKE, STUFFING, STUFFING_ITEM } from '../public/js/pot-luck-feast.js?v=971888be';
 import { NEW_UR_ITEMS } from '../public/js/new-ur-party.js?v=fe83c9fc';
 import { NOTE_PICKUP_CLASSES } from '../public/js/ground-rules.js?v=a5ee21e6';
@@ -75,9 +75,9 @@ import { GREETING_LOCATIONS } from '../public/js/exploration.js?v=22f7a4f4';
 import { GENTLE_ISLAND_TSIDS } from '../public/js/newxp.js?v=da65876b';
 import { MADE_CASE, MADE_CASE_ITEM } from '../public/js/trophy-case-styles.js?v=e411193a';
 import { REFRIGERATOR_CLASS, REFRIGERATOR_ITEM } from '../public/js/refrigerator.js?v=80989f10';
-import { BOOK_CLASS, BOOK_ITEM } from '../public/js/books.js?v=d5810a9e';
+import { BOOK_CLASS, BOOK_ITEM } from '../public/js/books.js?v=730647c1';
 import { POCKET_SIZE, POCKET_SIZE_ITEM } from '../public/js/small-potion.js?v=c918e6d0';
-import { BOG_SAC_POWDER, BOG_SAC_ITEM } from '../public/js/powders.js?v=904aa10e';
+import { BOG_SAC_POWDER, BOG_SAC_ITEM } from '../public/js/powders.js?v=9df1520c';
 import { BIG_TOOLBOX, BIG_TOOLBOX_ITEM } from '../public/js/big-toolbox.js?v=d76df08c';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

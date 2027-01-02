@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { _setShowroomTestState, housingShowroomFeature } from '../public/js/features/housing-showroom-feature.js?v=d7186e1e';
 import { lookInsideHome } from '../public/js/housing-showroom.js?v=c6f90c10';
-import { powdersFeature } from '../public/js/features/powders-feature.js?v=5f5c97a9';
+import { powdersFeature } from '../public/js/features/powders-feature.js?v=9cace82e';
 import { formatBuffRemaining } from '../public/js/buffs.js?v=a191176b';
 import { glassesArticle, GLASSES } from '../tools/glasses/build.mjs';
 

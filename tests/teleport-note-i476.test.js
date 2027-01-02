@@ -6,7 +6,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { TARGET_NOTE_MAX, createScript, createTeleportState, listTargets, normalizeTeleportState, setTarget, setTargetNote, teleportToPoint } from '../public/js/teleportation.js?v=f2b7d6a2';
+import { TARGET_NOTE_MAX, createScript, createTeleportState, listTargets, normalizeTeleportState, setTarget, setTargetNote, teleportToPoint } from '../public/js/teleportation.js?v=4f24ffa9';
 
 const LEARNED = ['teleportation_1', 'teleportation_2', 'teleportation_3', 'teleportation_4', 'penmanship_1'];
 const HECHEY = { tsid: 'GLI2V0UN7RD1T2J', x: 100, y: 50, label: 'Hechey Track' };

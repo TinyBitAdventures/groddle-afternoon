@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { vitalMenuEmpty } from '../public/js/vitals.js?v=5f95ff2b';
 import { createRemoteIdles } from '../public/js/remote-idles.js?v=6b4eb708';
-import { caveSkyCapColour, extFadeGroundTop, stageSkyColour } from '../public/js/street-render.js?v=6af05fc1';
+import { caveSkyCapColour, extFadeGroundTop, stageSkyColour } from '../public/js/street-render.js?v=5645d70c';
 import { stripDaySky } from '../tools/loading-strips/build.mjs';
 import { composeBlockBase, blockOf } from '../public/js/quarter.js?v=73dca239';
 import { puzzlesFeature } from '../public/js/features/puzzles-feature.js?v=39eec257';

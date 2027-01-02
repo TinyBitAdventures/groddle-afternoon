@@ -20,7 +20,7 @@ import { homeShape } from '../public/js/home-move.js?v=c628053f';
 import { arrivalInside, arrivalLine } from '../public/js/arrival-line.js?v=7220c325';
 import { indoorReason } from '../public/js/indoors.js?v=19beca04';
 import { buildingShotState } from '../public/js/home-shot.js?v=d093837b';
-import { doorGnomeSpot } from '../public/js/door-gnome.js?v=a2bd26a6';
+import { doorGnomeSpot } from '../public/js/door-gnome.js?v=8e95ead4';
 import { isStandable, ladderTopDeck, platformYAt, platformsScreen, signpostReachY, wallsScreen } from '../public/js/street-model.js?v=baab7932';
 import { buildBogQuarter } from '../tools/bog-quarter.mjs';
 import { buildWaiting, openLocally, realtimeWaiting, versionsWith } from '../tools/waiting-streets.mjs';

@@ -150,7 +150,7 @@ import {
 } from '../feat-owed.js?v=264f574e';
 import { gainMetabolic } from '../metabolics.js?v=48f784bf';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
-import { FIREFLY_WHISTLE_ACHIEVEMENT } from '../resource-nodes.js?v=4e8d0f96';
+import { FIREFLY_WHISTLE_ACHIEVEMENT } from '../resource-nodes.js?v=78de46a7';
 import { GIANTS } from '../shrines.js?v=e87b0c8f';
 import {
   boardEdges,

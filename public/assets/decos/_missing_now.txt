@@ -10,7 +10,6 @@ door_asset_market_ext_1
 door_asset_market_ext_4
 door_asset_market_hall_2
 door_asset_market_hall_3
-door_int_home
 flower_2
 freeny_grass_1_bg
 freeny_grass_2_bg

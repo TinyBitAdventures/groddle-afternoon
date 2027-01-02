@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { STILL, createStillState, stillStatusLine } from '../public/js/machines.js?v=ad21af71';
+import { STILL, createStillState, stillStatusLine } from '../public/js/machines.js?v=c4e7255c';
 import { YARD_MAX_LEG_PX, yardPlan } from '../public/js/yard-wander.js?v=fc17972d';
 
 const ROOT = join(import.meta.dirname, '..');

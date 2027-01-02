@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { LOCATION_XML, OUT_PATH, collectPrivateStreets, instanceRow, render } from '../tools/private-streets/build.mjs';
 import { PRIVATE_STREETS, isPrivateStreet } from '../public/js/private-streets.js?v=e0a38930';
 import { publicStreet } from '../public/js/shared-street.js?v=db8ffbbe';
-import { sharedStreet } from '../public/js/features/realtime-feature.js?v=d6ddabe2';
+import { sharedStreet } from '../public/js/features/realtime-feature.js?v=8ef8ce62';
 import { sharedQuoinsFeature } from '../public/js/features/shared-quoins-feature.js?v=f759c3ef';
 import { ROOM_4_TSID, ROOM_8_TSID, ROOM_16_TSID } from '../public/js/tower-challenge-rooms.js?v=ed190f2e';
 import { ROOM_23_TSID } from '../public/js/gwendolyn-room-23.js?v=31ac4201';

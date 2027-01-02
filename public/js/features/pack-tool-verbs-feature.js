@@ -12,8 +12,8 @@
  */
 
 import { countItem } from '../inventory.js?v=f2b875a0';
-import { getToolCondition } from '../tools.js?v=b7d8e78e';
-import { ROCK_CATALOG, knowsMining } from '../mining.js?v=18ef311d';
+import { getToolCondition } from '../tools.js?v=ea13537f';
+import { ROCK_CATALOG, knowsMining } from '../mining.js?v=daa5a734';
 import { chooseTool } from '../tool-choice.js?v=e0dcb60e';
 import { materialVerb, materialVerbOpens } from '../material-verbs.js?v=f482bd92';
 import {

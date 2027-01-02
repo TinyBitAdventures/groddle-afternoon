@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { MATERIAL_BUSY, MATERIAL_VERBS, materialVerb, materialVerbOpens } from '../public/js/material-verbs.js?v=f482bd92';
-import { packToolVerbsFeature } from '../public/js/features/pack-tool-verbs-feature.js?v=819416b9';
+import { packToolVerbsFeature } from '../public/js/features/pack-tool-verbs-feature.js?v=6717e576';
 import { sortPackRows } from '../public/js/pack-verb-order.js?v=b11e6731';
 
 const recipes = JSON.parse(readFileSync(new URL('../public/assets/content/recipes.json', import.meta.url), 'utf8'));

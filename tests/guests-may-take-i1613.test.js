@@ -16,12 +16,12 @@ import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { createFeatureHost } from '../public/js/feature-host.js?v=658580e9';
-import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?v=d332d8f0';
-import { GUESTS_TEXT, GUESTS_VERB, guestsMayTakeClass, guestsMayTakeRow, withGuestsRow, withoutOpened } from '../public/js/guests-may-take.js?v=f56cc27a';
-import { dropLockedNow, likeSharedStack, normalizeGroundStack } from '../public/js/drops-mp.js?v=9661b550';
-import { ownRowToSharedFloor } from '../public/js/home-floor-share.js?v=344b7857';
+import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?v=31f44f24';
+import { GUESTS_TEXT, GUESTS_VERB, guestsMayTakeClass, guestsMayTakeRow, withGuestsRow, withoutOpened } from '../public/js/guests-may-take.js?v=7d8bc06a';
+import { dropLockedNow, likeSharedStack, normalizeGroundStack } from '../public/js/drops-mp.js?v=dc77280b';
+import { ownRowToSharedFloor } from '../public/js/home-floor-share.js?v=4c0c031d';
 import { makeVerbRow } from '../public/js/ui/verb-menu.js?v=97431108';
-import { createDroppedItemState, setDownStack } from '../public/js/world-items.js?v=e8a25446';
+import { createDroppedItemState, setDownStack } from '../public/js/world-items.js?v=4d44f849';
 import { GAME_DIR, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
 

@@ -31,7 +31,7 @@ import { LOCK_ICON } from './verb-menu.js?v=97431108';
 import { bindContextTrigger } from './context-menu.js?v=9d937dd7';
 import { beginDrag, registerDropTarget, touchLift } from '../drop-targets.js?v=ccad6d32';
 import { openCaseSpare } from '../trophy-case-open.js?v=5fdec0e3';
-import { slipField, slipStrip } from '../box-slip.js?v=e864e461';
+import { slipField, slipStrip } from '../box-slip.js?v=ca440dc1';
 
 const CSS = `
 .hst-win { position: fixed; z-index: calc(var(--z-panel) - 1); left: 50%; top: calc(max(64px, 9vh) + var(--safe-t, 0px)); transform: translateX(-50%);

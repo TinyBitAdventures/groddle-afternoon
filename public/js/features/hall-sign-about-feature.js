@@ -8,7 +8,7 @@
  */
 
 import { LOT_CLASS } from '../group-hall-lot.js?v=12bd1d08';
-import { hallDemo } from '../hall-demo.js?v=1fafd2ac';
+import { hallDemo } from '../hall-demo.js?v=9acdf1bf';
 import { GROUP_REPORT_WHY_MAX, SIGN_TEXT as T, SIGN_VERBS as V, signCut, signNote, signVerbs } from '../hall-sign-about.js?v=dfcff13b';
 import { closeNoteView, noteViewOpen, openNoteView, openReportView } from '../note-view.js?v=2c43f4c5';
 

@@ -16,8 +16,8 @@ import { ITEM_CATALOG } from '../public/js/inventory.js?v=f2b875a0';
 import { layoutPack, ringCanTakeOut, ringPutOn, ringTakeOut, moveStack } from '../public/js/pack-slots.js?v=0b3145e8';
 import { isRingClass, isRingTicket, cleanKeyRingSave, setKeyRingChoice } from '../public/js/key-ring.js?v=9c97994b';
 import { PARADISE_COURSES } from '../public/js/paradise-flight.js?v=da343d76';
-import { bagsFeature, KEEP_VERB } from '../public/js/features/bags-feature.js?v=afa230ae';
-import { keyRingFeature } from '../public/js/features/key-ring-feature.js?v=872725bc';
+import { bagsFeature, KEEP_VERB } from '../public/js/features/bags-feature.js?v=3c0e3c94';
+import { keyRingFeature } from '../public/js/features/key-ring-feature.js?v=ab8d1ff0';
 import { createWindowStack } from '../public/js/window-stack.js?v=d4d0aa12';
 
 const ring = (auto = true) => ({ takes: isRingClass, auto });

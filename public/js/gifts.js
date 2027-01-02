@@ -37,8 +37,8 @@
  */
 
 import { itemName as nameOfItem } from './item-names.js?v=02574403';
-import { cleanCopyTag } from './tools.js?v=b7d8e78e';
-import { noteArrivedWords } from './copy-tags.js?v=4883dc8f';
+import { cleanCopyTag } from './tools.js?v=ea13537f';
+import { noteArrivedWords } from './copy-tags.js?v=d8bf1c61';
 import { houseRadioRefusal } from './house-radio-rule.js?v=94bae63a';
 import { keptLine } from './kept-with-you.js?v=62cbfd95';
 import { keepsakeReason } from './keepsakes.js?v=71c1b6d2';

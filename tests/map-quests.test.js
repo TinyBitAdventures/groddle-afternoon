@@ -16,10 +16,10 @@ import { MEMORY_MAX, MEMORY_PREFIX, forgetVisit, holdsNow, keepVisit, memoryKey,
 import { BOOK_COPY } from '../public/js/map-journal.js?v=461f38ba';
 import { setCommunityMap, setMapStory } from '../public/js/community-map.js?v=d452f4a4';
 import { CREATURE_LIMITS, createCreatureMind, createPathWalk, creatureVerbs, normaliseCreature } from '../public/js/map-creatures.js?v=94f38416';
-import { snowFalls } from '../public/js/features/seasons-feature.js?v=4ac1c221';
+import { snowFalls } from '../public/js/features/seasons-feature.js?v=ba11a7d5';
 import { getBuffCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=f7887cfb';
 import { applyBuff, buffPhysics, createBuffState, hasBuff, tickBuffs } from '../public/js/buffs.js?v=a191176b';
-import { soloFeatsFeature } from '../public/js/features/solo-feats-feature.js?v=1df472d7';
+import { soloFeatsFeature } from '../public/js/features/solo-feats-feature.js?v=b4700661';
 import { floorLine, gadgetReach, normaliseGadget } from '../public/js/map-gadgets.js?v=f60f9c54';
 import { applyOp, applyOps } from '../public/js/builder/ops.js?v=8b7d3488';
 import { playerRefusal } from '../public/js/builder/player-mode.js?v=186d852e';
@@ -31,7 +31,7 @@ import { conditionWords, parseConditions } from '../public/js/builder/editor-rou
 import { dragHandle, geoHandles } from '../public/js/builder/geometry-handles.js?v=be8ce3b1';
 import { parseQuestConversation } from '../public/js/quests.js?v=b96bfb8f';
 import { populationForStreet } from '../public/js/street-ecology.js?v=5370a549';
-import { vendorSellValue } from '../public/js/vendor.js?v=28a3e057';
+import { vendorSellValue } from '../public/js/vendor.js?v=09c4292e';
 import { packZone } from '../tools/maps/export-draft.mjs';
 import { importRequests } from '../tools/maps/import-map.mjs';
 import { HAS_PHP, PHP } from './php.js';

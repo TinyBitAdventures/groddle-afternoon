@@ -14,7 +14,7 @@ import { join } from 'node:path';
 
 import * as lot from '../public/js/group-hall-lot.js?v=12bd1d08';
 import * as bands from '../public/js/item-bands.js?v=ef8603a4';
-import { HALL_TEXT, shopBoxVerbs } from '../public/js/group-hall-social.js?v=1ee5b5b8';
+import { HALL_TEXT, shopBoxVerbs } from '../public/js/group-hall-social.js?v=7d9994bc';
 
 const src = (p) => readFileSync(join(import.meta.dirname, '../public', p), 'utf8');
 
