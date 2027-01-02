@@ -221,6 +221,32 @@ const WIDE_SLOTS = Object.freeze([-2050, -1283, -517, 250, 1017, 1783, 2480]);
 /** The right-end signpost of a one-block quarter: past the last lot's porch and trunk (either side), its arms inside the street. */
 const WIDE_NEXT_X = 2890;
 
+/**
+ * The tall block (I1649, Austin 2027-01-01): Pasha's Quarter's 3100 block as a player's picture shows it, twelve lots up
+ * three climbing trees (js/treehouse-tall.js). Each lot: the tree it hangs from, the side its branch grows to, its
+ * branch's walk line (street px) and its style; the two on the ground have their door's `x` instead. Numbers, trees,
+ * heights and styles are the picture's. `arrive` where its signpost lands you (px from the street's top left).
+ */
+const PASHA_TALL = Object.freeze({
+  x: 3,
+  y: 1,
+  arrive: Object.freeze({ x: 850, y: 2370 }),
+  lots: Object.freeze([
+    { lot: 3127, x: -504, style: 'gf09' },
+    { lot: 3134, tree: 'left', side: 'right', y: -1854, style: 'gf04' },
+    { lot: 3146, tree: 'middle', side: 'left', y: -1854, style: 'gf02' },
+    { lot: 3147, tree: 'middle', side: 'left', y: -1431, style: 'gf03' },
+    { lot: 3148, tree: 'middle', side: 'left', y: -998, style: 'gf02' },
+    { lot: 3149, tree: 'middle', side: 'left', y: -546, style: 'gf01' },
+    { lot: 3162, tree: 'middle', side: 'right', y: -1685, style: 'gf06' },
+    { lot: 3163, tree: 'middle', side: 'right', y: -1248, style: 'gf05' },
+    { lot: 3166, tree: 'middle', side: 'right', y: -646, style: 'gf04' },
+    { lot: 3175, tree: 'right', side: 'left', y: -2041, style: 'gf01' },
+    { lot: 3177, tree: 'right', side: 'left', y: -1262, style: 'gf03' },
+    { lot: 3179, x: 396, style: 'gf07' },
+  ].map((l) => Object.freeze(l))),
+});
+
 const MORE_QUARTERS = Object.freeze([
   Object.freeze({
     id: 'PP',
@@ -230,6 +256,7 @@ const MORE_QUARTERS = Object.freeze([
     parentSignX: -800,
     // Austin 2026-12-28: 1100 block full (7/7), open 1200 block.
     rows: 2,
+    tall: PASHA_TALL,
     styleStart: 1,
     dropSprites: Object.freeze(['trunk_ladder_', 'platform_branch_', 'tree_stack_']),
     floorOnly: 280,
@@ -331,6 +358,10 @@ function treehouseBlocks(q) {
       }));
     }
   }
+  if (q.tall) {
+    const { x, y, arrive, lots } = q.tall;
+    out.push(Object.freeze({ tsid: treehouseBlockTsid(x, y, q.id), quarter: q.id, x, y, index: out.length, label: `${q.label}, ${x}${y}00 block`, layout: 'tall', arrive, lots }));
+  }
   return Object.freeze(out);
 }
 
@@ -411,6 +442,9 @@ export function treehouseWayThere(tsid, lot) {
   // One block (the 1100) needs no block named (lane treeq: counted in its own quarter).
   const q = treehouseQuarterOf(tsid) || TREEHOUSE_QUARTER;
   const block = q.blocks.length > 1 ? `, ${nth(b.index + 1)} block` : '';
+  // A tall block (I1649): the tree to climb, or the ground.
+  const l = b.lots[j];
+  if (b.layout === 'tall') return `${q.label}${block}, ${l.tree ? `up the ${l.tree} tree` : 'on the ground'}`;
   return `${q.label}${block}, the ${ORDINALS[j]} tree from the signpost`;
 }
 

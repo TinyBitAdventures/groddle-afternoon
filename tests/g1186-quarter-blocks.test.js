@@ -42,7 +42,7 @@ import { doorSaleArt } from '../public/js/door-sign-art.js?v=e9759562';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=68e6d462';
 import { addQuarterBoard } from '../public/js/street-render.js?v=f76bbc4e';
 import { signpostArmRows } from '../public/js/world-context-menu.js?v=461badc8';
-import { quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=ddcede9f';
+import { quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=911d0710';
 import { quartersData } from '../tools/build-realtime-quarters.mjs';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath } from '../tools/repos.mjs';
 import { Display, fakePixi } from './fake-scene.js';
@@ -283,7 +283,7 @@ describe('the next block is data, not code', () => {
     const data = quartersData();
     // + Doon Way Treehouses' blocks (js/treehouse.js, 2026-12-06, the 1200 and 1300 2026-12-07, the 1400 2026-12-30: kind treehouse, not one of QUARTERS)
     // and the other four treehouse quarters' (lane treeq, 2026-12-08; Vuos Bosca's 2026-12-21; Tii Street's four, #1687, W316).
-    assert.deepEqual(Object.keys(data.streets), [...QUARTER_BLOCKS.map((b) => b.tsid), 'GTRDW1100BLOCK1', 'GTRDW1200BLOCK1', 'GTRDW1300BLOCK1', 'GTRDW1400BLOCK1', 'GTRFL1100BLOCK1', 'GTRPP1100BLOCK1', 'GTRPP1200BLOCK1', 'GTRTS1100BLOCK1', 'GTRTS1200BLOCK1', 'GTRTS1300BLOCK1', 'GTRTS1400BLOCK1', 'GTRVB1100BLOCK1', 'GTRVB1200BLOCK1'].sort());
+    assert.deepEqual(Object.keys(data.streets), [...QUARTER_BLOCKS.map((b) => b.tsid), 'GTRDW1100BLOCK1', 'GTRDW1200BLOCK1', 'GTRDW1300BLOCK1', 'GTRDW1400BLOCK1', 'GTRFL1100BLOCK1', 'GTRPP1100BLOCK1', 'GTRPP1200BLOCK1', 'GTRPP3100BLOCK1', 'GTRTS1100BLOCK1', 'GTRTS1200BLOCK1', 'GTRTS1300BLOCK1', 'GTRTS1400BLOCK1', 'GTRVB1100BLOCK1', 'GTRVB1200BLOCK1'].sort());
     assert.deepEqual(data.streets[B1200.tsid], { label: 'Marylpole Mount Quarter, 1200 block', kind: 'lot', lots: blockLots(B1200), parent: 'GLI32HBOUTD1GQV', parentLabel: 'Marylpole Mount', quarterLabel: 'Marylpole Mount Quarter' });
     if (HAS_SERVER) {
       assert.equal(readFileSync(serverPath('data', 'quarters.json'), 'utf8'), `${JSON.stringify(data)}\n`, 'run node tools/build-realtime-quarters.mjs');

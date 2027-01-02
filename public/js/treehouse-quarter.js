@@ -7,7 +7,8 @@
  *
  * What Glitch had: treehouses stood on Groddle Forest's quarter streets, made at run time from templates
  * (groups/quarter.js; inc_data_pols_prod.js gf01-gf09 "GF Quarter LHang/RHang/Ground"), and Realty listed
- * them by quarter (Doon Way's among them, 2011-10-01); no quarter street or template survives. The
+ * them by quarter (Doon Way's among them, 2011-10-01); no quarter street's or template's file survives (two
+ * players' pictures do: Pasha's Quarter's 3100 and 3300 blocks, js/treehouse-tall.js). The
  * editor's two treehouse markers (groddle1 treehouse_marker_1.swf and _2.swf, outlines only) mark a lot
  * as a hanging house with its branch going into a trunk on one side, or a house on its own roots.
  *
@@ -21,10 +22,10 @@
  * Way's own, beside where the test door stood, leads here.
  */
 
-import { TREEHOUSE_BLOCKS, TREEHOUSE_BOARDS_NATIVE_H as BOARDS_NATIVE_H, TREEHOUSE_PORCH_LINE, TREEHOUSE_QUARTER, TREEHOUSE_STYLES, treehouseBlockOf } from './treehouse.js?v=1df61030';
+import { TREEHOUSE_BLOCKS, TREEHOUSE_BOARDS_NATIVE_H as BOARDS_NATIVE_H, TREEHOUSE_PORCH_LINE, TREEHOUSE_QUARTER, TREEHOUSE_STYLES, treehouseBlockOf } from './treehouse.js?v=da61bcbe';
 
 export { TREEHOUSE_QUARTER, TREEHOUSE_BLOCKS };
-export { TREEHOUSE_QUARTERS } from './treehouse.js?v=1df61030';
+export { TREEHOUSE_QUARTERS } from './treehouse.js?v=da61bcbe';
 
 /**
  * Where each hanging house's door and trunk stand in its own art (fractions of its asset_w x asset_h,
@@ -175,6 +176,19 @@ export function groundLotLayout({ lot, x, style }, floorY, floorAt = () => floor
   };
 }
 
+/** How far a tall block's trunk's middle stands from a house's own trunk piece, which meets the trunk's near edge. */
+const TALL_TRUNK_EDGE = 26;
+
+/** I1649: where a hanging style's house stands on a tall block (`trunkSide` the side of the house its trunk is on, `trunkX` the trunk's middle): its x, its door's x, and whether it is mirrored. PURE. */
+export function tallHouseAt(style, trunkSide, trunkX) {
+  const st = TREEHOUSE_STYLES[style];
+  const art = HANG_ART[style];
+  const flip = (art.trunkX > 0.5 ? 'right' : 'left') !== trunkSide;
+  const at = (fx) => (flip ? 1 - fx : fx) - 0.5;
+  const x = r(trunkX + (trunkSide === 'right' ? -TALL_TRUNK_EDGE : TALL_TRUNK_EDGE) - at(art.trunkX) * st.w);
+  return { x, doorX: r(x + at(art.doorX) * st.w), flip };
+}
+
 /** Lane treestyle: the side a style's vine hangs on (its porch's open end, away from its trunk), or null. PURE. */
 export function vineSideOf(style) {
   const art = HANG_ART[style];
@@ -192,6 +206,15 @@ export function vineSideOf(style) {
 export function lotStyled(lot, style) {
   if (!lot) return null;
   const own = { ...lot, pineX: lot.pine?.x ?? null };
+  // I1649: a house up a tall block's tree: another style hangs from the same trunk, over the same branch, mirrored
+  // when its art hangs the other way.
+  if (lot.tall && !lot.ground) {
+    const st = TREEHOUSE_STYLES[style];
+    const art = HANG_ART[style];
+    if (!style || style === lot.style || !art || !st) return own;
+    const at = tallHouseAt(style, lot.trunkSide, lot.trunkX);
+    return { ...own, style, sprite: st.sprite, w: st.w, h: st.h, x: at.x, y: r(lot.door.y - PORCH_DOOR_FOOT + (1 - art.sill) * st.h), flip: at.flip };
+  }
   // Lane treeq: a ground lot drawn as another Ground style: the same place, its door on the lot's door.
   if (lot.ground) {
     const st = TREEHOUSE_STYLES[style];
@@ -253,7 +276,8 @@ export function treehouseRoofLines(lot, { dx = 0, dy = 0, prefix = TREEHOUSE_ROO
   if (!rows || W <= 0 || H <= 0 || !Number.isFinite(lot.x) || !Number.isFinite(lot.y)) return [];
   const fx = lot.x + (Number(dx) || 0);
   const fy = lot.y + (Number(dy) || 0);
-  return rows.map(([a, b, top], i) => {
+  return rows.map(([a0, b0, top], i) => {
+    const [a, b] = lot.flip ? [1 - b0, 1 - a0] : [a0, b0];
     const ly = r(fy - (1 - top) * H);
     return { id: `${prefix}${lot.lot}-${i}`, x1: r(fx + (a - 0.5) * W), y1: ly, x2: r(fx + (b - 0.5) * W), y2: ly, pc_perm: -1, item_perm: 0, reachOpen: true, roof: true };
   });
@@ -480,11 +504,23 @@ export function treehouseBlockSignposts(doon, block = TREEHOUSE_BLOCKS[0], quart
     w: 150,
     h: 200,
     connects: [
-      ...(after ? [arm(after, at(quarter.signX, 110))] : []),
+      ...(after ? [arm(after, after.arrive || at(quarter.signX, 110))] : []),
       parentArm(),
     ],
   });
   return out;
+}
+
+/** I1649: a tall block's one signpost's ways: back to the parent street, and to the block before (beside its right-end signpost). PURE. */
+export function tallWaysOut(doon, block, quarter) {
+  const floor = doon.platforms;
+  const B = doon.bounds;
+  const at = (signX, dx) => ({ x: signX + dx - B.l, y: arriveY(floor, signX, dx) - B.t });
+  const before = quarter.blocks[quarter.blocks.findIndex((b) => b.tsid === block.tsid) - 1];
+  return [
+    { tsid: `L${quarter.parent.slice(1)}`, label: quarter.parentLabel, hub_id: quarter.hubId, arrive: at(quarter.parentSignX, 90) },
+    ...(before ? [{ tsid: `L${before.tsid.slice(1)}`, label: before.label, hub_id: quarter.hubId, arrive: at(quarter.nextSignX, -110) }] : []),
+  ];
 }
 
 /**
@@ -515,8 +551,8 @@ export function treehouseQuarterSignpost(doon, quarter = TREEHOUSE_QUARTER) {
     y,
     w: 150,
     h: 200,
-    quarter: { style: 'normal', label: quarter.label, cols: quarter.cols, rows: quarter.rows },
-    connects: quarter.blocks.map((b) => ({ tsid: `L${b.tsid.slice(1)}`, label: b.label, hub_id: quarter.hubId, arrive: { x: quarter.signX + 110 - B.l, y: signY - B.t } })),
+    quarter: { style: 'normal', label: quarter.label, cols: quarter.cols, rows: quarter.rows + (quarter.tall ? 1 : 0) },
+    connects: quarter.blocks.map((b) => ({ tsid: `L${b.tsid.slice(1)}`, label: b.label, hub_id: quarter.hubId, arrive: b.arrive || { x: quarter.signX + 110 - B.l, y: signY - B.t } })),
   };
 }
 

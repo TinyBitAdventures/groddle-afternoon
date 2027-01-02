@@ -37,7 +37,7 @@ import { createHomeDecorState, interiorWidth, placeFurniture, restY, standSetAt 
 import { learningTimeModifier } from '../../public/js/imagination-effects.js?v=97efb054';
 import { BRAIN_CAPACITY_AMOUNTS, BRAIN_CAPACITY_DEFAULT, BRAIN_CAPACITY_LIMIT } from '../../public/js/imagination.js?v=e6e123db';
 import { BETTER_LEARNING_DISCOUNTS } from '../../public/js/better-learning.js?v=044ff9ff';
-import { EMBLEM_SPEND_FAVOR, FAVOR_STUDY_SECONDS } from '../../public/js/shrines.js?v=0d9eff14';
+import { EMBLEM_SPEND_FAVOR, FAVOR_STUDY_SECONDS } from '../../public/js/shrines.js?v=586dbf20';
 import { esc } from './parts.mjs';
 import { APARTMENT_SLOTS, APARTMENT_TEXT, HOME_KINDS, blockLabel, QUARTERS, QUARTER_TEXT, SELL_BACK, SNOW_HOME_POL, sellBack } from '../../public/js/quarter.js?v=4de23e97';
 import { HOME_STYLES } from '../../public/js/homes.js?v=c1c5a3b9';
@@ -49,10 +49,10 @@ import { HOME_BUYBACK_MS } from '../../public/js/home-buyback.js?v=174b7ed3';
 import { HOUSE_FURNISHINGS } from '../../public/js/old-house-storage.js?v=220823ed';
 import { HOME_SALE_KINDS } from '../../public/js/home-sale.js?v=6590b348';
 import { ABODE_DEED_TIERS } from '../../public/js/abode-deed-quests.js?v=0d391900';
-import { MOVING_FEE, moveCost } from '../../public/js/home-move.js?v=06f463f7';
-import { TREEHOUSE_BLOCKS, TREEHOUSE_LOTS, TREEHOUSE_PRICE, TREEHOUSE_QUARTERS } from '../../public/js/treehouse.js?v=1df61030';
-import { LISTING_DAY_MS, treehouseListing } from '../../public/js/treehouse-listing.js?v=3a88065d';
-import { GAZETTE_CLASS, GAZETTE_HUBS, GAZETTE_SPOTS, gazetteSpot } from '../../public/js/gazette.js?v=aec6f841';
+import { MOVING_FEE, moveCost } from '../../public/js/home-move.js?v=3b3d9c65';
+import { TREEHOUSE_BLOCKS, TREEHOUSE_LOTS, TREEHOUSE_PRICE, TREEHOUSE_QUARTERS } from '../../public/js/treehouse.js?v=da61bcbe';
+import { LISTING_DAY_MS, treehouseListing } from '../../public/js/treehouse-listing.js?v=1a4c6623';
+import { GAZETTE_CLASS, GAZETTE_HUBS, GAZETTE_SPOTS, gazetteSpot } from '../../public/js/gazette.js?v=4409a3d3';
 import { MACHINE_ROOM_LAYOUTS, MACHINE_SKILLS, altarBonusTable } from '../../public/js/machine-rooms.js?v=8ce4b309';
 import { HALL_STREETS } from '../../public/js/group-hall-lot.js?v=12bd1d08';
 import { CONTRIBUTION_BADGES, SOLO_DIVISOR, STREET_JOB_COOLDOWN_MS, TROPHY_FAMILIES, soloNeed } from '../../public/js/street-jobs.js?v=a45bfb57';
@@ -64,7 +64,7 @@ import { TELEPORT_ENERGY_FRACTION, TELEPORT_TEXT, maxTargets } from '../../publi
 import { ROUTE_COLOR_CSS, ROUTE_TEXT } from '../../public/js/map-routes.js?v=e17118ab';
 import { ROOKABLE_CLASSES, ROOK_HIDDEN_HUBS, ROOK_SOLO, ROOK_SOURCE, ROOK_TEXT, offerDefaultCount, strikeDamageFor } from '../../public/js/rook-attack.js?v=ece35313';
 import { MP_ROOK } from '../../public/js/rook-mp.js?v=309976ae';
-import { LEVEL_OFFER_FRACTION, OFFER_INTERVAL_MS, QUEST_MOVES_NOTE } from '../../public/js/quest-offers.js?v=d30f7df7';
+import { LEVEL_OFFER_FRACTION, OFFER_INTERVAL_MS, QUEST_MOVES_NOTE } from '../../public/js/quest-offers.js?v=5abb469b';
 import { QUEST_SEARCH_MIN, QUEST_SORTS, QUEST_TABS } from '../../public/js/ui/quest-sheet.js?v=a3ade31b';
 import { VENDOR_MAX_BUY, VENDOR_PROFILES } from '../../public/js/vendor.js?v=bbd0153d';
 import { vendorBuyBonus, vendorSellDiscount } from '../../public/js/imagination-effects.js?v=97efb054';
@@ -1334,8 +1334,8 @@ export const GUIDES = [
         'With a copy in your pack, click the board and buy it for 2,000 currants.',
       ] },
       { h: 'Good to know', list: [
-        'Doon Way Treehouses and Tii Street Treehouses each have 4 blocks of 7 lots, Pasha\'s Place Treehouses and Vuos Bosca Treehouses each have 2 blocks of 7 lots, and Fairgower Lane Treehouses has one block of 7 lots. In multi-block quarters, a signpost at the end of each block leads on to the next. Every lot nobody holds is for sale.',
-        'Tii Street\'s treehouses stand on the forest floor; the others hang up in the pines.',
+        'Doon Way Treehouses and Tii Street Treehouses each have 4 blocks of 7 lots, Pasha\'s Place Treehouses and Vuos Bosca Treehouses each have 2 blocks of 7 lots, and Fairgower Lane Treehouses has one block of 7 lots. Pasha\'s Place also has a tall block, [[streets:pasha-s-place-treehouses-3100-block|the 3100]], with 12 lots up three climbing trees: climb a trunk and step off at a branch. In multi-block quarters, a signpost at the end of each block leads on to the next. Every lot nobody holds is for sale.',
+        'Tii Street\'s treehouses stand on the forest floor; the others hang up in the pines, but for two of the tall block\'s on the ground.',
         'Fairgower Lane and Vuos Bosca are street projects: until one is built, the road there is closed, and so are its treehouses. The Groddle Gazette lists their lots once the road opens.',
         'Without a copy, the board tells you which region today\'s copy blew into.',
         'Any copy will do, whatever day it was printed. Buying uses up one copy, your oldest.',
@@ -1351,8 +1351,9 @@ export const GUIDES = [
       { say: 'Everyone can take one copy a day', ok: () => says('js/features/gazette-feature.js', 'if (slice.day === day) {') },
       { say: 'for 2,000 currants', ok: () => TREEHOUSE_PRICE === 2000 },
       ...[1100, 1200, 1300, 1400].map((n, i) => ({ say: `${n} block`, ok: () => TREEHOUSE_BLOCKS[i]?.label === `Doon Way Treehouses, ${n} block` })),
-      { say: 'Doon Way Treehouses and Tii Street Treehouses each have 4 blocks of 7 lots', ok: () => [0, 3].map((i) => `${TREEHOUSE_QUARTERS[i].label} ${TREEHOUSE_QUARTERS[i].blocks.length}`).join() === 'Doon Way Treehouses 4,Tii Street Treehouses 4' && TREEHOUSE_BLOCKS.every((b) => b.lots.length === 7) },
-      { say: "Pasha's Place Treehouses and Vuos Bosca Treehouses each have 2 blocks of 7 lots, and Fairgower Lane Treehouses has one block of 7 lots", ok: () => TREEHOUSE_QUARTERS.length === 5 && TREEHOUSE_QUARTERS.every((q) => q.blocks.length === ({ DW: 4, TS: 4, PP: 2, VB: 2, FL: 1 }[q.id])) },
+      { say: 'Doon Way Treehouses and Tii Street Treehouses each have 4 blocks of 7 lots', ok: () => [0, 3].map((i) => `${TREEHOUSE_QUARTERS[i].label} ${TREEHOUSE_QUARTERS[i].blocks.length}`).join() === 'Doon Way Treehouses 4,Tii Street Treehouses 4' && TREEHOUSE_BLOCKS.every((b) => b.lots.length === (b.layout === 'tall' ? 12 : 7)) },
+      { say: "Pasha's Place Treehouses and Vuos Bosca Treehouses each have 2 blocks of 7 lots, and Fairgower Lane Treehouses has one block of 7 lots", ok: () => TREEHOUSE_QUARTERS.length === 5 && TREEHOUSE_QUARTERS.every((q) => q.blocks.filter((b) => b.layout !== 'tall').length === ({ DW: 4, TS: 4, PP: 2, VB: 2, FL: 1 }[q.id])) },
+      { say: 'the 3100]], with 12 lots up three climbing trees', ok: () => TREEHOUSE_BLOCKS.filter((b) => b.layout === 'tall').map((b) => `${b.label} ${b.lots.length} ${new Set(b.lots.map((l) => l.tree).filter(Boolean)).size}`).join() === "Pasha's Place Treehouses, 3100 block 12 3" },
       { say: "Tii Street's treehouses stand on the forest floor", ok: () => TREEHOUSE_QUARTERS.map((q) => q.layout).join(' ') === 'hanging hanging hanging ground hanging' && TREEHOUSE_QUARTERS[3].parentLabel === 'Tii Street' },
       ...TREEHOUSE_QUARTERS.slice(1).map((q) => ({ say: q.label, ok: () => q.blocks[0].label === `${q.label}, 1100 block` })),
       // Austin 2026-12-09: Fairgower Lane is street project 43; its quarter is closed with its road (js/home-quarter-road.js).

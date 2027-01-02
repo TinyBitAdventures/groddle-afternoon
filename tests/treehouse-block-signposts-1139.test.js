@@ -15,8 +15,8 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { TREEHOUSE_QUARTERS } from '../public/js/treehouse.js?v=1df61030';
-import { floorYAt, treehouseBlockSignposts } from '../public/js/treehouse-quarter.js?v=f87e274e';
+import { TREEHOUSE_QUARTERS } from '../public/js/treehouse.js?v=da61bcbe';
+import { floorYAt, treehouseBlockSignposts } from '../public/js/treehouse-quarter.js?v=33bd457f';
 
 const root = join(import.meta.dirname, '..');
 const street = (t) => JSON.parse(readFileSync(join(root, 'public/assets/streets', `${t.replace(/^L/, 'G')}.json`), 'utf8'));
@@ -33,6 +33,8 @@ describe('#1139: treehouse row signposts at both ends of every multi-block quart
       const before = i > 0 ? q.blocks[i - 1] : null;
       const after = i < q.blocks.length - 1 ? q.blocks[i + 1] : null;
       const s = street(b.tsid);
+      // I1649: the tall block has one signpost, as Glitch's picture of it shows (tests/treehouse-tall-i1649.test.js).
+      if (b.layout === 'tall') continue;
 
       // Tii Street's lots stand 767 px apart (WIDE_SLOTS), so its right sign stands 110 px from the end; Vuos Bosca's stands 75 px from its right end (5000 px wide).
       const edge = q.id === 'DW' ? 200 : q.id === 'VB' ? 70 : 100;
@@ -92,7 +94,7 @@ describe('#1139: treehouse row signposts at both ends of every multi-block quart
           assert.ok(nextLeft, `${after.tsid}: missing left signpost for forward landing`);
           const fwdArm = right.connects.find((c) => gTsid(c.tsid) === after.tsid);
           const at = landing(next, fwdArm.arrive);
-          assert.equal(at.x, nextLeft.x + 110);
+          assert.ok(after.layout === 'tall' ? Math.abs(at.x - nextLeft.x) < 110 : at.x === nextLeft.x + 110, `${after.tsid}: lands by its signpost`);
           assert.ok(Math.abs(floorYAt(next.platforms, at.x) - at.y) <= 20);
         }
       });

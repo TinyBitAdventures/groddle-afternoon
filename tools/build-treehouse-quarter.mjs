@@ -14,8 +14,9 @@
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { TREEHOUSE_QUARTERS } from '../public/js/treehouse.js?v=1df61030';
-import { treehouseQuarterSignpost, treehouseQuarterStreet } from '../public/js/treehouse-quarter.js?v=f87e274e';
+import { TREEHOUSE_QUARTERS } from '../public/js/treehouse.js?v=da61bcbe';
+import { tallTreehouseStreet } from '../public/js/treehouse-tall.js?v=70fb1b2a';
+import { treehouseQuarterSignpost, treehouseQuarterStreet } from '../public/js/treehouse-quarter.js?v=33bd457f';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const streetsDir = join(root, 'public/assets/streets');
@@ -44,7 +45,7 @@ export function buildTreehouseQuarter() {
     parent.stats = { ...parent.stats, signpostCount: parent.signposts.length };
     files[`${quarter.parent}.json`] = `${JSON.stringify(parent)}\n`;
     for (const block of quarter.blocks) {
-      const street = treehouseQuarterStreet(archived, block, quarter);
+      const street = block.layout === 'tall' ? tallTreehouseStreet(archived, block, quarter) : treehouseQuarterStreet(archived, block, quarter);
       files[`${block.tsid}.json`] = `${JSON.stringify(street)}\n`;
       index.streets[block.tsid] = treehouseIndexEntry(street);
     }
