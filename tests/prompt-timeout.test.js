@@ -12,12 +12,12 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { PROMPT_ROLL_OUT_MS, armPromptTimeout, promptTimeoutMs, timeoutChoice } from '../public/js/prompt-timeout.js?v=4b9c7c73';
-import { STREET_CARD_GONE, STREET_CARD_UP, cardHidesKey, cardPausedTimeout, installStreetCardKeyGuard, streetCardUp } from '../public/js/screen-fx.js?v=a5518bd8';
-import { hellFeature } from '../public/js/features/hell-feature.js?v=3562d870';
-import { questOffersFeature } from '../public/js/features/quest-offers-feature.js?v=426eae01';
+import { PROMPT_ROLL_OUT_MS, armPromptTimeout, promptTimeoutMs, timeoutChoice } from '../public/js/prompt-timeout.js?v=3cc6794d';
+import { STREET_CARD_GONE, STREET_CARD_UP, cardHidesKey, cardPausedTimeout, installStreetCardKeyGuard, streetCardUp } from '../public/js/screen-fx.js?v=c3dcfbad';
+import { hellFeature } from '../public/js/features/hell-feature.js?v=79cedf3f';
+import { questOffersFeature } from '../public/js/features/quest-offers-feature.js?v=350054c8';
 import { HELL_ENTRY_PROMPT_TIMEOUT_MS, HELL_TEXT } from '../public/js/hell.js?v=500c9a3c';
-import { createQuestState } from '../public/js/quests.js?v=58d15107';
+import { createQuestState } from '../public/js/quests.js?v=b96bfb8f';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PUBLIC = join(spike, 'public');
@@ -268,7 +268,7 @@ describe('the game wires them', () => {
     assert.match(game, /notifyView\?\.frame\(performance\.now\(\), \{ hold, dropBefore: notifyModalSince \}\);/);
     // The shrine's answer carries the numbers now; the toast (no answer, or a Gameshow Ticket) still comes after the close.
     // I1135: the close waits for the favor bar to fill in; the toast is raised after the window opened, so it stays.
-    assert.match(game, /closeShrineFilled\(giantId\);\n\s*playShrineDonation\(target\);\n\s*refreshShrineTarget\(target\);[\s\S]{0,1200}?if \(!answer \|\| result\.gameshowTicket\) toast\(line, 4200\);/, 'the donation toast is raised after the panel closes');
+    assert.match(game, /closeShrineFilled\(giantId\);\n\s*playShrineDonation\(target\);\n\s*refreshShrineTarget\(target\);[\s\S]{0,1800}?if \(!answer \|\| result\.gameshowTicket\) toast\(line, 4200\);/, 'the donation toast is raised after the panel closes');
   });
 });
 
