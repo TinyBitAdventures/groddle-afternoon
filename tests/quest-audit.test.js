@@ -22,9 +22,9 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { auditQuests } from '../tools/quests/audit.mjs';
-import { createQuestState } from '../public/js/quests.js?v=4b0f28cf';
-import { acceptOffer, offerOnShrineDonation, putOffOffer, questStatus, routeQuestEvent, waitingOffers, GIANT_QUEST } from '../public/js/quest-offers.js?v=f9f3bebd';
-import { questOffersFeature } from '../public/js/features/quest-offers-feature.js?v=97dba990';
+import { createQuestState } from '../public/js/quests.js?v=58d15107';
+import { acceptOffer, creditGiantsGiven, giantQuestReady, offerOnShrineDonation, putOffOffer, questStatus, routeQuestEvent, waitingOffers, GIANT_QUEST } from '../public/js/quest-offers.js?v=1178b682';
+import { questContext, questOffersFeature } from '../public/js/features/quest-offers-feature.js?v=426eae01';
 
 const PUBLIC = join(dirname(fileURLToPath(import.meta.url)), '../public');
 
@@ -140,12 +140,47 @@ describe('Respect for the Beginnings is offered on a first shrine donation', () 
     assert.equal(waitingOffers(engine.questState)[0].emergency, true);
     questOffersFeature.onTick(16, Date.now() + 2_000, engine);
     assert.deepEqual(dialogs.map((d) => d.title), ['Respect for the Beginnings']);
-    assert.equal(acceptOffer(engine.questState, GIANT_QUEST, { now: 1 }).ok, true);
+    engine.shrineState = { donationsByGiant: { alph: 1, cosma: 0 } };
+    assert.deepEqual(questContext(engine).giantsGiven, { alph: 1, cosma: 0 }, 'what the offer card accepts with');
+    // I1664 (donate_to_all_shrines.js onAccepted, last_giant_donated): the gift that brought the quest is its first step.
+    assert.equal(acceptOffer(engine.questState, GIANT_QUEST, { now: 1, giantsGiven: { alph: 1, cosma: 0 } }).ok, true);
+    const { progress } = engine.questState.active[GIANT_QUEST];
+    assert.equal(progress.shrine_donated_alph, 1);
+    assert.ok(!progress.shrine_donated_cosma);
+    // Another gift to the same Giant counts no second time.
     routeQuestEvent(engine.questState, 'shrines_donated:alph', 1);
-    assert.equal(engine.questState.active[GIANT_QUEST].progress.shrine_donated_alph, 1);
+    assert.equal(progress.shrine_donated_alph, 1);
+    routeQuestEvent(engine.questState, 'shrines_donated:cosma', 1);
+    assert.equal(progress.shrine_donated_cosma, 1);
     // game.js doShrineDonation sends shrines_donated:<giant> on every donation, solo and online.
     const game = readFileSync(join(PUBLIC, 'game.js'), 'utf8');
     assert.match(game, /applyAchievementProgress\(achieveState, `shrines_donated:\$\{giantId\}`, 1, pc\)/);
+  });
+});
+
+describe('I1664: Giants given to before the quest count', () => {
+  const ALL = ['alph', 'cosma', 'friendly', 'grendaline', 'humbaba', 'lem', 'mab', 'pot', 'spriggan', 'ti', 'zille'];
+  it('a run taken before this shipped is ticked at the next look, once, and keeps what it had', () => {
+    const qs = createQuestState();
+    assert.deepEqual(creditGiantsGiven(qs, { alph: 3 }), [], 'no run, nothing to tick');
+    acceptOffer(qs, GIANT_QUEST, { now: 1 });
+    routeQuestEvent(qs, 'shrines_donated:mab', 1);
+    assert.deepEqual(creditGiantsGiven(qs, { alph: 3, ti: 1, mab: 1, pot: 0 }), ['alph', 'ti']);
+    assert.deepEqual(creditGiantsGiven(qs, { alph: 4, ti: 1, mab: 1, pot: 0 }), []);
+    assert.deepEqual(Object.keys(qs.active[GIANT_QUEST].progress).filter((k) => qs.active[GIANT_QUEST].progress[k]), ['shrine_donated_alph', 'shrine_donated_mab', 'shrine_donated_ti']);
+    assert.deepEqual(giantQuestReady(qs), []);
+  });
+  it('a player who has given to all eleven is done at once, at the accept or at the look', () => {
+    const given = Object.fromEntries(ALL.map((g) => [g, 1]));
+    const qs = createQuestState();
+    assert.deepEqual(acceptOffer(qs, GIANT_QUEST, { now: 1, giantsGiven: given }).completable.map((r) => r.classTsid), [GIANT_QUEST]);
+    const old = createQuestState();
+    acceptOffer(old, GIANT_QUEST, { now: 1 });
+    assert.equal(creditGiantsGiven(old, given).length, 11);
+    assert.deepEqual(giantQuestReady(old).map((r) => r.classTsid), [GIANT_QUEST]);
+    old.completed.push(GIANT_QUEST);
+    delete old.active[GIANT_QUEST];
+    assert.deepEqual(giantQuestReady(old), [], 'done is done: no second reward');
   });
 });
 

@@ -73,7 +73,7 @@
  */
 
 import { VENDOR_NPCS, VENDOR_NPC_CLASSES } from './vendor-npcs.js?v=90b0c123';
-import { getBuffCatalog, getQuestCatalog } from './content-catalogs.js?v=d68f2301';
+import { getBuffCatalog, getQuestCatalog } from './content-catalogs.js?v=3a86ad8f';
 import { levelInfoForXp } from './progression.js?v=03407362';
 import { brokenToolCopies } from './tools.js?v=b7d8e78e';
 import { offerableMultiplayerQuest } from './quests-mp.js?v=8b71bb8c';
@@ -87,7 +87,7 @@ import {
   parseQuestConversation,
   cleanQuestMarkup,
   eventToCounter,
-} from './quests.js?v=4b0f28cf';
+} from './quests.js?v=58d15107';
 
 /** Original: only one offer every 5 minutes (quests_offer delay = 60 * 5). */
 export const OFFER_INTERVAL_MS = 5 * 60 * 1000;
@@ -374,6 +374,40 @@ export function offerOnShrineDonation(questState, event, now = Date.now()) {
   if (questHeldCheck?.(GIANT_QUEST)) return null;
   markOffered(questState, GIANT_QUEST, now);
   return GIANT_QUEST;
+}
+
+/**
+ * I1664: donate_to_all_shrines.js onAccepted counts the shrine you last gave to (last_giant_donated), so the gift
+ * that brought the quest is its first step. Here every Giant you have given to counts, as `given` holds them
+ * (js/shrines.js donationsByGiant): at the accept, and at a load for a run that began before this did.
+ * Returns the Giants it ticked.
+ */
+export function creditGiantsGiven(questState, given) {
+  const quest = questState?.active?.[GIANT_QUEST];
+  if (!quest || !given) return [];
+  const ticked = [];
+  for (const req of getQuestCatalog()[GIANT_QUEST]?.requirements || []) {
+    const giant = /^shrine_donated_([a-z]+)$/.exec(req.name)?.[1];
+    if (!giant || !(given[giant] > 0) || quest.progress[req.name] >= req.num) continue;
+    quest.progress[req.name] = req.num;
+    ticked.push(giant);
+  }
+  return ticked;
+}
+
+/**
+ * I1663: is this Giant still to introduce itself? Asked before the gift is counted (include/shrines.js 593-625): the
+ * quest is not done, this Giant's step is not ticked, and `given` has no earlier gift to it.
+ */
+export function giantStillToMeet(questState, given, giant) {
+  if ((questState?.completed || []).includes(GIANT_QUEST)) return false;
+  return !(given?.[giant] > 0) && !(questState?.active?.[GIANT_QUEST]?.progress?.[`shrine_donated_${giant}`] > 0);
+}
+
+/** A run its credited Giants finished, for the turn-in: [{ classTsid, def, turnIn }], or none. */
+export function giantQuestReady(questState) {
+  const def = getQuestCatalog()[GIANT_QUEST];
+  return questState?.active?.[GIANT_QUEST] && requirementsComplete(questState, def) ? [{ classTsid: GIANT_QUEST, def, turnIn: turnInKind(def) }] : [];
 }
 
 /**
@@ -953,6 +987,7 @@ export function acceptOffer(questState, classTsid, ctx = {}) {
       quest.progress[flag] = 1;
     }
   }
+  if (classTsid === GIANT_QUEST) creditGiantsGiven(questState, ctx.giantsGiven);
   if (ctx.inv) syncItemRequirements(questState, ctx.inv, { ...ctx, only: classTsid, silent: true });
   // onAccept -> checkCompletion: already-held items (or no requirements) complete it at once.
   const completable = requirementsComplete(questState, def)

@@ -2,7 +2,7 @@
 const AT = 'streetdemo=GLI32N0F1UD114O&streetx=1250&streety=930';
 
 const SHRINE = 'streetdemo=GHVM1R8OA7B2IRT&streetx=1630&streety=1180';
-const GAVE = [{ key: 'Enter' }, { click: '#verb-menu [data-verb="donate_to"]' }, { click: '[data-shrine-donate]' }, { wait: 4000 }];
+const GAVE = [{ key: 'Enter' }, { click: '#verb-menu [data-verb="donate_to"]' }, { click: '[data-shrine-donate]' }, { wait: 4000 }, { click: '#giant-meets-panel button' }, { wait: 800 }];
 
 export default {
   title: 'Energy, buffs and Giants',
@@ -61,7 +61,8 @@ export default {
           { say: 'You are standing by a shrine. Press Enter.', act: { key: 'Enter' }, done: { see: '#verb-menu [data-verb="donate_to"]' } },
           { say: 'Click Donate.', point: '#verb-menu [data-verb="donate_to"]', done: { see: '#shrine-panel' } },
           { say: 'Each thing says how much favor one of it is worth. Click Butterfly Lotion.', point: '#shrine-list .shrine-tile:nth-child(3)', done: { see: '#shrine-list .shrine-tile:nth-child(3).active' } },
-          { say: 'Click Donate. The Giant thanks you, and the favor is yours.', point: '[data-shrine-donate]', done: { gone: '#shrine-panel' } },
+          { say: 'Click Donate. The favor is yours.', point: '[data-shrine-donate]', done: { see: '#giant-meets-panel' } },
+          { say: 'After your first gift to a Giant, it introduces itself. Read its tip, then click Pleased to meet you.', point: '#giant-meets-panel button', done: { gone: '#giant-meets-panel' } },
         ],
       },
       tip: 'You can also drag a thing from your pack straight onto the shrine.',

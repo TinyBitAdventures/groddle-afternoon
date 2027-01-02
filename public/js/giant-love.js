@@ -242,3 +242,66 @@ export function giantSaysScreen(msg) {
     screen: { tsid, art: giantCutArt(giant), title: `${info.label} says...`, tipTitle: LOVE_TIP_TITLE, tipBody: text, sound: LOVE_SOUND, startWithTip: true, bg: info.bg, alpha: GIANT_SCREEN_ALPHA, early: true },
   };
 }
+
+// —— A Giant introduces itself after your first gift to it (I1663) ———————————————————————————————————————
+
+/**
+ * items/include/shrines.js 593-625: while Respect for the Beginnings is not done, the first gift to each Giant opens
+ * its screen in place of the shrine's tier line: "A donation to..." and its name, then GiantView's setText: the name,
+ * its gender, "Giant of ...", what it is like, who it is, and a page with a donation tip (js/shrines.js GIANT_TIPS).
+ */
+// GIANTS_INFO start (tools/giants/meets.mjs)
+export const GIANTS_INFO = Object.freeze({
+  alph: Object.freeze({ giantOf: "Creation", personality: "Playful, Inconsistent, Unreliable", desc: "Alph is the giant responsible for creating “things”. And also “stuff”. Approaching everything with the question “What IF?”, Alph is never happier than when the answer results in a complex wadjamacallit or a satisfyingly big boom.", followers: "Alphas", gender: "(m.)" }),
+  cosma: Object.freeze({ giantOf: "Sky & Meditation", personality: "Levitous, Aimless", desc: "As flighty and aimless as anything can be (if that thing is also giant-sized), Cosma is the Giant in charge of imagining up all things airborne. From the heaviest gas to cling to a cavern floor to the tiniest fart to escape from a butterfly, Cosma is the source of it all.", followers: "Cosmapolitans", gender: "(f.)" }),
+  friendly: Object.freeze({ giantOf: "Night & Social Life", personality: "Empathetic, Meddlesome", desc: "Friendly is the overseer of darkness, nocturnal things, party-planning, of social activities and their most common lubricant, booze. Friendly by name, friendly by nature: unless you neglect to buy a round.", followers: "Friends", gender: "(m.)" }),
+  grendaline: Object.freeze({ giantOf: "Water", personality: "Loyal, Fierce", desc: "Grendaline, raised in a swamp, has an imagination as free-flowing as water. This makes sense, as water is what she spends most of her time imagining. If it sprinkles, drips, flows or gushes, Grendaline is your giant.", followers: "Grendalinians", gender: "(f.)" }),
+  humbaba: Object.freeze({ giantOf: "Walking Creatures", personality: "Gregarious, Belligerent", desc: "Humbaba is the giant ruling over all creatures that walk, crawl, slither or sashay over Ur. One with the animals, Humbaba walks on all fours to be closer to them, and insists on them calling her by her first name. Which is kind of pointless, since she only has one name.", followers: "Humbabans", gender: "(f.)" }),
+  lem: Object.freeze({ giantOf: "Exploration", personality: "Open, Unavailable, Evasive", desc: "Lem, the wanderer giant. Responsible for travel, directions, and knowledge. What Lem doesn’t know is not worth knowing. Also, what Lem doesn’t unknow is not worth unknowing. (That’s Lem’s favourite joke) (Lem doesn’t know many jokes).", followers: "Lemmings", gender: "(m.)" }),
+  mab: Object.freeze({ giantOf: "Harvesting", personality: "Industrious, Greedy", desc: "When the harvest needs bringing in, the crops need counting, and the job needs doing right, Mab, Giant of Soil and Harvests, first to lie down and start imagining Ur into being is the giant to look to.", followers: "Mabbites", gender: "(f.)" }),
+  pot: Object.freeze({ giantOf: "Prosperity", personality: "Generous, Gluttonous, Impatient", desc: "Round of belly and capacious of stomach Pot is the Giant of Prosperity, with dominion over anything edible, cookable, munchable or nibbleworthy. Pot himself is not munchable. Do not attempt to munch any giants.", followers: "Potians", gender: "(m.)" }),
+  spriggan: Object.freeze({ giantOf: "Trees", personality: "Persistent, Evergreen, Rigid", desc: "Before Spriggan, no giant had ever imagined a tree. After Spriggan, no giant ever needed to, because he had already imagined them all. Steadfast, persistent, and somewhat rigid, Spriggan is the slumbering Giant of all Trees and Plants. Or “Trants”.", followers: "Spriggots", gender: "(m.)" }),
+  ti: Object.freeze({ giantOf: "Odd & Even Numbers", personality: "Cold, Reckoning", desc: "The Giant with power over all numbers. Odd or even, prime or not-prime, cubed or rooted, Tii keeps a cold, watchful eye over Ur. Tii sees all, knows all, calculates all. Never underestimate Tii. Tii has already correctly estimated you.", followers: "Ti'ites", gender: "(n/a)" }),
+  zille: Object.freeze({ giantOf: "Mountains", personality: "Friendly, Neurotic", desc: "Zille is the giant with dominion over the mountains. All rocks, caverns, hillocks, pingos, buttes and drumlins thank Zille for their existence. Zille, busy imagining up new flavours of gravel, acknowledges their thanks.", followers: "Zillots", gender: "(f.)" }),
+});
+// GIANTS_INFO end
+
+/** GiantView.as setText: two traits take "and", three commas and "and". */
+export function giantNature(personality) {
+  const traits = String(personality || '').split(',').map((t) => t.trim()).filter(Boolean);
+  if (traits.length < 2) return traits.join('');
+  return `${traits.slice(0, -1).join(', ')}${traits.length > 2 ? ',' : ''} and ${traits.at(-1)}`;
+}
+
+/** What the introduction adds to the screen's start: the words before the painting (GiantView.as: 0.4 s in, 1.3 s up, 1.3 s out). */
+export const GIANT_OPENING_MS = 2600;
+
+/** The introduction of a config.giants id with its donation tip, or null. `meets` holds the words; the rest is the Giant screen's own. */
+export function giantMeetsScreen(giant, tip = '') {
+  const info = LOVE_GIANTS.includes(giant) ? GIANTS_INFO[giant] : null;
+  if (!info) return null;
+  const tsid = giant === 'ti' ? 'tii' : giant;
+  const { label, bg } = GIANT_SCREEN[tsid];
+  return {
+    tsid,
+    art: giantCutArt(giant),
+    title: `${label} ${info.gender}`,
+    tipBody: `Giant of ${info.giantOf}`,
+    sound: LOVE_SOUND,
+    bg,
+    alpha: GIANT_SCREEN_ALPHA,
+    early: true,
+    meets: {
+      over: 'A donation to...',
+      name: label,
+      kicker: 'Your first gift to',
+      heading: `${label}, Giant of ${info.giantOf}`,
+      traits: info.personality.split(',').map((t) => t.trim()),
+      nature: giantNature(info.personality),
+      text: `${info.desc} Adherents are known as “${info.followers}”.`,
+      tipTitle: 'Donation tip',
+      tip: String(tip || ''),
+      button: 'Pleased to meet you',
+    },
+  };
+}

@@ -29,13 +29,17 @@
  *   giantLoveLine, giantLoveSound, giantLoveArt, giantLoveLayout.
  * - I928 (ours): an administrator speaks as a Giant to everyone online (the server's giant_says): the same
  *   screen, once what the player is doing is over. Canvas: giantSays (waiting:<why> | showing | '').
+ * - I1663: a Giant introduces itself after your first gift to it, until Respect for the Beginnings is done
+ *   (include/shrines.js 593-625; the words: giant-love.js giantMeetsScreen). Classic: this screen with its opening words
+ *   and its full text. Modern: one card, the Giant beside the words, on top of them on a phone held upright.
+ *   QA: &giantmeet=<config.giants id> shows one 2.5 s in. Canvas: giantMeets (<giant> | '').
  */
-import { questStatus } from '../quest-offers.js?v=f9f3bebd';
-import { GIANT_LAYOUT, GIANT_SCREEN_FADE_MS, GIANT_SCREEN_TIMES, GIANT_SAYS_CLICK_MS, GIANT_SAYS_KEEP_MS, giantCutArt, giantLoveResponse, giantSaysScreen, giantScreenLayout, giantScreenScale } from '../giant-love.js?v=550457af';
+import { questStatus } from '../quest-offers.js?v=1178b682';
+import { GIANT_CUT, GIANT_LAYOUT, GIANT_SCREEN_FADE_MS, GIANT_SCREEN_TIMES, GIANT_SAYS_CLICK_MS, GIANT_SAYS_KEEP_MS, GIANT_OPENING_MS, giantCutArt, giantLoveResponse, giantMeetsScreen, giantSaysScreen, giantScreenLayout, giantScreenScale } from '../giant-love.js?v=81bd781e';
 import { pcLabel } from '../pc-label.js?v=d54da634';
-import { GIANTS, inEmblemHitbox } from '../shrines.js?v=fb75fd2b';
+import { GIANTS, inEmblemHitbox, takeGiantTip } from '../shrines.js?v=79ee825c';
 import { vogPages } from '../newxp.js?v=b19ee811';
-import { screenInput, typingElsewhere } from '../screen-fx.js?v=16dd8154';
+import { screenInput, typingElsewhere } from '../screen-fx.js?v=a5518bd8';
 import { communityMap } from '../community-map.js?v=d452f4a4';
 
 export const SHRINE_HINT_FEATURE_ID = 'shrine-hint';
@@ -45,9 +49,11 @@ let state = { passed: {}, announced: false };
 let inside = false;
 let ui = null;
 let eng = null;
-let love = { ui: null, open: false, ready: false, queued: false, autoAt: 0, autoDone: false, timers: [], anims: [], giant: '', layout: null };
+let love = { ui: null, open: false, ready: false, queued: false, autoAt: 0, autoDone: false, timers: [], anims: [], giant: '', layout: null, meets: false };
 /** I928: a Giant's words to everyone online, waiting for this player: [{ id, giant, screen, at }], and the last ids had. */
 let says = { waiting: [], seen: [], going: false, checkAt: 0 };
+/** I1663: the Giants about to introduce themselves, in the order of the gifts. */
+let meet = { waiting: [], going: false, checkAt: 0, ui: null, demoAt: 0 };
 
 export function shrineHintText(giantName) {
   return `Lo, a shrine to ${giantName}//Try donating something.`;
@@ -189,6 +195,136 @@ function giantSaysStep(engine, t = Date.now()) {
   });
 }
 
+// —— A Giant introduces itself after your first gift to it (I1663) ———————————————————————————
+
+/** The Rook's attack, a quest room, the tutorial: whatever holds quest offers holds an introduction. */
+const meetHeld = (engine) => Boolean(engine.questOffersHeld?.());
+
+/**
+ * game.js doShrineDonation: your first gift to `giant`. True when its introduction comes up now, in place of the shrine's
+ * own answer; null where there is none (a community map) or it waits for what is going on, and the shrine answers as ever.
+ */
+function meetGiant(engine, giant) {
+  if (communityMap() || !giantMeetsScreen(giant)) return null;
+  if (!meet.waiting.includes(giant)) meet.waiting.push(giant);
+  const now = !meetHeld(engine);
+  meetStep(engine);
+  return now ? true : null;
+}
+
+function meetStep(engine, t = Date.now()) {
+  if (!meet.waiting.length || meet.going || t < meet.checkAt) return;
+  meet.checkAt = t + 500;
+  if (meetHeld(engine)) return;
+  meet.going = true;
+  const run = () => {
+    // The queue may have kept it a while: an attack may have begun since.
+    if (meetHeld(engine)) return null;
+    const giant = meet.waiting.shift();
+    // The source moves on to its next tip only when a screen shows one.
+    const screen = giantMeetsScreen(giant, takeGiantTip(engine.shrineState));
+    engine.save?.();
+    engine.setData?.('giantMeets', giant);
+    if (typeof document === 'undefined') return '';
+    return document.documentElement.dataset.ui === 'modern' ? showMeetCard(engine, screen) : showGiantScreen(engine, screen, giant);
+  };
+  const shown = typeof engine.queueScreen === 'function' ? engine.queueScreen(run) : run();
+  Promise.resolve(shown).catch(() => {}).finally(() => {
+    meet.going = false;
+    meet.checkAt = 0;
+    engine.setData?.('giantMeets', '');
+  });
+}
+
+function ensureMeetUi() {
+  if (meet.ui) return meet.ui;
+  const style = document.createElement('style');
+  // The card is the dialog card (style.css "DIALOG CARD"); these are the Giant's colour, its painting and the tip.
+  style.textContent = `#giant-meets-panel{--gm-art:min(532px,80vh)}
+#giant-meets-panel .quest-dialogue-shade{background:color-mix(in srgb,var(--gm-bg) 80%,transparent)}
+#giant-meets-panel .quest-dialogue-card{left:14px;top:14px;width:min(712px,100%);padding:30px 30px 28px 292px;text-align:left}
+#giant-meets-panel .gm-art{position:absolute;left:-34px;bottom:14px;width:318px;height:var(--gm-art);object-fit:contain;object-position:center bottom;pointer-events:none;
+  filter:drop-shadow(0 0 3px var(--c-white)) drop-shadow(0 0 12px color-mix(in srgb,var(--c-white) 80%,transparent)) drop-shadow(0 0 34px color-mix(in srgb,var(--c-white) 55%,transparent))}
+#giant-meets-panel .quest-dialogue-card>:not(.gm-art){position:relative}
+#giant-meets-panel .gm-copy{flex:0 1 auto;min-height:0;margin:14px -8px 0;padding:0 8px;overflow-y:auto;overscroll-behavior:contain;font-size:var(--fs-lead);line-height:var(--lh-body);color:var(--text-muted);text-wrap:pretty}
+#giant-meets-panel .gm-copy p{margin:0}
+#giant-meets-panel .qd-facts{justify-content:flex-start;margin:0 0 14px}
+#giant-meets-panel .qd-facts li{padding:0 14px}
+#giant-meets-panel .gm-tip{margin:16px 0 0;padding:12px 16px;border-radius:var(--radius-m);background:var(--surface-sunken);color:var(--text);font-size:var(--fs-lg);line-height:var(--lh-snug)}
+#giant-meets-panel .gm-tip b{display:block;margin-bottom:2px;font-weight:var(--fw-heavy);color:var(--accent)}
+@media (min-width:701px) and (max-height:520px){
+  #giant-meets-panel .quest-dialogue-card{left:10px;top:0;padding:18px 20px 16px 216px}
+  #giant-meets-panel .gm-art{left:-20px;bottom:8px;width:232px}
+  #giant-meets-panel .quest-dialogue-actions{margin-top:12px}
+}
+@media (max-width:700px){
+  #giant-meets-panel{--gm-art:clamp(120px,27vh,250px);padding-top:calc(var(--gm-art) * .84 + var(--safe-t) + 8px)}
+  #giant-meets-panel .quest-dialogue-card{left:0;top:0;width:min(520px,100%);padding:calc(var(--gm-art) * .16 + 8px) 20px 18px;text-align:center}
+  #giant-meets-panel .gm-art{left:50%;bottom:auto;top:calc(var(--gm-art) * -.84);width:calc(var(--gm-art) * 1.3);margin-left:calc(var(--gm-art) * -.65)}
+  #giant-meets-panel .qd-facts{justify-content:center}
+  #giant-meets-panel .gm-copy{margin-top:10px;font-size:var(--fs-lg)}
+  #giant-meets-panel .gm-tip{margin-top:12px;padding:10px 14px;font-size:var(--fs-l)}
+  #giant-meets-panel .quest-dialogue-actions{margin-top:14px}
+}`;
+  document.head.appendChild(style);
+  const el = document.createElement('div');
+  // An id ending in -panel holds engine.busy(), so the quest the gift brings waits behind it.
+  el.id = 'giant-meets-panel';
+  el.className = 'quest-dialogue';
+  el.dataset.look = 'plain';
+  el.hidden = true;
+  el.setAttribute('role', 'dialog');
+  el.setAttribute('aria-modal', 'true');
+  el.setAttribute('aria-labelledby', 'giant-meets-title');
+  el.innerHTML = '<div class="quest-dialogue-shade"></div><div class="quest-dialogue-card"><img class="gm-art" alt="" decoding="async"><p class="mr-kicker"></p><h2 id="giant-meets-title"></h2><div class="gm-copy"><ul class="qd-facts"></ul><p class="gm-text"></p><div class="gm-tip"><b></b><span></span></div></div><div class="quest-dialogue-actions"><button type="button" class="btn-glitch-primary"></button></div></div>';
+  (document.getElementById('quest-dialogue')?.parentNode || document.body).appendChild(el);
+  meet.ui = el;
+  return el;
+}
+
+/** Modern: the whole introduction on one card. Resolves with how it was closed (its button, Enter or Escape). */
+async function showMeetCard(engine, screen) {
+  const el = ensureMeetUi();
+  const words = screen.meets;
+  el.style.setProperty('--gm-bg', screen.bg);
+  const img = el.querySelector('.gm-art');
+  img.src = keyedArt(screen.art.src2x);
+  el.querySelector('.mr-kicker').textContent = words.kicker;
+  el.querySelector('h2').textContent = words.heading;
+  el.querySelector('.qd-facts').replaceChildren(...words.traits.map((trait) => Object.assign(document.createElement('li'), { textContent: trait })));
+  el.querySelector('.gm-text').textContent = words.text;
+  el.querySelector('.gm-tip b').textContent = words.tipTitle;
+  el.querySelector('.gm-tip span').textContent = words.tip;
+  const button = el.querySelector('button');
+  button.textContent = words.button;
+  // The painting comes with the card, unless it is slow to arrive.
+  await Promise.race([img.decode?.().catch(() => {}), new Promise((resolve) => setTimeout(resolve, 800))]);
+  el.hidden = false;
+  el.querySelector('.gm-copy').scrollTop = 0;
+  button.focus?.({ preventScroll: true });
+  engine.playSound?.(screen.sound, { volume: 0.7 });
+  const input = screenInput(el, { button });
+  // A key or a click meant for the shrine's window closes nothing.
+  const armed = setTimeout(() => input.ready(), 350);
+  const how = await input.done;
+  clearTimeout(armed);
+  input.release();
+  button.blur?.();
+  el.hidden = true;
+  return how;
+}
+
+/** &giantmeet=<giant>: that Giant introduces itself. */
+function meetDemo(engine, t = Date.now()) {
+  if (meet.demoAt < 0) return;
+  const giant = engine.started ? engine.param?.('giantmeet') : '';
+  if (!giant) return;
+  if (!meet.demoAt) meet.demoAt = t + 2500;
+  if (t < meet.demoAt) return;
+  meet.demoAt = -1;
+  meetGiant(engine, giant);
+}
+
 function ensureLoveUi() {
   if (love.ui) return love.ui;
   const style = document.createElement('style');
@@ -209,6 +345,13 @@ function ensureLoveUi() {
 .gs-name{margin:0;white-space:nowrap;font:800 calc(var(--gs-k) * 48px)/1.15 var(--font-round);text-shadow:0 3px 3px color-mix(in srgb, var(--c-black) 35%, transparent)}
 .giant-screen.stacked .gs-name{white-space:normal}
 .gs-tip{margin:.2em 0 0;font:500 max(13px, calc(var(--gs-k) * 21px))/1.3 var(--font-round);opacity:.9;text-shadow:0 3px 3px color-mix(in srgb, var(--c-black) 35%, transparent)}
+.gs-more{max-width:100%}
+.gs-more p{margin:.7em 0 0;font:500 max(13px, calc(var(--gs-k) * 19px))/1.32 var(--font-round);text-wrap:pretty;text-shadow:0 2px 3px color-mix(in srgb, var(--c-black) 35%, transparent)}
+.gs-more p.gs-nature{margin-top:0;opacity:.9;font:500 max(13px, calc(var(--gs-k) * 21px))/1.3 var(--font-round)}
+.gs-more b{display:block;font-weight:800}
+.gs-open{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;opacity:0;pointer-events:none}
+.gs-open p{margin:0;font:700 clamp(18px, calc(var(--gs-k) * 30px), 40px)/1.2 var(--font-round);text-shadow:0 3px 3px color-mix(in srgb, var(--c-black) 35%, transparent)}
+.gs-open p+p{font:800 clamp(34px, calc(var(--gs-k) * 66px), 84px)/1.15 var(--font-round)}
 .gs-ok{position:absolute;left:50%;bottom:30px;transform:translateX(-50%);display:flex;align-items:center;gap:var(--sp-4);white-space:nowrap;
   padding:var(--sp-3) var(--sp-8) var(--sp-3) var(--sp-6);border-radius:var(--radius-2xl);background:linear-gradient(var(--c-grey-94),var(--c-grey-87));color:var(--c-grey-39);
   font:700 var(--fs-base)/18px var(--font-round);box-shadow:0 2px 0 color-mix(in srgb, var(--c-black) 25%, transparent);opacity:0;transition:opacity .5s linear;pointer-events:none}
@@ -223,7 +366,7 @@ function ensureLoveUi() {
   el.hidden = true;
   el.setAttribute('role', 'dialog');
   el.setAttribute('aria-live', 'polite');
-  el.innerHTML = '<div class="gs-stage"><div class="gs-slide"><div class="gs-grow"><img class="gs-art" alt="" decoding="async"></div></div><div class="gs-text"><p class="gs-name"></p><p class="gs-tip"></p></div><div class="gs-ok">Click anywhere...</div></div>';
+  el.innerHTML = '<div class="gs-stage"><div class="gs-slide"><div class="gs-grow"><img class="gs-art" alt="" decoding="async"></div></div><div class="gs-text"><p class="gs-name"></p><p class="gs-tip"></p><div class="gs-more" hidden><p class="gs-nature"></p><p class="gs-body"></p><p class="gs-advice"><b></b><span></span></p></div></div><div class="gs-open"><p></p><p></p></div><div class="gs-ok">Click anywhere...</div></div>';
   document.body.appendChild(el);
   window.addEventListener('resize', () => {
     if (love.open) placeGiantScreen(true);
@@ -267,21 +410,25 @@ function placeGiantScreen(settle = false) {
   // other screens do; the colour still dims the whole view.
   const insetR = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--inset-r')) || 0;
   const lw = Math.max(w * 0.6, w - insetR);
-  const k = giantScreenScale(giant, lw, h);
-  el.style.setProperty('--gs-k', String(k));
   const text = el.querySelector('.gs-text');
-  // Measure the text at this k: the line wraps at MAX_BODY_W (350 px at the snaps' scale), the stage edge on a phone.
-  text.style.maxWidth = `${Math.min((GIANT_LAYOUT.maxTextW / 0.627) * k, lw - 2 * GIANT_LAYOUT.edge)}px`;
-  el.classList.remove('stacked');
-  let tw = text.offsetWidth;
-  let th = text.offsetHeight;
-  let lay = giantScreenLayout(giant, { w: lw, h, textW: tw, textH: th, k });
-  if (lay.stacked) {
+  const layAt = (k) => {
+    el.style.setProperty('--gs-k', String(k));
+    // Measure the text at this k: the line wraps at MAX_BODY_W (350 px at the snaps' scale), the stage edge on a phone.
+    const widest = Math.min((GIANT_LAYOUT.maxTextW / 0.627) * k, lw - 2 * GIANT_LAYOUT.edge);
+    // I1663: an introduction's words take the room beside the painting, where that is a readable line.
+    const beside = lw - 2 * GIANT_LAYOUT.edge - (GIANT_CUT[giant].w + GIANT_LAYOUT.gap) * k;
+    text.style.maxWidth = `${Math.floor(love.meets && beside >= 280 ? Math.min(widest, beside) : widest)}px`;
+    el.classList.remove('stacked');
+    const size = { w: lw, h, textW: text.offsetWidth, textH: text.offsetHeight, k };
+    const side = giantScreenLayout(giant, size);
+    if (!side.stacked) return side;
     el.classList.add('stacked');
-    tw = text.offsetWidth;
-    th = text.offsetHeight;
-    lay = giantScreenLayout(giant, { w: lw, h, textW: tw, textH: th, k });
-  }
+    return giantScreenLayout(giant, { ...size, textW: text.offsetWidth, textH: text.offsetHeight });
+  };
+  let lay = layAt(giantScreenScale(giant, lw, h));
+  // I1663: an introduction is ten lines and more, so the painting gives way until they fit over "Click anywhere...".
+  const room = (l) => h - 76 - 2 * GIANT_LAYOUT.edge - (l.stacked ? l.artH + GIANT_LAYOUT.gap * l.k : 0);
+  for (let n = 0; love.meets && n < 16 && text.offsetHeight > room(lay); n++) lay = layAt(lay.k * 0.92);
   const slide = el.querySelector('.gs-slide');
   Object.assign(slide.style, { width: `${lay.artW}px`, height: `${lay.artH}px`, left: `${lay.start.x - lay.artW / 2}px`, top: `${lay.start.y - lay.artH / 2}px` });
   Object.assign(text.style, { left: `${lay.text.x}px`, top: `${lay.text.y}px` });
@@ -313,6 +460,18 @@ function showGiantScreen(engine, screen, giantId) {
   el.querySelector('.gs-name').textContent = screen.title;
   el.querySelector('.gs-tip').textContent = screen.tipBody;
   el.setAttribute('aria-label', `${screen.title} ${screen.tipBody}`);
+  // I1663: an introduction's own words, and "A donation to..." before the painting.
+  const meets = screen.meets || null;
+  love.meets = Boolean(meets);
+  el.querySelector('.gs-more').hidden = !meets;
+  el.querySelector('.gs-nature').textContent = meets?.nature || '';
+  el.querySelector('.gs-body').textContent = meets?.text || '';
+  el.querySelector('.gs-advice b').textContent = meets ? meets.tipTitle : '';
+  el.querySelector('.gs-advice span').textContent = meets?.tip || '';
+  const [over, named] = el.querySelectorAll('.gs-open p');
+  over.textContent = meets?.over || '';
+  named.textContent = meets?.name || '';
+  if (meets) el.setAttribute('aria-label', `${meets.over} ${meets.name}. ${screen.title} ${screen.tipBody}. ${meets.nature}. ${meets.text} ${meets.tipTitle}: ${meets.tip}`);
   el.classList.remove('on', 'out', 'ready', 'stacked');
   for (const a of love.anims || []) a.cancel();
   love.anims = [];
@@ -333,12 +492,18 @@ function showGiantScreen(engine, screen, giantId) {
   engine.setData('giantLoveArt', art.src);
   const lay = placeGiantScreen();
   requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('on')));
-  const T = GIANT_SCREEN_TIMES;
   const still = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // The opening words push everything after them back (GiantView.as animate: start_with_tip skips them).
+  const late = meets && !still ? GIANT_OPENING_MS : 0;
+  const T = { ...GIANT_SCREEN_TIMES, growAt: GIANT_SCREEN_TIMES.growAt + late, slideAt: GIANT_SCREEN_TIMES.slideAt + late, textAt: GIANT_SCREEN_TIMES.textAt + late, readyAt: GIANT_SCREEN_TIMES.readyAt + late };
   const run = (node, frames, opts) => {
     if (typeof node.animate !== 'function') return;
     love.anims.push(node.animate(frames, { fill: 'forwards', ...opts }));
   };
+  if (late) {
+    const words = el.querySelector('.gs-open');
+    run(words, [{ opacity: 0 }, { opacity: 1, offset: 0.5 }, { opacity: 0 }], { delay: GIANT_SCREEN_FADE_MS / 2, duration: late, easing: 'linear' });
+  }
   const dx = lay ? lay.end.x - lay.start.x : 0;
   const dy = lay ? lay.end.y - lay.start.y : 0;
   if (still) {
@@ -453,8 +618,15 @@ export const shrineHintFeature = {
     return hearGiant(engine || eng, msg) ? true : null;
   },
 
+  /** I1663: game.js doShrineDonation, a first gift to a Giant still to introduce itself (quest-offers.js giantStillToMeet). */
+  giantMeets(giant, engine) {
+    return meetGiant(engine || eng, giant);
+  },
+
   onTick(dtMs, now, engine) {
     loveAutoplay(engine);
+    meetDemo(engine);
+    meetStep(engine);
     giantSaysStep(engine);
     const target = shrineTarget(engine);
     const player = engine.player;
@@ -482,6 +654,7 @@ export const shrineHintFeature = {
     state = { passed: {}, announced: false };
     inside = false;
     says = { waiting: [], seen: [], going: false, checkAt: 0 };
+    meet = { waiting: [], going: false, checkAt: 0, ui: null, demoAt: 0 };
   },
 
   /** Tests: the Giant screen state. */

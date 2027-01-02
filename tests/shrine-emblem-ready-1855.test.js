@@ -11,10 +11,10 @@ import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { EMBLEM_READY } from '../public/js/ui/topbar.js?v=7752b109';
-import { createShrineState, donateToShrine, emblemCostFor, homeGiftAsk } from '../public/js/shrines.js?v=fb75fd2b';
-import { storedGoods, takeStored } from '../public/js/home-decor.js?v=204f5fe2';
-import { ensureFurnitureItems } from '../public/js/features/homes-feature.js?v=2ee66be3';
+import { EMBLEM_READY } from '../public/js/ui/topbar.js?v=2de5a7a7';
+import { createShrineState, donateToShrine, emblemCostFor, homeGiftAsk } from '../public/js/shrines.js?v=79ee825c';
+import { storedGoods, takeStored } from '../public/js/home-decor.js?v=715632c8';
+import { ensureFurnitureItems } from '../public/js/features/homes-feature.js?v=8e0cbb5e';
 
 
 const root = join(import.meta.dirname, '..');
@@ -92,6 +92,7 @@ describe('at a shrine', { skip: !chromium && 'no Playwright' }, () => {
         q.stored = () => q.features.query('homeStoredFurniture', q.engine)?.[BENCH]?.plain || 0;
         if (q.stored() < 3) q.features.query('homeStoreFurniture', { [BENCH]: 3 - q.stored() }, q.engine);
         q.shrine = q.interactables.find((t) => t.classId?.startsWith('npc_shrine_'));
+        q.shrineState.donationsByGiant[q.shrine.state.giantId] = 1; // met before: no introduction over the window (I1663)
         q.openShrinePanel(q.shrine, { via: 'check_favor' });
       }, { cost, BENCH });
       await page.waitForTimeout(500);

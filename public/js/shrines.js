@@ -26,9 +26,9 @@ import {
 } from './spinning-wheel.js?v=33635691';
 import { gainMetabolic } from './metabolics.js?v=48f784bf';
 import { grantMoodXp } from './mood-xp.js?v=ef83f02b';
-import { getSkillCatalog } from './content-catalogs.js?v=d68f2301';
-import { accelerateActiveStudy, getActiveStudy, maxStudyAcceleration } from './skills.js?v=e832f65d';
-import { emblemUnlockSkillFor } from './skill-tree.js?v=ef7b0af6';
+import { getSkillCatalog } from './content-catalogs.js?v=3a86ad8f';
+import { accelerateActiveStudy, getActiveStudy, maxStudyAcceleration } from './skills.js?v=ccb056ba';
+import { emblemUnlockSkillFor } from './skill-tree.js?v=07ad28c4';
 import { NO_DONATE_CLASSES } from './shrine-no-donate-data.js?v=1a3b042f';
 
 export { NO_DONATE_CLASSES };
@@ -178,12 +178,27 @@ export function noDonateLine(label, count = 1, plural = '') {
   return `Your attempt to donate ${n} ${name} does not anger the giants, nor does it please them. In fact, it merely bemuses them.`;
 }
 
-const GIANT_TIPS = Object.freeze([
+/** items/include/shrines.js 6-18 giant_tips, in their order, less their links to the old website. */
+export const GIANT_TIPS = Object.freeze([
   'Donating to a shrine earns favor with that Giant.',
   'The more valuable your donation, the more favor you earn.',
-  'Favor can be turned into Giant emblems at a shrine.',
-  'You can only earn so much favor with each Giant in a single game day.',
+  'You can spend favor to speed up the learning of Skills.',
+  'Spending favor with any Giant speeds up skill learning, but spending favor with the Primary Giant of a given skill will speed it up the most.',
+  "Earn enough favor with any giant, and you'll get an Emblem.",
+  "Hallowed Shrine Powders can double or triple the rewards you get for the next donation you make after using 'em.",
+  "Don't forget to Caress, Consider and Contemplate each Emblem every day for bonus Mood, Energy and iMG.",
+  'You can see your favor with all the Giants any time you Check Favor.',
+  'Some skills require you to spend an Emblem to unlock them.',
+  'Earn 11 Emblems of any one giant and you can make an Icon.',
+  "You can only earn so much favor with each Giant in a single game day, in fact, about one emblem's worth!",
 ]);
+
+/** The next donation tip: one for each Giant's introduction, in turn, as the source moved on only when its screen showed. */
+export function takeGiantTip(state) {
+  const tip = GIANT_TIPS[whole(state?.giantTipIndex) % GIANT_TIPS.length];
+  if (state) state.giantTipIndex = (whole(state.giantTipIndex) + 1) % GIANT_TIPS.length;
+  return tip;
+}
 
 function whole(value, fallback = 0, max = 999999999) {
   const number = Number(value);
@@ -600,8 +615,6 @@ export function donateToShrine(state, giantId, inv, pc, classTsid, count = 1, op
   state.dailyXp = Math.min(quote.xpLimit, whole(state.dailyXp) + xp);
   state.donations = whole(state.donations) + 1;
   state.donationsByGiant[giantId] = whole(state.donationsByGiant[giantId]) + 1;
-  const tip = GIANT_TIPS[state.giantTipIndex % GIANT_TIPS.length];
-  state.giantTipIndex = (state.giantTipIndex + 1) % GIANT_TIPS.length;
   const ticketChance = gameshowTicketChance(quote.baseCost);
   const ticketRoll = Number.isFinite(opts.ticketRoll)
     ? opts.ticketRoll
@@ -626,7 +639,6 @@ export function donateToShrine(state, giantId, inv, pc, classTsid, count = 1, op
     mood: actualMood,
     favor: quote.favor,
     bonus,
-    tip,
     gameshowTicket,
     ticketChance,
     // The hallowed buff the donation used up (the caller removes it).

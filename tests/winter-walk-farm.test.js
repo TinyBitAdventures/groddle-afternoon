@@ -19,6 +19,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { normalizeQuestSnapshot } from '../public/js/player-save.js?v=8cb378c4';
 import {
   WINTER_WALK_OFFER_WAIT_MS,
   WINTER_WALK_QUEST_ID,
@@ -26,7 +27,9 @@ import {
   canOfferWinterWalk,
   ensureWinterWalkStory,
   failInterruptedWinterWalk,
+  noteWinterMoteTaken,
   noteWinterWalkEnd,
+  winterWalkRun,
 } from '../public/js/winter-walk.js?v=42d94f39';
 import { OFFER_OVERRIDES, QUEST_ROOMS, isBuiltRoom } from '../public/js/quest-rooms/catalog.js?v=c1d5dc9c';
 
@@ -66,6 +69,20 @@ describe('when Winter Walk may be offered (js/winter-walk.js canOfferWinterWalk)
     noteWinterWalkEnd(qs, { repeat: true, outcome: 'complete', now: T + HOUR });
     assert.equal(canOfferWinterWalk(qs, { now: T + HOUR + 1, repeat: true }).reason, 'cooldown');
     assert.equal(canOfferWinterWalk(qs, { now: T + HOUR + 1, repeat: true, bypassCooldown: true }).ok, true, 'QA questdemo bypass');
+  });
+
+  it('the save keeps the motes taken and the waits, so a reload brings neither back (#220)', () => {
+    const quests = { active: {}, completed: [WINTER_WALK_QUEST_ID], story: {} };
+    noteWinterMoteTaken(quests, { repeat: true, stage: 'surface', index: 0 });
+    noteWinterMoteTaken(quests, { repeat: true, stage: 'surface', index: 2 });
+    ensureWinterWalkStory(quests).repeatFailedAt = 5000;
+    const loaded = normalizeQuestSnapshot(JSON.parse(JSON.stringify(quests)));
+    assert.deepEqual(winterWalkRun(loaded, { repeat: true }).collected.surface, [0, 2]);
+    assert.deepEqual(winterWalkRun(loaded).collected.surface, []);
+    assert.equal(ensureWinterWalkStory(loaded).repeatFailedAt, 5000);
+    assert.equal(canOfferWinterWalk(loaded, { now: 6000, level: 7, repeat: true }).reason, 'cooldown');
+    const odd = normalizeQuestSnapshot({ story: { winterWalk: { runs: { [WINTER_WALK_QUEST_ID]: { collected: { surface: ['x', 1e9, -1] } }, junk: 1 } } } });
+    assert.deepEqual(winterWalkRun(odd).collected.surface, []);
   });
 
   it('a walk lost with the page counts as left early (reloading no longer restarts it fresh)', () => {

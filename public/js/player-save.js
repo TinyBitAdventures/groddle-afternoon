@@ -1,8 +1,8 @@
 /** Persistent player systems + per-street world snapshot. */
-import { normalizeShrineState } from './shrines.js?v=fb75fd2b';
+import { normalizeShrineState } from './shrines.js?v=79ee825c';
 import { normalizeQuoinState } from './quoins.js?v=73c94511';
 import { normalizeToolConditionState, syncToolCopies } from './tools.js?v=b7d8e78e';
-import { normalizeSkillState } from './skills.js?v=e832f65d';
+import { normalizeSkillState } from './skills.js?v=ccb056ba';
 import { normalizeFoodState } from './food.js?v=6e64b0d0';
 import { createGhostQuestState } from './ghost-quest.js?v=d29a8e5a';
 import { normalizeParadiseState } from './paradise-flight.js?v=9914c8c6';
@@ -12,7 +12,8 @@ import { normalizeHomeState } from './homes.js?v=4984e897';
 import { normalizeMailboxState } from './mailbox.js?v=5629e4f6';
 import { normalizeTesterLabState } from './tester-lab.js?v=537e0ead';
 import { normalizeFeatureSlices } from './feature-host.js?v=658580e9';
-import { adoptHiddenSums, normalizeQuestOfferState } from './quest-offers.js?v=f9f3bebd';
+import { keptWinterWalk } from './winter-walk.js';
+import { adoptHiddenSums, normalizeQuestOfferState } from './quest-offers.js?v=1178b682';
 import { cleanBuild } from './save-build.js?v=588eae75';
 
 export const PLAYER_SAVE_VERSION = 7;
@@ -224,6 +225,14 @@ export function normalizeQuestSnapshot(seed = {}) {
   }
   if (seed?.story?.greedyStreetSpirit) {
     story.greedyStreetSpirit = cleanScalarRecord(seed.story.greedyStreetSpirit);
+  }
+  // A Summer's Day (js/summers-day.js): its waits, and the Qurazy Quoins still standing where the memory began (I1575).
+  if (seed?.story?.summersDay) {
+    story.summersDay = cleanScalarRecord(seed.story.summersDay);
+  }
+  // Winter Walk (js/winter-walk.js): its waits, and the motes taken in an unfinished walk, which a retry does not bring back (#220).
+  if (seed?.story?.winterWalk) {
+    story.winterWalk = keptWinterWalk(seed.story.winterWalk);
   }
   // Story quests a place offered (game.js offerLegalizeAtGate: a subway gate brings Legalize It).
   if (seed?.story?.gates) {

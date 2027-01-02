@@ -180,6 +180,16 @@ export function winterWalkRun(questState, { repeat = false } = {}) {
   return run;
 }
 
+/** PURE: a saved story.winterWalk as the save keeps it (js/player-save.js): the times, and each run's motes. */
+export function keptWinterWalk(saved) {
+  const { firstCompletedAt, repeatCompletedAt, repeatFailedAt, runs } = saved || {};
+  const kept = { story: { winterWalk: { firstCompletedAt, repeatCompletedAt, repeatFailedAt, runs: runs && typeof runs === 'object' ? { ...runs } : {} } } };
+  for (const repeat of [false, true]) winterWalkRun(kept, { repeat });
+  const story = kept.story.winterWalk;
+  story.runs = Object.fromEntries([WINTER_WALK_QUEST_ID, WINTER_WALK_REPEAT_QUEST_ID].map((id) => [id, story.runs[id]]));
+  return story;
+}
+
 /** Notes a mote taken in this run (kept until the walk is finished). */
 export function noteWinterMoteTaken(questState, { repeat = false, stage, index } = {}) {
   if (!WINTER_MOTE_REWARDS[stage]) return null;

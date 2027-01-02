@@ -305,6 +305,7 @@ export function ensureSummersDayStory(questState) {
   story.repeatCompletedAt = Math.max(0, Number(story.repeatCompletedAt) || 0);
   story.repeatFailedAt = Math.max(0, Number(story.repeatFailedAt) || 0);
   story.lastOfferedAt = Math.max(0, Number(story.lastOfferedAt) || 0);
+  story.spiritNotNowAt = Math.max(0, Number(story.spiritNotNowAt) || 0);
   story.pendingQurazies = Math.max(0, Math.min(5, Math.floor(Number(story.pendingQurazies) || 0)));
   story.qurazyStreetTsid = story.qurazyStreetTsid ? String(story.qurazyStreetTsid) : '';
   questState.story.summersDay = story;
@@ -352,7 +353,49 @@ export function canOfferSummersDay(questState, {
 export function markSummersDayOffered(questState, now = Date.now()) {
   const story = ensureSummersDayStory(questState);
   story.lastOfferedAt = now;
+  story.spiritNotNowAt = 0;
   return story;
+}
+
+/**
+ * I1575: at boot, a visit still in the log was lost with the page (the visit itself is never saved), and an open quest
+ * is offered nowhere: it was gone for good, and Winter Walk with it. It ends as leaving does: part one waits out its
+ * offer's hours (lastOfferedAt), the repeat its hour from now. Returns the quest ids let go.
+ */
+export function failInterruptedSummersDay(questState, now = Date.now()) {
+  const failed = [];
+  for (const id of [SUMMERS_DAY_QUEST_ID, SUMMERS_DAY_REPEAT_QUEST_ID]) {
+    if (!questState?.active?.[id]) continue;
+    delete questState.active[id];
+    if (id === SUMMERS_DAY_REPEAT_QUEST_ID) ensureSummersDayStory(questState).repeatFailedAt = now;
+    failed.push(id);
+  }
+  return failed;
+}
+
+/**
+ * I1668: items/street_spirit.js onPlayerCollision 565-575: a Street Spirit with nothing else to say calls you over for
+ * A Summer's Day, from level 5 (blue_and_white_part1.js). A "Not right now" keeps it quiet for the offer's four hours and
+ * then brings the second line. That time has its own field: lastOfferedAt would take the quest log's card away too.
+ */
+export const SPIRIT_MEMORY = Object.freeze({
+  level: 5,
+  bubbleMs: 5000,
+  quietMs: SUMMERS_DAY_FIRST_OFFER_COOLDOWN_MS,
+  call: 'Hark there, {name}. I have something which I think you should contemplate. Come talk to me …',
+  callAgain: 'Well then {name}, I don’t mean to bother you, but I think this experience will be worth your time. Come talk to me …',
+  notNow: 'Ok, Perhaps I’ll ask you some other time then...',
+});
+
+/** The Spirit's line for a player it may ask now, or ''. Whether the memory itself is open is canOfferSummersDay's. */
+export function spiritMemoryLine(questState, { level = 1, name = '', now = Date.now() } = {}) {
+  const at = ensureSummersDayStory(questState).spiritNotNowAt;
+  if (level < SPIRIT_MEMORY.level || (at && now - at < SPIRIT_MEMORY.quietMs)) return '';
+  return (at ? SPIRIT_MEMORY.callAgain : SPIRIT_MEMORY.call).replace('{name}', () => name);
+}
+
+export function noteSpiritMemoryNo(questState, now = Date.now()) {
+  ensureSummersDayStory(questState).spiritNotNowAt = now;
 }
 
 export function createSummersDayRun({
@@ -472,6 +515,7 @@ export function finishSummersDay(run, questState, now = Date.now()) {
     story.repeatCompletedAt = now;
   } else {
     story.firstCompletedAt = now;
+    story.spiritNotNowAt = 0;
     story.pendingQurazies = SUMMERS_DAY_QURAZY_OFFSETS.length;
     story.qurazyStreetTsid = run.sourceLocation?.tsid || '';
   }

@@ -45,7 +45,7 @@ import {
   offeredFor,
   talkBeats,
 } from '../public/js/street-spirit-talks.js?v=080cb1a2';
-import { runVerb } from '../public/content.js?v=7998862b';
+import { runVerb } from '../public/content.js?v=50e2d35a';
 import { CONVERSATIONS } from '../public/js/conversations-data.js?v=f11b7e02';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -307,10 +307,10 @@ test.describe('behaviour helpers', () => {
     assert.match(index, /import \{ streetSpiritsFeature \} from '\.\/street-spirits-feature\.js\?v=[\w-]+'; FEATURES\.push\(streetSpiritsFeature\);/);
     const feature = readFileSync(join(ROOT, 'public/js/features/street-spirits-feature.js'), 'utf8');
     assert.match(feature, /startsWith\('street_spirit_'\) && it\.state\?\.vendorKey/);
-    // runVerbOverride handles Talk to only when a conversation is offered; otherwise content.js speaks.
+    // runVerbOverride handles Talk to only when a conversation or A Summer's Day (I1668) is offered; otherwise content.js speaks.
     const override = feature.slice(feature.indexOf('  runVerbOverride('), feature.indexOf('  save() {'));
     assert.match(override, /if \(verbId !== 'talk_to'\) return null;/);
-    assert.match(override, /startConversation\(engine, target, Date\.now\(\)\)\) return true;\n    return null;/);
+    assert.match(override, /startConversation\(engine, target, Date\.now\(\)\)\) return true;\n    if \(!active && isStreetSpiritClass\(target\?\.classId\) && offerMemory\(engine, target\)\) return true;\n    return null;/);
   });
 });
 
@@ -554,7 +554,7 @@ test.describe('conversations against GameServerJS (G185)', () => {
   });
 
   test('&spiritautoplay=far keeps the spirit in view on a short deck (G239, Somewhat Sump)', async () => {
-    const { spiritFarSpot } = await import('../public/js/features/street-spirits-feature.js?v=c5868b34');
+    const { spiritFarSpot } = await import('../public/js/features/street-spirits-feature.js?v=b47f70cd');
     // A flat street: 330 px to the right on the spirit's own floor, camera untouched.
     const flat = [{ x1: 0, y1: 900, x2: 3000, y2: 900 }];
     assert.deepEqual(spiritFarSpot(flat, 1000, 900), { x: 1330, y: 900, lookY: 0 });

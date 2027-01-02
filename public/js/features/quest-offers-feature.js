@@ -85,6 +85,8 @@
 
 import {
   acceptOffer,
+  creditGiantsGiven,
+  giantQuestReady,
   paradiseVisitCredits,
   setQuestHeldCheck,
   ensureQuestOfferState,
@@ -117,14 +119,14 @@ import {
   COLD_COMFORT_LEAVE_TEXT,
   HOME_TREE_GROWN_TEXT,
   SEED_TO_SCYTHE,
-} from '../quest-offers.js?v=f9f3bebd';
+} from '../quest-offers.js?v=1178b682';
 import { PEAT_TEXT, retireSoloPeatQuest } from '../peat-quest.js?v=654cdb1b';
 import { retireDeadQuests, retiredQuestLine } from '../retired-quests.js?v=61758261';
 import { STATION_QUEST, settleStationQuest } from '../meditation-station.js?v=0fa61e10';
-import { parseQuestConversation, questUnlockNotices } from '../quests.js?v=4b0f28cf';
+import { parseQuestConversation, questUnlockNotices } from '../quests.js?v=58d15107';
 import { questRequirementText, renderQuestText, withQuestMarkup } from '../quest-text.js?v=3e50b508';
 import { addItem, removeItem, countItem } from '../inventory.js?v=f2b875a0';
-import { getQuestCatalog } from '../content-catalogs.js?v=d68f2301';
+import { getQuestCatalog } from '../content-catalogs.js?v=3a86ad8f';
 import { ecologyForStreet } from '../street-ecology.js?v=70b96171';
 import { isSavannaHub } from '../juju-bandits.js?v=c350ebba';
 import { markOff } from '../ui/why-off.js?v=98613a13';
@@ -264,6 +266,8 @@ export function questContext(engine, now = Date.now()) {
     upgrades: engine.pc?.imaginationUpgrades || [],
     homeOwned: engine.homeOwned?.() === true,
     shrineGiantsSeen: shrineGiantsSeen(engine),
+    // The Giants you have given to (quest-offers.js creditGiantsGiven, I1664).
+    giantsGiven: engine.shrineState?.donationsByGiant || null,
     now,
     pc: engine.pc,
     addItem,
@@ -977,6 +981,12 @@ export const questOffersFeature = {
           engine.save();
         }
         finish(bags.completable, engine);
+      }
+      // I1664: a run taken before the first gift counted has its Giants ticked now, and a full one is done.
+      if (creditGiantsGiven(qs, engine.shrineState?.donationsByGiant).length) {
+        engine.updateHud();
+        engine.save();
+        finish(giantQuestReady(qs), engine);
       }
       const sync = syncItemRequirements(qs, engine.inv, questContext(engine, now));
       if (sync.advanced?.length) engine.updateHud();

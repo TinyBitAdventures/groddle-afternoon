@@ -71,7 +71,7 @@
 
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=c1e7c6b1';
 import { nearestSurfaceY, walkSurfaceY } from '../walk-surface.js?v=b3938bb1';
-import { STREET_SPIRIT_SPEECH_OFFSET } from '../speech-placement.js?v=0371ea0c';
+import { STREET_SPIRIT_SPEECH_OFFSET } from '../speech-placement.js?v=8f66f47b';
 import {
   GRODDLE_PACE,
   SPIRIT_BOB,
@@ -126,12 +126,13 @@ import {
   setCurrentState,
 } from '../conversations.js?v=8b5536cc';
 import { pcLabel } from '../pc-label.js?v=d54da634';
-import { acceptOffer, npcQuestOffers, questStatus } from '../quest-offers.js?v=f9f3bebd';
-import { getQuestCatalog } from '../content-catalogs.js?v=d68f2301';
-import { questRoomConverse } from './quest-instances-feature.js?v=d1dea2bb';
-import { SPIRIT_REMINISCE_TEXT, isStreetSpiritClass, spiritReminisceOffers, withReminisceVerb } from '../spirit-reminisce.js?v=7d1af1e2';
-import { questDoneAt } from '../quests.js?v=4b0f28cf';
-import { APRIL_TALK, aprilFirstOn, aprilRole, createAprilTalk, stepAprilTalk } from '../april-first.js?v=8f703a85';
+import { acceptOffer, npcQuestOffers, questStatus } from '../quest-offers.js?v=1178b682';
+import { getQuestCatalog } from '../content-catalogs.js?v=3a86ad8f';
+import { questRoomConverse } from './quest-instances-feature.js?v=b614ef80';
+import { SPIRIT_REMINISCE_TEXT, isStreetSpiritClass, spiritReminisceOffers, withReminisceVerb } from '../spirit-reminisce.js?v=45d53f46';
+import { questDoneAt } from '../quests.js?v=58d15107';
+import { SPIRIT_MEMORY, SUMMERS_DAY_QUEST_ID, noteSpiritMemoryNo, spiritMemoryLine } from '../summers-day.js?v=4c76cff7';
+import { APRIL_TALK, aprilFirstOn, aprilRole, createAprilTalk, stepAprilTalk } from '../april-first.js?v=0fcccf0a';
 
 export const STREET_SPIRITS_FEATURE_ID = 'street-spirits';
 const TALK_MS = 5000; // the remake's talk bubble; the source talks until the conversation ends
@@ -151,6 +152,8 @@ let wasNear = false;
 let nextCheckAt = 0;
 /** Until when its offer bubble is up (I1310: the April 1 greeting waits for it). */
 let offerUntil = 0;
+/** I1668: it has called you over for A Summer's Day on this visit to the street. */
+let memoryCalled = false;
 /** { id, variant, target } while a conversation is open. */
 let active = null;
 let lastTalk = '';
@@ -222,7 +225,7 @@ export function inSpiritBox(player, sprite, [w, h] = SPIRIT_HIT_BOX) {
 function tickOffer(engine, now) {
   const t = talkTarget;
   const p = engine.player;
-  if (!t || !p || !TALK_ORDER[talkVariant] || active || !t.sprite || t.sprite.destroyed) return;
+  if (!t || !p || active || !t.sprite || t.sprite.destroyed) return;
   // G185: a lonely spirit's collision is the loneliness visit (street_spirit.js 541-545).
   if (engine.query?.('spiritLonelyHere', engine)) return;
   // Gap 3: a spirit offering a project offers no conversation (onPlayerCollision, street_spirit.js 547).
@@ -235,15 +238,52 @@ function tickOffer(engine, now) {
   if (!entering) return;
   nextCheckAt = now + 1000;
   if (engine.busy?.() || engine.transientInstance?.()) return;
-  const res = offerNext(record(), talkVariant, talkCtx(engine, now));
+  // A plain or an Ix spirit tells no stories, but has the memory (street_spirit.js 557-575).
+  const res = TALK_ORDER[talkVariant] ? offerNext(record(), talkVariant, talkCtx(engine, now)) : { id: '', reason: '' };
   if (!res.id) {
-    lastTalk = `held:${res.reason}`;
+    if (res.reason) lastTalk = `held:${res.reason}`;
+    callForMemory(engine, t, now);
     return;
   }
   lastTalk = `offered:${res.id}`;
   engine.say(t, offerBubble(undefined, pcLabel(engine)), TALK_RULES.bubbleMs);
   offerUntil = now + TALK_RULES.bubbleMs;
   engine.save();
+}
+
+/** I1668: what this Spirit would say to ask you to A Summer's Day, or '' (js/summers-day.js SPIRIT_MEMORY). */
+function memoryLine(engine, now) {
+  if (!engine.questState || engine.questOffersHeld?.() || engine.query?.('spiritLonelyHere', engine) || engine.canOfferStoryQuest?.(SUMMERS_DAY_QUEST_ID) !== true) return '';
+  return spiritMemoryLine(engine.questState, { level: Number(engine.pc?.level) || 1, name: pcLabel(engine), now });
+}
+
+/** With nothing else to offer it calls you over, once a visit to the street; a story already waiting is what it would tell. */
+function callForMemory(engine, target, now) {
+  if (memoryCalled || offeredFor(record(), talkVariant).length) return;
+  const line = memoryLine(engine, now);
+  if (!line) return;
+  memoryCalled = true;
+  engine.say(target, line, SPIRIT_MEMORY.bubbleMs);
+  offerUntil = now + SPIRIT_MEMORY.bubbleMs;
+  engine.setData('spiritMemory', 'called');
+}
+
+/** Talk to: the memory's own offer card from this Spirit. */
+function offerMemory(engine, target) {
+  if (!memoryLine(engine, Date.now())) return false;
+  const opened = engine.openStoryQuestOffer?.(SUMMERS_DAY_QUEST_ID, {
+    kicker: target?.label || 'Street Spirit',
+    acceptLabel: SPIRIT_REMINISCE_TEXT.accept,
+    declineLabel: SPIRIT_REMINISCE_TEXT.decline,
+    onDecline: () => {
+      noteSpiritMemoryNo(engine.questState);
+      engine.setData('spiritMemory', 'not-now');
+      engine.say(target, SPIRIT_MEMORY.notNow, SPIRIT_MEMORY.bubbleMs);
+      engine.save();
+    },
+  }) === true;
+  if (opened) engine.setData('spiritMemory', 'offered');
+  return opened;
 }
 
 /** conversations_set_current_state: the spirit and the line the player is on. */
@@ -859,6 +899,7 @@ export const streetSpiritsFeature = {
     streetEnteredAt = Date.now();
     wasNear = false;
     offerUntil = 0;
+    memoryCalled = false;
     talkTarget = target || null;
     talkVariant = '';
     if (!target) {
@@ -948,6 +989,7 @@ export const streetSpiritsFeature = {
     // hasJobs -> talk clip, offerJobs); its conversations wait until the project is done.
     if (engine.query?.('spiritOfferJobs', target, engine) === true) return true;
     if (target && target === talkTarget && !active && startConversation(engine, target, Date.now())) return true;
+    if (!active && isStreetSpiritClass(target?.classId) && offerMemory(engine, target)) return true;
     return null;
   },
 

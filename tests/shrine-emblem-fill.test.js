@@ -19,7 +19,7 @@ import {
   isNoDonate,
   listShrineDonationOptions,
   quoteShrineDonation,
-} from '../public/js/shrines.js?v=fb75fd2b';
+} from '../public/js/shrines.js?v=79ee825c';
 
 const game = readFileSync(join(import.meta.dirname, '..', 'public', 'game.js'), 'utf8');
 
@@ -27,7 +27,7 @@ describe('shrine emblem on the filling donation', () => {
   it('every donation ends in give_emblem, and the emblem replaces the tier answer', () => {
     const give = game.slice(game.indexOf('function doShrineDonation('), game.indexOf('function shrineToolOpts('));
     assert.match(give, /const emblem = canClaimEmblem\(shrineState, giantId\) && !shrineAsksNow\(target\) && grantShrineEmblem\(target, \{ slugs \}\);/);
-    assert.match(give, /if \(!emblem\) \{[\s\S]*soundForDonation\(result\.baseCost, result\.bonus\)/);
+    assert.match(give, /if \(!emblem && !meeting\) \{[\s\S]*soundForDonation\(result\.baseCost, result\.bonus\)/);
   });
 
   it('the first emblem badge gets its card', () => {
