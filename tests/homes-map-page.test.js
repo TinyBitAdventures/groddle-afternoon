@@ -491,7 +491,7 @@ describe('the Homes page: routes, query and stylesheet (site repo)', { skip: ski
     const css = site('homes/homes.css');
     assert.doesNotMatch(css, /#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(/i, 'no raw colours');
     for (const t of css.match(/var\(--[a-z-]+/g)) {
-      assert.ok(['--bg', '--surface', '--fg', '--muted', '--border', '--accent', '--lead', '--track', '--moss', '--sun', '--sand', '--radius', '--radius-lg', '--font-title', '--font-body', '--font-mono', '--lots', '--h', '--hh', '--ar', '--round'].includes(t.slice(4)) || t.startsWith('var(--art-'), t);
+      assert.ok(['--bg', '--surface', '--fg', '--muted', '--border', '--accent', '--lead', '--track', '--moss', '--sun', '--sand', '--radius', '--radius-lg', '--font-title', '--font-body', '--font-mono', '--lots', '--h', '--hh', '--ar', '--round', '--w', '--x', '--y', '--tw', '--foot', '--sky-top', '--sky-low'].includes(t.slice(4)) || t.startsWith('var(--art-'), t);
     }
     // The drawing colours (the scenes, the hollow Bottletrees) are art.css's, every one of them there.
     const art = site('homes/art.css');
