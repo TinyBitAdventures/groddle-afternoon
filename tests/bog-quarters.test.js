@@ -13,14 +13,14 @@ import { join } from 'node:path';
 import { BOG_QUARTERS, isBogQuarterStreet } from '../public/js/bog-quarters.js?v=8857e634';
 import {
   BOTTLETREE_HOME_POL, QUARTERS, QUARTER_BLOCKS, QUARTER_POL, WAITING_QUARTERS, apartmentQuarterAt, blockLots, blockOf, homeKind, isOutdoorHomes, isQuarterTsid, judgeClaim, lotArrival, lotName, normalizeHeld, quarterById, sellBack, soonSignAt,
-} from '../public/js/quarter.js?v=4de23e97';
+} from '../public/js/quarter.js?v=ad7593a3';
 import { isBogApartmentStreet } from '../public/js/bog-apartments.js?v=1f5b2a60';
-import { defaultBogStyleForLot, resolveBogStyle } from '../public/js/bog-apartment.js?v=d14db16c';
-import { homeShape } from '../public/js/home-move.js?v=3b3d9c65';
-import { arrivalInside, arrivalLine } from '../public/js/arrival-line.js?v=fafa6c37';
-import { indoorReason } from '../public/js/indoors.js?v=ef78615b';
+import { defaultBogStyleForLot, resolveBogStyle } from '../public/js/bog-apartment.js?v=52076ce3';
+import { homeShape } from '../public/js/home-move.js?v=99c01190';
+import { arrivalInside, arrivalLine } from '../public/js/arrival-line.js?v=df3ae000';
+import { indoorReason } from '../public/js/indoors.js?v=048b142e';
 import { buildingShotState } from '../public/js/home-shot.js?v=d093837b';
-import { doorGnomeSpot } from '../public/js/door-gnome.js?v=72c861c6';
+import { doorGnomeSpot } from '../public/js/door-gnome.js?v=421edc7b';
 import { isStandable, ladderTopDeck, platformYAt, platformsScreen, signpostReachY, wallsScreen } from '../public/js/street-model.js?v=f049b36b';
 import { buildBogQuarter } from '../tools/bog-quarter.mjs';
 import { buildWaiting, openLocally, realtimeWaiting, versionsWith } from '../tools/waiting-streets.mjs';
@@ -300,7 +300,7 @@ describe('a second street is only data', () => {
     const { rooms, parent: memes } = buildBogQuarter({ ...MQ, blocks: [MQ.blocks[0], block] }, { read });
     assert.equal(rooms[1].label, 'Mucid Memes Quarter, 1200 block');
     assert.equal(rooms[1].quarter.lots[0].lot, 1208);
-    assert.deepEqual(rooms.map((r) => r.signposts[0].connects.map((c) => c.label)), [['Mucid Memes', '1200 block'], ['Mucid Memes', '1100 block']]);
+    assert.deepEqual(rooms.map((r) => r.signposts[0].connects.map((c) => c.label)), [['1200 block', 'Mucid Memes'], ['1100 block', 'Mucid Memes']]);
     assert.equal(memes.signposts.at(-1).connects.length, 2);
   });
 });

@@ -13581,7 +13581,7 @@
         },
         {
           "file": "public/js/treehouse-quarter.js",
-          "symbol": "tallHouseAt, tallWaysOut"
+          "symbol": "tallHouseAt, treehouseWays"
         },
         {
           "file": "public/assets/streets/GTRPP3100BLOCK1.json",

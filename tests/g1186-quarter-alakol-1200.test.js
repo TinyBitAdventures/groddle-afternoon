@@ -37,14 +37,14 @@ import {
   quarterInfo,
   quarterOfStreet,
   quarterStreet,
-} from '../public/js/quarter.js?v=4de23e97';
+} from '../public/js/quarter.js?v=ad7593a3';
 import { HOUSE_STYLE_IDS, houseLot } from '../public/js/home-house.js?v=836c4cca';
 import { doorSaleArt } from '../public/js/door-sign-art.js?v=e9759562';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=68e6d462';
 import { closedForEveryone, freeWays, openWorld } from '../public/js/open-roads.js?v=47e24943';
 import { TELEPORTERS } from '../public/js/hidden-floors.js?v=b2573d6b';
 import { WINTRY_PORTAL_TELEPORTERS } from '../public/js/wintry-portal.js?v=1437deda';
-import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=911d0710';
+import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=e2b86970';
 import { quartersData } from '../tools/build-realtime-quarters.mjs';
 import { HAS_SERVER, serverPath } from '../tools/repos.mjs';
 import { Display, fakePixi } from './fake-scene.js';
@@ -182,37 +182,34 @@ describe('getting there: Isalan Interval\'s QUARTER signpost, and signposts betw
     assert.deepEqual(blockChoice(c), { tsid: B2, label: '1200 block', col: 1, row: 2 });
   });
 
-  it('the 1100 block\'s signpost, where the picture has it, gains a second arm: the 1200 block', () => {
+  it('the 1100 block\'s signpost, where the picture has it, is the quarter\'s board: every other block, and out last (Austin 2027-01-01)', () => {
     const post = block1.signposts.find((p) => p.id === QUARTER_BLOCK_SIGN_ID);
     assert.ok(post, 'middle block signpost');
     assert.equal(block1.stats.signpostCount, block1.signposts.length);
     assert.deepEqual([post.id, post.x, post.y], [QUARTER_BLOCK_SIGN_ID, -444, -100]);
-    // Arms to 1200, 1300, and 1400 blocks.
-    assert.deepEqual(post.connects.map((c) => [c.label, c.hub_id]), [['Isalan Interval', '76'], ['Isalan Interval Quarter, 1200 block', '76'], ['Isalan Interval Quarter, 1300 block', '76'], ['Isalan Interval Quarter, 1400 block', '76'], ['Isalan Interval Quarter, 1500 block', '76']]);
+    assert.deepEqual(post.quarter, quarterInfo(II));
+    assert.deepEqual(post.connects.map((c) => [c.label, c.hub_id]), [['1200 block', '76'], ['1300 block', '76'], ['1400 block', '76'], ['1500 block', '76'], ['Isalan Interval', '76']]);
   });
 
   it('the 1200 block\'s signpost stands between the third house and the fourth, as the 1100 block\'s, back to Isalan Interval and to the 1100 block', () => {
     const post = block2.signposts.find((p) => p.id === QUARTER_BLOCK_SIGN_ID);
     assert.ok(post, 'middle block signpost');
     assert.deepEqual([post.id, post.x, post.y], [QUARTER_BLOCK_SIGN_ID, -378, -100]);
-    assert.deepEqual(post.connects.map((c) => [c.label, c.hub_id]), [['Isalan Interval', '76'], ['Isalan Interval Quarter, 1100 block', '76'], ['Isalan Interval Quarter, 1300 block', '76'], ['Isalan Interval Quarter, 1400 block', '76'], ['Isalan Interval Quarter, 1500 block', '76']]);
+    assert.deepEqual(post.connects.map((c) => [c.label, c.hub_id]), [['1100 block', '76'], ['1300 block', '76'], ['1400 block', '76'], ['1500 block', '76'], ['Isalan Interval', '76']]);
     const [three, four] = [block2.quarter.lots[2], block2.quarter.lots[3]];
     assert.ok(three.x + three.w / 2 < post.x - 100 && post.x + 100 < four.x - four.w / 2, 'clear of both houses by more than a post');
     const post1 = block1.signposts.find((p) => p.id === QUARTER_BLOCK_SIGN_ID);
-    assert.deepEqual(post.connects[0].arrive, post1.connects[0].arrive, 'out to Isalan Interval beside its QUARTER signpost, as from the 1100 block');
+    assert.deepEqual(post.connects.at(-1).arrive, post1.connects.at(-1).arrive, 'out to Isalan Interval beside its QUARTER signpost, as from the 1100 block');
   });
 
-  it('each way lands on the floor just right of the signpost that leads back, as the way in from Isalan Interval does', () => {
+  it('each way lands on the floor beside the facing end\'s signpost: on by the next block\'s left one, back by the right one', () => {
     const to2 = armTo(block1, B2).arrive;
     const to1 = armTo(block2, B1).arrive;
     onFloor(block2, to2, '1100 to 1200');
     onFloor(block1, to1, '1200 to 1100');
-    const back2 = signTo(block2, B1);
-    const back1 = signTo(block1, B2);
-    assert.equal(world(block2, to2).x - back2.x, 100, 'beside the 1200 block\'s signpost');
-    assert.equal(world(block1, to1).x - back1.x, 100, 'beside the 1100 block\'s signpost');
-    assert.deepEqual(to2, armTo(parent, B2).arrive, 'where the QUARTER signpost lands you too');
-    assert.deepEqual(to1, armTo(parent, B1).arrive);
+    const ends = (s) => s.signposts.map((p) => p.x).sort((a, b) => a - b);
+    assert.equal(world(block2, to2).x - ends(block2)[0], 100, 'beside the 1200 block\'s left signpost');
+    assert.equal(world(block1, to1).x - ends(block1).at(-1), -100, 'beside the 1100 block\'s right signpost');
   });
 
   it('the road graph, the street arrivals and the realtime server\'s street projects join the two blocks', () => {
@@ -342,14 +339,16 @@ describe('in the browser (solo, 1280 x 800): walk the blocks and buy a lot on th
     const s = window.groddleQA?.snapshot?.();
     return s?.street?.tsid === t && s.player.onGround && Math.abs(s.player.vy) < 0.01 && !document.body.classList.contains('is-booting');
   }, tsid, { timeout: 60_000 });
-  // Beside the post that has an arm to `to`: press that arm's number key, as a player takes a road.
+  // Beside the quarter's board: its key opens the menu of ways, and the way to `to` is picked there.
   const takeRoad = async (to) => {
     const s = await snap();
-    const post = s.signposts.find((p) => p.arms.some((a) => same(a.tsid, to)));
-    assert.ok(post, `a signpost here (${s.tsid}) has an arm to ${to}: ${JSON.stringify(s.signposts)}`);
-    const arm = post.arms.find((a) => same(a.tsid, to));
-    assert.match(arm.key, /^[1-9]$/);
-    await h.page.keyboard.press(arm.key);
+    const near = s.signposts.filter((p) => p.arms.some((a) => same(a.tsid, to))).sort((a, b) => Math.abs(a.x - s.player.x) - Math.abs(b.x - s.player.x))[0];
+    assert.ok(near, `a signpost here (${s.tsid}) leads to ${to}: ${JSON.stringify(s.signposts)}`);
+    const key = near.arms.find((a) => same(a.tsid, to)).key;
+    assert.match(key, /^[1-9]$/);
+    await h.page.keyboard.press(key);
+    const number = to.match(/(\d{4})BLOCK/)[1];
+    await h.page.locator('[role=menu] [role=menuitem]:visible').filter({ hasText: `${number} block` }).first().click();
   };
   // The avatar's world spot (screen space less the street's bounds).
   const at = (s, st) => ({ x: Math.round(s.player.x + st.bounds.l), y: Math.round(s.player.y + st.bounds.t) });

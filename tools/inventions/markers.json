@@ -3904,7 +3904,7 @@
     "invented: * \"Plank Roof only\"; ours, inventions flat-roof-lines): Glitch had no walkable": "flat-roof-lines",
     "invented: * Ours (inventions: treehouse-quarter-street,": "treehouse-quarter-street",
     "ours: * \"Plank Roof only\"; ours, inventions flat-roof-lines): Glitch had no": "flat-roof-lines",
-    "ours: * A block's signposts (ours; Austin 2026-12-07, the blocks in a row 1100,": "treehouse-quarter-street",
+    "ours: * A block's signposts, one at each end (ours; Austin 2026-12-10, #1139: every block end has a": "treehouse-quarter-street",
     "ours: * Ours (inventions: treehouse-quarter-street,": "treehouse-quarter-street"
   },
   "public/js/treehouse-store.js": {

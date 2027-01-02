@@ -67,7 +67,8 @@ describe('the style profile (tools/builder/style-profile.mjs, assets/content/sty
     // The four Apt Tree streets (642 px high, report #1203): 900 before.
     // The model homes (700 px cottages among them, I441): 2400 before.
     // The four winter model houses and their street (850 px and less): 2250 before.
-    assert.deepEqual(world.size.h.slice(0, 3), [850, 1000, 2210]);
+    // The tall treehouse block (2700 px, I1649): 2210 before.
+    assert.deepEqual(world.size.h.slice(0, 3), [850, 1000, 2250]);
     // The Enchanted Forests draw their shelves on their own layers, so their middleground is nearly bare (28.2 before 2026-10-31).
     // The Interrogation room (G352) puts only its sign, bulb and door on its middleground: 86.7 before.
     // G682: the two practice streets (big lane planes on a wide middleground) move the median: 28 before.
@@ -84,7 +85,8 @@ describe('the style profile (tools/builder/style-profile.mjs, assets/content/sty
     // Isalan Interval 1500 and Egret Taun Towers' cleared floors (2026-12-30): 27.7 before.
     // The winter model houses (2026-12-31, a few big pieces each): 27.5 and 83.8 before.
     // Snowfall Quarter's two blocks (2027-01-01, W524, ten houses each): 27.5 and 83.8 before.
-    assert.deepEqual(world.roles.middleground.density, [0.5, 27.3, 83.7]);
+    // The tall treehouse block (I1649): 27.3 and 83.7 before.
+    assert.deepEqual(world.roles.middleground.density, [0.5, 27.5, 83.8]);
     // R5 rooms (Room 15, the Ventilation Room, Room 23): 86 before, 87 after; the missing floor's bulbs and Symphonious Maximus' eyes and spiral ferns (laid from their full-street templates, 2026-11-23): 86 again.
     // G1186: the Quarter's 1200 block (Herring Bone Hatch's decos on a second copy of its street): 703 before.
     // Apartments (2026-11-29): the seven reopened floors' doors, plaques and digits: 86 and 249 before.
@@ -93,7 +95,7 @@ describe('the style profile (tools/builder/style-profile.mjs, assets/content/sty
     // The eight template halls (their template's decos, the hut and the tree for the room's door; lane hallstreets): 86 and 249 before.
     // integ1209 (v0.100.0): Isalan Interval Quarter's 1200 block with the ten hall streets and rooms together: 87 before.
     // The model homes (I441): 250 before.
-    assert.deepEqual(world.roles.middleground.decoW, [86, 251, 704]);
+    assert.deepEqual(world.roles.middleground.decoW, [86, 250, 704]);
     assert.ok(world.roles.sky.filters.saturation.band[1] < world.roles.middleground.filters.saturation.band[1], 'further back is greyer');
     for (const role of Object.values(world.roles)) {
       assert.equal(role.palette.hue.length, 12);

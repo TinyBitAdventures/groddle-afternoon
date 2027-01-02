@@ -1488,6 +1488,9 @@ export const QUARTER_END_SIGN_IDS = Object.freeze({ left: 'signpost_quarter_back
 const END_POST = Object.freeze({ least: 90, most: 250 });
 /** A post this near an end stands at it, so no second one is added there. */
 const AT_END = 600;
+/** A quarter's board hangs this far right of its post (js/street-furniture.js QUARTER_BOARD_RIGHT and a little air), and how near the left end a post can stand. */
+const BOARD_REACH = 145;
+const POST_LEAST = 45;
 /** How far an end post's arms reach, and half the widest house a player's lot can show (QUARTER_LOT_STEP). */
 const ARM_REACH = 120;
 const HOUSE_HALF = 282;
@@ -1513,7 +1516,14 @@ export function endPostXs({ bounds, lots, signX = null }) {
  */
 function withEndSigns(posts, { q, block, template, lots, parentArrive, ends }) {
   const { before, after } = quarterEnds(block, q);
+  const row = blockOrder(q);
   const at = endPostXs({ bounds: template.bounds, lots, signX: block.signX ?? null });
+  if (q.blocks.length > 1) {
+    // Room for the board, which always hangs to the right: inside the street at its right end, clear of the first house at its left.
+    const { l, r } = template.bounds;
+    if (at.right != null) at.right = Math.min(at.right, r - BOARD_REACH);
+    if (at.left != null) at.left = Math.min(at.left, Math.max(l + POST_LEAST, Math.round(Math.min(...lots.map((s) => s.x - s.w / 2)) - BOARD_REACH)));
+  }
   const out = () => ({ tsid: `L${q.parent.slice(1)}`, label: q.parentLabel, hub_id: q.hubId, arrive: { ...parentArrive } });
   const arm = (b) => ({ tsid: `L${b.tsid.slice(1)}`, label: `${b.x}${b.y}00 block`, hub_id: q.hubId, arrive: { ...(ends.arrives?.[b.tsid] || { x: 0, y: 0 }) } });
   const back = before ? [arm(before)] : ends.homes ? [ends.homes] : [];
@@ -1531,7 +1541,16 @@ function withEndSigns(posts, { q, block, template, lots, parentArrive, ends }) {
   };
   const left = at.left == null ? own(back) : [post(posts.length ? QUARTER_END_SIGN_IDS.left : QUARTER_BLOCK_SIGN_ID, at.left, [out(), ...back])];
   const right = at.right == null ? own(on) : [post(QUARTER_END_SIGN_IDS.right, at.right, [...on, out()])];
-  return [...posts, ...left, ...right];
+  const all = [...posts, ...left, ...right];
+  if (q.blocks.length < 2) return all;
+  // Austin 2027-01-01 ("replace the signs in the various blocks with the bigger quarters sign"): every post is the quarter's
+  // board, and its menu the same wherever you stand, as Snowfall Quarter's: the model homes, each other block in turn, the way
+  // out last. The next block and the one before are entered by their facing ends; any other by its first post.
+  return all.map((p) => ({
+    id: p.id, x: p.x, y: p.y, w: p.w, h: p.h, ...(p.front ? { front: p.front } : {}),
+    quarter: quarterInfo(q),
+    connects: [...(ends.homes ? [{ ...ends.homes, arrive: { ...ends.homes.arrive } }] : []), ...row.filter((b) => b.tsid !== block.tsid).map(arm), out()],
+  }));
 }
 
 /** A model street's words (own-a-model-home): where its art, its houses, its numbers and its price are from. */
@@ -1649,7 +1668,7 @@ export function quarterStreet(template, { parentArrive, block = QUARTER_BLOCKS[0
       name: `generate_label: '<Name> Quarter, <x><y>00 block'. ${q.had}; this is the grid's ${first ? 'first block' : `block at column ${block.x}, row ${block.y}`}.`,
       wayOut: `get_exit_position: every signpost on a block leads to the quarter exit, here ${q.parentLabel} beside its QUARTER signpost.`,
       ...(links.length ? { otherBlocks: `locations/quarter.js set_quarter_signposts 58-87: every signpost on a block was a quarter signpost, the way to the quarter's other blocks; here an arm on the block's signpost to ${links.map((t) => linkArm(t).label).join(', ')}.` } : {}),
-      ...(ends ? { ends: "Ours: a signpost at each end that had none, on to the quarter's next block and back, and out (Austin 2026-12-26), as the treehouse blocks' are." } : {}),
+      ...(ends ? { ends: "A signpost at each end that had none (ours, Austin 2026-12-26). On a quarter of more than one block each post is the quarter's board (set_quarter_signposts): to every other block, and out last." } : {}),
     },
   };
 }

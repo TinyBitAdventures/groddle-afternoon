@@ -15,8 +15,8 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { TREEHOUSE_QUARTERS } from '../public/js/treehouse.js?v=da61bcbe';
-import { floorYAt, treehouseBlockSignposts } from '../public/js/treehouse-quarter.js?v=33bd457f';
+import { TREEHOUSE_QUARTERS } from '../public/js/treehouse.js?v=45817143';
+import { floorYAt, treehouseBlockSignposts } from '../public/js/treehouse-quarter.js?v=da3cd582';
 
 const root = join(import.meta.dirname, '..');
 const street = (t) => JSON.parse(readFileSync(join(root, 'public/assets/streets', `${t.replace(/^L/, 'G')}.json`), 'utf8'));
@@ -38,8 +38,9 @@ describe('#1139: treehouse row signposts at both ends of every multi-block quart
 
       // Tii Street's lots stand 767 px apart (WIDE_SLOTS), so its right sign stands 110 px from the end; Vuos Bosca's stands 75 px from its right end (5000 px wide).
       const edge = q.id === 'DW' ? 200 : q.id === 'VB' ? 70 : 100;
-      const doorGap = q.id === 'DW' || q.id === 'TS' ? 400 : 300;
-      const vineGap = q.id === 'DW' || q.id === 'TS' ? 150 : 100;
+      // The right post stands far enough in for its board (145 px), so nearer the last lot where the street ends soon after it.
+      const doorGap = { DW: 400, TS: 360, VB: 280 }[q.id] || 300;
+      const vineGap = { DW: 150, TS: 150, VB: 40 }[q.id] || 70;
       it(`${s.label}: has signposts at both ends, each with an exit to ${q.parentLabel}`, () => {
         const left = s.signposts.find((sp) => sp.x < 0);
         const right = s.signposts.find((sp) => sp.x > 0);
@@ -69,15 +70,18 @@ describe('#1139: treehouse row signposts at both ends of every multi-block quart
         }
       });
 
-      it(`${s.label}: row links match its exact neighbours`, () => {
+      it(`${s.label}: both signs list every other block, and its neighbours land by their facing signs`, () => {
         const left = s.signposts.find((sp) => sp.id === 'signpost_treehouses_exit');
         const right = s.signposts.find((sp) => sp.id === 'signpost_treehouses_next');
         assert.ok(left && right, `${b.tsid}: needs both end signposts`);
 
-        const wantLeft = [q.parent, ...(before ? [before.tsid] : [])];
-        const wantRight = [...(after ? [after.tsid] : []), q.parent];
-        assert.deepEqual(left.connects.map((c) => gTsid(c.tsid)), wantLeft, `${b.tsid} left arms`);
-        assert.deepEqual(right.connects.map((c) => gTsid(c.tsid)), wantRight, `${b.tsid} right arms`);
+        // Austin 2027-01-01: each is the quarter's board, every other block and the way out last.
+        const want = [...q.blocks.filter((o) => o !== b).map((o) => o.tsid), q.parent];
+        for (const sp of [left, right]) {
+          assert.deepEqual(sp.connects.map((c) => gTsid(c.tsid)), want, `${b.tsid} ${sp.id}`);
+          assert.deepEqual(sp.quarter, parentSign.quarter, 'the same board as on the parent street');
+          assert.ok(sp.x + 145 <= s.bounds.r, 'its board inside the street');
+        }
 
         if (before) {
           const prev = street(before.tsid);
@@ -138,12 +142,9 @@ describe('#1139: treehouse row signposts at both ends of every multi-block quart
       const [left, right] = posts;
       assert.deepEqual(
         left.connects.map((c) => gTsid(c.tsid)),
-        i > 0 ? [four.parent, four.blocks[i - 1].tsid] : [four.parent],
+        [...four.blocks.filter((_, k) => k !== i).map((b) => b.tsid), four.parent],
       );
-      assert.deepEqual(
-        right.connects.map((c) => gTsid(c.tsid)),
-        i < 3 ? [four.blocks[i + 1].tsid, four.parent] : [four.parent],
-      );
+      assert.deepEqual(right.connects, left.connects);
     }
   });
 });

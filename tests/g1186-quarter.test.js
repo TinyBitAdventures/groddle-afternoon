@@ -30,11 +30,11 @@ import {
   normalizeLots,
   quarterStreet,
   refusalText,
-} from '../public/js/quarter.js?v=4de23e97';
+} from '../public/js/quarter.js?v=ad7593a3';
 import { HOUSE_STYLE_IDS, houseLot } from '../public/js/home-house.js?v=836c4cca';
 import { doorSaleArt } from '../public/js/door-sign-art.js?v=e9759562';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=68e6d462';
-import { quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=911d0710';
+import { quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=e2b86970';
 import { quartersData } from '../tools/build-realtime-quarters.mjs';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath } from '../tools/repos.mjs';
 import { Display, fakePixi } from './fake-scene.js';
@@ -136,7 +136,7 @@ describe('the block street (tools/build-rebuilt-rooms.mjs)', () => {
     assert.equal(sign.connects.length, 3);
     assert.equal(sign.connects[0].tsid.slice(1), QUARTER_TSID.slice(1));
     assert.equal(sign.connects[0].label, blockLabel());
-    const back = block.signposts[0].connects[0];
+    const back = block.signposts[0].connects.at(-1);
     assert.equal(back.tsid.slice(1), QUARTER_PARENT_TSID.slice(1));
     assert.ok(Math.abs(back.arrive.x + parent.bounds.l - sign.x) < 120, 'lands beside the QUARTER signpost');
     assert.ok(arrivalInTarget(block, sign.connects[0].arrive.x + block.bounds.l, sign.connects[0].arrive.y + block.bounds.t - 4)?.snapped);

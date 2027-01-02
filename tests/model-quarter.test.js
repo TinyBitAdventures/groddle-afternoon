@@ -18,14 +18,14 @@ import {
   ABODE_ALL_KINDS, MODEL_TEXT, QUARTERS, QUARTER_ALL_LOTS, QUARTER_BLOCKS, QUARTER_ENDS_OPEN, QUARTER_PARENT_SIGN_ID, QUARTER_TEXT, WAITING_QUARTERS,
   abodeSlotSummary, blockChoice, blockLots, blockOf, blockOfLot, blockOrder, composeBlockBase, endPostXs, homeArm, homeKind, homeSlot, isModelStreet, judgeClaim, lotHouseOf, lotName, lotPrice,
   modelLayoutOf, modelSizeOf, normalizeHoldings, normalizeQuarterSlice, quarterById, quarterEnds, quarterSliceSave, quarterStreet, quarterTextFor, refusalText, sellBack, sellBackWords,
-} from '../public/js/quarter.js?v=4de23e97';
-import { MOVE_TEXT, canMove, homeShape, moveKind, moveWhy } from '../public/js/home-move.js?v=3b3d9c65';
+} from '../public/js/quarter.js?v=ad7593a3';
+import { MOVE_TEXT, canMove, homeShape, moveKind, moveWhy } from '../public/js/home-move.js?v=99c01190';
 import { homeSaleDialog, homeSaleLines, homeSaleLost, homeSaleText } from '../public/js/home-sale.js?v=6590b348';
 import { ABODE_TEXT, abodeDeedModel, abodeRows, abodeSlotsHtml } from '../public/js/ui/abode-slots.js?v=6583e136';
-import { buybackKey, buybackLine, buybackPut, buybackTake, homeBuybackSnapshot, normalizeBuyback } from '../public/js/home-buyback.js?v=174b7ed3';
-import { lookInsideHome } from '../public/js/housing-showroom.js?v=7b9f77c3';
+import { buybackKey, buybackLine, buybackPut, buybackTake, homeBuybackSnapshot, normalizeBuyback } from '../public/js/home-buyback.js?v=2eb164c0';
+import { lookInsideHome } from '../public/js/housing-showroom.js?v=f00eeb0e';
 import { HOME_KINDS } from '../public/js/home-kinds.js?v=c82a73fb';
-import { MODEL_HOMES, homeRow, modelHomeCard, modelHomeRows, nextHome } from '../public/js/model-home.js?v=f39b7ab5';
+import { MODEL_HOMES, homeRow, modelHomeCard, modelHomeRows, nextHome } from '../public/js/model-home.js?v=1c3fabc7';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=68e6d462';
 import { assertStreetGeometry } from '../public/js/street-model.js?v=f049b36b';
 import { buildQuarter } from '../tools/quarter-streets.mjs';
@@ -187,10 +187,11 @@ describe('the signs lead on from street to street', () => {
     assert.equal(front(medium.tsid).street, LARGE.tsid);
     assert.equal(front(medium.tsid).label, 'Alakol Estates, 1100 block');
     landsOn(front(medium.tsid));
-    assert.deepEqual(posts(street(LARGE.tsid)), [['Torpan Cleft', 'Model Houses'], ['1200 block', 'Torpan Cleft']]);
-    assert.deepEqual(posts(street(LARGE_2.tsid)), [['Torpan Cleft', '1100 block'], ['2100 block', 'Torpan Cleft']]);
-    assert.deepEqual(posts(street(MEDIUM.tsid)), [['Torpan Cleft', '1200 block'], ['2200 block', 'Torpan Cleft']]);
-    assert.deepEqual(posts(street(MEDIUM_2.tsid)), [['Torpan Cleft', '2100 block'], ['Torpan Cleft']]);
+    const all = ['Model Houses', '1100 block', '1200 block', '2100 block', '2200 block', 'Torpan Cleft'];
+    for (const [b, own] of [[LARGE, '1100 block'], [LARGE_2, '1200 block'], [MEDIUM, '2100 block'], [MEDIUM_2, '2200 block']]) {
+      const ways = all.filter((l) => l !== own);
+      assert.deepEqual(posts(street(b.tsid)), [ways, ways], `${own}: the same menu at both ends`);
+    }
     // Each home of the row has a sign in its yard, out and to the other.
     assert.deepEqual(posts(street(large.tsid)), [['Torpan Cleft', 'Medium Alakol Model Home']]);
     assert.deepEqual(posts(street(medium.tsid)), [['Torpan Cleft', 'Large Alakol Model Home']]);
@@ -198,15 +199,16 @@ describe('the signs lead on from street to street', () => {
   });
 
   it('on and back land beside the post that leads the other way, and out lands beside the sign', () => {
-    const near = (from, to) => {
+    const near = (from, to, facing) => {
       const c = street(from).signposts.flatMap((p) => p.connects).find((a) => g(a.tsid) === to);
       const s = street(to);
-      const back = s.signposts.find((p) => p.connects.some((a) => g(a.tsid) === from));
-      assert.ok(Math.abs(c.arrive.x + s.bounds.l - back.x) <= 110, `${from} to ${to}`);
+      const xs = s.signposts.map((p) => p.x).sort((a, b) => a - b);
+      assert.ok(Math.abs(c.arrive.x + s.bounds.l - (facing === 'left' ? xs[0] : xs.at(-1))) <= 110, `${from} to ${to}`);
     };
-    blockOrder(AM).slice(1).forEach((b, i) => { near(blockOrder(AM)[i].tsid, b.tsid); near(b.tsid, blockOrder(AM)[i].tsid); });
-    for (const q of QUARTERS.filter((x) => x.style === 'normal' && x.blocks.length > 1)) blockOrder(q).slice(1).forEach((b, i) => near(blockOrder(q)[i].tsid, b.tsid));
-    const out = street(LARGE.tsid).signposts[0].connects[0];
+    blockOrder(AM).slice(1).forEach((b, i) => { near(blockOrder(AM)[i].tsid, b.tsid, 'left'); near(b.tsid, blockOrder(AM)[i].tsid, 'right'); });
+    // Snowfall Quarter's three signs each: tests/winter-block.test.js.
+    for (const q of QUARTERS.filter((x) => x.style === 'normal' && x.blocks.length > 1 && !x.blocks[0].tsid.startsWith('GQRSF'))) blockOrder(q).slice(1).forEach((b, i) => near(blockOrder(q)[i].tsid, b.tsid, 'left'));
+    const out = street(LARGE.tsid).signposts[0].connects.at(-1);
     assert.ok(Math.abs(out.arrive.x - (2475 + 3000)) <= 100);
   });
 
@@ -236,13 +238,12 @@ describe('the signs lead on from street to street', () => {
         for (const c of p.connects) landsOn(c);
       }
     }
-    assert.deepEqual(posts(street('GQRMM1100BLOCK1')), [['Marylpole Mount', 'Marylpole Mount Quarter, 1200 block', 'Marylpole Mount Quarter, 1300 block'], ['1200 block', 'Marylpole Mount']]);
-    assert.deepEqual(posts(street('GQRMM1200BLOCK1')), [['Marylpole Mount', 'Marylpole Mount Quarter, 1100 block', 'Marylpole Mount Quarter, 1300 block'], ['1300 block', 'Marylpole Mount']]);
-    assert.deepEqual(posts(street('GQRMM1300BLOCK1')), [['Marylpole Mount', 'Marylpole Mount Quarter, 1100 block', 'Marylpole Mount Quarter, 1200 block'], ['Marylpole Mount']]);
-    assert.deepEqual(posts(street('GQRME1100BLOCK1')), [['Mien Evoke', 'Mien Evoke Quarter, 1200 block'], ['1200 block', 'Mien Evoke']]);
-    assert.deepEqual(posts(street('GQRME1200BLOCK1')), [['Mien Evoke', 'Mien Evoke Quarter, 1100 block'], ['Mien Evoke']]);
-    const mid = ['Isalan Interval', 'Isalan Interval Quarter, 1100 block', 'Isalan Interval Quarter, 1300 block', 'Isalan Interval Quarter, 1400 block', 'Isalan Interval Quarter, 1500 block'];
-    assert.deepEqual(posts(street('GQRII1200BLOCK1')), [['Isalan Interval', '1100 block'], mid, ['1300 block', 'Isalan Interval']]);
+    // Austin 2027-01-01: every post is the quarter's board, each other block and the way out last.
+    for (const q of QUARTERS.filter((x) => x.style === 'normal' && x.blocks.length > 1)) for (const b of q.blocks) for (const p of street(b.tsid).signposts) {
+      assert.equal(p.quarter?.label, q.name, `${b.tsid} ${p.id}`);
+      const ways = p.connects.map((c) => g(c.tsid)).filter((t) => t !== 'GHV38BSD7G32CMQ' && t !== 'GM5NOWMODELST01');
+      assert.deepEqual(ways, [...blockOrder(q).filter((o) => o.tsid !== b.tsid).map((o) => o.tsid), q.parent]);
+    }
   });
 
   it('an end post stands clear of the last house where there is room, and never off the street', () => {

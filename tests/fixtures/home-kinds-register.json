@@ -86,7 +86,7 @@
   "site:src/HomeSwap.php": {"old":1,"model":2,"how":"model"},
   "site:src/HomeTending.php": {"old":5,"model":2,"how":"table"},
   "site:src/HomeYard.php": {"old":6,"model":1,"how":"table"},
-  "site:src/HomesMap.php": {"old":9,"model":7,"how":"model"},
+  "site:src/HomesMap.php": {"old":10,"model":7,"how":"model"},
   "site:src/HomesPages.php": {"old":3,"model":4,"how":"model"},
   "site:src/LedgerBoxes.php": {"old":3,"model":0,"how":"table"},
   "site:src/LedgerMath.php": {"old":2,"model":0,"how":"table"},

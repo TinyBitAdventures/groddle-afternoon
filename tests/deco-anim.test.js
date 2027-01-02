@@ -63,7 +63,8 @@ describe('animated flags from the location XML (G435)', () => {
     const total = [...placed.values()].reduce((a, b) => a + b, 0);
     // The XML's 908, and the Juju campfire in two rooms we build (Snowed In, Winter Walk: snowedge).
     // And the five glints on the ice of the street of winter model houses (2026-12-31).
-    assert.equal(total, 908 + 2 + 5);
+    // And the seventeen on Snowfall Quarter's two blocks (2027-01-01).
+    assert.equal(total, 908 + 2 + 5 + 17);
     assert.equal(placed.get('Glints_3'), 50);
     assert.equal(placed.get('bubble_test'), 6);
     assert.equal(placed.get('stars_fade'), 8);
@@ -351,7 +352,7 @@ describe('street-render plays flagged decos and pauses them off screen', () => {
       return { ok: true, json: async () => anim(m[1]) };
     };
     try {
-      const { buildStreetView } = await import('../public/js/street-render.js?v=f76bbc4e');
+      const { buildStreetView } = await import('../public/js/street-render.js?v=6602d02a');
       const manifest = new Set(JSON.parse(read('public/assets/decos/manifest.json')));
       const s = { ...JSON.parse(read('public/assets/streets/GUVBP2STKQJ24PT.json')), gradient: null, signposts: [] };
       // The fake has no colour filters: drop the layers' filters so nothing bakes.

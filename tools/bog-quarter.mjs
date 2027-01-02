@@ -5,8 +5,8 @@
  */
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=68e6d462';
 import {
-  QUARTER_BLOCK_SIGN_ID, QUARTER_PARENT_SIGN_ID, WAITING_QUARTERS, apartmentDoorDecos, blockLabel, blockLots, groundYAt, quarterEnds, quarterInfo, quarterPriceField, quarterSignpost,
-} from '../public/js/quarter.js?v=4de23e97';
+  QUARTER_BLOCK_SIGN_ID, QUARTER_PARENT_SIGN_ID, WAITING_QUARTERS, apartmentDoorDecos, blockLabel, blockOrder, blockLots, groundYAt, quarterInfo, quarterPriceField, quarterSignpost,
+} from '../public/js/quarter.js?v=ad7593a3';
 
 const DECK = { sprite: 'walkway_2', aspect: 119 / 669 };
 const LADDER = { sprite: 'ladder_interior_4steps', w: 72, h: 196, rung: 49 };
@@ -225,7 +225,7 @@ function beside(room, sign, dx, what) {
 
 /**
  * A whole quarter of them, as tools/quarter-streets.mjs buildQuarter answers: { rooms, parent }. Each street has one signpost:
- * the way out, then the street before it and the one after.
+ * the way out, or on a quarter of more than one street the quarter's board, to each other street and out last, as every quarter's (js/quarter.js).
  */
 export function buildBogQuarter(q, { read }) {
   const parent = read(`${q.parent}.json`);
@@ -237,11 +237,11 @@ export function buildBogQuarter(q, { read }) {
   const arrives = rooms.map((room) => beside(room, signOf.get(room.tsid), 100, `${room.label}'s signpost`));
   const arriveOf = new Map(rooms.map((room, i) => [room.tsid, arrives[i]]));
   rooms.forEach((room, i) => {
-    const { before, after } = quarterEnds(q.blocks[i], q);
     const arm = (b) => ({ tsid: `L${b.tsid.slice(1)}`, label: `${b.x}${b.y}00 block`, hub_id: q.hubId, arrive: { ...arriveOf.get(b.tsid) } });
     room.signposts = [{
       id: QUARTER_BLOCK_SIGN_ID, ...signOf.get(room.tsid), w: 150, h: 200,
-      connects: [{ tsid: `L${q.parent.slice(1)}`, label: q.parentLabel, hub_id: q.hubId, arrive: { ...out } }, ...[before, after].filter(Boolean).map(arm)],
+      ...(q.blocks.length > 1 ? { quarter: quarterInfo(q) } : {}),
+      connects: [...blockOrder(q).filter((b) => b.tsid !== room.tsid).map(arm), { tsid: `L${q.parent.slice(1)}`, label: q.parentLabel, hub_id: q.hubId, arrive: { ...out } }],
     }];
     for (const lot of room.quarter.lots) {
       const at = arrivalInTarget(room, lot.x, lot.ground - 4);

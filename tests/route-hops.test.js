@@ -17,11 +17,11 @@ import { SIGN_ARMS, createRouteState, doorToward, findRoute, isRide, planRoute, 
 import { SUBWAY_STREETS, closedStreets, initializeStreetJobs, normalizeStreetJobState } from '../public/js/street-jobs.js?v=a45bfb57';
 import { stationByTsid } from '../public/js/subway.js?v=0e5cd8a5';
 import { reachRoutes, reachStreet, streetTargets } from '../public/js/builder/reach-graph.js?v=506831c4';
-import { pickSignHop } from '../public/js/features/map-routes-feature.js?v=2f5efddd';
+import { pickSignHop } from '../public/js/features/map-routes-feature.js?v=00305956';
 import { postReachY } from '../public/js/street-model.js?v=f049b36b';
 import { applyWorld } from '../public/js/street-jobs-mp.js?v=3a233956';
 import { streetGraph } from '../public/js/street-graph.js?v=f8e1e050';
-import { SIGN_MAX_ARMS } from '../public/js/street-render.js?v=f76bbc4e';
+import { SIGN_MAX_ARMS } from '../public/js/street-render.js?v=6602d02a';
 import { obtainableItems } from '../tools/job-obtainable.mjs';
 
 const root = join(import.meta.dirname, '..');
@@ -264,14 +264,15 @@ describe('#516: two posts to one neighbour, the GPS walks to the one on your flo
     return ids.map((id) => targets.find((g) => g.id === id));
   };
 
-  it('77 such pairs on 49 streets', () => {
+  it('140 such pairs on 49 streets', () => {
     // #1139 (signs1139): the Doon Way Treehouses 1100, 1200, 1300 and 1400 blocks have an exit to Doon Way at each end; since 2026-12-22 the four
     // one-block treehouse streets have one to their street at each too.
     // #1203 (apttree1203): Apt Tree's two trunks each carry a post up and a post down, so the Lobby, Floor 1,
     // Floor 2 and the Basement have six pairs between them.
     // 2026-12-27 (W184): quarter blocks now link from both ends (Marylpole Mount, Mien Evoke, Isalan Interval, Alakol Estates); +5 blocks on 2026-12-28, +2 on 2026-12-29, +2 on 2026-12-30.
     // 2027-01-01 (W524): Snowfall Quarter's model street and its two blocks, each with a sign to the others at both ends.
-    assert.equal(pairs.length, 77);
+    // 2027-01-01 (W579): every post of a quarter's block is its board, each listing every other block, so the pairs grew from 77 (the streets are the same).
+    assert.equal(pairs.length, 140);
     assert.equal(new Set(pairs.map((p) => p.t)).size, 49);
   });
 

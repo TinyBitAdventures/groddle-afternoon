@@ -36,13 +36,13 @@ import {
   quarterInfo,
   quarterOfStreet,
   quarterStreet,
-} from '../public/js/quarter.js?v=4de23e97';
+} from '../public/js/quarter.js?v=ad7593a3';
 import { HOUSE_STYLE_IDS, houseLot } from '../public/js/home-house.js?v=836c4cca';
 import { doorSaleArt } from '../public/js/door-sign-art.js?v=e9759562';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=68e6d462';
-import { addQuarterBoard } from '../public/js/street-render.js?v=f76bbc4e';
+import { addQuarterBoard } from '../public/js/street-render.js?v=6602d02a';
 import { signpostArmRows } from '../public/js/world-context-menu.js?v=461badc8';
-import { quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=911d0710';
+import { quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=e2b86970';
 import { quartersData } from '../tools/build-realtime-quarters.mjs';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath } from '../tools/repos.mjs';
 import { Display, fakePixi } from './fake-scene.js';
@@ -142,16 +142,16 @@ describe('the QUARTER signpost on Marylpole Mount offers both blocks', () => {
       assert.ok(arrivalInTarget(block, c.arrive.x + block.bounds.l, c.arrive.y + block.bounds.t - 4)?.snapped, `${block.label}: the arrival is on its floor`);
       assert.ok(Math.abs(c.arrive.x + block.bounds.l - block.signposts[0].x) < 120, 'beside the block\'s own signpost');
       const back = block.signposts[0].connects;
-      assert.equal(back.length, 3, 'the way out, Marylpole Mount (get_exit_position), and the other blocks (#1917, set_quarter_signposts)');
+      assert.equal(back.length, 3, 'the other blocks (#1917, set_quarter_signposts), and the way out, Marylpole Mount (get_exit_position)');
       const others = MM_BLOCKS.filter((_, j) => j !== i).map((b) => street(b.tsid));
       others.forEach((other, k) => {
-        assert.equal(back[k + 1].tsid.slice(1), other.tsid.slice(1));
-        assert.equal(back[k + 1].label, other.label);
-        assert.ok(arrivalInTarget(other, back[k + 1].arrive.x + other.bounds.l, back[k + 1].arrive.y + other.bounds.t - 4)?.snapped, 'and lands on its floor');
-        assert.ok(Math.abs(back[k + 1].arrive.x + other.bounds.l - other.signposts[0].x) < 120, 'beside its signpost');
+        assert.equal(back[k].tsid.slice(1), other.tsid.slice(1));
+        assert.equal(back[k].label, other.label.split(', ')[1]);
+        assert.ok(arrivalInTarget(other, back[k].arrive.x + other.bounds.l, back[k].arrive.y + other.bounds.t - 4)?.snapped, 'and lands on its floor');
+        assert.ok(other.signposts.some((p) => Math.abs(back[k].arrive.x + other.bounds.l - p.x) < 120), 'beside one of its signposts');
       });
-      assert.equal(back[0].tsid.slice(1), QUARTER_PARENT_TSID.slice(1));
-      assert.ok(Math.abs(back[0].arrive.x + parent.bounds.l - QUARTER_PARENT_SIGN_X) < 120, 'lands beside the QUARTER signpost');
+      assert.equal(back.at(-1).tsid.slice(1), QUARTER_PARENT_TSID.slice(1));
+      assert.ok(Math.abs(back.at(-1).arrive.x + parent.bounds.l - QUARTER_PARENT_SIGN_X) < 120, 'lands beside the QUARTER signpost');
     });
     // The client's grid buttons: the number from the label, at the block's column and row.
     assert.deepEqual(sign.connects.map(blockChoice), [

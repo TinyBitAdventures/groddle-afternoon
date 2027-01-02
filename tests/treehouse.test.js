@@ -76,23 +76,23 @@ const {
   TREEHOUSE_GROUND_YARD,
   setTreehouseGround,
   treehouseEdgePieces,
-} = await import('../public/js/treehouse.js?v=da61bcbe');
-const { HOME_TREEHOUSE_TSID, homePlaceOf, isHomePlaceTsid } = await import('../public/js/homes.js?v=c1c5a3b9');
-const { treehouseFeature, resetTreehouseForTests, _treehouseOnline, _treehouseStreetForTests, buyTreehouse, sellTreehouse } = await import('../public/js/features/treehouse-feature.js?v=aaede561');
-const { homesFeature, normalizeTreehouseAt } = await import('../public/js/features/homes-feature.js?v=acbe53ee');
+} = await import('../public/js/treehouse.js?v=45817143');
+const { HOME_TREEHOUSE_TSID, homePlaceOf, isHomePlaceTsid } = await import('../public/js/homes.js?v=4984e897');
+const { treehouseFeature, resetTreehouseForTests, _treehouseOnline, _treehouseStreetForTests, buyTreehouse, sellTreehouse } = await import('../public/js/features/treehouse-feature.js?v=9db847aa');
+const { homesFeature, normalizeTreehouseAt } = await import('../public/js/features/homes-feature.js?v=2ee66be3');
 const { expandQaTreehouse } = await import('../public/js/qa-treehouse.js?v=ee5132e9');
-const { placementRoom, INTERIOR, SEGMENT_W } = await import('../public/js/home-decor.js?v=a0946168');
+const { placementRoom, INTERIOR, SEGMENT_W } = await import('../public/js/home-decor.js?v=204f5fe2');
 const { DOOR_SALE_ART } = await import('../public/js/door-sign-art.js?v=e9759562');
-const { groundYAt } = await import('../public/js/quarter.js?v=4de23e97');
+const { groundYAt } = await import('../public/js/quarter.js?v=ad7593a3');
 
-const { HANG_ART, PORCH_RISE, floorYAt, lotDoorSpot, treehouseQuarterSignpost, treehouseQuarterStreet } = await import('../public/js/treehouse-quarter.js?v=33bd457f');
+const { HANG_ART, PORCH_RISE, floorYAt, lotDoorSpot, treehouseQuarterSignpost, treehouseQuarterStreet } = await import('../public/js/treehouse-quarter.js?v=da3cd582');
 const { buildTreehouseQuarter } = await import('../tools/build-treehouse-quarter.mjs');
-const { LISTING_DAY_MS, LISTING_EPOCH_MS, fnv1a, heldKey, isListed, listingDay, listingDayEnds, normalizeListing, treehouseListing } = await import('../public/js/treehouse-listing.js?v=1a4c6623');
+const { LISTING_DAY_MS, LISTING_EPOCH_MS, fnv1a, heldKey, isListed, listingDay, listingDayEnds, normalizeListing, treehouseListing } = await import('../public/js/treehouse-listing.js?v=1add12db');
 const { ladderTopDeck } = await import('../public/js/street-model.js?v=f049b36b');
 const { HAS_SERVER, serverPath } = await import('../tools/repos.mjs');
-const { balconyJumpFeature, _resetBalconyJump } = await import('../public/js/features/balcony-jump-feature.js?v=5a609090');
-const { BALCONY_JUMP } = await import('../public/js/balcony-jump.js?v=9624205c');
-const { QUARTERS } = await import('../public/js/quarter.js?v=4de23e97');
+const { balconyJumpFeature, _resetBalconyJump } = await import('../public/js/features/balcony-jump-feature.js?v=5496e160');
+const { BALCONY_JUMP } = await import('../public/js/balcony-jump.js?v=08b0b73a');
+const { QUARTERS } = await import('../public/js/quarter.js?v=ad7593a3');
 
 const DOON = JSON.parse(readFileSync(join(root, 'public/assets/streets/GLIF37ASJFE1AVQ.json'), 'utf8'));
 const QUARTER = JSON.parse(readFileSync(join(root, 'public/assets/streets', `${TREEHOUSE_BLOCKS[0].tsid}.json`), 'utf8'));
@@ -309,7 +309,7 @@ describe('Doon Way Treehouses: three blocks of seven lots in a row, streets of t
     assert.deepEqual(signs[0].connects.map((c) => [c.tsid, c.label]), [1100, 1200, 1300, 1400].map((n) => [`LTRDW${n}BLOCK1`, `Doon Way Treehouses, ${n} block`]));
     assert.equal(signs[0].connects[0].arrive.x + DOON.bounds.l, QUARTER.signposts[0].x + 110, "by the block's own signpost");
     assert.equal(DOON.stats.signpostCount, DOON.signposts.length);
-    const back = QUARTER.signposts[0].connects[0];
+    const back = QUARTER.signposts[0].connects.at(-1);
     assert.equal(back.tsid.slice(1), TREEHOUSE_QUARTER.parent.slice(1));
     assert.equal(back.arrive.x + DOON.bounds.l, TREEHOUSE_QUARTER.parentSignX + 90);
     // Round 2's street goes to the 1100 block.

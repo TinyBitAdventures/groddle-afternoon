@@ -8,9 +8,9 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { TREEHOUSE_BLOCKS, TREEHOUSE_PICKS, TREEHOUSE_STYLES, treehouseWayThere } from '../public/js/treehouse.js?v=da61bcbe';
-import { HANG_ART, PORCH_DOOR_FOOT, floorYAt, lotStyled, treehouseRoofLines } from '../public/js/treehouse-quarter.js?v=33bd457f';
-import { TALL_TREES } from '../public/js/treehouse-tall.js?v=70fb1b2a';
+import { TREEHOUSE_BLOCKS, TREEHOUSE_PICKS, TREEHOUSE_STYLES, treehouseWayThere } from '../public/js/treehouse.js?v=45817143';
+import { HANG_ART, PORCH_DOOR_FOOT, floorYAt, lotStyled, treehouseRoofLines } from '../public/js/treehouse-quarter.js?v=da3cd582';
+import { TALL_TREES } from '../public/js/treehouse-tall.js?v=b27b2d2b';
 import { NORMAL_BUFF, avatarGround, steerBody, stepAvatar } from '../public/js/avatar-step.js?v=69c3b8bb';
 
 const root = join(import.meta.dirname, '..');
@@ -91,7 +91,7 @@ describe('getting there', () => {
       const x = to.arrive.x + S.bounds.l;
       assert.ok(Math.abs(to.arrive.y + S.bounds.t - floorYAt(S.platforms, x)) <= 25 || to.arrive.y + S.bounds.t > -60, `${from}: lands on the floor`);
     }
-    assert.deepEqual(arms(S).map((c) => c.tsid), ['GLI2HVHUM4F16B0', 'GTRPP1200BLOCK1']);
+    assert.deepEqual(arms(S).map((c) => c.tsid), ['GTRPP1100BLOCK1', 'GTRPP1200BLOCK1', 'GLI2HVHUM4F16B0']);
   });
 });
 

@@ -39,16 +39,16 @@ globalThis.fetch = async (url) => {
   }
 };
 
-const { TREEHOUSE_QUARTER, TREEHOUSE_LOTS: ALL_LOTS } = await import('../public/js/treehouse.js?v=da61bcbe');
+const { TREEHOUSE_QUARTER, TREEHOUSE_LOTS: ALL_LOTS } = await import('../public/js/treehouse.js?v=45817143');
 // Lane treeq: Doon Way's three blocks (the other quarters' have tests of their own, treehouse-quarters-treeq).
 const TREEHOUSE_BLOCKS = TREEHOUSE_QUARTER.blocks;
 const TREEHOUSE_LOTS = ALL_LOTS.filter((l) => TREEHOUSE_BLOCKS.some((b) => b.tsid === l.street));
-const { floorYAt, lotDoorSpot } = await import('../public/js/treehouse-quarter.js?v=33bd457f');
-const { treehouseFeature, resetTreehouseForTests, _treehouseOnline, buyTreehouse } = await import('../public/js/features/treehouse-feature.js?v=aaede561');
-const { LISTING_DAY_MS, LISTING_EPOCH_MS, listingDay, treehouseListing } = await import('../public/js/treehouse-listing.js?v=1a4c6623');
+const { floorYAt, lotDoorSpot } = await import('../public/js/treehouse-quarter.js?v=da3cd582');
+const { treehouseFeature, resetTreehouseForTests, _treehouseOnline, buyTreehouse } = await import('../public/js/features/treehouse-feature.js?v=9db847aa');
+const { LISTING_DAY_MS, LISTING_EPOCH_MS, listingDay, treehouseListing } = await import('../public/js/treehouse-listing.js?v=1add12db');
 const { loadStreetData } = await import('../public/js/street-loader.js?v=59ab0eb2');
-const { gazetteFeature } = await import('../public/js/features/gazette-feature.js?v=39d03d46');
-const { GAZETTE_CLASS } = await import('../public/js/gazette.js?v=4409a3d3');
+const { gazetteFeature } = await import('../public/js/features/gazette-feature.js?v=949aa970');
+const { GAZETTE_CLASS } = await import('../public/js/gazette.js?v=9fb0647b');
 const { addItem, countItem } = await import('../public/js/inventory.js?v=f2b875a0');
 const { bindToolInventory, copyTags, createToolConditionState, setCopyTag } = await import('../public/js/tools.js?v=b7d8e78e');
 const { ladderTopDeck } = await import('../public/js/street-model.js?v=f049b36b');
@@ -113,8 +113,8 @@ describe('the blocks in a row: 1100, 1200, 1300, and the way in from Doon Way', 
       const s = file(c.tsid);
       const back = s.signposts.find((p) => p.id === 'signpost_treehouses_exit');
       assert.equal(landing(s, c.arrive).x, back.x + 110);
-      assert.equal(back.connects[0].tsid, `L${TREEHOUSE_QUARTER.parent.slice(1)}`, 'its first arm leads back to Doon Way');
-      assert.equal(landing(DOON, back.connects[0].arrive).x, sign.x + 90, 'landing beside the signpost that leads here');
+      assert.equal(back.connects.at(-1).tsid, `L${TREEHOUSE_QUARTER.parent.slice(1)}`, 'its last way leads back to Doon Way');
+      assert.equal(landing(DOON, back.connects.at(-1).arrive).x, sign.x + 90, 'landing beside the signpost that leads here');
     }
   });
 
@@ -125,11 +125,12 @@ describe('the blocks in a row: 1100, 1200, 1300, and the way in from Doon Way', 
       const B = await loadStreetData(b);
       const on = A.signposts.find((p) => p.id === 'signpost_treehouses_next');
       assert.ok(on, `${a}: a signpost on, after the loader`);
-      assert.deepEqual(on.connects.map((c) => c.tsid), [`L${b.slice(1)}`, `L${TREEHOUSE_QUARTER.parent.slice(1)}`], `${a}: on to ${b} and back to Doon Way`);
+      const ways = (t) => [...[B1100, B1200, B1300, B1400].filter((x) => x !== t), TREEHOUSE_QUARTER.parent].map((x) => `L${x.slice(1)}`);
+      assert.deepEqual(on.connects.map((c) => c.tsid), ways(a), `${a}: every other block, and back to Doon Way`);
       const back = B.signposts.find((p) => p.id === 'signpost_treehouses_exit');
-      assert.deepEqual(back.connects.map((c) => c.tsid), [`L${TREEHOUSE_QUARTER.parent.slice(1)}`, `L${a.slice(1)}`], `${b}: back to Doon Way and to ${a}`);
-      const there = landing(B, on.connects[0].arrive);
-      const home = landing(A, back.connects[1].arrive);
+      assert.deepEqual(back.connects.map((c) => c.tsid), ways(b), `${b}: the same`);
+      const there = landing(B, on.connects.find((c) => c.tsid.slice(1) === b.slice(1)).arrive);
+      const home = landing(A, back.connects.find((c) => c.tsid.slice(1) === a.slice(1)).arrive);
       assert.equal(there.x, back.x + 110, 'beside the next block\'s signpost back');
       assert.equal(home.x, on.x - 110, 'beside the signpost on');
       assert.ok(Math.abs(floorYAt(B.platforms, there.x) - there.y) <= 20, 'on the floor');
@@ -138,7 +139,7 @@ describe('the blocks in a row: 1100, 1200, 1300, and the way in from Doon Way', 
     const last = file(B1400);
     const lastRight = last.signposts.find((p) => p.id === 'signpost_treehouses_next');
     assert.ok(lastRight, '#1139: the 1400 right end has an exit signpost back to Doon Way');
-    assert.deepEqual(lastRight.connects.map((c) => c.tsid), [`L${TREEHOUSE_QUARTER.parent.slice(1)}`]);
+    assert.equal(lastRight.connects.at(-1).tsid, `L${TREEHOUSE_QUARTER.parent.slice(1)}`);
     const graph = JSON.parse(readFileSync(join(root, 'public/assets/content/signpost-graph.json'), 'utf8'));
     const edges = graph.streets;
     for (const [a, b] of [...pairs, ...pairs.map(([x, y]) => [y, x])]) assert.ok((edges[a] || []).includes(b), `the route ${a} to ${b}`);

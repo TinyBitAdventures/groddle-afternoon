@@ -22,10 +22,10 @@
  * Way's own, beside where the test door stood, leads here.
  */
 
-import { TREEHOUSE_BLOCKS, TREEHOUSE_BOARDS_NATIVE_H as BOARDS_NATIVE_H, TREEHOUSE_PORCH_LINE, TREEHOUSE_QUARTER, TREEHOUSE_STYLES, treehouseBlockOf } from './treehouse.js?v=da61bcbe';
+import { TREEHOUSE_BLOCKS, TREEHOUSE_BOARDS_NATIVE_H as BOARDS_NATIVE_H, TREEHOUSE_PORCH_LINE, TREEHOUSE_QUARTER, TREEHOUSE_STYLES, treehouseBlockOf } from './treehouse.js?v=45817143';
 
 export { TREEHOUSE_QUARTER, TREEHOUSE_BLOCKS };
-export { TREEHOUSE_QUARTERS } from './treehouse.js?v=da61bcbe';
+export { TREEHOUSE_QUARTERS } from './treehouse.js?v=45817143';
 
 /**
  * Where each hanging house's door and trunk stand in its own art (fractions of its asset_w x asset_h,
@@ -461,66 +461,53 @@ export function treehouseQuarterStreet(doon, block = TREEHOUSE_BLOCKS[0], quarte
         ? `${lots.length} of Tiny Speck's three Ground treehouses (GF Quarter Ground 01-03, door_asset_treehouse_07..09) in turn, each standing on its own roots on the forest floor (${GROUND_ROOTS} px into it, as round 1's test door stood on Doon Way), its door at the lot; numbered x5 as the quarters are (ours; Austin 2026-12-08: "Tii Street on the ground").`
         : `${lots.length} of Tiny Speck's six hanging treehouses (GF Quarter LHang and RHang, door_asset_treehouse_01..06), each on a porch of branch boards ${PORCH_RISE} px up a tall pine whose trunk runs through the house's own trunk piece, a vine from the floor to the porch's open end; numbered x5 as the quarters are (ours).`,
       wayOut: quarter.blocks.length > 1
-        ? `Its signpost at the left end leads back to ${quarter.parentLabel}, beside the signpost there that leads here, and to the block before; one at the right end leads on to the next block and back to ${quarter.parentLabel} (ours: the blocks in a row, Austin 2026-12-07, #1139).`
+        ? `A signpost at each end, the quarter's board as its blocks' were in Glitch (locations/quarter.js set_quarter_signposts): to each other block and back to ${quarter.parentLabel}, beside the signpost there that leads here (the posts' places ours, #1139).`
         : `A signpost at each end leads back to ${quarter.parentLabel}, beside the signpost there that leads here (ours, as Doon Way's blocks; the right end's Austin 2026-12-22).`,
     },
   };
 }
 
+/** The QUARTER board's words and grid for a treehouse quarter (QuarterInfo.as). PURE. */
+export const treehouseQuarterInfo = (quarter) => ({ style: 'normal', label: quarter.label, cols: quarter.cols, rows: quarter.rows + (quarter.tall ? 1 : 0) });
+
 /**
- * A block's signposts (ours; Austin 2026-12-07, the blocks in a row 1100, 1200, 1300; #1139 Austin 2026-12-10:
- * keep the row and add the missing posts so every block end has a way out): at its left end (`signX`) the way
- * back to the parent street, landing beside the parent's signpost here, and to the block before, landing beside
- * that block's right-end signpost; at its right end (`nextSignX`) the way on to the next block, where there is one
- * (landing beside its left signpost), and back to the parent street, so every block end leads out: a one-block
- * quarter's too (Austin 2026-12-22: "an exit sign or a sign to go to the next block if there is one"). Every block shares its parent's floor and bounds, so each lands on the same
- * spot of every block. PURE.
+ * The ways out from one of a block's signposts, the same menu wherever you stand: every other block in turn, the way out
+ * to the parent street last, as Snowfall Quarter's (tools/winter-block.mjs; Austin 2027-01-01 on these: "replace the signs in the
+ * various blocks with the bigger quarters sign. Takes up less space and gives folks more options"; Glitch made every
+ * signpost on a quarter's block a quarter signpost, locations/quarter.js set_quarter_signposts). Back to the block before
+ * lands by its right-end post, every other block by its left-end one (a tall block where its picture has you), and out
+ * beside the parent's own signpost here. PURE.
  */
-export function treehouseBlockSignposts(doon, block = TREEHOUSE_BLOCKS[0], quarter = TREEHOUSE_QUARTER) {
+export function treehouseWays(doon, block, quarter) {
   const floor = doon.platforms;
   const B = doon.bounds;
-  // Beside a signpost: `dx` from it, on the floor's height at the signpost (as Doon Way's own arrivals here).
+  // Beside a signpost: `dx` from it, on the floor's height at the signpost (as Doon Way's own arrivals here). Every low
+  // block shares its parent's floor and bounds, so each lands on the same spot of every block.
   const at = (signX, dx) => ({ x: signX + dx - B.l, y: arriveY(floor, signX, dx) - B.t });
   const i = quarter.blocks.findIndex((b) => b.tsid === block.tsid);
-  const before = i > 0 ? quarter.blocks[i - 1] : null;
-  const after = i >= 0 && i < quarter.blocks.length - 1 ? quarter.blocks[i + 1] : null;
   const arm = (b, arrive) => ({ tsid: `L${b.tsid.slice(1)}`, label: b.label, hub_id: quarter.hubId, arrive });
-  const parentArm = () => ({ tsid: `L${quarter.parent.slice(1)}`, label: quarter.parentLabel, hub_id: quarter.hubId, arrive: at(quarter.parentSignX, 90) });
-  const out = [{
-    id: 'signpost_treehouses_exit',
-    x: quarter.signX,
-    y: floorYAt(floor, quarter.signX),
-    w: 150,
-    h: 200,
-    connects: [
-      parentArm(),
-      ...(before ? [arm(before, at(quarter.nextSignX, -110))] : []),
-    ],
-  }];
-  out.push({
-    id: 'signpost_treehouses_next',
-    x: quarter.nextSignX,
-    y: floorYAt(floor, quarter.nextSignX),
-    w: 150,
-    h: 200,
-    connects: [
-      ...(after ? [arm(after, after.arrive || at(quarter.signX, 110))] : []),
-      parentArm(),
-    ],
-  });
-  return out;
+  return [
+    ...quarter.blocks.flatMap((b, k) => (b.tsid === block.tsid ? [] : [arm(b, b.arrive ? { ...b.arrive } : k === i - 1 ? at(quarter.nextSignX, -110) : at(quarter.signX, 110))])),
+    { tsid: `L${quarter.parent.slice(1)}`, label: quarter.parentLabel, hub_id: quarter.hubId, arrive: at(quarter.parentSignX, 90) },
+  ];
 }
 
-/** I1649: a tall block's one signpost's ways: back to the parent street, and to the block before (beside its right-end signpost). PURE. */
-export function tallWaysOut(doon, block, quarter) {
-  const floor = doon.platforms;
-  const B = doon.bounds;
-  const at = (signX, dx) => ({ x: signX + dx - B.l, y: arriveY(floor, signX, dx) - B.t });
-  const before = quarter.blocks[quarter.blocks.findIndex((b) => b.tsid === block.tsid) - 1];
-  return [
-    { tsid: `L${quarter.parent.slice(1)}`, label: quarter.parentLabel, hub_id: quarter.hubId, arrive: at(quarter.parentSignX, 90) },
-    ...(before ? [{ tsid: `L${before.tsid.slice(1)}`, label: before.label, hub_id: quarter.hubId, arrive: at(quarter.nextSignX, -110) }] : []),
-  ];
+/**
+ * A block's signposts, one at each end (ours; Austin 2026-12-10, #1139: every block end has a way out): the quarter's board
+ * with its ways (treehouseWays). A quarter of one block has nowhere else to go, so its posts keep an arm each, to the
+ * parent street (Austin 2026-12-22). PURE.
+ */
+export function treehouseBlockSignposts(doon, block = TREEHOUSE_BLOCKS[0], quarter = TREEHOUSE_QUARTER) {
+  const post = (id, x) => ({
+    id,
+    x,
+    y: floorYAt(doon.platforms, x),
+    w: 150,
+    h: 200,
+    ...(quarter.blocks.length > 1 ? { quarter: treehouseQuarterInfo(quarter) } : {}),
+    connects: treehouseWays(doon, block, quarter),
+  });
+  return [post('signpost_treehouses_exit', quarter.signX), post('signpost_treehouses_next', quarter.nextSignX)];
 }
 
 /**
@@ -551,7 +538,7 @@ export function treehouseQuarterSignpost(doon, quarter = TREEHOUSE_QUARTER) {
     y,
     w: 150,
     h: 200,
-    quarter: { style: 'normal', label: quarter.label, cols: quarter.cols, rows: quarter.rows + (quarter.tall ? 1 : 0) },
+    quarter: treehouseQuarterInfo(quarter),
     connects: quarter.blocks.map((b) => ({ tsid: `L${b.tsid.slice(1)}`, label: b.label, hub_id: quarter.hubId, arrive: b.arrive || { x: quarter.signX + 110 - B.l, y: signY - B.t } })),
   };
 }

@@ -36,19 +36,19 @@
  */
 
 import { noteCurrants } from '../currants-note.js?v=413baa0a';
-import { loadDecoManifest } from '../street-render.js?v=f76bbc4e';
+import { loadDecoManifest } from '../street-render.js?v=6602d02a';
 import { DOOR_Z, buildDoorSprite } from '../door-view.js?v=54087be8';
 import { loadStreetData } from '../street-loader.js?v=59ab0eb2';
 import { createMinnAccount } from '../minn-account.js?v=d29d2312';
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
 import { plankAt, plankBanner, plankDoorLabel, plankWords, treehousePlankView } from '../treehouse-name-plank.js?v=31b336fd';
 import { QUARTER_LOT_WORD } from '../quarter-lot-look.js?v=d3f1cff3';
-import { closedHomeQuarterOf, closedHomeQuarters, closedQuarterGate, closedQuarterLine, closedRoadText } from '../home-quarter-road.js?v=fc08c559';
+import { closedHomeQuarterOf, closedHomeQuarters, closedQuarterGate, closedQuarterLine, closedRoadText } from '../home-quarter-road.js?v=d5394d07';
 import { cleanRoomNo, freeRoomNo, placeName } from '../home-rooms.js?v=6bb87bd6';
-import { doorAccessVerb } from '../door-access.js?v=14b02526';
-import { HOME_TREEHOUSE_TSID } from '../homes.js?v=c1c5a3b9';
+import { doorAccessVerb } from '../door-access.js?v=ddbba70d';
+import { HOME_TREEHOUSE_TSID } from '../homes.js?v=4984e897';
 import { abodeReturnStillValid, snapshotAbodeOrigin } from '../abode-return.js?v=a1236db2';
-import { closeTreehousePicker, openTreehousePicker, refreshTreehousePicker, treehousePickerOpen } from '../ui/treehouse-picker.js?v=8d259808';
+import { closeTreehousePicker, openTreehousePicker, refreshTreehousePicker, treehousePickerOpen } from '../ui/treehouse-picker.js?v=604087f8';
 import {
   LEGACY_TREEHOUSE_TSID,
   TREEHOUSE_BLOCKS,
@@ -68,18 +68,18 @@ import {
   treehouseQaAsk,
   treehouseQaSpot,
   treehouseSliceSave,
-} from '../treehouse.js?v=da61bcbe';
+} from '../treehouse.js?v=45817143';
 import { abodeDeedHint } from '../ui/abode-slots.js?v=6583e136';
-import { hallDoorsOf } from '../door-gnome.js?v=72c861c6';
+import { hallDoorsOf } from '../door-gnome.js?v=421edc7b';
 import { dressDeco, ownTreehouseLamp } from '../home-front.js?v=cc2a6000';
-import { PORCH_DOOR_FX, PORCH_RISE, QUARTER_ART, TREEHOUSE_ROOF_LINE_PREFIX, lotDoorSpot, lotStyled, quarterLot, treehouseRoofLines } from '../treehouse-quarter.js?v=33bd457f';
+import { PORCH_DOOR_FX, PORCH_RISE, QUARTER_ART, TREEHOUSE_ROOF_LINE_PREFIX, lotDoorSpot, lotStyled, quarterLot, treehouseRoofLines } from '../treehouse-quarter.js?v=da3cd582';
 import { homeSaleDialog } from '../home-sale.js?v=6590b348';
-import { buyButton } from '../quarter.js?v=4de23e97';
+import { buyButton } from '../quarter.js?v=ad7593a3';
 import { doorSaleArt } from '../door-sign-art.js?v=e9759562';
-import { buybackLine } from '../home-buyback.js?v=174b7ed3';
-import { MOVE_TEXT, moveCost, moveKind, moveText, moveWhy, movedTreeStyle } from '../home-move.js?v=3b3d9c65';
-import { GAZETTE_TEXT } from '../gazette.js?v=4409a3d3';
-import { heldKey, isListed, listingDay, normalizeListing, openListing, treehouseListing } from '../treehouse-listing.js?v=1a4c6623';
+import { buybackLine } from '../home-buyback.js?v=2eb164c0';
+import { MOVE_TEXT, moveCost, moveKind, moveText, moveWhy, movedTreeStyle } from '../home-move.js?v=99c01190';
+import { GAZETTE_TEXT } from '../gazette.js?v=9fb0647b';
+import { heldKey, isListed, listingDay, normalizeListing, openListing, treehouseListing } from '../treehouse-listing.js?v=1add12db';
 
 export const TREEHOUSE_FEATURE_ID = 'treehouse';
 const DOOR_CLASS = 'treehouse_door';
@@ -994,7 +994,7 @@ function enterTreehouse(engine, lot = 0) {
 
 /** Where a trip to Doon Way by the quarter's signpost lands (screen px): the block's way back, as built. */
 function parentArrive() {
-  const a = streets.get(TREEHOUSE_BLOCKS[0].tsid)?.signposts?.[0]?.connects?.[0]?.arrive;
+  const a = streets.get(TREEHOUSE_BLOCKS[0].tsid)?.signposts?.[0]?.connects?.find((c) => c.tsid?.slice(1) === TREEHOUSE_QUARTER.parent.slice(1))?.arrive;
   return a ? { spawnX: a.x, spawnY: a.y } : { spawnX: TREEHOUSE_QUARTER.parentSignX + 90 + 3000, spawnY: 963 };
 }
 

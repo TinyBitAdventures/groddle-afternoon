@@ -40,8 +40,8 @@
  */
 
 import { cleanRoomNo } from './home-rooms.js?v=6bb87bd6';
-import { HOME_TREEHOUSE_TSID } from './homes.js?v=c1c5a3b9';
-import { currantsText, sellBack, sellBackWords } from './quarter.js?v=4de23e97';
+import { HOME_TREEHOUSE_TSID } from './homes.js?v=4984e897';
+import { currantsText, sellBack, sellBackWords } from './quarter.js?v=ad7593a3';
 import { TREEHOUSE_STORE, treehouseStoreLine, treehouseStoreNight, treehouseStoreWalls } from './treehouse-store.js?v=f6203f08';
 
 export const TREEHOUSE_TSID = HOME_TREEHOUSE_TSID;
@@ -260,7 +260,7 @@ const MORE_QUARTERS = Object.freeze([
     styleStart: 1,
     dropSprites: Object.freeze(['trunk_ladder_', 'platform_branch_', 'tree_stack_']),
     floorOnly: 280,
-    nextSignX: 2830, // left of WIDE_NEXT_X: a tree past the street's end hid its arm there
+    nextSignX: 2800, // left of WIDE_NEXT_X: a tree past the street's end hid its board there
     slotX: Object.freeze([-2050, -1450, -850, -250, 1340, 1915, 2490]),
   }),
   Object.freeze({
@@ -286,7 +286,7 @@ const MORE_QUARTERS = Object.freeze([
     rows: 4,
     styleStart: 0,
     layout: 'ground',
-    nextSignX: WIDE_NEXT_X,
+    nextSignX: WIDE_NEXT_X - 40, // the quarter's board hangs right of its post, inside the street
     slotX: WIDE_SLOTS,
   }),
   // Bortola Forest treehouses (Austin 2026-12-21, I208): Vuos Bosca had a quarter in Glitch (bortola_forest_01..02);
@@ -305,7 +305,7 @@ const MORE_QUARTERS = Object.freeze([
     // Austin 2026-12-28: 1100 block full (7/7), open 1200 block.
     rows: 2,
     signX: -1690,
-    nextSignX: 2425,
+    nextSignX: 2355, // room for the board on its right, inside the street
     styleStart: 2,
     dropSprites: Object.freeze([
       'floating_platform_',

@@ -37,7 +37,7 @@ import {
   quarterOfStreet,
   quarterSignpost,
   quarterStreet,
-} from '../public/js/quarter.js?v=4de23e97';
+} from '../public/js/quarter.js?v=ad7593a3';
 import { HOUSE_FURNISHINGS } from '../public/js/old-house-storage.js?v=220823ed';
 import { HOUSE_STYLE_IDS, houseLot } from '../public/js/home-house.js?v=836c4cca';
 import { doorSaleArt } from '../public/js/door-sign-art.js?v=e9759562';
@@ -45,7 +45,7 @@ import { arrivalInTarget } from '../public/js/location-navigation.js?v=68e6d462'
 import { closedForEveryone, freeWays, openWorld } from '../public/js/open-roads.js?v=47e24943';
 import { TELEPORTERS } from '../public/js/hidden-floors.js?v=b2573d6b';
 import { WINTRY_PORTAL_TELEPORTERS } from '../public/js/wintry-portal.js?v=1437deda';
-import { drawnHouse, quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=911d0710';
+import { drawnHouse, quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=e2b86970';
 import { quartersData } from '../tools/build-realtime-quarters.mjs';
 import { HAS_SERVER, serverPath } from '../tools/repos.mjs';
 import { Display, fakePixi } from './fake-scene.js';
@@ -177,8 +177,8 @@ describe('the QUARTER signpost on Isalan Interval', () => {
     assert.ok(arrivalInTarget(block, c.arrive.x + block.bounds.l, c.arrive.y + block.bounds.t - 4)?.snapped, 'arrives on the block\'s floor');
     assert.ok(Math.abs(c.arrive.x + block.bounds.l - block.signposts[0].x) < 120, 'beside the block\'s own signpost');
     const back = block.signposts[0].connects;
-    assert.deepEqual(back.map((b) => [b.label, b.hub_id]), [['Isalan Interval', '76'], ['Isalan Interval Quarter, 1200 block', '76'], ['Isalan Interval Quarter, 1300 block', '76'], ['Isalan Interval Quarter, 1400 block', '76'], ['Isalan Interval Quarter, 1500 block', '76']]);
-    assert.ok(Math.abs(back[0].arrive.x + parent.bounds.l - II.parentSignX) < 120, 'lands beside the QUARTER signpost');
+    assert.deepEqual(back.map((b) => [b.label, b.hub_id]), [['1200 block', '76'], ['1300 block', '76'], ['1400 block', '76'], ['1500 block', '76'], ['Isalan Interval', '76']]);
+    assert.ok(Math.abs(back.at(-1).arrive.x + parent.bounds.l - II.parentSignX) < 120, 'lands beside the QUARTER signpost');
     assert.deepEqual(blockChoice(c), { tsid: BLOCK.tsid, label: '1100 block', col: 1, row: 1 });
   });
 

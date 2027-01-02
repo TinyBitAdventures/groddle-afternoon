@@ -12,10 +12,10 @@ import {
   quarterEnds,
   quarterSignpost,
   quarterStreet,
-} from '../public/js/quarter.js?v=4de23e97';
+} from '../public/js/quarter.js?v=ad7593a3';
 import { buildBogQuarter } from './bog-quarter.mjs';
 import { buildWinterQuarter } from './winter-block.mjs';
-import { modelHomeRows } from '../public/js/model-home.js?v=f39b7ab5';
+import { modelHomeRows } from '../public/js/model-home.js?v=1c3fabc7';
 import { readLayout } from './model-home/build.mjs';
 import { wayArm } from './model-home/street.mjs';
 
@@ -67,7 +67,9 @@ export function buildQuarter(quarter, { read, open = QUARTER_ENDS_OPEN }) {
   };
   const endArrives = (block) => {
     const { before, after } = quarterEnds(block, quarter);
-    return { ...(before ? { [before.tsid]: endOf(before.tsid, 'right') } : {}), ...(after ? { [after.tsid]: endOf(after.tsid, 'left') } : {}) };
+    // Any other block of the quarter's board: where the parent street's signpost lands you on it.
+    const rest = quarter.blocks.filter((b) => b !== block && b.tsid !== before?.tsid && b.tsid !== after?.tsid).map((b) => [b.tsid, beside(laid.get(b.tsid), laid.get(b.tsid).signposts[0], 100, `${b.tsid}'s signpost`)]);
+    return { ...Object.fromEntries(rest), ...(before ? { [before.tsid]: endOf(before.tsid, 'right') } : {}), ...(after ? { [after.tsid]: endOf(after.tsid, 'left') } : {}) };
   };
   const arrives = [];
   const rooms = quarter.blocks.map((block) => {

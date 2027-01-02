@@ -20,7 +20,7 @@ describe('G902: notices keep clear of the route card', () => {
   it('the route card is one of the stack\'s obstacles', () => {
     assert.match(view, /const gps = relRect\(root\.querySelector\('\.route-gps'\), rr\);\s*if \(gps\) blockers\.push\(gps\);/);
     // Measured before the zones are built from the blockers.
-    assert.ok(view.indexOf("root.querySelector('.route-gps')") < view.indexOf('zones = {\n      top: plate'));
+    assert.ok(view.indexOf("root.querySelector('.route-gps')") < view.indexOf('\n    zones = {\n'));
   });
 
   it('under 760 px the card stands under the street name, where the stack starts', () => {

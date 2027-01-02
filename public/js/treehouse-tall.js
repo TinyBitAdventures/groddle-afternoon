@@ -12,8 +12,8 @@
  *
  * Climb a trunk, step off onto a branch, and the door is there.
  */
-import { TREEHOUSE_STYLES } from './treehouse.js?v=da61bcbe';
-import { HANG_ART, PORCH_DOOR_FOOT, PORCH_RISE, floorYAt, groundLotLayout, tallHouseAt, tallWaysOut } from './treehouse-quarter.js?v=33bd457f';
+import { TREEHOUSE_STYLES } from './treehouse.js?v=45817143';
+import { HANG_ART, PORCH_DOOR_FOOT, PORCH_RISE, floorYAt, groundLotLayout, tallHouseAt, treehouseQuarterInfo, treehouseWays } from './treehouse-quarter.js?v=da3cd582';
 
 export const TALL_BOUNDS = Object.freeze({ l: -1000, r: 1000, t: -2400, b: 0 });
 
@@ -178,7 +178,7 @@ export function tallTreehouseStreet(parent, block, quarter) {
   ];
 
   const floorHere = floorAt(TALL_SIGN_X);
-  const signposts = [{ id: 'signpost_treehouses_exit', x: TALL_SIGN_X, y: floorHere, w: 150, h: 200, connects: tallWaysOut(parent, block, quarter) }];
+  const signposts = [{ id: 'signpost_treehouses_exit', x: TALL_SIGN_X, y: floorHere, w: 150, h: 200, quarter: treehouseQuarterInfo(quarter), connects: treehouseWays(parent, block, quarter) }];
   return {
     source: `reconstruction: ${block.label} (not in tinyspeck/glitch-locations: the treehouse quarters were made at run time and their templates are lost); laid out after a player's picture of Glitch's own 3100 block (Glitchen, Pasha's Quarter), in Tiny Speck's CC0 pieces`,
     reconstructed: true,
@@ -224,7 +224,7 @@ export function tallTreehouseStreet(parent, block, quarter) {
       street: 'groups/quarter.js and locations/quarter.js: quarter streets were cloned from templates at run time; no treehouse template file survives, two players\' pictures of Pasha\'s Quarter do.',
       geometry: "Laid out after a player's picture of Glitch's Pasha's Quarter, 3100 block: three climbing trees, ten houses hung from them, two on the ground. The floor is Pasha's Place's own left end.",
       lots: 'Numbers, styles, trees and heights as in the picture.',
-      wayOut: `One signpost by the middle tree, as in the picture: back to ${quarter.parentLabel} and to the block before.`,
+      wayOut: `One signpost by the middle tree, as in the picture: the quarter's board, to its other blocks and back to ${quarter.parentLabel}.`,
     },
   };
 }
