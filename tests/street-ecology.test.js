@@ -67,11 +67,11 @@ describe('Tiny Speck street ecology catalog', () => {
   it('recovers Groddle Forest Junction as a different source-derived ecology', () => {
     const row = ecologyForStreet('GLI3272LOTD1B1F');
     assert.equal(row.sourceTsid, 'LLI3272LOTD1B1F');
-    assert.equal(row.counts.trant_spice, 2);
-    assert.equal(row.counts.trant_bean, 3);
-    assert.equal(row.counts.trant_bubble, 1);
-    assert.equal(row.counts.trant_gas, 1);
-    assert.equal(row.counts.trant_fruit, 1);
+    // #2404 (Austin 2027-01-02): original GFJ seed set to 5 fruit, 2 bean, 1 wood, 0 spice.
+    assert.equal(row.counts.trant_fruit, 5);
+    assert.equal(row.counts.trant_bean, 2);
+    assert.equal(row.counts.wood_tree, 1);
+    assert.equal(row.counts.trant_spice ?? 0, 0);
     assert.equal(row.giantId, 'friendly');
     // Its snapshot holds no animal; its September 2012 page lists 2 Piggies (build-street-ecology.mjs).
     assert.equal(row.counts.npc_piggy, 2);

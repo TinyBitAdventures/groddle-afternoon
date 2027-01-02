@@ -1819,9 +1819,10 @@ export const FIREFLY_SUBTITLE = 'Open a Firefly Jar near it to catch it';
 export const FIREFLY_TARGET = Object.freeze({ airborne: true, clickOnly: true });
 /**
  * Flight speeds (px/s). apiStartFlyingTo took 15 to a jar and 5 escaping (npc_firefly.js 188, 287):
- * the remake keeps the 3 to 1 and picks a pace a 500 px draw finishes in under three seconds.
+ * #2375 (Austin 2027-01-02): keep Glitch's 3 to 1 ratio at a multi-second draw pace (75 / 25 px/s)
+ * so whistling spans several ticks and reflects the up-to-60-energy cost.
  */
-export const FLY_SPEED = Object.freeze({ attract: 210, escape: 70 });
+export const FLY_SPEED = Object.freeze({ attract: 75, escape: 25 });
 /** Fireflies let out of a jar, kept per street (streetSlot jarFlies): keys jarfly:<n>. */
 export const JARFLY_PREFIX = 'jarfly:';
 /** The pack verb (firefly_jar.js verbs.open, the jar's default). */

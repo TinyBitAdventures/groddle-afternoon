@@ -41,8 +41,8 @@ export const BADGE = 'bag_greeter_badge';
 /** bag_greeter_badge.js 6, as Tiny Speck wrote it. */
 export const BADGE_DESC = 'Your genuine fondness of Glitchkind makes you uniquely qualified to greet new players as they enter the world of Glitch. And, this badge proves it. You are a unique snowflake!';
 
-/** The prompt timeouts (seconds): location.js 3954 timeout 11, bag_greeter_badge.js 359 timeout 30. */
-export const SUMMON_ASK_SECONDS = 11;
+/** The prompt timeouts (seconds): raised summon ask from 11 s to 20 s (Austin 2027-01-02); backup stays 30 s. */
+export const SUMMON_ASK_SECONDS = 20;
 export const BACKUP_ASK_SECONDS = 30;
 
 export const GREETER_TEXT = Object.freeze({

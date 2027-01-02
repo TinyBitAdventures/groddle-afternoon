@@ -36,11 +36,9 @@ export const WOOD_TREE_SPOTS = Object.freeze({
  */
 export const HALL_LOT_TREE_SPOTS = Object.freeze({
   GLI32KHF0UD1AOK: Object.freeze([Object.freeze([7, 2219, 805, 'trant_bubble'])]),
-  // Groddle Forest Junction (Austin 2026-12-12): the Bean Tree (tree 3, planned at x 1356.3, y 1108.1)
-  // stood on the left edge of the Glitchmas Tree site (glitchmas-tree.js TREE_AT, street x -1410), its
-  // canopy over the snow patch and lumber pile. 136 px left on the same walk line (x 1220 = street
-  // x -1780), its canopy clear of the site and of the Gas Tree's (tree 7, x 959.9).
-  GLI3272LOTD1B1F: Object.freeze([Object.freeze([3, 1220, 1115, 'trant_bean'])]),
+  // Groddle Forest Junction (Austin 2026-12-12, updated 2027-01-02 #2404): tree 3 (Fruit Tree in the
+  // 5 fruit / 2 bean / 1 wood seed) stays clear of the Glitchmas Tree site (street x -1410) at x 1220.
+  GLI3272LOTD1B1F: Object.freeze([Object.freeze([3, 1220, 1115, 'trant_fruit'])]),
   // Louise Pasture (Austin 2026-12-12: "Should we move this bean tree? It's over a sign."): the Bean
   // Tree (tree 3, planned at x 4255.5, y 859 = street x 1255.5) stood in front of Louise Pasture
   // Villa's apartment sign (louise-pasture-villa.js LOUISE_PASTURE_SIGN_ID, sign_apartment_groddle

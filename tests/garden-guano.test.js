@@ -46,11 +46,10 @@ describe('G403 the plot takes Guano', () => {
     assert.equal(fertilizeCheck(bed('crop').plot, NOW).tip, FERTILIZE_TEXT.tipNo);
     assert.equal(fertilizeCheck(bed('clean').plot, NOW).tip, FERTILIZE_TEXT.tipNo);
     assert.equal(fertilizeCheck(bed('shoots', { fertilized: true }).plot, NOW).tip, FERTILIZE_TEXT.tipFull);
-    // Exactly 80% is enough; less is not (plot.water_time >= max_water_time * 0.8).
-    const edge = NOW + GARDEN_WATER_MS * 0.2;
-    assert.equal(fertilizeCheck(bed().plot, edge).ok, true);
-    assert.equal(plotWaterFraction(bed().plot, edge), 0.8);
-    assert.equal(fertilizeCheck(bed().plot, edge + 1).tip, FERTILIZE_TEXT.tipMore);
+    // #2239 (Austin 2027-01-02): any wet plot (> 0% water left) takes Guano, matching GSJS include/garden.js.
+    const almostDry = NOW + GARDEN_WATER_MS - 1;
+    assert.equal(fertilizeCheck(bed().plot, almostDry).ok, true);
+    assert.equal(fertilizeCheck(bed().plot, NOW + GARDEN_WATER_MS).tip, FERTILIZE_TEXT.tipDry);
     assert.equal(fertilizeCheck(bed('seeds', { wet: false, wetAt: null }).plot, NOW).tip, FERTILIZE_TEXT.tipDry);
   });
 
@@ -93,8 +92,8 @@ describe('G403 the plot takes Guano', () => {
     assert.deepEqual(fertilizePlot(full.garden, '1-1', inv, { now: NOW }).msgs, ['Oops. There is nothing there to fertilize.']);
     const crop = bed('crop');
     assert.deepEqual(fertilizePlot(crop.garden, '1-1', inv, { now: NOW }).msgs, ['Oops. There is nothing there to fertilize.']);
-    const dryish = bed('seeds');
-    assert.equal(fertilizePlot(dryish.garden, '1-1', inv, { now: NOW + GARDEN_WATER_MS * 0.5 }).ok, false);
+    const dry = bed('seeds');
+    assert.equal(fertilizePlot(dry.garden, '1-1', inv, { now: NOW + GARDEN_WATER_MS }).ok, false);
     assert.equal(inv.guano, 1);
   });
 
@@ -137,7 +136,8 @@ describe('G403 the plot verb', () => {
     const wet = bed('seeds', { wetAt: Date.now() });
     assert.ok(verbs(wet, { guano: 1 }).includes('fertilize'));
     assert.ok(!verbs(wet, {}).includes('fertilize'));
-    assert.ok(!verbs(bed('seeds', { wetAt: Date.now() - GARDEN_WATER_MS * 0.5 }), { guano: 1 }).includes('fertilize'));
+    assert.ok(verbs(bed('seeds', { wetAt: Date.now() - GARDEN_WATER_MS * 0.5 }), { guano: 1 }).includes('fertilize'));
+    assert.ok(!verbs(bed('seeds', { wetAt: Date.now() - GARDEN_WATER_MS }), { guano: 1 }).includes('fertilize'));
     assert.ok(!verbs(bed('crop', { wetAt: Date.now() }), { guano: 1 }).includes('fertilize'));
     assert.ok(!verbs(bed('shoots', { wetAt: Date.now(), fertilized: true }), { guano: 1 }).includes('fertilize'));
   });
@@ -236,8 +236,8 @@ describe('G403 by a key-holder on a visit', () => {
       $act = ['act' => 'guano', 'seed' => ''];
       $out = [
         HomeTending::refuse($wet('seeds'), $act, 'default', 0, $seeds),
-        HomeTending::refuse($wet('seeds'), $act, 'default', 8640000, $seeds),
-        HomeTending::refuse($wet('seeds'), $act, 'default', 8640001, $seeds),
+        HomeTending::refuse($wet('seeds'), $act, 'default', 43199999, $seeds),
+        HomeTending::refuse($wet('seeds'), $act, 'default', 43200000, $seeds),
         HomeTending::refuse($wet('shoots', ['fertilized' => true]), $act, 'default', 0, $seeds),
         HomeTending::refuse($wet('crop'), $act, 'default', 0, $seeds),
         HomeTending::refuse($wet('seeds', ['wet' => false]), $act, 'default', 0, $seeds),

@@ -141,12 +141,12 @@ export function jarTick(session, ctx = {}) {
   return out;
 }
 
-/** endAttract: the jar closes. Returns the activity line ('' when no ticks ran). */
+/** endAttract: the jar closes. Returns the activity line (reports the opening 5 energy even on < 1 s fills). */
 export function jarEnd(session) {
   if (!session) return '';
   session.capturing = false;
   session.state = 'closing';
-  const energy = session.ticks * JAR_RULES.tickEnergy;
+  const energy = Math.max(1, Number(session.ticks) || 0) * JAR_RULES.tickEnergy;
   return energy ? `Whew! Whistlin' is hard work. You lose ${energy} energy.` : '';
 }
 

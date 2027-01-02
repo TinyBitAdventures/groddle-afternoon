@@ -189,10 +189,10 @@ describe('a crop at the new speed', () => {
     assert.deepEqual(tickGarden(garden, T0 + 11 * MIN - 1), []);
     assert.deepEqual(tickGarden(garden, T0 + 11 * MIN), ['1-1']);
     assert.equal(plot.state, 'crop');
-    // Guano still wants 80% of the watering left: within the first 16.8 of the 84 minutes.
+    // #2239 (Austin 2027-01-02): Guano works as long as the plot still has water left (> 0% of 84 minutes).
     const wet = { state: 'seeds', seed: 'seed_potato', wet: true, wetAt: T0, wetPace: GARDEN_SPEEDUP, pace: GARDEN_SPEEDUP, stageStartedAt: T0, growthMs: 0, growModifier: 1 };
-    assert.equal(fertilizeCheck(wet, T0 + 16.8 * MIN).ok, true);
-    assert.equal(fertilizeCheck(wet, T0 + 16.8 * MIN + 1).ok, false);
+    assert.equal(fertilizeCheck(wet, T0 + 83 * MIN).ok, true);
+    assert.equal(fertilizeCheck(wet, T0 + 84 * MIN).ok, false);
   });
 
   it('a Seed-Dibber pour and a key-holder\'s seed go in on the same clock', () => {

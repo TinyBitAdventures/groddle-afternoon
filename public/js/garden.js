@@ -1867,9 +1867,9 @@ export function tendPlot(garden, key, inv, pc, opts = {}) {
   return { ok: false, reason: 'unknown', msgs: ['Unknown garden action.'] };
 }
 
-/** GardenManager.as 36-37: what fertilizes, and how watered a plot must be first. */
+/** GardenManager.as 36-37 / #2239 (Austin 2027-01-02): what fertilizes; any non-dry (> 0%) plot takes Guano (as GSJS include/garden.js). */
 export const GARDEN_FERTILIZER = 'guano';
-export const GARDEN_FERTILIZE_PERC = 0.8;
+export const GARDEN_FERTILIZE_PERC = 0;
 
 /** croppery_fertilize / herbalism_fertilize: a 2 second action (catalog_skill_packages.js). */
 export const GARDEN_FERTILIZE_MS = 2000;
@@ -1909,7 +1909,8 @@ export function fertilizeCheck(plot, now = Date.now()) {
   if (plot?.fertilized) return { ok: false, tip: FERTILIZE_TEXT.tipFull };
   if (plot?.state !== 'seeds' && plot?.state !== 'shoots') return { ok: false, tip: FERTILIZE_TEXT.tipNo };
   const left = plotWaterFraction(plot, now);
-  if (left < GARDEN_FERTILIZE_PERC) return { ok: false, tip: left > 0 ? FERTILIZE_TEXT.tipMore : FERTILIZE_TEXT.tipDry };
+  if (left <= 0) return { ok: false, tip: FERTILIZE_TEXT.tipDry };
+  if (GARDEN_FERTILIZE_PERC > 0 && left < GARDEN_FERTILIZE_PERC) return { ok: false, tip: FERTILIZE_TEXT.tipMore };
   return { ok: true, tip: FERTILIZE_TEXT.tipOk };
 }
 
