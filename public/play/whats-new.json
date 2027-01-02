@@ -3,6 +3,17 @@
   "about": "What the loading card shows after an update (#745): per release, newest first, up to five short player-facing lines. Written by tools/release/whats-new.mjs.",
   "releases": [
     {
+      "version": "v0.133.0",
+      "date": "2027-01-02",
+      "lines": [
+        "Snowfall Quarter is open: 20 winter homes for sale on two snowy blocks in Nottis, in four kinds.",
+        "Put a YouTube link on a line of its own in chat and it becomes a card. Press it to watch over the game.",
+        "Click empty ground to walk there, and double click to jump. You can turn it off in Settings.",
+        "Upgrade cards lie in a fan, and a push pin keeps the one you want for later.",
+        "Receive all at a mailbox collects everything waiting in your letters in one go."
+      ]
+    },
+    {
       "version": "v0.132.0",
       "date": "2027-01-01",
       "lines": [
@@ -209,17 +220,6 @@
         "Snap albums now hold 120 snaps with a Hide location option, and storage containers have live item search.",
         "Shrines show remaining favor needed, ceiling lamps work from the floor, and Glitchmas trees fit yards.",
         "Crabs play subtle Musicblock headphone bleed, Artifacts are playable, and IMs add safety reporting."
-      ]
-    },
-    {
-      "version": "v0.113.0",
-      "date": "2026-12-17",
-      "lines": [
-        "Ur's calendar converts dates both ways, shows your Ur-day, and celebrates Ur's New Year.",
-        "The Finder searches your pack, bags, and every room at home from one window.",
-        "Your player card is now a dressing room with your Glitch inside, and Home lists places in rows.",
-        "Group Hall Bulletin Boards add Member Motions and Votes with permanent decision records.",
-        "Decorate Foreground, dropped item lean/flip, Bog Open Loft, Gift Box Magic Rock overflow, and 30+ fixes."
       ]
     }
   ]

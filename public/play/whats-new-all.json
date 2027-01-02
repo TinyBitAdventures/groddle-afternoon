@@ -3,6 +3,17 @@
   "about": "What the loading card shows after an update (#745): per release, newest first, up to five short player-facing lines. Written by tools/release/whats-new.mjs.",
   "releases": [
     {
+      "version": "v0.133.0",
+      "date": "2027-01-02",
+      "lines": [
+        "Snowfall Quarter is open: 20 winter homes for sale on two snowy blocks in Nottis, in four kinds.",
+        "Put a YouTube link on a line of its own in chat and it becomes a card. Press it to watch over the game.",
+        "Click empty ground to walk there, and double click to jump. You can turn it off in Settings.",
+        "Upgrade cards lie in a fan, and a push pin keeps the one you want for later.",
+        "Receive all at a mailbox collects everything waiting in your letters in one go."
+      ]
+    },
+    {
       "version": "v0.132.0",
       "date": "2027-01-01",
       "lines": [

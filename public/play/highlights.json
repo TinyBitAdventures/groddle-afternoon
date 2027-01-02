@@ -3,6 +3,36 @@
   "about": "The highlights that have a picture (play/whats-new/), newest first. covers: the lines of that release in whats-new-all.json it speaks for. size 3 is the biggest news. Written by tools/release/whats-new.mjs --release.",
   "highlights": [
     {
+      "id": "winter-quarter",
+      "version": "v0.133.0",
+      "covers": [
+        0
+      ],
+      "size": 3,
+      "area": "homes",
+      "name": "Snowfall Quarter is open",
+      "short": "20 winter homes in Snowfall Quarter",
+      "text": "Pick an igloo, a snow castle, a log cabin or a gingerbread house, and change your mind whenever you like. Each costs 120,000 currants, and its rooms and yard are yours to furnish.",
+      "find": "Go to Snullin Ballin in Nottis and press the Snowfall Quarter sign. The model houses are there to walk through first.",
+      "file": "winter-quarter.webp",
+      "alt": "A Glitchen in the snow between an igloo and a log cabin, each with a For Sale sign"
+    },
+    {
+      "id": "upgrade-fan",
+      "version": "v0.133.0",
+      "covers": [
+        3
+      ],
+      "size": 2,
+      "area": "screen",
+      "name": "Upgrade cards in a fan",
+      "short": "upgrade cards in a fan, with push pins",
+      "text": "The day's three cards lie side by side like a hand of cards. Press the pin on one and it stays in place when you re-deal.",
+      "find": "Press U.",
+      "file": "upgrade-fan.webp",
+      "alt": "Three upgrade cards lying in a fan, the middle one held by a red push pin"
+    },
+    {
       "id": "big-social",
       "version": "v0.132.0",
       "covers": [
