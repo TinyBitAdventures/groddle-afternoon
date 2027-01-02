@@ -20,8 +20,8 @@ import {
   EVENT_STAFF_TSID,
   eventHallStreet,
   eventStaffStreet,
-} from '../public/js/host-event.js?v=5ebe6437';
-import { hostEventFeature } from '../public/js/features/host-event-feature.js?v=fe0ccb59';
+} from '../public/js/host-event.js?v=1ee27fb6';
+import { hostEventFeature } from '../public/js/features/host-event-feature.js?v=b38345a3';
 import {
   avatarHeadReach,
   barriersScreen,
@@ -30,13 +30,13 @@ import {
   isSolidFromBelow,
   isStandable,
   platformsScreen,
-} from '../public/js/street-model.js?v=f049b36b';
+} from '../public/js/street-model.js?v=baab7932';
 import { CRACKER_MINE_TEXT, crackerMineLine } from '../public/js/cracker-mp.js?v=b0382468';
-import { crackerMpFeature } from '../public/js/features/cracker-mp-feature.js?v=9c05ec40';
-import { seasonsFeature } from '../public/js/features/seasons-feature.js?v=2fc468cb';
+import { crackerMpFeature } from '../public/js/features/cracker-mp-feature.js?v=c36691b7';
+import { seasonsFeature } from '../public/js/features/seasons-feature.js?v=4ac1c221';
 import { createInventory, addItem, removeItem } from '../public/js/inventory.js?v=f2b875a0';
 import { PLAYER_VERBS, VERB_TEXT } from '../public/js/player-verbs-mp.js?v=679277c4';
-import { playerVerbsMpFeature } from '../public/js/features/player-verbs-mp-feature.js?v=23cba765';
+import { playerVerbsMpFeature } from '../public/js/features/player-verbs-mp-feature.js?v=ca304ea0';
 import { FakeEl, page } from './social-fake-dom.js';
 
 const ROOT = join(import.meta.dirname, '..');
@@ -293,7 +293,7 @@ describe('Fix 1: Party Hall & Staff Room ceiling colliders and wide exit-door hi
       hostEventFeature.onStreetEnter(street, engine);
 
       const visualDoor = street.layers[0].decos.find((d) => d.id === 'ev_hall_door' || d.id === 'ev_staff_door');
-      const expectedDoorSX = visualDoor.x - street.bounds.l;
+      const expectedDoorSX = visualDoor.x; // the layer's own px, as it is drawn
       const doorTarget = registered.find((t) => t.classId === 'host_event_door');
       const atmTarget = registered.find((t) => t.classId === 'host_event_atm');
       assert.ok(doorTarget, `${label} registers exit door target`);

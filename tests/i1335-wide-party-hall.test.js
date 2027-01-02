@@ -10,7 +10,7 @@ import { join } from 'node:path';
 import {
   EVENT_HALL_BOUNDS, EVENT_HALL_TSID, EVENT_HALL_WIDE_ARRIVE, EVENT_HALL_WIDE_BOUNDS, EVENT_STYLES, eventHallStreet, eventRoom, isWideHall,
   normalizeEventDecor, validateEventPlan,
-} from '../public/js/host-event.js?v=5ebe6437';
+} from '../public/js/host-event.js?v=1ee27fb6';
 
 const root = join(import.meta.dirname, '..');
 const site = join(root, '../groddle-afternoon-site');
@@ -46,8 +46,9 @@ describe('I1335: the wide Party Hall', () => {
 
   it('pieces may stand out to its own ends, and a page without the size keeps the usual hall', () => {
     const row = [{ slot: 'table', piece: 'long_table', x: 5000 }];
-    assert.equal(normalizeEventDecor({ size: 'wide', pieces: row }, 'garden').pieces[0].x, 1270);
-    assert.equal(normalizeEventDecor({ pieces: row }, 'garden').pieces[0].x, 820);
+    // #2332: a piece stops where its own side meets the wall, so a wide one stands further in than 1270.
+    assert.equal(normalizeEventDecor({ size: 'wide', pieces: row }, 'garden').pieces[0].x, 1149);
+    assert.equal(normalizeEventDecor({ pieces: row }, 'garden').pieces[0].x, 699);
     assert.equal(eventRoom({ venue: 'party_hall', decor: {} }).bounds, EVENT_HALL_BOUNDS);
   });
 

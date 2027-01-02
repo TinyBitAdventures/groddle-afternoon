@@ -15,16 +15,17 @@ import { noteCurrants } from '../currants-note.js?v=413baa0a';
 import { onLoaded, textureFromUrl } from '../textures.js?v=11bd5173';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { createMinnAccount } from '../minn-account.js?v=d29d2312';
-import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=c11b1587';
+import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=d14cf546';
 import { FURNITURE_PLATS } from '../furniture-plats-data.js?v=c15fdb7d';
 import { INTERROGATION_FALLBACK } from '../interrogation-room.js?v=f621c3b9';
 import { PARTY_SPACES } from '../party-spaces.js?v=d3bbc51d';
 import { normalizeRadio, radioSeekSec } from '../birthday-party.js?v=2505079e';
-import { testerLabAllowed, testerLabPreview } from '../tester-lab.js?v=537e0ead';
+import { testerLabAllowed, testerLabPreview } from '../tester-lab.js?v=eeb6b6ee';
 import { EVENT_LINK_EVENT } from '../chat-links.js?v=b227b1a5';
 import {
   EVENT_ATM_OPTIONS,
   EVENT_FILL_OPTIONS,
+  EVENT_DOOR,
   EVENT_HALL_SWATCHES,
   EVENT_HALL_TSID,
   EVENT_KINDS,
@@ -68,7 +69,7 @@ import {
   refreshmentRecordOver,
   saveTakenRefreshments,
   validateEventPlan,
-} from '../host-event.js?v=5ebe6437';
+} from '../host-event.js?v=1ee27fb6';
 
 const HOLD = 'host_event';
 const DOOR_CLASS = 'host_event_door';
@@ -98,6 +99,7 @@ let prepEditing = true;
 let undoStack = [];
 let redoStack = [];
 let activeTab = 'Ceiling';
+let trayFolded = false; // only the tabs show
 let radioRecvAt = 0;
 let pendingDecorSaves = 0;
 let boundEventLink = null;
@@ -126,7 +128,8 @@ let trayEl = null;
 
 const STYLE = `
 .hev-pill {
-  position: fixed; top: calc(54px + var(--safe-t)); left: 50%; transform: translateX(-50%);
+  position: fixed; top: calc(54px + var(--safe-t)); left: calc(var(--sp-4) + var(--inset-l, 0px)); right: calc(var(--sp-4) + var(--inset-r, 0px));
+  width: fit-content; margin-inline: auto; box-sizing: border-box;
   z-index: calc(var(--z-hud) + 14);
   display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center;
   padding: 7px 14px; border-radius: 999px;
@@ -134,9 +137,21 @@ const STYLE = `
   border: 1px solid color-mix(in srgb, var(--c-violet-55b) 28%, transparent);
   box-shadow: 0 8px 26px color-mix(in srgb, var(--c-violet-20) 22%, transparent);
   font-family: 'Nunito', var(--font-ui, system-ui, sans-serif); font-size: var(--fs-md); font-weight: 700;
-  max-width: calc(100vw - 24px);
 }
 .hev-pill[hidden] { display: none; }
+/* #2332: getting the room ready, the bar is one row. A narrower window takes the short words. */
+.hev-pill.is-prep { flex-wrap: nowrap; gap: var(--sp-3); padding: var(--sp-2) var(--sp-3) var(--sp-2) var(--sp-7); white-space: nowrap; }
+.hev-pill .hev-sub { margin-right: var(--sp-2); }
+.hev-pill .hev-short { display: none; }
+@media (max-width: 960px) {
+  .hev-pill.is-prep .hev-long { display: none; }
+  .hev-pill.is-prep .hev-short { display: inline; }
+}
+@media (max-width: 680px) {
+  /* Upright on a phone the street's line stands under the top bar: this stands under that. */
+  .hev-pill { top: calc(82px + var(--safe-t)); border-radius: var(--radius-3xl); }
+  .hev-pill.is-prep > strong { display: none; }
+}
 .hev-pill.is-warning { background: var(--c-mauve-96); border-color: var(--c-red-60); color: var(--c-red-38); }
 .hev-pill .hev-clock {
   padding: 2px 9px; border-radius: 999px; background: var(--c-mauve-27); color: var(--c-gold-90);
@@ -273,43 +288,59 @@ const STYLE = `
 
 .hev-all-styles { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 10px; }
 
-.hev-tray {
-  position: fixed; left: 50%; bottom: calc(var(--pack-live-height, 108px) + 10px); transform: translateX(-50%);
-  z-index: calc(var(--z-hud) + 15);
-  width: min(920px, calc(100vw - 24px));
+.hev-tray, .hev-swap-card {
+  /* #2332: the room stays in view. Both lie along the bottom in the pack's place, as a house's Decorate tray does, one at a time. */
+  position: fixed; bottom: calc(var(--sp-4) + var(--safe-b)); left: calc(var(--sp-4) + max(var(--safe-l), var(--inset-l, 0px))); right: calc(var(--sp-4) + max(var(--safe-r), var(--inset-r, 0px)));
+  max-width: 920px; margin-inline: auto; box-sizing: border-box; z-index: calc(var(--z-hud) + 15);
+  padding: var(--sp-2) var(--sp-4) var(--sp-3);
   background: color-mix(in srgb, var(--surface-card) 97%, transparent); color: var(--c-mauve-27);
-  border-radius: 16px; border: 1px solid color-mix(in srgb, var(--c-violet-55b) 28%, transparent);
-  box-shadow: 0 14px 40px color-mix(in srgb, var(--c-navy-16) 34%, transparent);
+  border-radius: var(--radius-l); border: 1px solid color-mix(in srgb, var(--c-violet-55b) 28%, transparent);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--c-navy-16) 24%, transparent);
   font-family: 'Nunito', var(--font-ui, system-ui, sans-serif);
-  padding: 10px 14px;
 }
 .hev-tray[hidden] { display: none; }
-.hev-tray-tabs { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+:root:has(.hev-swap-card) .hev-tray { visibility: hidden; }
+:root.hev-decorating #game-root #pack-bar { visibility: hidden; }
+.hev-tray-tabs { display: flex; align-items: center; gap: var(--sp-1); min-height: 28px; white-space: nowrap; }
+.hev-tray-tablist { display: flex; gap: var(--sp-1); min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.hev-tray-tablist::-webkit-scrollbar { display: none; }
 .hev-tray-tab {
-  border: 0; background: transparent; color: var(--c-violet-45); padding: 4px 10px; border-radius: 999px;
+  flex: none; border: 0; background: transparent; color: var(--c-violet-45); padding: var(--sp-1) var(--sp-4); border-radius: 999px;
   font: inherit; font-size: var(--fs-sm); font-weight: 800; cursor: pointer;
 }
 .hev-tray-tab.is-on { background: var(--c-violet-50c); color: var(--text-inverse); }
-.hev-tray-meta { margin-left: auto; font-size: var(--fs-xs); color: var(--c-mauve-53); font-weight: 700; }
-.hev-tray-items { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+.hev-tray-tab:hover:not(.is-on) { background: var(--surface-lilac); }
+.hev-tray-meta { margin-left: auto; padding-left: var(--sp-4); font-size: var(--fs-xs); color: var(--c-mauve-53); font-weight: 700; }
+.hev-tray-fold { flex: none; }
+.hev-tray-fold::before { content: ""; display: block; width: 7px; height: 7px; margin: 0 var(--sp-1) 3px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.hev-tray.is-folded .hev-tray-fold::before { margin-bottom: -3px; transform: rotate(-135deg); }
+.hev-tray.is-folded { padding-bottom: var(--sp-2); }
+.hev-tray.is-note { padding: var(--sp-4) var(--sp-6); font-size: var(--fs-sm); font-weight: 700; text-align: center; }
+.hev-tray-items { display: flex; gap: var(--sp-3); margin-top: var(--sp-2); overflow-x: auto; scrollbar-width: thin; overscroll-behavior-x: contain; }
 .hev-piece-tile {
-  flex: 0 0 88px; display: flex; flex-direction: column; align-items: center; gap: 4px;
-  padding: 7px 6px; border-radius: 11px; border: 1.5px solid color-mix(in srgb, var(--c-violet-44) 18%, transparent);
-  background: var(--surface-bright); cursor: pointer; text-align: center;
+  flex: none; display: flex; align-items: center; gap: var(--sp-3); max-width: 132px; min-height: 42px;
+  padding: var(--sp-1) var(--sp-4) var(--sp-1) var(--sp-2); border-radius: var(--radius-m); border: 1.5px solid color-mix(in srgb, var(--c-violet-44) 18%, transparent);
+  background: var(--surface-bright); cursor: pointer; text-align: left; font: inherit;
 }
 .hev-piece-tile:hover { border-color: var(--c-violet-50c); background: var(--surface-lilac); }
-.hev-piece-tile img { width: 44px; height: 44px; object-fit: contain; }
-.hev-piece-tile span { font-size: var(--fs-xs); font-weight: 700; color: var(--c-mauve-27); line-height: 1.2; }
+.hev-piece-tile.is-on { border-color: var(--c-violet-50c); background: var(--route-ride-bg); }
+.hev-piece-tile img, .hev-piece-swatch { flex: none; width: 34px; height: 34px; object-fit: contain; }
+.hev-piece-swatch { box-sizing: border-box; border: 1px solid color-mix(in srgb, var(--c-black) 20%, transparent); border-radius: var(--radius-sm); }
+.hev-piece-tile span { font-size: var(--fs-xs); font-weight: 700; color: var(--c-mauve-27); line-height: 1.15; }
 
-.hev-swap-card {
-  position: fixed; right: 20px; top: calc(118px + var(--safe-t)); z-index: calc(var(--z-hud) + 17);
-  width: min(360px, calc(100vw - 24px)); max-height: 62vh; overflow: auto;
-  background: var(--surface-card); color: var(--c-mauve-27); border-radius: 16px;
-  border: 1px solid color-mix(in srgb, var(--c-violet-55b) 28%, transparent);
-  box-shadow: 0 18px 46px color-mix(in srgb, var(--c-navy-16) 36%, transparent);
-  padding: 13px 15px; font-family: 'Nunito', var(--font-ui, system-ui, sans-serif);
+/* The piece clicked: what else can stand in its spot, and what can be done with it. */
+.hev-swap-card { z-index: calc(var(--z-hud) + 17); }
+.hev-swap-head { display: flex; align-items: center; gap: var(--sp-2); min-height: 28px; white-space: nowrap; }
+.hev-swap-kind { flex: none; font-size: var(--fs-xs); font-weight: 800; color: var(--c-violet-50c); text-transform: uppercase; letter-spacing: 0.04em; }
+.hev-swap-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; padding-left: var(--sp-2); font-size: var(--fs-base); }
+.hev-swap-head .hev-btn { flex: none; padding: var(--sp-1) var(--sp-5); font-size: var(--fs-sm); }
+.hev-swap-head .hev-btn.is-on { background: var(--route-ride-bg); border-color: var(--c-violet-50c); }
+.hev-swap-head .hev-close { flex: none; width: 26px; height: 26px; margin-left: var(--sp-2); }
+@media (max-width: 900px) { .hev-tray-hint, .hev-swap-kind { display: none; } }
+@media (pointer: coarse) {
+  .hev-tray-tab { padding-block: var(--sp-3); }
+  .hev-swap-head .hev-btn { padding-block: var(--sp-3); }
 }
-.hev-swap-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 10px 0; }
 .hev-popover {
   position: fixed; top: calc(102px + var(--safe-t)); left: 50%; transform: translateX(-50%);
   z-index: calc(var(--z-hud) + 17);
@@ -1240,6 +1271,19 @@ function drawRoomShell(engine, PIXI, ev) {
     bg.ellipse(W / 2, floorY - 220, 340, 220).fill({ color: 0xffd280, alpha: 0.08 });
   }
   roomLayer.addChild(bg);
+  // The door out, on the wall just drawn: it covers the street's own picture of it.
+  if (venueId === 'party_hall' || venueId === 'staff_room') {
+    const door = new PIXI.Sprite(textureFromUrl(`assets/decos/groddle/${EVENT_DOOR.sprite}.webp`));
+    anchorBottomCentre(door, 'deco');
+    door.width = EVENT_DOOR.w;
+    door.height = EVENT_DOOR.h;
+    door.x = EVENT_DOOR.x;
+    door.y = floorY - EVENT_DOOR.lift;
+    door.zIndex = 2;
+    door.eventMode = 'none';
+    door.label = 'host-event-door';
+    roomLayer.addChild(door);
+  }
   if (venueId === 'party_hall' && ev.decor?.swatches?.floor === 'meadow_grass') drawHallGrass(engine, PIXI, W, floorY);
 }
 
@@ -1592,7 +1636,7 @@ function drawRoomDecor(engine, { keepPopovers = false } = {}) {
   if (decorPlats.length && Array.isArray(engine?.platforms)) {
     engine.platforms.push(...decorPlats);
   }
-  const doorX = (venueId === 'staff_room' ? -380 : b.l + 160) - b.l;
+  const doorX = EVENT_DOOR.x;
   doorTarget = makeRoomHitbox(engine, PIXI, {
     classId: DOOR_CLASS,
     label: 'Exit Door',
@@ -1741,17 +1785,61 @@ function openSwapCard(engine, idx) {
   const curDef = EVENT_PIECES[row.piece];
   const choices = piecesForSlot(row.slot);
 
+  const move = (dir, dx, words) => el('button', {
+    type: 'button',
+    class: 'hev-btn',
+    'data-hev-move': dir,
+    title: words,
+    'aria-label': words,
+    text: dx < 0 ? '←' : '→',
+    onclick: () => {
+      const cur = activeEv?.decor?.pieces?.[idx];
+      if (!cur) return;
+      pushUndo();
+      cur.x = clampDecorX(cur.x + dx, activeEv, EVENT_PIECES[cur.piece]);
+      commitDecor(engine, { keepPopovers: true });
+    },
+  });
   swapCard = el('div', { class: 'hev-swap-card', 'data-hev-swap': row.slot, 'data-hev-piece': row.piece, 'data-hev-slot': row.slot }, [
-    el('div', { class: 'hev-label-row' }, [
-      el('span', { style: 'text-transform:uppercase;letter-spacing:0.04em;color:#6b45b8', text: `${slotDef?.tab || ''} · ${slotDef?.label || ''}` }),
-      el('button', { type: 'button', class: 'hev-close', text: '×', onclick: () => { selectedIdx = -1; closePopovers(); drawRoomDecor(engine); } }),
+    el('div', { class: 'hev-swap-head' }, [
+      el('span', { class: 'hev-swap-kind', text: slotDef?.label || slotDef?.tab || '' }),
+      el('strong', { class: 'hev-swap-name', title: curDef?.desc || '', text: curDef?.label || '' }),
+      move('left', -40, 'Move left'),
+      move('right', 40, 'Move right'),
+      ...(!curDef?.isSign ? [el('button', {
+        type: 'button',
+        class: `hev-btn${row.flip ? ' is-on' : ''}`,
+        'data-hev-flip': '1',
+        'aria-pressed': String(Boolean(row.flip)),
+        text: 'Flip',
+        onclick: () => {
+          const cur = activeEv?.decor?.pieces?.[idx];
+          if (!cur) return;
+          pushUndo();
+          if (cur.flip) delete cur.flip;
+          else cur.flip = true;
+          commitDecor(engine, { keepPopovers: true });
+          openSwapCard(engine, idx);
+        },
+      })] : []),
+      el('button', {
+        type: 'button',
+        class: 'hev-btn danger',
+        text: 'Remove',
+        onclick: () => {
+          if (!activeEv?.decor?.pieces?.[idx]) return;
+          pushUndo();
+          activeEv.decor.pieces.splice(idx, 1);
+          selectedIdx = -1;
+          closePopovers();
+          commitDecor(engine);
+        },
+      }),
+      el('button', { type: 'button', class: 'hev-close', title: 'Back to every piece', 'aria-label': 'Back to every piece', text: '×', onclick: () => { selectedIdx = -1; closePopovers(); drawRoomDecor(engine); } }),
     ]),
-    el('strong', { style: 'font-size:16px;display:block;margin-top:2px', text: curDef?.label || '' }),
-    el('p', { style: 'margin:2px 0 6px;font-size:12px;color:#635870', text: curDef?.desc || '' }),
-    el('div', { class: 'hev-swap-grid' }, choices.map((c) => el('button', {
+    el('div', { class: 'hev-tray-items', onwheel: wheelAcross }, choices.map((c) => el('button', {
       type: 'button',
-      class: 'hev-piece-tile',
-      style: c.id === row.piece ? 'border-color:#6b45b8;background:#efe9ff' : '',
+      class: `hev-piece-tile${c.id === row.piece ? ' is-on' : ''}`,
       onclick: () => {
         const cur = activeEv?.decor?.pieces?.[idx];
         if (!cur) return;
@@ -1763,73 +1851,17 @@ function openSwapCard(engine, idx) {
         openSwapCard(engine, idx);
       },
     }, [
-      el('img', { src: c.art, alt: c.label }),
+      el('img', { src: c.art, alt: '' }),
       el('span', { text: c.label }),
     ]))),
-    el('div', { class: 'hev-pills', style: 'justify-content:space-between;margin-top:8px' }, [
-      el('div', { class: 'hev-pills' }, [
-        el('button', {
-          type: 'button',
-          class: 'hev-btn',
-          'data-hev-move': 'left',
-          style: 'padding:5px 10px',
-          text: '← Move',
-          onclick: () => {
-            const cur = activeEv?.decor?.pieces?.[idx];
-            if (!cur) return;
-            pushUndo();
-            cur.x = clampDecorX(cur.x - 40, activeEv, EVENT_PIECES[cur.piece]);
-            commitDecor(engine, { keepPopovers: true });
-          },
-        }),
-        el('button', {
-          type: 'button',
-          class: 'hev-btn',
-          'data-hev-move': 'right',
-          style: 'padding:5px 10px',
-          text: 'Move →',
-          onclick: () => {
-            const cur = activeEv?.decor?.pieces?.[idx];
-            if (!cur) return;
-            pushUndo();
-            cur.x = clampDecorX(cur.x + 40, activeEv, EVENT_PIECES[cur.piece]);
-            commitDecor(engine, { keepPopovers: true });
-          },
-        }),
-        ...(!curDef?.isSign ? [el('button', {
-          type: 'button',
-          class: 'hev-btn',
-          'data-hev-flip': '1',
-          style: 'padding:5px 10px',
-          text: row.flip ? 'Flip ↔ (flipped)' : 'Flip ↔',
-          onclick: () => {
-            const cur = activeEv?.decor?.pieces?.[idx];
-            if (!cur) return;
-            pushUndo();
-            if (cur.flip) delete cur.flip;
-            else cur.flip = true;
-            commitDecor(engine, { keepPopovers: true });
-            openSwapCard(engine, idx);
-          },
-        })] : []),
-      ]),
-      el('button', {
-        type: 'button',
-        class: 'hev-btn danger',
-        style: 'padding:5px 10px',
-        text: 'Remove',
-        onclick: () => {
-          if (!activeEv?.decor?.pieces?.[idx]) return;
-          pushUndo();
-          activeEv.decor.pieces.splice(idx, 1);
-          selectedIdx = -1;
-          closePopovers();
-          commitDecor(engine);
-        },
-      }),
-    ]),
   ]);
   document.body.append(swapCard);
+  swapCard.querySelector?.('.hev-piece-tile.is-on')?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+}
+
+/** A mouse wheel over a row of pieces runs along it. */
+function wheelAcross(e) {
+  if (!e.deltaX && e.deltaY) e.currentTarget.scrollLeft += e.deltaY;
 }
 
 function togglePrepEditing(engine, on = !prepEditing) {
@@ -1843,8 +1875,15 @@ function togglePrepEditing(engine, on = !prepEditing) {
   renderHud(engine);
 }
 
+/** The tray takes the pack's place while the host decorates; Hide decor UI gives the pack back. */
+function packGivesWay(on) {
+  if (typeof document !== 'undefined') document.documentElement?.classList?.toggle?.('hev-decorating', on);
+}
+
 function hideTray() {
-  if (trayEl) trayEl.hidden = true;
+  if (!trayEl) return;
+  trayEl.hidden = true;
+  packGivesWay(false);
 }
 
 function renderTray(engine) {
@@ -1860,37 +1899,52 @@ function renderTray(engine) {
     document.body.append(trayEl);
   }
   trayEl.hidden = false;
+  packGivesWay(true);
 
   if (isPhoneViewport()) {
-    trayEl.replaceChildren(
-      el('div', { style: 'display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap' }, [
-        el('span', { style: 'font-size:12.5px;font-weight:700', text: HOST_EVENT_TEXT.prepPhoneNote }),
-        el('button', { type: 'button', class: 'hev-btn primary', text: 'Send invites', onclick: () => triggerSendInvites(engine) }),
-      ])
-    );
+    trayEl.className = 'hev-tray is-note';
+    trayEl.replaceChildren(el('span', { text: HOST_EVENT_TEXT.prepPhoneNote }));
     return;
   }
 
+  // Drawn again after every change: the row stays where it was scrolled to.
+  const was = trayEl.querySelector?.('.hev-tray-items');
+  const scrolled = was && trayEl.getAttribute('data-hev-tray') === activeTab ? was.scrollLeft : 0;
+  trayEl.className = `hev-tray${trayFolded ? ' is-folded' : ''}`;
+  trayEl.setAttribute('data-hev-tray', activeTab);
   const count = activeEv.decor?.pieces?.length || 0;
+  const foldWords = trayFolded ? 'Show the pieces' : 'Fold the pieces away';
   const tabs = el('div', { class: 'hev-tray-tabs' }, [
-    ...EVENT_TRAY_TABS.map((t) => el('button', {
+    el('div', { class: 'hev-tray-tablist' }, EVENT_TRAY_TABS.map((t) => el('button', {
       type: 'button',
-      class: `hev-tray-tab${activeTab === t ? ' is-on' : ''}`,
+      class: `hev-tray-tab${activeTab === t && !trayFolded ? ' is-on' : ''}`,
       text: t,
-      onclick: () => { activeTab = t; renderTray(engine); },
-    })),
-    el('span', { class: 'hev-tray-meta', text: `${count} of ${EVENT_MAX_DECOR} pieces · drag a piece to move it, click it to swap it` }),
+      onclick: () => { activeTab = t; trayFolded = false; renderTray(engine); },
+    }))),
+    el('span', { class: 'hev-tray-meta' }, [
+      `${count} of ${EVENT_MAX_DECOR} pieces`,
+      el('span', { class: 'hev-tray-hint', text: ' · drag a piece to move it, click it to swap it' }),
+    ]),
     el('button', {
       type: 'button',
-      class: 'hev-tray-tab',
-      'data-hev-hide-tray': '1',
-      title: 'Hide decor boxes and tray so you can walk around or drop items',
-      text: 'Hide UI',
-      onclick: () => togglePrepEditing(engine, false),
+      class: 'hev-tray-tab hev-tray-fold',
+      'data-hev-fold': '1',
+      'aria-expanded': String(!trayFolded),
+      title: foldWords,
+      'aria-label': foldWords,
+      onclick: () => {
+        trayFolded = !trayFolded;
+        renderTray(engine);
+        trayEl?.querySelector?.('[data-hev-fold]')?.focus?.();
+      },
     }),
   ]);
+  if (trayFolded) {
+    trayEl.replaceChildren(tabs);
+    return;
+  }
 
-  const itemsWrap = el('div', { class: 'hev-tray-items' });
+  const itemsWrap = el('div', { class: 'hev-tray-items', onwheel: wheelAcross });
   if (activeTab === 'Style') {
     if (activeEv.venue === 'party_hall' && activeEv.decor?.swatches) {
       for (const group of ['wall', 'floor', 'ceiling']) {
@@ -1898,15 +1952,14 @@ function renderTray(engine) {
           const on = activeEv.decor.swatches[group] === sw.id;
           itemsWrap.append(el('button', {
             type: 'button',
-            class: 'hev-piece-tile',
-            style: on ? 'border-color:#6b45b8;background:#efe9ff' : '',
+            class: `hev-piece-tile${on ? ' is-on' : ''}`,
             onclick: () => {
               pushUndo();
               activeEv.decor.swatches[group] = sw.id;
               commitDecor(engine);
             },
           }, [
-            el('div', { style: `width:40px;height:40px;border-radius:8px;background:#${sw.color.toString(16).padStart(6, '0')};border:1px solid rgba(0,0,0,0.2)` }),
+            el('div', { class: 'hev-piece-swatch', style: `background:#${sw.color.toString(16).padStart(6, '0')}` }),
             el('span', { text: `${group[0].toUpperCase() + group.slice(1)}: ${sw.label}` }),
           ]));
         }
@@ -1948,13 +2001,14 @@ function renderTray(engine) {
             commitDecor(engine);
           },
         }, [
-          el('img', { src: p.art, alt: p.label }),
+          el('img', { src: p.art, alt: '' }),
           el('span', { text: p.label }),
         ]));
       }
     }
   }
   trayEl.replaceChildren(tabs, itemsWrap);
+  if (scrolled) itemsWrap.scrollLeft = scrolled;
 }
 
 /* ------------------------------------------------------------------ */
@@ -2417,22 +2471,23 @@ function renderHud(engine, now = Date.now()) {
     const sig = `prep:${minsLeft}:${undoStack.length}:${redoStack.length}:${prepEditing ? 1 : 0}`;
     if (hud.sig === sig) return;
     hud.sig = sig;
-    hud.bar.className = 'hev-pill';
+    hud.bar.className = 'hev-pill is-prep';
+    const held = HOST_EVENT_TEXT.prepSub(minsLeft);
+    const words = (long, short) => [el('span', { class: 'hev-long', text: long }), el('span', { class: 'hev-short', text: short })];
     hud.bar.replaceChildren(
-      el('strong', { text: HOST_EVENT_TEXT.prepBanner }),
-      el('span', { class: 'hev-sub', text: HOST_EVENT_TEXT.prepSub(minsLeft) }),
+      el('strong', { title: held, text: HOST_EVENT_TEXT.prepBanner }),
+      el('span', { class: 'hev-sub', title: held }, words(`Only you see it · ${minsLeft} min left`, `${minsLeft} min`)),
       el('button', {
         type: 'button',
         'data-hev-toggle-ui': '1',
-        title: prepEditing ? 'Hide decor boxes and tray to test the room or place items' : 'Show decor boxes and tray',
-        text: prepEditing ? 'Hide decor UI' : 'Decorate',
+        title: prepEditing ? 'Hide the boxes and the pieces to test the room or place items from your pack' : 'Show the boxes and the pieces',
         onclick: () => togglePrepEditing(engine),
-      }),
+      }, prepEditing ? words('Hide decor UI', 'Hide') : 'Decorate'),
       ...(prepEditing ? [
-        el('button', { type: 'button', disabled: !undoStack.length, text: 'Undo', onclick: () => undoDecor(engine) }),
-        el('button', { type: 'button', disabled: !redoStack.length, text: 'Redo', onclick: () => redoDecor(engine) }),
+        el('button', { type: 'button', title: 'Undo', 'aria-label': 'Undo', disabled: !undoStack.length, onclick: () => undoDecor(engine) }, words('Undo', '↶')),
+        el('button', { type: 'button', title: 'Redo', 'aria-label': 'Redo', disabled: !redoStack.length, onclick: () => redoDecor(engine) }, words('Redo', '↷')),
       ] : []),
-      el('button', { type: 'button', class: 'danger', text: 'Cancel event', onclick: () => triggerCancelEvent(engine) }),
+      el('button', { type: 'button', class: 'danger', title: 'Cancel event', onclick: () => triggerCancelEvent(engine) }, words('Cancel event', 'Cancel')),
       el('button', { type: 'button', class: 'primary', text: 'Send invites', onclick: () => triggerSendInvites(engine) }),
     );
     return;
@@ -3041,6 +3096,7 @@ export const hostEventFeature = {
     pendingEnter = null;
     selectedIdx = -1;
     prepEditing = true;
+    trayFolded = false;
     undoStack = [];
     redoStack = [];
     radioRecvAt = 0;

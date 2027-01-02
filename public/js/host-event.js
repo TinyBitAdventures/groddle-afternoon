@@ -879,6 +879,13 @@ export function eventShareUrl(code, origin = 'https://groddleafternoon.com') {
   return `${base}/play/online/#event=${clean}`;
 }
 
+/**
+ * The way out of the Party Hall and the Event Room: Tiny Speck's own party space door (Mazza'la Gala's). Its middle is
+ * `x` from the room's left, its foot `lift` over the floor. The street carries it, and the feature draws it again
+ * on its own wall, which covers the street's picture.
+ */
+export const EVENT_DOOR = Object.freeze({ sprite: 'door_asset_interior1', x: 160, lift: 3, w: 112, h: 162 });
+
 /** Parse #event=<CODE> from a URL hash. */
 export function eventCodeFromHash(hash = '') {
   const m = String(hash || '').match(/^#event=([A-Za-z0-9]{4,12})$/i);
@@ -912,11 +919,12 @@ export function eventStaffStreet() {
       decos: [
         {
           id: 'ev_staff_door',
-          sprite: 'door_int_home',
-          x: -380,
-          y: y - 3,
-          w: 112,
-          h: 222,
+          sprite: EVENT_DOOR.sprite,
+          // In the layer's own px, as every T_ layer is drawn: from its left and top, not the street's.
+          x: EVENT_DOOR.x,
+          y: y - EVENT_DOOR.lift - b.t,
+          w: EVENT_DOOR.w,
+          h: EVENT_DOOR.h,
           z: 20,
           r: 0,
         },
@@ -989,11 +997,11 @@ export function eventHallStreet({ wide = false } = {}) {
       decos: [
         {
           id: 'ev_hall_door',
-          sprite: 'door_int_home',
-          x: b.l + 160,
-          y: y - 3,
-          w: 112,
-          h: 222,
+          sprite: EVENT_DOOR.sprite,
+          x: EVENT_DOOR.x,
+          y: y - EVENT_DOOR.lift - b.t,
+          w: EVENT_DOOR.w,
+          h: EVENT_DOOR.h,
           z: 20,
           r: 0,
         },
