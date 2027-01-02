@@ -162,8 +162,8 @@ import { loadRoadsFor, reachableStreets } from '../street-graph.js?v=f8e1e050';
 import { soundForQuoin } from '../sound-moments.js?v=b83975f8';
 import { IMAGINATION_UPGRADES } from '../imagination.js?v=e6e123db';
 import { EZ_COOKIN_TSID, EZ_FOOD, ezCookinHint, practiceScreen } from '../practice-streets.js?v=35465121';
-import { assignQuest, completeQuest } from '../quests.js?v=32415842';
-import { acceptOffer, enqueueQuestOffer, ensureQuestOfferState, genericBagsOwned, questAwardPayload, turnInQuest } from '../quest-offers.js?v=5abb469b';
+import { assignQuest, completeQuest } from '../quests.js?v=4b0f28cf';
+import { acceptOffer, enqueueQuestOffer, ensureQuestOfferState, genericBagsOwned, questAwardPayload, turnInQuest } from '../quest-offers.js?v=f9f3bebd';
 import {
   REPLAY_DONE_COUNTER,
   REPLAY_GATE,
@@ -175,14 +175,14 @@ import {
   replaySkill,
   replayStage,
 } from '../newxp-replay.js?v=2b0a3215';
-import { getQuestCatalog } from '../content-catalogs.js?v=bb1f539b';
+import { getQuestCatalog } from '../content-catalogs.js?v=d68f2301';
 import { locationEventsApi } from './location-events-feature.js?v=83799802';
 import * as kit from '../quest-rooms/kit.js?v=3009de7a';
 import { forgetTexture, frameTexture, onLoaded, sourceFromUrl, textureFromUrl, whenLoaded } from '../textures.js?v=11bd5173';
 import { upgradeSource } from '../sprite-hires.js?v=8e0d2c0c';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
 import { displayTopOf, itemstackOverlayPoint, playPoofIn, playSheetOverlay, poofInAlpha } from '../overlay-art.js?v=41a46319';
-import { HOME_MACHINE } from '../home-ticket.js?v=530f3f3d';
+import { HOME_MACHINE } from '../home-ticket.js?v=08d53f4f';
 import { createAnimalState } from '../animals.js?v=d5298338';
 import {
   AK_ANIMALS,

@@ -12,9 +12,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createAchievementState, applyAchievementProgress, unlockAchievement } from '../public/js/achievements.js?v=2aa959e1';
-import { loadContentCatalogsFromDir, getAchievementCatalog } from '../public/js/content-catalogs.js?v=bb1f539b';
-import { TRANSIT_STATIONS, applyStreetVisit, availableHubStreets, countsTowardHub, topUpCompletists } from '../public/js/exploration.js?v=b09302ac';
+import { createAchievementState, applyAchievementProgress, unlockAchievement } from '../public/js/achievements.js?v=1de7e184';
+import { loadContentCatalogsFromDir, getAchievementCatalog } from '../public/js/content-catalogs.js?v=d68f2301';
+import { TRANSIT_STATIONS, applyStreetVisit, availableHubStreets, countsTowardHub, topUpCompletists } from '../public/js/exploration.js?v=c8a72fc5';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const publicRoot = join(here, '..', 'public');

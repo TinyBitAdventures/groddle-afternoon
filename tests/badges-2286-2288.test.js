@@ -6,7 +6,7 @@
 import assert from 'node:assert/strict';
 import { before, describe, it } from 'node:test';
 import { join } from 'node:path';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=bb1f539b';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=d68f2301';
 import {
   achievementConditionText,
   applyAchievementProgress,
@@ -15,16 +15,16 @@ import {
   getAchievementProgress,
   isPlayerWords,
   unlockAchievement,
-} from '../public/js/achievements.js?v=2aa959e1';
-import { badgeToGo } from '../public/js/badge-sort.js?v=2f9f3f2a';
+} from '../public/js/achievements.js?v=1de7e184';
+import { badgeToGo } from '../public/js/badge-sort.js?v=5f32ec6c';
 import {
   FEAT_BY_ID,
   GAME_WEEK_MS,
   incrementFeat,
   normalizeSoloFeatState,
 } from '../public/js/solo-feats.js?v=c0bd6509';
-import { soloFeatsFeature } from '../public/js/features/solo-feats-feature.js?v=49b80375';
-import { hiSignsFeature } from '../public/js/features/hi-signs-feature.js?v=0bb5b813';
+import { soloFeatsFeature } from '../public/js/features/solo-feats-feature.js?v=7ad71256';
+import { hiSignsFeature } from '../public/js/features/hi-signs-feature.js?v=e99773dc';
 import { GAME_DAY_MS, GAME_EPOCH_MS } from '../public/js/game-day.js?v=fbd5cf0d';
 
 const PUBLIC = join(import.meta.dirname, '..', 'public');

@@ -17,14 +17,14 @@ import { isRoomOf } from './home-kinds.js?v=c82a73fb';
 import { cleanModelLayout, keepModelHome, modelHomeOf, modelRoomAt } from './model-home-rooms.js?v=417b734e';
 import { dressChimney } from './home-front.js?v=cc2a6000';
 import { buildDoorSprite } from './door-view.js?v=54087be8';
-import { loadDecoManifest, oneArmSignpost } from './street-render.js?v=f76bbc4e';
+import { loadDecoManifest, oneArmSignpost } from './street-render.js?v=6602d02a';
 import { fetchRetry } from './load-retry.js?v=477aa7a7';
 import { snowHouseId } from './lot-houses.js?v=27435189';
 import { SNOW_LAYOUT, snowChimney, withSnowHome } from './snow-homes.js?v=2b7b128e';
 import { hangSnowWays } from './snow-hatch.js?v=f1453098';
 import { withRoofBeds } from './roof-beds.js?v=001fd706';
 import { wallsScreen } from './street-model.js?v=f049b36b';
-import { blockLabel, blockOf, modelHouseOf, modelLayoutOf, pickedHouse, quarterOfStreet } from './quarter.js?v=4de23e97';
+import { blockLabel, blockOf, modelHouseOf, modelLayoutOf, pickedHouse, quarterOfStreet } from './quarter.js?v=ad7593a3';
 
 export const MODEL_HOME_DIR = 'assets/home-interiors/';
 export const MODEL_DOOR_CLASS = 'model_home_door';

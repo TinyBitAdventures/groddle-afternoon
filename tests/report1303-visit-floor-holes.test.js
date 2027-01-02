@@ -31,10 +31,10 @@ globalThis.document = {
   querySelector: () => null,
 };
 
-const { visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=acbe53ee');
-const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=6e7a3769');
+const { visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=2ee66be3');
+const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=7bb26685');
 const { FALL_ARRIVE_ABOVE } = await import('../public/js/home-floor-holes.js?v=8091c12f');
-const { INTERIOR } = await import('../public/js/home-decor.js?v=a0946168');
+const { INTERIOR } = await import('../public/js/home-decor.js?v=204f5fe2');
 const { NORMAL_BUFF, avatarGround, stepAvatar } = await import('../public/js/avatar-step.js?v=69c3b8bb');
 
 const FLOOR = INTERIOR.floorY;

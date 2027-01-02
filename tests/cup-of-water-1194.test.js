@@ -16,8 +16,8 @@ import { beforeEach, describe, it } from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { CUP_OF_WATER_GONE_MS, cupOfWaterGone, sweepSetDownCups } from '../public/js/ground-rules.js?v=b2803917';
-import { groundRulesFeature, sweepCups } from '../public/js/features/ground-rules-feature.js?v=3d774c70';
+import { CUP_OF_WATER_GONE_MS, cupOfWaterGone, sweepSetDownCups } from '../public/js/ground-rules.js?v=f19cd2c8';
+import { groundRulesFeature, sweepCups } from '../public/js/features/ground-rules-feature.js?v=6a208343';
 import { GAME_DIR, HAS_SERVER, serverPath } from '../tools/repos.mjs';
 
 const GSJS = join(GAME_DIR, '..', 'glitch-GameServerJS', 'items', 'cup_of_water.js');

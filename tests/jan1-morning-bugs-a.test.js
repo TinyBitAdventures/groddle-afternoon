@@ -15,11 +15,11 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { GAME_DAY_MS, advanceYard } from '../public/js/animal-husbandry.js?v=09b1b4f7';
-import { animalHusbandryFeature } from '../public/js/features/animal-husbandry-feature.js?v=7a6ea262';
-import { animalMoodFeature } from '../public/js/features/animal-mood-feature.js?v=ba7edbe0';
+import { animalHusbandryFeature } from '../public/js/features/animal-husbandry-feature.js?v=c11f8dde';
+import { animalMoodFeature } from '../public/js/features/animal-mood-feature.js?v=dd89c76c';
 import { doorDrinkFeature } from '../public/js/features/door-drink-feature.js?v=2c303865';
-import { greetersFeature } from '../public/js/features/greeters-feature.js?v=99360fef';
-import { questInstancesFeature } from '../public/js/features/quest-instances-feature.js?v=1fd358b2';
+import { greetersFeature } from '../public/js/features/greeters-feature.js?v=bdc703c8';
+import { questInstancesFeature } from '../public/js/features/quest-instances-feature.js?v=d1dea2bb';
 import { room as visionQuestRoom, objectSpot } from '../public/js/quest-rooms/vision-quest.js?v=b9d3955b';
 import { LANDSCAPE_PHONE_FIT_MIN_SHARE, landscapePhoneStage, stageFor } from '../public/js/location-view.js?v=8ceb4714';
 import { applyStreetFixes, streetFixBarriers, streetFixPlatforms } from '../public/js/street-fixes.js?v=68034705';

@@ -20,7 +20,7 @@ import { FURNITURE_UPGRADES } from '../public/js/furniture-upgrades-data.js?v=73
 import {
   LIE_LENGTH, NAP_DAY_CAP, NAP_EVERY_MS, SEAT_CLASSES, hasSeat, lineYAt, lyingPose, napStep, normalizeNapState, poseFor,
   NO_PILLOW_BEDS, SIT_LIE_TEXT, pillowFor, seatFor, seatLines, seatMoved, seatRun, seatVerbs,
-} from '../public/js/sit-lie.js?v=e9b3bca8';
+} from '../public/js/sit-lie.js?v=ac12e636';
 import { DECO_SEATS, MAP_SEATS } from '../public/js/deco-seats.js?v=d0717f8a';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -261,7 +261,7 @@ describe('getting up (game.js)', () => {
 });
 
 describe('the seats feature (features/seats-feature.js)', async () => {
-  const { seatsFeature } = await import('../public/js/features/seats-feature.js?v=87a5890d');
+  const { seatsFeature } = await import('../public/js/features/seats-feature.js?v=8bce2fe1');
   const index = src('public/js/features/index.js');
 
   function fakeEngine() {

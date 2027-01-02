@@ -21,9 +21,9 @@ import { canRenameBag } from '../public/js/bag-names.js?v=7b298e6d';
 import { GIFT_HOLDS, bagGiveReason, cleanBagContents } from '../public/js/gifts.js?v=bdc64a34';
 import { ITEM_BASE_COSTS, STORE_CATALOG } from '../public/js/store-catalog.js?v=45414817';
 import { QUEST_SCHEDULE, questOpensAt } from '../public/js/quest-schedule.js?v=91b002a5';
-import { getQuestCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=bb1f539b';
-import { createQuestState } from '../public/js/quests.js?v=32415842';
-import { acceptOffer, normalizeQuestOfferState, routeQuestEvent } from '../public/js/quest-offers.js?v=5abb469b';
+import { getQuestCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=d68f2301';
+import { createQuestState } from '../public/js/quests.js?v=4b0f28cf';
+import { acceptOffer, normalizeQuestOfferState, routeQuestEvent } from '../public/js/quest-offers.js?v=f9f3bebd';
 import { MAKING_TOOL_SKILLS } from '../public/js/making.js?v=22d3c370';
 import { bindToolInventory, createToolConditionState, setToolRemaining, useToolCondition } from '../public/js/tools.js?v=b7d8e78e';
 import { parseDroppedItemState, serializeDroppedItemState, takeDroppedRecord } from '../public/js/world-items.js?v=db0b7e34';
@@ -53,7 +53,7 @@ import {
   withBigToolbox,
   withEveryToolQuest,
 } from '../public/js/big-toolbox.js?v=699978a8';
-import { bigToolboxFeature as feature, resetBigToolbox } from '../public/js/features/big-toolbox-feature.js?v=6d3e18cf';
+import { bigToolboxFeature as feature, resetBigToolbox } from '../public/js/features/big-toolbox-feature.js?v=9f5e553b';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const TOOLS = [...TOOL_CLASSES].filter((c) => countsAsTool(c));

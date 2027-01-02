@@ -22,7 +22,7 @@ import {
   placementCheck,
   putAwayDispatcher,
   putOutDispatcher,
-} from '../public/js/home-cultivation.js?v=4209c752';
+} from '../public/js/home-cultivation.js?v=e4f865dc';
 import {
   DISPATCHER_HALF,
   DISPATCHER_TEXT,
@@ -30,7 +30,7 @@ import {
   dispatcherDefaultRx,
 } from '../public/js/home-street-fixtures.js?v=db14c1f3';
 import { createMailboxState, listMailboxMessages, sendMail } from '../public/js/mailbox.js?v=5629e4f6';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=acbe53ee';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=2ee66be3';
 import { Display } from './fake-scene.js';
 
 const root = join(import.meta.dirname, '..', 'public', 'js');

@@ -12,7 +12,7 @@ import { describe, it } from 'node:test';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, posix } from 'node:path';
 import { WORLD_MAP } from '../public/js/map-views-data.js?v=07734585';
-import { buildHubMapView, renderHubMapSvg } from '../public/js/map-graph.js?v=2a4067b2';
+import { buildHubMapView, renderHubMapSvg } from '../public/js/map-graph.js?v=7f2bc442';
 import { MAP_DATA, MAP_PATH, MAP_TEXT, linkRegionSvg, mapDeepLink, regionMapFromEntry } from '../tools/encyclopedia/map.mjs';
 import { findStreets, fold, parseMapHash, regionAddress } from '../public/encyclopedia/map.js?v=e21656fb';
 

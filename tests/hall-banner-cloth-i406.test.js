@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 
-import { CLOTH_BOXES, CLOTH_COLOURS, CREST_COLOURS, DEFAULT_CREST, EXTRAS_TEXT, crestSvg, crestToSend, dyeCloth, normalizeCrest } from '../public/js/hall-extras.js?v=559d8f7f';
+import { CLOTH_BOXES, CLOTH_COLOURS, CREST_COLOURS, DEFAULT_CREST, EXTRAS_TEXT, crestSvg, crestToSend, dyeCloth, normalizeCrest } from '../public/js/hall-extras.js?v=10cdf102';
 
 const FOUR = { shape: 'heater', symbol: 'leaf', field: 'blue', charge: 'gold' };
 

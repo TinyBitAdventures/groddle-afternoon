@@ -31,8 +31,8 @@ import {
   pickUpFurniture,
   placeFurniture,
   yardRestY,
-} from '../public/js/home-decor.js?v=a0946168';
-import { BOG_APARTMENT, bogStyleSpec } from '../public/js/bog-apartment.js?v=d14db16c';
+} from '../public/js/home-decor.js?v=204f5fe2';
+import { BOG_APARTMENT, bogStyleSpec } from '../public/js/bog-apartment.js?v=52076ce3';
 
 const ROOT = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');

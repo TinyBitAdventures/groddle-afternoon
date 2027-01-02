@@ -16,7 +16,7 @@
  * number plate y 59-99, the handle from x 107).
  */
 import { mailboxLine, normalizeLotLook, LOT_MAILBOX } from './quarter-lot-look.js?v=d3f1cff3';
-import { STAFF_PLAQUE, ownerIsStaff } from './staff-plaque.js?v=2b169923';
+import { STAFF_PLAQUE, ownerIsStaff } from './staff-plaque.js?v=ceaf91e1';
 
 /** The plaque in the door deco's stage px: its middle, its widest, its height; the words' size. */
 export const NAME_PLATE = Object.freeze({

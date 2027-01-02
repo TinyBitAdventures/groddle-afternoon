@@ -5,7 +5,7 @@ import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
 import { pickPart, filterOptions, searchColourway } from '../public/js/avatar-tiles.js?v=c743e830';
 import { expandCatalog, colourwaySwatches } from '../public/js/avatar-looks.js?v=e43f1b38';
-import { vendorKinds } from '../public/js/vendor-finder.js?v=193d8059';
+import { vendorKinds } from '../public/js/vendor-finder.js?v=650bc56a';
 import { streetSkyHorizon } from '../public/js/sky-orb.js?v=f8a85fad';
 import { groundDirt } from '../public/js/upkeep.js?v=d8d718f8';
 import { STREET_FIXES } from '../public/js/street-fixes.js?v=68034705';

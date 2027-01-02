@@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { racesFeature } from '../public/js/features/races-feature.js?v=43db18f6';
+import { racesFeature } from '../public/js/features/races-feature.js?v=0bcd07ad';
 import { crownsFeature } from '../public/js/features/crowns-feature.js?v=e65ecd01';
 import { mayhemFeature } from '../public/js/features/mayhem-feature.js?v=affc3aef';
 import { hogHaulMpFeature } from '../public/js/features/hog-haul-mp-feature.js?v=cd9caf82';

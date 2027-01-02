@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
 import { EVENT_PIECES, decorXLimit, normalizeEventDecor } from '../public/js/host-event.js?v=5ebe6437';
-import { homeToFeatures } from '../public/js/exploration.js?v=b09302ac';
+import { homeToFeatures } from '../public/js/exploration.js?v=c8a72fc5';
 
 const root = join(import.meta.dirname, '..');
 

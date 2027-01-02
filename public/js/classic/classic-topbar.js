@@ -27,8 +27,8 @@ import { musicBusGain } from '../music-scale.js?v=b5851b1e';
 import { rollNumber } from '../stat-roll.js?v=6efb69a0';
 import { BURST_EVENT } from '../stat-burst.js?v=04a59511';
 import { moodPercent } from '../vitals.js?v=5f95ff2b';
-import { afterStreetCard } from '../screen-fx.js?v=62170dc4';
-import { moodFaceUrl } from '../mood-face.js?v=0bdf1947';
+import { afterStreetCard } from '../screen-fx.js?v=16dd8154';
+import { moodFaceUrl } from '../mood-face.js?v=da236633';
 
 /** PURE: a ring's share 0..1 from its stroke-dasharray ("63.5 100"). */
 export function shareFromDash(dash) {

@@ -16,8 +16,8 @@ import { fileURLToPath } from 'node:url';
 
 import { HOME_SHOT_COPY, HOME_SHOT_FRAME_KINDS, homeShotState } from '../public/js/home-shot.js?v=d093837b';
 import { prepareHomeShot, renderHomeShot } from '../public/js/home-shot-render.js?v=e8661072';
-import { TREEHOUSE, TREEHOUSE_GROUND_YARD, treehouseShotFrame } from '../public/js/treehouse.js?v=da61bcbe';
-import { APARTMENT, apartmentShotFrame } from '../public/js/apartment.js?v=07f8cccc';
+import { TREEHOUSE, TREEHOUSE_GROUND_YARD, treehouseShotFrame } from '../public/js/treehouse.js?v=45817143';
+import { APARTMENT, apartmentShotFrame } from '../public/js/apartment.js?v=4cc77e7a';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const read = (f) => readFileSync(join(here, '..', f), 'utf8');

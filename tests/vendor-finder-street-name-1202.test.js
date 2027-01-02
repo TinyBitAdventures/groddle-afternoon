@@ -11,8 +11,8 @@
 import { afterEach, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { VENDOR_FINDER_TEXT, streetNamesVendor } from '../public/js/vendor-finder.js?v=193d8059';
-import { vendorFinderFeature } from '../public/js/features/vendor-finder-feature.js?v=8f545650';
+import { VENDOR_FINDER_TEXT, streetNamesVendor } from '../public/js/vendor-finder.js?v=650bc56a';
+import { vendorFinderFeature } from '../public/js/features/vendor-finder-feature.js?v=5ace0aad';
 import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=70b96171';
 import { applyStreetIndex } from '../public/js/street-loader.js?v=59ab0eb2';
 

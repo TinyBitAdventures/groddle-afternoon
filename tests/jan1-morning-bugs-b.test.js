@@ -5,10 +5,10 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { vitalMenuEmpty } from '../public/js/vitals.js?v=5f95ff2b';
 import { createRemoteIdles } from '../public/js/remote-idles.js?v=b86df010';
-import { caveSkyCapColour, extFadeGroundTop, stageSkyColour } from '../public/js/street-render.js?v=f76bbc4e';
+import { caveSkyCapColour, extFadeGroundTop, stageSkyColour } from '../public/js/street-render.js?v=6602d02a';
 import { stripDaySky } from '../tools/loading-strips/build.mjs';
-import { composeBlockBase, blockOf } from '../public/js/quarter.js?v=4de23e97';
-import { puzzlesFeature } from '../public/js/features/puzzles-feature.js?v=ce491dc0';
+import { composeBlockBase, blockOf } from '../public/js/quarter.js?v=ad7593a3';
+import { puzzlesFeature } from '../public/js/features/puzzles-feature.js?v=369cdd3c';
 
 const ROOT = join(fileURLToPath(import.meta.url), '../..');
 const read = (rel) => readFileSync(join(ROOT, rel), 'utf8');

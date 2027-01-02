@@ -9,11 +9,11 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
-import { storedGoods, takeStored } from '../public/js/home-decor.js?v=a0946168';
+import { storedGoods, takeStored } from '../public/js/home-decor.js?v=204f5fe2';
 import { normalizeSlice, splitFromHome, TRADE_TEXT } from '../public/js/trade.js?v=7c54884a';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=f2b875a0';
-import { ensureFurnitureItems } from '../public/js/features/homes-feature.js?v=acbe53ee';
-import * as S from '../public/js/shrines.js?v=586dbf20';
+import { ensureFurnitureItems } from '../public/js/features/homes-feature.js?v=2ee66be3';
+import * as S from '../public/js/shrines.js?v=fb75fd2b';
 
 const table = JSON.parse(readFileSync(join(import.meta.dirname, '../public/assets/content/trade-items.json'), 'utf8'));
 const DOOR = 'furniture_door';

@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { after, before, describe, it, mock } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import * as jobs from '../public/js/features/street-jobs-feature.js?v=12b62b11';
+import * as jobs from '../public/js/features/street-jobs-feature.js?v=83e513e5';
 import { createToolConditionState } from '../public/js/tools.js?v=b7d8e78e';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 

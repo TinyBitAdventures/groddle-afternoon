@@ -8,9 +8,9 @@ import { readFileSync } from 'node:fs';
 import { DANCE_POSE, DANCE_TEXT, danceSeat, danceStep, danceStill } from '../public/js/dance.js?v=3984a4c4';
 import { POSE_STATES, animForState, idleSheetFor, seatedPoseFor } from '../public/js/avatar-anims.js?v=6f84ecbc';
 import { decodeAnim, encodeAnim } from '../public/js/realtime-client.js?v=53adae5d';
-import { groundSeat } from '../public/js/sit-lie.js?v=e9b3bca8';
+import { groundSeat } from '../public/js/sit-lie.js?v=ac12e636';
 import { slashPlan } from '../public/js/slash-commands.js?v=7aa8f0ad';
-import { seatsFeature } from '../public/js/features/seats-feature.js?v=87a5890d';
+import { seatsFeature } from '../public/js/features/seats-feature.js?v=8bce2fe1';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 

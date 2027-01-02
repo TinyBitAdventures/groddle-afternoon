@@ -13,9 +13,9 @@
  */
 import {
   PLACES_SIGNPOST_ID, PLACES_SIGN_LOOK, PLACES_SIGN_TEXT as T, PLACE_DOORS, outsideDoor, placeList, placesSignChoice, placesSignEnabled, setPlacesSignChoice,
-} from '../places-signpost.js?v=774a861b';
+} from '../places-signpost.js?v=0a0b647e';
 import { HUNG_BOARDS, HUNG_SCALE, OVER_DOOR, SIGN_MARK, SIGN_SCALE, SIGN_TILT, boardFile, markFile, overDoorLayout, signLayout } from '../places-marks.js?v=697c9138';
-import { openPlacesMap } from '../ui/places-map.js?v=2a68c2db';
+import { openPlacesMap } from '../ui/places-map.js?v=a16298f4';
 import { textureFromUrl } from '../textures.js?v=11bd5173';
 
 const CLASS = 'places_signpost';

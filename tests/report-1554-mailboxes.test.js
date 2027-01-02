@@ -18,12 +18,12 @@ import { describe, it } from 'node:test';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { groundYAt } from '../public/js/quarter.js?v=4de23e97';
+import { groundYAt } from '../public/js/quarter.js?v=ad7593a3';
 import { HOUSE_STYLES, houseLot } from '../public/js/home-house.js?v=836c4cca';
 import { LOT_HOUSE_DOORS } from '../public/js/lot-houses.js?v=27435189';
 import { LOT_MAILBOX, lotMailboxAt } from '../public/js/quarter-lot-look.js?v=d3f1cff3';
 import { platformsScreen } from '../public/js/street-model.js?v=f049b36b';
-import { QUARTER_HOUSE_LINE_PREFIX, lotMailboxFootY } from '../public/js/features/quarter-feature.js?v=911d0710';
+import { QUARTER_HOUSE_LINE_PREFIX, lotMailboxFootY } from '../public/js/features/quarter-feature.js?v=e2b86970';
 
 const root = join(import.meta.dirname, '..');
 const streetsDir = join(root, 'public/assets/streets');

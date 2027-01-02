@@ -14,7 +14,7 @@
  */
 
 import { CONCH_QUEST } from '../conch.js?v=846ffad2';
-import { conchDropRule, conchOpenFor, cupOfWaterGone, greyPickup, groundPickupRule, sweepSetDownCups } from '../ground-rules.js?v=b2803917';
+import { conchDropRule, conchOpenFor, cupOfWaterGone, greyPickup, groundPickupRule, sweepSetDownCups } from '../ground-rules.js?v=f19cd2c8';
 import { groundKey, ownGroundRows, ownGroundState, sharedGroundStacks } from '../ground-stacks.js?v=22792362';
 
 export const GROUND_RULES_FEATURE_ID = 'ground-rules';

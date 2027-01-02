@@ -11,7 +11,7 @@
 import { loadCatalog, paintPreview, prepareLook } from './avatar-compositor.js?v=491baaae';
 import { lookKey, resolveLook } from './avatar-looks.js?v=e43f1b38';
 import { madeLook, ownMade } from './made-for-you.js?v=dbbbd7b4';
-import { POL_OWNER_SIZE } from './screen-fx.js?v=62170dc4';
+import { POL_OWNER_SIZE } from './screen-fx.js?v=16dd8154';
 
 /** The swf frame for each of classic-topbar.js moodState's bands. */
 export const MOOD_FACE_FRAMES = Object.freeze({ sun: 415, glow: 473, fair: 801, meh: 690, low: 688 });

@@ -11,8 +11,8 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { TREEHOUSE_STYLES } from '../public/js/treehouse.js?v=da61bcbe';
-import { HANG_ART } from '../public/js/treehouse-quarter.js?v=33bd457f';
+import { TREEHOUSE_STYLES } from '../public/js/treehouse.js?v=45817143';
+import { HANG_ART } from '../public/js/treehouse-quarter.js?v=da3cd582';
 import { GAME_DIR, SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { PHP, phpSkip } from './php.js';
 

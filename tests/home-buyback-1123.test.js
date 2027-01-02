@@ -57,14 +57,14 @@ globalThis.fetch = async (url, init = {}) => {
 };
 
 const { HOME_SALE_KINDS, homeSaleLines } = await import('../public/js/home-sale.js?v=6590b348');
-const { QUARTER_TSID } = await import('../public/js/quarter.js?v=4de23e97');
-const { quarterFeature, _quarterState, _resetQuarter } = await import('../public/js/features/quarter-feature.js?v=911d0710');
-const { homesFeature } = await import('../public/js/features/homes-feature.js?v=acbe53ee');
-const { TREEHOUSE_BLOCKS } = await import('../public/js/treehouse.js?v=da61bcbe');
-const { treehouseFeature, resetTreehouseForTests } = await import('../public/js/features/treehouse-feature.js?v=aaede561');
-const { LISTING_DAY_MS, LISTING_EPOCH_MS, listingDay } = await import('../public/js/treehouse-listing.js?v=1a4c6623');
+const { QUARTER_TSID } = await import('../public/js/quarter.js?v=ad7593a3');
+const { quarterFeature, _quarterState, _resetQuarter } = await import('../public/js/features/quarter-feature.js?v=e2b86970');
+const { homesFeature } = await import('../public/js/features/homes-feature.js?v=2ee66be3');
+const { TREEHOUSE_BLOCKS } = await import('../public/js/treehouse.js?v=45817143');
+const { treehouseFeature, resetTreehouseForTests } = await import('../public/js/features/treehouse-feature.js?v=9db847aa');
+const { LISTING_DAY_MS, LISTING_EPOCH_MS, listingDay } = await import('../public/js/treehouse-listing.js?v=1add12db');
 const { GAME_DAY_MS } = await import('../public/js/game-day.js?v=fbd5cf0d');
-const mb = await import('../public/js/features/moving-box-feature.js?v=ee79dc31');
+const mb = await import('../public/js/features/moving-box-feature.js?v=704618fa');
 const { createDroppedItemState } = await import('../public/js/world-items.js?v=db0b7e34');
 
 const GT2 = 'GDOBRNDMU2V2Q34'; // Gregarious Towers, floor 2

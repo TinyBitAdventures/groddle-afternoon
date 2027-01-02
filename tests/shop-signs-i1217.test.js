@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 import {
   applyOwnerOp, homeHeldCounts, sdbCheckEmpty, sdbForSaleCount, sdbSelling, sdbSoldOut, sdbStoreItem, sdbVerbs, storageHasContents, storagePickupLock,
 } from '../public/js/home-storage.js?v=a4a269bf';
-import { createHomeDecorState, displayDeposit, displayWithdraw, normalizeHomeDecorState } from '../public/js/home-decor.js?v=a0946168';
+import { createHomeDecorState, displayDeposit, displayWithdraw, normalizeHomeDecorState } from '../public/js/home-decor.js?v=204f5fe2';
 import { SHOP_SIGN, createShopSign, signOutline } from '../public/js/shop-signs.js?v=1d269fc8';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

@@ -41,7 +41,7 @@ globalThis.document ??= {
   addEventListener() {},
 };
 
-const { PLOT_VERBS, ROOM_PLOT_VERBS, placePlotVerbs, normalizeYardActs } = await import('../public/js/yard-verbs-mp.js?v=aee112f5');
+const { PLOT_VERBS, ROOM_PLOT_VERBS, placePlotVerbs, normalizeYardActs } = await import('../public/js/yard-verbs-mp.js?v=5ce695ee');
 const {
   HOME_STREET_TEXT,
   missingRestoreWires,
@@ -49,12 +49,12 @@ const {
   readWireId,
   restoreWireId,
   restoreYardMatchesPlace,
-} = await import('../public/js/home-street-mp.js?v=28fb74aa');
-const { visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=acbe53ee');
-const { homeStreetMpFeature } = await import('../public/js/features/home-street-mp-feature.js?v=2c33131a');
-const { projectApi } = await import('../public/js/features/street-jobs-feature.js?v=12b62b11');
-const { visitSceneTsid } = await import('../public/js/neighbours-mp.js?v=d139f866');
-const { BOG_CELLAR_BED } = await import('../public/js/home-cultivation.js?v=4209c752');
+} = await import('../public/js/home-street-mp.js?v=7742e481');
+const { visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=2ee66be3');
+const { homeStreetMpFeature } = await import('../public/js/features/home-street-mp-feature.js?v=5abe4a76');
+const { projectApi } = await import('../public/js/features/street-jobs-feature.js?v=83e513e5');
+const { visitSceneTsid } = await import('../public/js/neighbours-mp.js?v=d745bceb');
+const { BOG_CELLAR_BED } = await import('../public/js/home-cultivation.js?v=e4f865dc');
 
 function php(classes, body) {
   const code = `foreach (${JSON.stringify(classes)} as $c) require ${JSON.stringify(SITE_DIR)} . "/src/$c.php"; ${body}`;
