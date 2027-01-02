@@ -8,7 +8,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import { homeName } from '../public/js/home-keys.js?v=e6a3ed90';
-import { groupHallSocialFeature } from '../public/js/features/group-hall-social-feature.js?v=dc40cba6';
+import { groupHallSocialFeature } from '../public/js/features/group-hall-social-feature.js?v=bcd14343';
 import { groupHallStreetFeature } from '../public/js/features/group-hall-street-feature.js?v=f030f7e5';
 import { DOOR_TEXT } from '../public/js/home-floors.js?v=c7420be6';
 import { iPadLike, touchLift } from '../public/js/drop-targets.js?v=ccad6d32';

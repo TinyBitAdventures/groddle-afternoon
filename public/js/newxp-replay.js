@@ -85,7 +85,13 @@ export const REPLAY_TEXT = Object.freeze({
   /** The Tutorial card's button during this quest (in place of Skip tutorial), and the log card's. */
   leave: 'Leave',
   leaveLog: 'Leave Gentle Island',
-  leaveConfirm: 'Leave Gentle Island and go back to where you were? You can pick it up again from your quest log.',
+  /** The question before Leave (features/newxp-feature.js askFirst). */
+  leaveAsk: Object.freeze({
+    title: 'Leave Gentle Island?',
+    text: "You'll go back to where you were. You can pick it up again from your quest log.",
+    yes: 'Leave',
+    no: 'Stay',
+  }),
   left: 'You left Gentle Island. Choose Try it in your quest log to go back.',
   notHere: 'Head out into Ur first, then choose Try it in your quest log.',
 });

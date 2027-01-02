@@ -860,7 +860,7 @@ function confirmFree(engine, classTsid, done, copy = null) {
   engine.scriptedDialogue({
     title: labelFor(classTsid, copy),
     // A named figure keeps its kind on the kicker line.
-    kicker: nameOf(classTsid, copy) ? info.label : '',
+    kicker: nameOf(classTsid, copy) ? info.label : null,
     beats: [{ text: question, response: CUBIMAL_FREE.yes }],
     cancelable: true,
     primaryLabel: CUBIMAL_FREE.yes,

@@ -14,9 +14,9 @@ import { afterEach, beforeEach, describe, it } from 'node:test';
 
 import { createFeatureHost } from '../public/js/feature-host.js?v=658580e9';
 import { hostEventFeature, enterEventRoom } from '../public/js/features/host-event-feature.js?v=e0c7c1b8';
-import { racesFeature } from '../public/js/features/races-feature.js?v=1ce2d707';
-import { gameTeleporterFeature, GAME_TELEPORTER_TEXT } from '../public/js/features/game-teleporter-feature.js?v=42ae0212';
-import { mayhemFeature } from '../public/js/features/mayhem-feature.js?v=7e30e385';
+import { racesFeature } from '../public/js/features/races-feature.js?v=9e9dff18';
+import { gameTeleporterFeature, GAME_TELEPORTER_TEXT } from '../public/js/features/game-teleporter-feature.js?v=fcd05787';
+import { mayhemFeature } from '../public/js/features/mayhem-feature.js?v=f44caab4';
 import { MAYHEM_TEXT } from '../public/js/math-mayhem.js?v=c2e47788';
 import { EVENT_HALL_BOUNDS, EVENT_HALL_FLOOR_Y, EVENT_HALL_TSID } from '../public/js/host-event.js?v=1ee27fb6';
 import { INTERROGATION_FALLBACK } from '../public/js/interrogation-room.js?v=f621c3b9';

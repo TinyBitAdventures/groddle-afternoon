@@ -17,7 +17,7 @@ import { HAS_PHP, PHP } from './php.js';
 import { createHomeDecorState, expandInterior, quoteInteriorUnexpand, recordExpansionPaid, unexpandInterior } from '../public/js/home-decor.js?v=17036bfa';
 import { createFloorsState, expandHouseFloors, floorCount, houseExpandView } from '../public/js/home-floors.js?v=c7420be6';
 import { homeRoomKey } from '../public/js/home-rooms.js?v=6bb87bd6';
-import { homesFeature, enterLotHome } from '../public/js/features/homes-feature.js?v=9d98b838';
+import { homesFeature, enterLotHome } from '../public/js/features/homes-feature.js?v=1490434b';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

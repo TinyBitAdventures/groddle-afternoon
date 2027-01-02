@@ -53,7 +53,7 @@ import { oneArmSignpost } from '../street-render.js?v=5645d70c';
 import { FIREPLACE_FIRE } from '../fireplace-fire-data.js?v=5a1c203d';
 import { LAYOUT as CLUB_ART } from './clubhouse-art.js?v=77a500fb';
 import { LAYOUT as PROSA_ART } from './pintura-prosa-room-art.js?v=2dc5a726';
-import { butlerApi } from '../features/butler-feature.js?v=855933a5';
+import { butlerApi } from '../features/butler-feature.js?v=8292c701';
 import { anchorBottomCentre } from '../sprite-feet.js?v=d14cf546';
 
 // source: questInstanceLocation(..., 5*60) -> instances_schedule_exit_prompt (a prompt, not a clock).

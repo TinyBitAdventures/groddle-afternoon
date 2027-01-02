@@ -26,7 +26,7 @@ import { interiorWidth } from '../public/js/home-decor.js?v=17036bfa';
 import { EXTERIOR_STYLES, INTERIOR_STYLES, streetLook, yardLook } from '../public/js/home-styles.js?v=b142872e';
 import { cameraLocationViewWidth, cameraTargetX } from '../public/js/movement.js?v=701da055';
 import { LANDSCAPE_VIEW_W, cameraEnds, landscapeWindow, rowRange } from '../public/js/landscape-reach.js?v=76e0c873';
-import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, drawLandscape, landscapeItemHalf } from '../public/js/features/homes-feature.js?v=9d98b838';
+import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, drawLandscape, landscapeItemHalf } from '../public/js/features/homes-feature.js?v=1490434b';
 import { buildNeighbourBackground } from '../public/js/features/neighbour-scene.js?v=1f422c8c';
 import { NEIGHBOUR_SCENE } from '../public/js/neighbours.js?v=78497bbd';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';

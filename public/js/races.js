@@ -39,7 +39,7 @@
  * are saved.
  */
 
-import { ticketsBackList } from './races-mp.js?v=cf62a9e8';
+import { ticketsBackList } from './races-mp.js?v=57e6605e';
 
 export const RACE_TICKET_PRICE = 60;
 export const RACE_TICKET_STACK = 5;

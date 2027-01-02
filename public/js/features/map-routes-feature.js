@@ -149,7 +149,7 @@ import {
   upsertSavedRoute,
 } from '../map-routes.js?v=e17118ab';
 import { ERRAND_MAX, ERRAND_TEXT, GOAL_NEAR_Y, besideGoal, errandOf, findGoal, goalElsewhere, goalOf, normalizeGoal, withErrand } from '../map-errand.js?v=8262edbc';
-import { getQuestCatalog } from '../content-catalogs.js?v=f7887cfb';
+import { getQuestCatalog } from '../content-catalogs.js?v=cf9474b6';
 import { ROUTE_PREF_CHOICES, ROUTE_PREF_SHORTEST, ROUTE_PREF_STREETS, parseRoutePref, routePref } from '../route-pref.js?v=3db01881';
 import { _useStreetGraph, isClosed, loadStreetGraph, roadsFor, streetGraphLoaded, worldRoads } from '../street-graph.js?v=f8e1e050';
 

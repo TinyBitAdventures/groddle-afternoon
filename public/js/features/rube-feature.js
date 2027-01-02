@@ -62,7 +62,7 @@ import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { standOnFeet } from '../sprite-feet.js?v=d14cf546';
 import { pcLabel } from '../pc-label.js?v=d54da634';
 import { SOUND_FILES } from '../sound-keys.js?v=205d42d6';
-import { ENTER_CHOICE, ENTER_PRIMARY, armEnterCard, resetEnterHighlight } from '../ui/enter-primary.js?v=498e0525';
+import { ENTER_CHOICE, ENTER_PRIMARY, armEnterCard, resetEnterHighlight } from '../ui/enter-primary.js?v=79f0c30f';
 
 export const RUBE_FEATURE_ID = 'rube';
 /** RUBE_APPEARS: the server's own 1317492698-X_yappi_youpi.mp3 (tools/sound/sounds-zip-map.json). */

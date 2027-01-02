@@ -10,8 +10,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { MP_RACE_TEXT, ticketBack, ticketsBackList } from '../public/js/races-mp.js?v=cf62a9e8';
-import { normalizeRaceRecord } from '../public/js/races.js?v=9f77d5be';
+import { MP_RACE_TEXT, ticketBack, ticketsBackList } from '../public/js/races-mp.js?v=57e6605e';
+import { normalizeRaceRecord } from '../public/js/races.js?v=13dc5206';
 import { CROWNS_TICKET } from '../public/js/game-of-crowns.js?v=44ed32e6';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
 

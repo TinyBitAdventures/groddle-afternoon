@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const gsjs = join(root, '..', 'glitch-GameServerJS');
-const { homeRockSpot } = await import('../public/js/features/newxp-feature.js?v=8af3fea8');
+const { homeRockSpot } = await import('../public/js/features/newxp-feature.js?v=775bc7be');
 const feature = readFileSync(join(root, 'public/js/features/newxp-feature.js'), 'utf8');
 
 let chromium = null;

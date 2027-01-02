@@ -13,7 +13,7 @@
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { bakeDoorGlowTexture } from '../public/js/features/map-routes-feature.js?v=54158d9e';
+import { bakeDoorGlowTexture } from '../public/js/features/map-routes-feature.js?v=60c2d764';
 
 function makeMockPixi() {
   class Point {

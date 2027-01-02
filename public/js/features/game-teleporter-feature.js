@@ -33,7 +33,7 @@
 
 import { noteCurrants } from '../currants-note.js?v=413baa0a';
 import { OVERLAY_USES, playOverlay } from '../overlays.js?v=fdf747d6';
-import { crownsMpTeleport, startCrowns } from './crowns-feature.js?v=af2a2699';
+import { crownsMpTeleport, startCrowns } from './crowns-feature.js?v=08baf850';
 
 export const GAME_TELEPORTER_FEATURE_ID = 'game-teleporter';
 export const GAME_TELEPORTER_CLASS = 'game_teleporter';
@@ -109,7 +109,7 @@ function spawn(engine, street) {
 /** onConversation 235-236: conversation_reply with the poor line. */
 function poor(engine) {
   last = 'poor';
-  engine.scriptedDialogue({ title: GAME_TELEPORTER_TEXT.label, kicker: '', beats: [{ text: GAME_TELEPORTER_TEXT.poor, response: 'OK' }] });
+  engine.scriptedDialogue({ title: GAME_TELEPORTER_TEXT.label, kicker: null, beats: [{ text: GAME_TELEPORTER_TEXT.poor, response: 'OK' }] });
   publish(engine);
 }
 
@@ -182,7 +182,7 @@ function activate(engine) {
   publish(engine);
   engine.scriptedDialogue({
     title: GAME_TELEPORTER_TEXT.label,
-    kicker: '',
+    kicker: null,
     beats: [{ text: GAME_TELEPORTER_TEXT.question, response: GAME_TELEPORTER_TEXT.yes }],
     cancelable: true,
     cancelLabel: GAME_TELEPORTER_TEXT.no,

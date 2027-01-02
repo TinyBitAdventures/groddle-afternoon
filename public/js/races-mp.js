@@ -29,7 +29,8 @@ export const MP_RACE_TEXT = Object.freeze({
   calledOff: (name) => (name ? `${name} left the game, so it is over.` : 'The game is over.'),
   // I1605 (ours): a game that ended before GO through no doing of whoever used the ticket.
   ticketBack: 'Your ticket is back in your pack.',
-  confirmLeave: (title) => `Leave ${title}? The game ends for everyone.`,
+  /** Under "Leave <race>?" (features/races-feature.js confirmForfeit). */
+  leaveEnds: 'The game ends for everyone.',
 });
 
 const ID_RE = /^[0-9a-f]{16}$/;

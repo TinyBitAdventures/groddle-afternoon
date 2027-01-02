@@ -33,10 +33,10 @@ import {
 } from '../public/js/street-model.js?v=baab7932';
 import { CRACKER_MINE_TEXT, crackerMineLine } from '../public/js/cracker-mp.js?v=b0382468';
 import { crackerMpFeature } from '../public/js/features/cracker-mp-feature.js?v=c36691b7';
-import { seasonsFeature } from '../public/js/features/seasons-feature.js?v=ba11a7d5';
+import { seasonsFeature } from '../public/js/features/seasons-feature.js?v=fbdf08ad';
 import { createInventory, addItem, removeItem } from '../public/js/inventory.js?v=f2b875a0';
 import { PLAYER_VERBS, VERB_TEXT } from '../public/js/player-verbs-mp.js?v=679277c4';
-import { playerVerbsMpFeature } from '../public/js/features/player-verbs-mp-feature.js?v=cf4b5260';
+import { playerVerbsMpFeature } from '../public/js/features/player-verbs-mp-feature.js?v=cdc0501d';
 import { FakeEl, page } from './social-fake-dom.js';
 
 const ROOT = join(import.meta.dirname, '..');

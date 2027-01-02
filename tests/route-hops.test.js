@@ -17,7 +17,7 @@ import { SIGN_ARMS, createRouteState, doorToward, findRoute, isRide, planRoute, 
 import { SUBWAY_STREETS, closedStreets, initializeStreetJobs, normalizeStreetJobState } from '../public/js/street-jobs.js?v=a45bfb57';
 import { stationByTsid } from '../public/js/subway.js?v=0e5cd8a5';
 import { reachRoutes, reachStreet, streetTargets } from '../public/js/builder/reach-graph.js?v=22c18aff';
-import { pickSignHop } from '../public/js/features/map-routes-feature.js?v=54158d9e';
+import { pickSignHop } from '../public/js/features/map-routes-feature.js?v=60c2d764';
 import { postReachY } from '../public/js/street-model.js?v=baab7932';
 import { applyWorld } from '../public/js/street-jobs-mp.js?v=3a233956';
 import { streetGraph } from '../public/js/street-graph.js?v=f8e1e050';

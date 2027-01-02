@@ -27,7 +27,7 @@ import { HOME_NAMES_TEXT } from '../home-names.js?v=71835cad';
 import { PENCIL_SVG } from './home-names-feature.js?v=f3d83a79';
 import { PARADISE_TICKET_EAT, isParadiseTicket } from '../paradise-flight.js?v=da343d76';
 import { markOff } from '../ui/why-off.js?v=98613a13';
-import { ticketPlayers, ticketPlayersLabel, ticketPlayersLine } from '../races.js?v=9f77d5be';
+import { ticketPlayers, ticketPlayersLabel, ticketPlayersLine } from '../races.js?v=13dc5206';
 
 /** How often the button and an open window look at the pack again. */
 const LOOK_MS = 400;

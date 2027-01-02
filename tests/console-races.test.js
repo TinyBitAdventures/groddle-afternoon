@@ -11,7 +11,7 @@ import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { HAS_SITE, SITE_DIR, sitePath, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
-import { RACES } from '../public/js/races.js?v=9f77d5be';
+import { RACES } from '../public/js/races.js?v=13dc5206';
 
 const skip = skipWithoutSite || (!HAS_PHP && 'needs the php CLI');
 const mod = HAS_SITE ? await import(pathToFileURL(sitePath('console/races.js')).href) : {};

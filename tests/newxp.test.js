@@ -489,7 +489,7 @@ describe('newxp save', () => {
     const src = readFileSync(join(ROOT, 'js/features/newxp-feature.js'), 'utf8');
     // Back to Gentle Island (js/newxp-replay.js, ours 2026-11-28): the same button is Leave during that quest, online too.
     assert.match(src, /skip\.hidden = engineRef\?\.mode === 'multiplayer' && !save\.replay;/);
-    assert.match(src, /\[data-nx-skip\]'\)\.addEventListener\('click', \(\) => \{\n(?:.*\n){0,5}    if \(engineRef\?\.mode === 'multiplayer'\) return;\n    if \(typeof confirm === 'function' && !auto && !confirm\('Skip the rest/);
+    assert.match(src, /\[data-nx-skip\]'\)\.addEventListener\('click', \(\) => \{\n(?:.*\n){0,5}    if \(engineRef\?\.mode === 'multiplayer'\) return;\n    askFirst\(engineRef, \{\n      title: 'Skip the tutorial\?'/);
   });
 });
 

@@ -3,8 +3,8 @@
  */
 
 import { noteCurrants } from './currants-note.js?v=413baa0a';
-import { getAchievementCatalog } from './content-catalogs.js?v=f7887cfb';
-import { applyRewards } from './quests.js?v=b96bfb8f';
+import { getAchievementCatalog } from './content-catalogs.js?v=cf9474b6';
+import { applyRewards } from './quests.js?v=912f0f5e';
 import { achievementRewardModifier, scaleRewards } from './imagination-effects.js?v=97efb054';
 import { ACHIEVEMENT_CONDITION_WORDS } from './achievement-words.js?v=94ce7d22';
 import { BADGE_HUB_STREETS, BADGE_PART_GROUPS } from './badge-parts-data.js?v=7564461c';

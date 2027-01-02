@@ -33,7 +33,7 @@ import {
   pigPose,
   touches,
 } from '../hog-haul-mp.js?v=67f873fe';
-import { MP_RACE_TEXT } from '../races-mp.js?v=cf62a9e8';
+import { MP_RACE_TEXT } from '../races-mp.js?v=57e6605e';
 import { HOG_HAUL_SPLASH, splashFor } from '../game-splash.js?v=4dd928b7';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
 import { playCountdownArt } from '../overlays.js?v=fdf747d6';

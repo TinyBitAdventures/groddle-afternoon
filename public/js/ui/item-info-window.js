@@ -17,7 +17,7 @@ import { ITEM_INFO_ART, ITEM_INFO_TEXT } from '../item-info.js?v=071114a1';
 import { DISCOVERY_TEXT } from '../item-discovery.js?v=e17e3c1c';
 import { DECK_DOTS_MAX, deckCountText } from '../item-discovery-deck.js?v=f204cb12';
 import { statIconUrl } from '../stat-icons.js?v=bda12122';
-import { armEnterCard, isEnterCardArming } from './enter-primary.js?v=498e0525';
+import { armEnterCard, isEnterCardArming } from './enter-primary.js?v=79f0c30f';
 import { vendorLinkKey, vendorLinkTip } from '../vendor-links.js?v=a556053a';
 import { artFit, sharpestArtUrl } from '../sharp-art.js?v=c21a3d1c';
 

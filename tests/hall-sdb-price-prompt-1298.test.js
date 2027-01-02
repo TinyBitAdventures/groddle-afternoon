@@ -9,7 +9,7 @@ import { readFileSync } from 'node:fs';
 
 import { shouldPromptShopPrice } from '../public/js/group-hall-social.js?v=7d9994bc';
 import { setHallFeatures } from '../public/js/group-hall-lot.js?v=12bd1d08';
-import { groupHallSocialFeature as F, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=dc40cba6';
+import { groupHallSocialFeature as F, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=bcd14343';
 import { hallDemoClient, hallDemoGroups, hallDemoSite, setHallDemo } from '../public/js/hall-demo.js?v=9acdf1bf';
 import { closeStorageWindow, storageWindowKind } from '../public/js/ui/storage-windows.js?v=869a5b7c';
 import { FakeEl } from './social-fake-dom.js';

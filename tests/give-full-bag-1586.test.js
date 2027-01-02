@@ -31,7 +31,7 @@ globalThis.fetch = async (url) => {
 globalThis.requestAnimationFrame = (fn) => setTimeout(fn, 0);
 
 const { bagsFeature } = await import('../public/js/features/bags-feature.js?v=3c0e3c94');
-const { giftsFeature } = await import('../public/js/features/gifts-feature.js?v=a546c1c4');
+const { giftsFeature } = await import('../public/js/features/gifts-feature.js?v=91b98fe4');
 const { addItem, countItem, removeItem } = await import('../public/js/inventory.js?v=f2b875a0');
 const { GIFT_TEXT, bagGiveReason, giftEffects, normalizeGift } = await import('../public/js/gifts.js?v=47a936a7');
 

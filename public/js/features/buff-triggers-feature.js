@@ -64,9 +64,9 @@ import { itemVerbAchievementCounters } from '../item-verbs.js?v=d503a7dd';
 // The same module instances js/features/index.js registers (tests/buff-triggers.test.js checks the tags).
 import { meditationFeature } from './meditation-feature.js?v=8212d8b9';
 import { teleportationFeature } from './teleportation-feature.js?v=1648193f';
-import { rookAttackFeature } from './rook-attack-feature.js?v=fa2cb918';
-import { rubeFeature } from './rube-feature.js?v=732b6561';
-import { smugglingFeature } from './smuggling-feature.js?v=f0df5818';
+import { rookAttackFeature } from './rook-attack-feature.js?v=42927520';
+import { rubeFeature } from './rube-feature.js?v=7d87906d';
+import { smugglingFeature } from './smuggling-feature.js?v=30a0cc9d';
 import { hellFeature } from './hell-feature.js?v=79cedf3f';
 import { isPooped } from '../hell.js?v=500c9a3c';
 import { forceMetabolic } from '../metabolics.js?v=48f784bf';

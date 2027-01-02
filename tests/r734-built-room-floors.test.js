@@ -30,7 +30,7 @@ import { ROOK_MUSEUM_WORLD } from '../public/js/rook-museum.js?v=cc091e1c';
 import { NEIGHBOUR_SCENE } from '../public/js/neighbours.js?v=78497bbd';
 import { neighbourPlatforms } from '../public/js/features/neighbour-scene.js?v=1f422c8c';
 import { buildVoyageScene, VOYAGE_FLOOR, VOYAGE_H, VOYAGE_W } from '../public/js/purple-journey-scene.js?v=ef024cbd';
-import { FLOOR as KIDS_ROOM_FLOOR, playroom } from '../public/js/quest-rooms/kids-room.js?v=993957e0';
+import { FLOOR as KIDS_ROOM_FLOOR, playroom } from '../public/js/quest-rooms/kids-room.js?v=644b43bd';
 import * as kit from '../public/js/quest-rooms/kit.js?v=3009de7a';
 import { FakeEl, fakePixi } from './fake-scene.js';
 import { SOLO_PC_LABEL, pcLabel } from '../public/js/pc-label.js?v=d54da634';

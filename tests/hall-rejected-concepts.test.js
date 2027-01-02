@@ -319,7 +319,7 @@ describe('Hall of Rejected Concepts: the Wall Buttons', () => {
       globalThis.PIXI = { Sprite: Obj, Container: Obj, AnimatedSprite: Anim, Rectangle, ImageSource: Source, Texture: class { constructor(o) { Object.assign(this, o); } } };
       globalThis.Image = class { set src(_u) {} decode() { return new Promise(() => {}); } };
       globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext: () => ({ drawImage() {} }) }) };
-      ({ midTowerFeature: feature } = await import('../public/js/features/mid-tower-feature.js?v=f6d3ef7f'));
+      ({ midTowerFeature: feature } = await import('../public/js/features/mid-tower-feature.js?v=9e194110'));
     });
     after(() => {
       for (const [k, v] of Object.entries(saved)) globalThis[k] = v;

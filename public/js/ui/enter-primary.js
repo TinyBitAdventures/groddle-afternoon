@@ -160,7 +160,10 @@ export function setEnterHighlight(card, el) {
 
 /** A new page: the highlight goes back to the primary (ChoicesDialog focuses the default choice on each one). */
 export function resetEnterHighlight(card) {
-  setEnterHighlight(card, enterPrimaryButton(card));
+  // A card asked for while a street's name is up waits unseen (style.css data-street-cards): its default has the ring all
+  // the same, for when it shows.
+  const waiting = () => [...(card?.querySelectorAll?.(`[${ENTER_PRIMARY}]`) || [])].find((el) => !el.disabled && !el.closest?.('[hidden]')) || null;
+  setEnterHighlight(card, enterPrimaryButton(card) || waiting());
 }
 
 /** Another choice in the card (a second button, a close X): Space then is not a safe answer. */

@@ -11,10 +11,10 @@ import assert from 'node:assert/strict';
 import { join } from 'node:path';
 
 import { GENTLE_ISLAND, LEAVE_FLAG_DELAY_MS, leaveFlagStreet, normalizeNewxpSave } from '../public/js/newxp.js?v=da65876b';
-import { __newxpTest } from '../public/js/features/newxp-feature.js?v=8af3fea8';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=f7887cfb';
-import { acceptOffer } from '../public/js/quest-offers.js?v=607432c2';
-import { createQuestState } from '../public/js/quests.js?v=b96bfb8f';
+import { __newxpTest } from '../public/js/features/newxp-feature.js?v=775bc7be';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=cf9474b6';
+import { acceptOffer } from '../public/js/quest-offers.js?v=e547ec37';
+import { createQuestState } from '../public/js/quests.js?v=912f0f5e';
 
 const root = join(import.meta.dirname, '..');
 const GRIDDLE_MEADOW = 'GLI32G3NUTD100I';

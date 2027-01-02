@@ -6,7 +6,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
-import * as club from '../public/js/quest-rooms/clubhouse.js?v=8ca2c297';
+import * as club from '../public/js/quest-rooms/clubhouse.js?v=b1599235';
 import { LAYOUT } from '../public/js/quest-rooms/clubhouse-art.js?v=77a500fb';
 
 const crowns = LAYOUT.layers.flatMap((l) => l.decos).filter((d) => d[0].startsWith('tree_foliage_red'));

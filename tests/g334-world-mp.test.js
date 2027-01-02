@@ -37,8 +37,8 @@ import { isPoisoned, TREE_ANTIDOTE, TREE_POISON, BOTANY_SKILL } from '../public/
 import { treeDeathFeature } from '../public/js/features/tree-death-feature.js?v=caf018ba';
 import { patchesFeature } from '../public/js/features/patches-feature.js?v=92f134a0';
 import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=5c7dd1cc';
-import { helpMineFeature, relabelOpenDig } from '../public/js/features/help-mine-feature.js?v=6e5f5ee4';
-import { animalMoodFeature } from '../public/js/features/animal-mood-feature.js?v=61d1a279';
+import { helpMineFeature, relabelOpenDig } from '../public/js/features/help-mine-feature.js?v=87826fce';
+import { animalMoodFeature } from '../public/js/features/animal-mood-feature.js?v=531058f0';
 
 // ---------------------------------------------------------------------------
 // Pure helpers

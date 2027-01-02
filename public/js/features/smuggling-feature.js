@@ -39,9 +39,9 @@
 import { noteCurrants } from '../currants-note.js?v=413baa0a';
 import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=f2b875a0';
 import { canUseTool } from '../tools.js?v=ea13537f';
-import { acceptOffer, ensureQuestOfferState, turnInQuest } from '../quest-offers.js?v=607432c2';
-import { parseQuestConversation } from '../quests.js?v=b96bfb8f';
-import { getQuestCatalog } from '../content-catalogs.js?v=f7887cfb';
+import { acceptOffer, ensureQuestOfferState, turnInQuest } from '../quest-offers.js?v=e547ec37';
+import { parseQuestConversation } from '../quests.js?v=912f0f5e';
+import { getQuestCatalog } from '../content-catalogs.js?v=cf9474b6';
 import { STREET_INDEX, resolveIndexTsid } from '../street-loader.js?v=cb1145ad';
 import { hallStreetJob } from '../group-hall-street.js?v=e3313d1f';
 import { hallRoomJob as machineRoomJob } from '../group-hall-room.js?v=455924f5';
@@ -50,7 +50,7 @@ import { libraryJob } from '../group-hall-library.js?v=b98aeac4';
 import { isStandable, worldToScreen } from '../street-model.js?v=baab7932';
 import { landingY, walkSurfaceY } from '../walk-surface.js?v=16fd1968';
 import { hellFeature } from './hell-feature.js?v=79cedf3f';
-import { questRoomConverse } from './quest-instances-feature.js?v=918835ce';
+import { questRoomConverse } from './quest-instances-feature.js?v=c62422e6';
 import {
   CONTRABAND,
   CONTRABAND_ITEM,

@@ -60,8 +60,8 @@ import {
   tagCrowns,
   tickCrowns,
 } from '../game-of-crowns.js?v=44ed32e6';
-import { RACE_RIVALS } from '../races.js?v=9f77d5be';
-import { mayhemHoldsArena } from './mayhem-feature.js?v=7e30e385';
+import { RACE_RIVALS } from '../races.js?v=13dc5206';
+import { mayhemHoldsArena } from './mayhem-feature.js?v=f44caab4';
 import { wallsScreen } from '../street-model.js?v=baab7932';
 import { NAV_AVATAR_JUMP_SCALE, navStepMs, navStepPoint } from '../nav-graph.js?v=1b4ad0b8';
 import { addItem, countItem, removeItem } from '../inventory.js?v=f2b875a0';
@@ -84,7 +84,7 @@ import {
 } from '../crowns-mp.js?v=5d33a83b';
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=d14cf546';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
-import { MP_RACE_TEXT, ticketBack, ticketsBackList } from '../races-mp.js?v=cf62a9e8';
+import { MP_RACE_TEXT, ticketBack, ticketsBackList } from '../races-mp.js?v=57e6605e';
 import { challengeGot, withJoinedCount } from '../challenge-count.js?v=2e4746e3';
 
 const ICON = 'assets/sprites/races/';

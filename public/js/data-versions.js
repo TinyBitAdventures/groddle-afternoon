@@ -5744,7 +5744,7 @@
       "encyclopedia/items/facts.json": "9eb1ef0c",
       "encyclopedia/items/planner.json": "68bf3c24",
       "encyclopedia/map/streets.json": "5b2d6ee6",
-      "encyclopedia/search.json": "b4175261",
+      "encyclopedia/search.json": "c05d6804",
       "play/changes.json": "eac28bf5",
       "play/highlights.json": "26c705f2",
       "play/whats-new-all.json": "ecd6d201",

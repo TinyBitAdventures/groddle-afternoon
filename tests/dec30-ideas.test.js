@@ -10,7 +10,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import * as races from '../public/js/races.js?v=9f77d5be';
+import * as races from '../public/js/races.js?v=13dc5206';
 import * as floors from '../public/js/hidden-floors.js?v=75f21460';
 import * as places from '../public/js/map-places.js?v=0c0a15a6';
 import { isNonCountingStreet } from '../public/js/exploration.js?v=22f7a4f4';

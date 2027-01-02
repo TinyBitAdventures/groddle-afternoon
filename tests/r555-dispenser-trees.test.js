@@ -24,7 +24,7 @@ import {
   setStreetEcologyCatalog,
   streetReservedSpots,
 } from '../public/js/street-ecology.js?v=5370a549';
-import { RACE_DISPENSER_STREETS } from '../public/js/races.js?v=9f77d5be';
+import { RACE_DISPENSER_STREETS } from '../public/js/races.js?v=13dc5206';
 import { creatureRequests, setCreatureEcology } from '../tools/build-realtime-objects.mjs';
 
 const root = join(import.meta.dirname, '..');

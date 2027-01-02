@@ -58,9 +58,9 @@ globalThis.document = {
 
 const { CULTIVATION_CLASSES } = await import('../public/js/homes-catalog.js?v=b0793a8f');
 const { TOWER_PROTO, cultivationDef, restoreJobId } = await import('../public/js/home-cultivation.js?v=cfa5b080');
-const { streetJobsFeature, projectApi } = await import('../public/js/features/street-jobs-feature.js?v=e2883b54');
-const { homesFeature } = await import('../public/js/features/homes-feature.js?v=9d98b838');
-const { quarterFeature, getAbodeSlots, _quarterState, _resetQuarter } = await import('../public/js/features/quarter-feature.js?v=4dae59db');
+const { streetJobsFeature, projectApi } = await import('../public/js/features/street-jobs-feature.js?v=bdb2b9f1');
+const { homesFeature } = await import('../public/js/features/homes-feature.js?v=1490434b');
+const { quarterFeature, getAbodeSlots, _quarterState, _resetQuarter } = await import('../public/js/features/quarter-feature.js?v=759da0ec');
 const { treehouseFeature, resetTreehouseForTests } = await import('../public/js/features/treehouse-feature.js?v=e9ccc9c8');
 
 after(() => {

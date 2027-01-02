@@ -8,7 +8,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import { JUMP_SPEED, NORMAL_BUFF, avatarGround, stepAvatar, steerBody } from '../public/js/avatar-step.js?v=d8fed002';
-import { seatsFeature } from '../public/js/features/seats-feature.js?v=7e893197';
+import { seatsFeature } from '../public/js/features/seats-feature.js?v=42e273ca';
 import { floorBetween } from '../public/js/reach.js?v=1cb48301';
 import { laidRoofMarks } from '../public/js/lot-houses.js?v=8c5e4115';
 import { TRIPLE_JUMP_UPGRADES, rawTripleJumpMultiplier, scaledTripleJumpMultiplier } from '../public/js/movement.js?v=701da055';

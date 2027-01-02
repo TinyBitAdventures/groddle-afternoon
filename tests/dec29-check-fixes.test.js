@@ -4,9 +4,9 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { GAME_DIR } from '../tools/repos.mjs';
-import { loadContentCatalogsFromDir, getQuestCatalog, resetContentCatalogs } from '../public/js/content-catalogs.js?v=f7887cfb';
-import { playerVerbsMpFeature } from '../public/js/features/player-verbs-mp-feature.js?v=cf4b5260';
-import { cubimalRaceFeature } from '../public/js/features/cubimal-race-feature.js?v=f26855e9';
+import { loadContentCatalogsFromDir, getQuestCatalog, resetContentCatalogs } from '../public/js/content-catalogs.js?v=cf9474b6';
+import { playerVerbsMpFeature } from '../public/js/features/player-verbs-mp-feature.js?v=cdc0501d';
+import { cubimalRaceFeature } from '../public/js/features/cubimal-race-feature.js?v=99fd6646';
 import { cubimalBattleFeature } from '../public/js/features/cubimal-battle-feature.js?v=5dc265c3';
 import { meditationFeature } from '../public/js/features/meditation-feature.js?v=8212d8b9';
 

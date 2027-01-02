@@ -81,7 +81,7 @@ import {
   startDelayMessage,
   tickRace,
   racePace,
-} from '../races.js?v=9f77d5be';
+} from '../races.js?v=13dc5206';
 import { platformUnder, raceCourse, RACE_COURSE_IDS } from '../race-courses.js?v=cf27faf7';
 import {
   drawCheckpointFlag,
@@ -99,8 +99,8 @@ import { CROWNS_STREET, CROWNS_TICKET, CROWNS_TITLE } from '../game-of-crowns.js
 import { HOG_HAUL_STREET_ID } from '../hog-haul.js?v=50d2e072';
 import { GROUND_RULE_TEXT } from '../ground-rules.js?v=a5ee21e6';
 import { QUOIN_GRAB_SPLASH, RACE_SPLASH, splashFor } from '../game-splash.js?v=4dd928b7';
-import { crownsMpChallenge, startCrowns } from './crowns-feature.js?v=af2a2699';
-import { hogHaulMpHas, startHogHaulMp } from './hog-haul-mp-feature.js?v=1828d587';
+import { crownsMpChallenge, startCrowns } from './crowns-feature.js?v=08baf850';
+import { hogHaulMpHas, startHogHaulMp } from './hog-haul-mp-feature.js?v=a2e70ad9';
 import { textureFromUrl } from '../textures.js?v=11bd5173';
 import { QUOIN_SHEET, QUOIN_TYPES } from '../quoins.js?v=73c94511';
 import { gainMetabolic } from '../metabolics.js?v=48f784bf';
@@ -117,7 +117,7 @@ import {
   shardAmount,
   splitScores,
   ticketBack,
-} from '../races-mp.js?v=cf62a9e8';
+} from '../races-mp.js?v=57e6605e';
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=d14cf546';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { challengeGot, withJoinedCount } from '../challenge-count.js?v=2e4746e3';
@@ -942,18 +942,38 @@ function readyUp(engine) {
   publish(engine);
 }
 
+const LEAVE_QUESTION = 'race-leave';
+/** The run the question is about, while it may be up: it goes by itself once that race is over (onTick). */
+let leaveAsked = null;
+
+/** Leave, in a race: asked first, on the game's own card. The race runs on behind it, as it always did. */
 function confirmForfeit(engine) {
   if (!run || !raceIsLive(run)) return;
-  // eslint-disable-next-line no-alert
-  const title = RACES[run.raceId].title;
-  const sure = mp
-    ? window.confirm(MP_RACE_TEXT.confirmLeave(title))
-    : engine.param('raceautoplay') ? true : window.confirm(`Leave ${title}? ${run.rivalName} will win.`);
-  if (!sure) return;
-  // global_game.js playerLeft 814-815: leaving calls the game off for everyone.
-  if (mp) mpClient?.send('race_leave', { match: mp.match });
-  forfeitRace(run, Date.now());
-  showResult(engine);
+  const asked = run;
+  const leave = () => {
+    if (run !== asked || !raceIsLive(run)) return;
+    // global_game.js playerLeft 814-815: leaving calls the game off for everyone.
+    if (mp) mpClient?.send('race_leave', { match: mp.match });
+    forfeitRace(run, Date.now());
+    showResult(engine);
+  };
+  if (!mp && engine.param('raceautoplay')) {
+    leave();
+    return;
+  }
+  const race = RACES[run.raceId];
+  leaveAsked = run;
+  engine.scriptedDialogue({
+    id: LEAVE_QUESTION,
+    title: `Leave ${race.title}?`,
+    kicker: null, // no speaker: no heading in Classic (js/familiar.js familiarCardHeading)
+    beats: [{ text: mp ? MP_RACE_TEXT.leaveEnds : `${run.rivalName} will win.`, response: 'Leave' }],
+    cancelable: true,
+    primaryLabel: 'Leave',
+    cancelLabel: 'Keep racing',
+    card: { art: `assets/sprites/icons/${race.ticket}@3x.webp` },
+    onComplete: leave,
+  });
 }
 
 function respawn(engine, why) {
@@ -2254,6 +2274,10 @@ export const racesFeature = {
     if (mp?.ready && !mp.acked && mpClient?.street === mp.street && now - mpReadyAt >= 1500) {
       mpReadyAt = now;
       mpClient.send('race_ready', { match: mp.match });
+    }
+    if (leaveAsked && (run !== leaveAsked || !raceIsLive(run))) {
+      leaveAsked = null;
+      engine.closeQuestion?.(LEAVE_QUESTION);
     }
     if (!run || !course) return;
     if (!engine.inScene()) return;

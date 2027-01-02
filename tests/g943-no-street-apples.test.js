@@ -16,7 +16,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { populationForStreet } from '../public/js/street-ecology.js?v=5370a549';
-import { normalizeWorldSnapshot } from '../public/js/player-save.js?v=b858e4e9';
+import { normalizeWorldSnapshot } from '../public/js/player-save.js?v=7751324b';
 import { getVerbsFor } from '../public/content.js?v=a1a1613f';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=f2b875a0';
 

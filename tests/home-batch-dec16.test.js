@@ -102,7 +102,7 @@ const {
   homesFeature,
   isGreenhouseCeiling,
   visitorHomeScene,
-} = await import('../public/js/features/homes-feature.js?v=9d98b838');
+} = await import('../public/js/features/homes-feature.js?v=1490434b');
 
 after(() => {
   setBogApartment(false);

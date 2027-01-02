@@ -42,9 +42,9 @@ import {
   tutorialHoldLine,
   tutorialPlace,
 } from '../public/js/newxp.js?v=da65876b';
-import { __newxpTest, newxpFeature } from '../public/js/features/newxp-feature.js?v=8af3fea8';
+import { __newxpTest, newxpFeature } from '../public/js/features/newxp-feature.js?v=775bc7be';
 import { createFeatureHost } from '../public/js/feature-host.js?v=658580e9';
-import { FEATURES } from '../public/js/features/index.js?v=61d69b3b';
+import { FEATURES } from '../public/js/features/index.js?v=0c5ff694';
 import { TripHeld, tripWithRetry } from '../public/js/street-trip.js?v=4ec34cee';
 import { canCroak } from '../public/js/hell.js?v=500c9a3c';
 
@@ -316,6 +316,7 @@ describe('tutleak in the browser (Chrome 1440x900, Modern, solo)', { skip: !chro
     const { ctx, page } = await houseStage();
     try {
       await page.click('#newxp-pill [data-nx-skip]');
+      await page.click('#quest-dialogue:not([hidden]) #quest-dialogue-next'); // Skip the tutorial? Skip it
       await page.waitForFunction(() => document.querySelector('canvas')?.dataset.newxpStatus === 'skipped', null, { timeout: 10_000 });
       await wayOut(page);
       assert.equal((await where(page)).tsid, HECHEY);

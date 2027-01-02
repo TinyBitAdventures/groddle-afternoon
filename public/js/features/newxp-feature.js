@@ -162,8 +162,8 @@ import { loadRoadsFor, reachableStreets } from '../street-graph.js?v=f8e1e050';
 import { soundForQuoin } from '../sound-moments.js?v=b83975f8';
 import { IMAGINATION_UPGRADES } from '../imagination.js?v=e6e123db';
 import { EZ_COOKIN_TSID, EZ_FOOD, ezCookinHint, practiceScreen } from '../practice-streets.js?v=35465121';
-import { assignQuest, completeQuest } from '../quests.js?v=b96bfb8f';
-import { acceptOffer, enqueueQuestOffer, ensureQuestOfferState, genericBagsOwned, questAwardPayload, turnInQuest } from '../quest-offers.js?v=607432c2';
+import { assignQuest, completeQuest } from '../quests.js?v=912f0f5e';
+import { acceptOffer, enqueueQuestOffer, ensureQuestOfferState, genericBagsOwned, questAwardPayload, turnInQuest } from '../quest-offers.js?v=e547ec37';
 import {
   REPLAY_DONE_COUNTER,
   REPLAY_GATE,
@@ -174,8 +174,8 @@ import {
   replayOwnedCards,
   replaySkill,
   replayStage,
-} from '../newxp-replay.js?v=31eb70c1';
-import { getQuestCatalog } from '../content-catalogs.js?v=f7887cfb';
+} from '../newxp-replay.js?v=97f9e520';
+import { getQuestCatalog } from '../content-catalogs.js?v=cf9474b6';
 import { locationEventsApi } from './location-events-feature.js?v=e1ff4fb7';
 import * as kit from '../quest-rooms/kit.js?v=3009de7a';
 import { forgetTexture, frameTexture, onLoaded, sourceFromUrl, textureFromUrl, whenLoaded } from '../textures.js?v=11bd5173';
@@ -434,14 +434,19 @@ function ensureUi() {
       return;
     }
     if (engineRef?.mode === 'multiplayer') return;
-    if (typeof confirm === 'function' && !auto && !confirm('Skip the rest of the tutorial and head into Ur?')) return;
-    skipTutorial(engineRef);
+    askFirst(engineRef, {
+      title: 'Skip the tutorial?',
+      text: "You'll head straight into Ur.",
+      yes: 'Skip it',
+      no: 'Keep going',
+    }, () => skipTutorial(engineRef));
   });
   // Enter advances conversations (the source's button_instructions overlay);
   // capture it before the game opens a verb menu.
   // (hideUIOnLoad 'map', no map on Gentle Island until Mappery: game.js windowLocked shuts M and G.)
   window.addEventListener('keydown', (e) => {
-    if (!bubbleTakesEnter(e)) return;
+    // A question over the bubble (Skip the tutorial?) answers its own Enter.
+    if (!bubbleTakesEnter(e) || engineRef?.questDialogueOpen?.()) return;
     const open = [ui.bubble, ui.vog, ui.card].find((n) => !n.hidden);
     if (!open) return;
     const b = open.querySelector('button:not(:disabled):not(.dim)');
@@ -4386,8 +4391,29 @@ function putBackReplayQuest(qs, now = Date.now()) {
 
 function askLeaveReplay(engine) {
   if (!save.replay || !active()) return;
-  if (typeof confirm === 'function' && !auto && !confirm(REPLAY_TEXT.leaveConfirm)) return;
-  leaveReplay(engine).catch((err) => console.warn('newxp leave replay', err));
+  askFirst(engine, REPLAY_TEXT.leaveAsk, () => {
+    leaveReplay(engine).catch((err) => console.warn('newxp leave replay', err));
+  });
+}
+
+/** Ask on the game's own card before the tutorial ends; `go` runs on the yes, if the tutorial is still on. */
+function askFirst(engine, { title, text, yes, no }, go) {
+  if (auto || typeof engine?.scriptedDialogue !== 'function') {
+    go();
+    return;
+  }
+  engine.scriptedDialogue({
+    title,
+    kicker: null, // no speaker: no heading in Classic (js/familiar.js familiarCardHeading)
+    beats: [{ text, response: yes }],
+    cancelable: true,
+    primaryLabel: yes,
+    cancelLabel: no,
+    card: { art: 'assets/sprites/icons/magic_rock@3x.webp' },
+    onComplete: () => {
+      if (active()) go();
+    },
+  });
 }
 
 /**

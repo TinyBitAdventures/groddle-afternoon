@@ -26,7 +26,7 @@ import { fileURLToPath } from 'node:url';
 import { requireServer, serverPath } from './repos.mjs';
 
 import { RACE_COURSE_IDS, raceCourse } from '../public/js/race-courses.js?v=cf27faf7';
-import { RACES } from '../public/js/races.js?v=9f77d5be';
+import { RACES } from '../public/js/races.js?v=13dc5206';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const outPath = serverPath('data', 'races.json');

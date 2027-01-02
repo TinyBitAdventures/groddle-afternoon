@@ -20,7 +20,7 @@ before(async () => {
   for (const k of ['document', 'window', 'fetch']) saved[k] = globalThis[k];
   globalThis.window = { addEventListener() {}, removeEventListener() {} };
   globalThis.fetch = async (url) => (String(url).includes('street-jobs') ? { ok: true, status: 200, json: async () => structuredClone(catalog) } : { ok: false, status: 404, json: async () => null });
-  ({ streetJobsFeature, projectApi } = await import('../public/js/features/street-jobs-feature.js?v=e2883b54'));
+  ({ streetJobsFeature, projectApi } = await import('../public/js/features/street-jobs-feature.js?v=bdb2b9f1'));
   engine = { mode: 'solo', streetTsid: 'RH_HOME_EXT', inv: { plank: 10, earth: 500, guano: 9, wine_of_the_dead: 1 }, pc: {}, interactables: [], save() {}, setData() {}, toast() {}, query: () => null, param: () => '' };
   streetJobsFeature.restore({}, engine);
   await projectApi.ready();

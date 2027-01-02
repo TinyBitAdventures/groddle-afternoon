@@ -13,7 +13,7 @@ import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=a1a1613f';
 import { itemCount, itemGain, itemName, setItemNameMissHook } from './js/item-names.js?v=02574403';
 import { createErrorOnce, createFeatureHost, createFrameStages, reportPageError } from './js/feature-host.js?v=658580e9';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=61d69b3b';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=0c5ff694';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=b0464e31';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt, onlyInspectOpen, nextRecentInspectAttempts, shouldYieldRecentToChooser } from './js/enter-chooser.js?v=2810e946';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -23,7 +23,7 @@ import { createMovingOverlay } from './js/moving-overlay.js?v=dedb0cc5';
 import { createPromptStack } from './js/prompt-stack.js?v=b2a90a64';
 import { createWindowStack } from './js/window-stack.js?v=d4d0aa12';
 import { installCanvasPointerGate } from './js/canvas-pointer-gate.js?v=77fe3b74';
-import { ENTER_CHOICE, ENTER_PRIMARY, armEnterCard, enterCardSummary, installEnterPrimary, questCardEnter, resetEnterHighlight, setEnterCancel } from './js/ui/enter-primary.js?v=498e0525';
+import { ENTER_CHOICE, ENTER_PRIMARY, armEnterCard, enterCardSummary, installEnterPrimary, questCardEnter, resetEnterHighlight, setEnterCancel } from './js/ui/enter-primary.js?v=79f0c30f';
 import { HOME_SALE_ARM_MS } from './js/home-sale.js?v=6590b348';
 import { panelRedraw, pictureKeeper } from './js/ui/panel-redraw.js?v=d55e4f4f';
 import { installWhyOff, markOff } from './js/ui/why-off.js?v=98613a13';
@@ -51,14 +51,14 @@ import {
   cleanQuestMarkup,
   questDoneAt,
   paidRewardBits,
-} from './js/quests.js?v=b96bfb8f';
+} from './js/quests.js?v=912f0f5e';
 // Quest copy is Flash htmlText: <b>/<i>/<br> drawn as formatting, the rest dropped, never innerHTML.
 import { locationLinkTarget, questRequirementText, renderQuestText, withQuestMarkup } from './js/quest-text.js?v=3e50b508';
 // G267: the world-verb quest counters skip offer-system quests; old saves drop the boot Moloko quest.
-import { dropSpiritRepeatOffers, SPIRIT_REPEAT_QUESTS } from './js/spirit-reminisce.js?v=8dc8f114';
-import { FIRST_SKILL_QUEST_ID, acceptOffer, claimFirstSkillQuest, dropBootStarterQuests, giantStillToMeet, questMoveNote, routesCounter, worldVerbQuestEvents, gardenPlotEvents, makingUnitQuestEvents, shrineDonationQuestEvents } from './js/quest-offers.js?v=607432c2';
+import { dropSpiritRepeatOffers, SPIRIT_REPEAT_QUESTS } from './js/spirit-reminisce.js?v=296cbea0';
+import { FIRST_SKILL_QUEST_ID, acceptOffer, claimFirstSkillQuest, dropBootStarterQuests, giantStillToMeet, questMoveNote, routesCounter, worldVerbQuestEvents, gardenPlotEvents, makingUnitQuestEvents, shrineDonationQuestEvents } from './js/quest-offers.js?v=e547ec37';
 import { REFRIGERATOR_QUEST_ID } from './js/refrigerator.js?v=80989f10';
-import { repairLostChainOffers } from './js/chain-offers.js?v=6b122b63';
+import { repairLostChainOffers } from './js/chain-offers.js?v=b98cb998';
 import { DROP_HIDDEN, keepsakeReason } from './js/keepsakes.js?v=71c1b6d2';
 import { keptLine, tradeRefusal } from './js/tradeable.js?v=74913b08';
 import {
@@ -168,7 +168,7 @@ import {
   qualificationVerb,
   requestLegalizeQualification,
   travelToGregarious,
-} from './js/legalize-it.js?v=4654e6fb';
+} from './js/legalize-it.js?v=3baccdb3';
 import { HALL, HALL_BARRIERS, HALL_DECOS, HALL_EXTRA_CHAIRS, HALL_OFFICE, HALL_QUESTIONS } from './js/bureaucratic-hall.js?v=19565587';
 import { STATION_X, stationArrival, stationScreen, surfaceStation } from './js/subway.js?v=0e5cd8a5';
 import { ALLEY, SHADY, drawAlley, inEnteredBox } from './js/quest-rooms/back-alley-set.js?v=223c8f52';
@@ -502,11 +502,11 @@ import {
   timePlayedCounter,
   playedGapSeconds,
   toolRepairAchievementCounters,
-} from './js/achievements.js?v=b1402a6b';
+} from './js/achievements.js?v=42bea578';
 import { starvingFeedCounts } from './js/bacon-saver.js?v=bf1ce8d2';
 import { noticeTime } from './js/notice-time.js?v=1bc80271';
 import { ALERT_KEY, ALERT_VOLUME, createAlertQueue } from './js/alert-sound.js?v=293c8dd9';
-import { BADGE_SORTS, badgeProgress, badgeSortId, badgeToGo, loadBadgeSort, saveBadgeSort, sortBadgeRows } from './js/badge-sort.js?v=ebef5f91';
+import { BADGE_SORTS, badgeProgress, badgeSortId, badgeToGo, loadBadgeSort, saveBadgeSort, sortBadgeRows } from './js/badge-sort.js?v=ffa3070a';
 import {
   applyStreetVisit,
   hasNoWayIn,
@@ -550,11 +550,11 @@ import {
   grantSkillWithPrereqs,
   canLearnSkill,
   listLearnedSkills,
-} from './js/skills.js?v=b11b18b9';
+} from './js/skills.js?v=01c73df3';
 import {
-  emblemUnlockSkillFor, skillTitle, skillTreeCounts, skillTreeEntry, spendEmblemForSkill, studyPillName } from './js/skill-tree.js?v=048656d2';
+  emblemUnlockSkillFor, skillTitle, skillTreeCounts, skillTreeEntry, spendEmblemForSkill, studyPillName } from './js/skill-tree.js?v=e6f2fbfc';
 import { CARD_ART_LAYERS } from './js/imagination-data.js?v=97e742bd';
-import { renderSkillTreePanel, focusSkillInPanel } from './js/skills-panel.js?v=7cdf208a';
+import { renderSkillTreePanel, focusSkillInPanel } from './js/skills-panel.js?v=5659d579';
 import {
   createBuffState,
   applyBuff,
@@ -579,7 +579,7 @@ import {
   consumeRewardBuff,
   studyBuffBlockReason,
   buffDef,
-} from './js/buffs.js?v=a191176b';
+} from './js/buffs.js?v=25aaef31';
 import { PARADISE_LOW_MOOD_WARNING, formatMoodXpReward, grantMoodXp, moodXpMultiplierFor, setMoodXpEnv } from './js/mood-xp.js?v=ef83f02b';
 import {
   loadContentCatalogs,
@@ -587,7 +587,7 @@ import {
   getQuestCatalog,
   getAchievementCatalog,
   getSkillCatalog,
-} from './js/content-catalogs.js?v=f7887cfb';
+} from './js/content-catalogs.js?v=cf9474b6';
 import {
   createInventory,
   useItem,
@@ -606,7 +606,7 @@ import {
   isToolItem,
 } from './js/inventory.js?v=f2b875a0';
 import { createStuckAsker } from './js/stuck-prompt.js?v=621ace20';
-import { stockUseVerb } from './js/stock-use.js?v=cce802a5';
+import { stockUseVerb } from './js/stock-use.js?v=04e15119';
 import { TROPHY_FIND_TEXT, trophyOfBadge } from './js/home-trophies.js?v=32b2753f';
 import { COLLECTION_TROPHIES, HELD_AT_ONCE, HELD_AT_ONCE_TEXT, engineCollectionOwnedCounter, musicblockCollectionBadge } from './js/collection-trophies.js?v=a67c4657';
 import { BAG_NOT_FOUND, noteBagAction } from './js/bag-trail.js?v=fe9c0e14';
@@ -644,7 +644,7 @@ import {
   inspectPlayerSave,
   stringifyCreatedSave,
   restorePlayerSave,
-} from './js/player-save.js?v=b858e4e9';
+} from './js/player-save.js?v=7751324b';
 import {
   HOME_INTERIOR_TSID,
   HOME_STREET_TSID,
@@ -1197,7 +1197,7 @@ import {
   EMBLEM_FIRST_REASON,
   EMBLEM_PACK_FULL_LINE,
   EMBLEM_PACK_FULL_MS,
-} from './js/shrines.js?v=e87b0c8f';
+} from './js/shrines.js?v=b51d978c';
 import { drawFavorPreview, favorPreview } from './js/shrine-preview.js?v=47b071a8';
 import { createShrineChoice, shrineAsks, shrineChoiceRows } from './js/ui/shrine-choice.js?v=084c28b7';
 import { shrineSheet, shrineVariantFor } from './js/shrine-variants.js?v=9dcea9b8';
@@ -1380,7 +1380,7 @@ import { GAME_LINK_TEXT } from './js/chat-game-links.js?v=f6935cd8';
 import { playerNameColour } from './js/name-colours.js?v=c625f294';
 import { SIDE_SHEET_IDS, bindTabs, inSideSheet, mountPanelShell, sheetKeyToWorld } from './js/ui/panel-shell.js?v=a6c63bd6';
 import { mountSheetBuffs } from './js/ui/sheet-buffs.js?v=4503ea91';
-import { clearsPackFor, runQuickBuff } from './js/ui/quick-buff.js?v=b76871fa';
+import { clearsPackFor, runQuickBuff } from './js/ui/quick-buff.js?v=99f4b570';
 import { createQuestSheet, failedQuestPin, questLogNeedsSwap, questStep, visibleRowCount } from './js/ui/quest-sheet.js?v=042255f5';
 import { resolveQuestPins } from './js/features/quest-pins-feature.js?v=0e07d9a1';
 import { createQuestTracker } from './js/ui/quest-tracker.js?v=1df77014';
@@ -1396,13 +1396,13 @@ import { clientKeyAction, createHotkeysSheet, emoteKeyAction, isHotkeySheetRelea
 import { WINDOW_BUTTONS, windowForButton, windowForKey } from './js/window-gate.js?v=15666123';
 import { ENCYCLOPEDIA_MENU_LABEL, createEncyclopedia, isEncyclopediaKey } from './js/encyclopedia-links.js?v=dd527830';
 import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-sheet.js?v=ea3b0ad5';
-import { createItemInfoWindow } from './js/ui/item-info-window.js?v=84d44933';
+import { createItemInfoWindow } from './js/ui/item-info-window.js?v=10e9b7f9';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard, shopWarnings } from './js/item-info.js?v=071114a1';
 import { THINGS, thingInfoClass } from './js/thing-info.js?v=5b546eee';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=e17e3c1c';
 import { createDiscoveryDeck } from './js/item-discovery-deck.js?v=f204cb12';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=2eb00aa1';
-import { ticketPlayersLine } from './js/races.js?v=9f77d5be'; // I1255: a race ticket's players on its Get Info card
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=b1fb5614';
+import { ticketPlayersLine } from './js/races.js?v=13dc5206'; // I1255: a race ticket's players on its Get Info card
 import { doorKeyOpensShort, doorKeyOpensText } from './js/door-key-opens.js?v=96829f78';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=639cc988';
 import { bootStep } from './js/boot-progress.js?v=915ea4c2';
@@ -1443,7 +1443,7 @@ import { freezeSoloSaves, keepUnreadableSave, savedAtOf, saveStore } from './js/
 import { leftHomeSince } from './js/save-claim.js?v=079df520';
 import { createSavePace } from './js/save-pace.js?v=7d154f78';
 import { pickReadOnly, qaHandlesAllowed } from './js/qa-gate.js?v=49b01be4';
-import { questRoomConverse } from './js/features/quest-instances-feature.js?v=918835ce';
+import { questRoomConverse } from './js/features/quest-instances-feature.js?v=c62422e6';
 import { buildRefuses, pageBuild, saveStampOf } from './js/save-build.js?v=588eae75';
 import { createSaveHealth, mountSaveTrouble } from './js/save-trouble.js?v=bbec104f';
 import { grantSoloStarterItems, isNewMultiplayerPlayer, newPlayerInventory, newPlayerStats } from './js/new-player.js?v=f76dcbaf';
@@ -1460,7 +1460,7 @@ import { mountStartStreet } from './js/start-street.js?v=7d8ce49c'; // #349: the
 import { arrangeMapCards, fitMapExtras } from './js/map-extras.js?v=f4fc7b50'; // the Map's Shortcuts
 import { MAP_PLACES_URL, buildMapPlaces, mapPlacesFor, mapPlacesTally } from './js/map-places.js?v=0c0a15a6'; // #842: a region's special places
 // The interface skin (js/classic/ui-mode.js) sets <html data-ui> as it loads: before main(), so before the boot cover lifts.
-import { installInterfaceSettings } from './js/classic/classic-prefs.js?v=dd965769';
+import { installInterfaceSettings } from './js/classic/classic-prefs.js?v=3a108d5f';
 import { installWhatsNewWindow } from './js/ui/whats-new-window.js?v=14f24360';
 import { installIdeaListWindow } from './js/ui/idea-list-window.js?v=2665a8b6';
 import { createMinnAccount } from './js/minn-account.js?v=d29d2312';
@@ -10501,14 +10501,9 @@ function setPackedCubimalFree(classTsid, opts = {}) {
     toast(info ? 'This rare Cubimal cannot be set free for Imagination.' : 'That is not a Cubimal.');
     return false;
   }
-  // The source conversation and farewell flight (features/cubimal-race-feature.js).
-  if (opts.confirm !== false && features.query('confirmCubimalFree', classTsid, engine, (extra = {}) => setPackedCubimalFree(classTsid, { ...opts, ...extra, confirm: false }), opts.copy ?? null) === true) {
-    return false;
-  }
-  if (
-    opts.confirm !== false &&
-    !window.confirm(`Really, you want to set ${info.label} free? It will give you ${info.setFreeImg.toLocaleString()} Imagination.`)
-  ) {
+  // The source conversation and farewell flight (features/cubimal-race-feature.js): never free without its yes.
+  if (opts.confirm !== false) {
+    features.query('confirmCubimalFree', classTsid, engine, (extra = {}) => setPackedCubimalFree(classTsid, { ...opts, ...extra, confirm: false }), opts.copy ?? null);
     return false;
   }
   const params = qaHandlesAllowed() ? new URLSearchParams(location.search) : EMPTY_QA_PARAMS;
@@ -20209,6 +20204,8 @@ const engine = {
   },
   /** A scripted NPC conversation: beats, onComplete; cancelable adds a second button (primaryLabel / cancelLabel, onCancel). */
   scriptedDialogue: (opts) => openScriptedQuestDialogue(opts),
+  /** Close the scripted question opened with this `id`, unanswered. */
+  closeQuestion: (id) => closeScriptedQuestion(id),
   /** G228: a location event's VOG ({ lines, onComplete }): js/vog-overlay.js, not the quest card. */
   vog: (opts) => openLocationVog(opts),
   vogOpen: () => isVogOpen(),
@@ -26173,7 +26170,7 @@ async function startFourLetterQuest(opts = {}) {
   if (fourLetterStartPromise) return fourLetterStartPromise;
   if (fourLetterIsInstanced()) return fourLetterState;
   fourLetterStartPromise = (async () => {
-    fourLetterRoom ||= await import('./js/quest-rooms/kids-room.js?v=993957e0').catch((err) => {
+    fourLetterRoom ||= await import('./js/quest-rooms/kids-room.js?v=644b43bd').catch((err) => {
       console.warn('Four Letter Words room', err);
       return null;
     });
@@ -30345,10 +30342,20 @@ async function returnFromRookMuseum({ abandon = false } = {}) {
 
 function confirmLeaveRookMuseum() {
   if (!rookMuseumState) return;
-  if (rookMuseumState.status === 'complete' ||
-      window.confirm('Leave the museum? The unfinished tour will be abandoned.')) {
-    returnFromRookMuseum({ abandon: rookMuseumState.status !== 'complete' });
-  }
+  const leave = () => {
+    if (rookMuseumState) returnFromRookMuseum({ abandon: rookMuseumState.status !== 'complete' });
+  };
+  if (rookMuseumState.status === 'complete') return leave();
+  openScriptedQuestDialogue({
+    title: 'Leave the museum?',
+    kicker: null, // no speaker: no heading in Classic (js/familiar.js familiarCardHeading)
+    beats: [{ text: "The tour isn't finished. Leave now and you'll have to start it over.", response: 'Leave' }],
+    cancelable: true,
+    primaryLabel: 'Leave',
+    cancelLabel: 'Stay',
+    card: { art: ROOK_MUSEUM_HALL.greeterArt },
+    onComplete: leave,
+  });
 }
 
 function updateRookMuseum() {
@@ -38132,6 +38139,8 @@ function openScriptedQuestDialogue({
   talk = false,
   // W465: the picture and the parts of a plain card (js/ui/dialog-card.js).
   card = null,
+  // W594: names a question that stops making sense by itself (Leave the race?), for closeScriptedQuestion.
+  id = '',
 }) {
   // G217: an offer or prompt that arrives over the Enter chooser or a verb menu waits until they close.
   if (holdScriptedDialog(arguments[0])) return;
@@ -38164,6 +38173,7 @@ function openScriptedQuestDialogue({
     // DIALOGENTER: a talk (a tree's, a rock's, a spirit's): its Close only leaves, so Enter answers.
     talk: talk === true,
     card,
+    id: String(id || ''),
     armedAt: danger === true ? Date.now() + HOME_SALE_ARM_MS : 0,
   };
   renderQuestDialogueBeat();
@@ -38209,6 +38219,14 @@ function familiarWaitsForScreen(opts) {
   if (!opts || opts.vog) return false;
   const look = familiarLook({ look: opts.look, kicker: opts.kicker, offer: opts.offer });
   return (look === 'familiar' || look === 'conversation') && isScreenViewOpen();
+}
+
+/** W594: the question named `id` goes away unanswered, shown or still waiting (its race ended while it was up). */
+function closeScriptedQuestion(id) {
+  if (!id) return false;
+  const waiting = heldScriptedDialogs.findIndex((held) => held?.id === id);
+  if (waiting >= 0) heldScriptedDialogs.splice(waiting, 1);
+  return questDialogueState?.id === id ? closeQuestDialogue({ force: true }) : false;
 }
 
 function releaseHeldScriptedDialog() {

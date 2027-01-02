@@ -10,8 +10,8 @@ import { installClassicTopbar } from './classic-topbar.js?v=2a724079';
 import { installClassicGrowl } from './classic-growl.js?v=217b6821';
 import { installClassicPanes } from './classic-panes.js?v=c95b3430';
 import { installClassicPack } from './classic-pack.js?v=7458bab3';
-import { installClassicHub } from './classic-hub.js?v=d82bf77d';
-import { installClassicSkills } from './classic-skills.js?v=30d40120';
+import { installClassicHub } from './classic-hub.js?v=276ac5e7';
+import { installClassicSkills } from './classic-skills.js?v=95e57dd0';
 
 let installed = null;
 

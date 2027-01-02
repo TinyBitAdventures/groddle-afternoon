@@ -24,7 +24,7 @@ globalThis.Image ??= class { set src(_) {} };
 
 const { poofInSprite } = await import('../public/js/overlay-art.js?v=41a46319');
 const { BABY_ANIMALS } = await import('../public/js/animal-husbandry.js?v=5b1b40c5');
-const { animalHusbandryFeature: feature } = await import('../public/js/features/animal-husbandry-feature.js?v=bde1823f');
+const { animalHusbandryFeature: feature } = await import('../public/js/features/animal-husbandry-feature.js?v=c8435fa0');
 
 after(() => {
   for (const [k, g] of [['document', 'document'], ['raf', 'requestAnimationFrame'], ['fetch', 'fetch'], ['mm', 'matchMedia']]) {

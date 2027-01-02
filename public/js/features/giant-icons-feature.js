@@ -67,7 +67,7 @@ import { addItem, countItem, ensureItem } from '../inventory.js?v=f2b875a0';
 import { qaHandlesAllowed } from '../qa-gate.js?v=49b01be4';
 import { getGameDayKey } from '../game-day.js?v=fbd5cf0d';
 import { XP_FOR_LEVEL } from '../progression.js?v=03407362';
-import { emblemCostFor } from '../shrines.js?v=e87b0c8f';
+import { emblemCostFor } from '../shrines.js?v=b51d978c';
 import { giantDisplayName } from '../giant-names.js?v=0e295891';
 import { landingY } from '../walk-surface.js?v=16fd1968';
 import {
@@ -121,7 +121,7 @@ import { createMinnAccount } from '../minn-account.js?v=d29d2312';
 import { saveStore, savedThrough } from '../save-store.js?v=26cb01ad';
 import { HOME_INTERIOR_TSID, HOME_STREET_TSID } from '../homes.js?v=25fc3f8b';
 import { gnomePlaceFor, visitGnomePlace } from '../garden-gnome.js?v=2425f17e';
-import { homesFeature } from './homes-feature.js?v=9d98b838';
+import { homesFeature } from './homes-feature.js?v=1490434b';
 import { standOnFeet } from '../sprite-feet.js?v=d14cf546';
 
 export const ICONS_FEATURE_ID = 'giant-icons';

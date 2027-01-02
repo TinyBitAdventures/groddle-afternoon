@@ -126,11 +126,11 @@ import {
   setCurrentState,
 } from '../conversations.js?v=8b5536cc';
 import { pcLabel } from '../pc-label.js?v=d54da634';
-import { acceptOffer, npcQuestOffers, questStatus } from '../quest-offers.js?v=607432c2';
-import { getQuestCatalog } from '../content-catalogs.js?v=f7887cfb';
-import { questRoomConverse } from './quest-instances-feature.js?v=918835ce';
-import { SPIRIT_REMINISCE_TEXT, isStreetSpiritClass, spiritReminisceOffers, withReminisceVerb } from '../spirit-reminisce.js?v=8dc8f114';
-import { questDoneAt } from '../quests.js?v=b96bfb8f';
+import { acceptOffer, npcQuestOffers, questStatus } from '../quest-offers.js?v=e547ec37';
+import { getQuestCatalog } from '../content-catalogs.js?v=cf9474b6';
+import { questRoomConverse } from './quest-instances-feature.js?v=c62422e6';
+import { SPIRIT_REMINISCE_TEXT, isStreetSpiritClass, spiritReminisceOffers, withReminisceVerb } from '../spirit-reminisce.js?v=296cbea0';
+import { questDoneAt } from '../quests.js?v=912f0f5e';
 import { SPIRIT_MEMORY, SUMMERS_DAY_QUEST_ID, noteSpiritMemoryNo, spiritMemoryLine } from '../summers-day.js?v=4c76cff7';
 import { APRIL_TALK, aprilFirstOn, aprilRole, createAprilTalk, stepAprilTalk } from '../april-first.js?v=0fcccf0a';
 

@@ -14,9 +14,9 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { GENTLE_ISLAND, HOME_TRIP_REFUSED, ISLAND_STEPS, homeTripOpen, tutorialHoldLine } from '../public/js/newxp.js?v=da65876b';
-import { __newxpTest, newxpFeature } from '../public/js/features/newxp-feature.js?v=8af3fea8';
+import { __newxpTest, newxpFeature } from '../public/js/features/newxp-feature.js?v=775bc7be';
 import { createFeatureHost } from '../public/js/feature-host.js?v=658580e9';
-import { FEATURES } from '../public/js/features/index.js?v=61d69b3b';
+import { FEATURES } from '../public/js/features/index.js?v=0c5ff694';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const gsjs = join(root, '..', 'glitch-GameServerJS');
@@ -94,6 +94,6 @@ describe('#770 review: Enter in the chat box is the chat box\'s, bubble or not',
     assert.equal(__newxpTest.bubbleTakesEnter({ key: 'Enter', target: { isContentEditable: true } }), false);
     assert.equal(__newxpTest.bubbleTakesEnter({ key: 'a', target: null }), false);
     const src = readFileSync(join(root, 'public/js/features/newxp-feature.js'), 'utf8');
-    assert.match(src, /if \(!bubbleTakesEnter\(e\)\) return;\n    const open = \[ui\.bubble, ui\.vog, ui\.card\]/, 'the bubble\'s Enter listener asks it');
+    assert.match(src, /if \(!bubbleTakesEnter\(e\) \|\| engineRef\?\.questDialogueOpen\?\.\(\)\) return;\n    const open = \[ui\.bubble, ui\.vog, ui\.card\]/, 'the bubble\'s Enter listener asks it');
   });
 });

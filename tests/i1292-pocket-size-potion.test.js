@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { POCKET_SIZE, POCKET_SIZE_ITEM, POCKET_SIZE_RECIPE, SMALL_MS, SMALL_SCALE, SMALL_TEXT, savedSmall, smallLeft } from '../public/js/small-potion.js?v=c918e6d0';
 import { smallPotionFeature as small } from '../public/js/features/small-potion-feature.js?v=3ad70e19';
-import { potionsFeature } from '../public/js/features/potions-feature.js?v=a2e8eed4';
+import { potionsFeature } from '../public/js/features/potions-feature.js?v=7c320fd9';
 import { PHYSICS_ITEMS, POTIONS } from '../public/js/potions.js?v=ddd367ee';
 import { sellValue, unitValue } from '../tools/build-economy.mjs';
 import { SERVER_DIR, SITE_DIR } from '../tools/repos.mjs';
