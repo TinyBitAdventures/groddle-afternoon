@@ -286,7 +286,7 @@ import { hallGoalsFeature } from './hall-goals-feature.js?v=bca24ab5'; FEATURES.
 // Austin 2026-12-19 (Explainer dec-19-quests-for-finished-features call 2): the Magic Rock's Group Hall tour.
 import { hallTourFeature } from './hall-tour-feature.js?v=30f4059d'; FEATURES.push(hallGatedFeature(hallTourFeature));
 // Lane hallident (ours): a group's bank and vault, the hall's shared hopper, the crest and the ID card (stage 3, off by default).
-import { hallExtrasFeature } from './hall-extras-feature.js?v=422edf6f'; FEATURES.push(hallGatedFeature(hallExtrasFeature));
+import { hallExtrasFeature } from './hall-extras-feature.js?v=946ad9c4'; FEATURES.push(hallGatedFeature(hallExtrasFeature));
 // I1226 (ours): the hall's sign outside says who the group is and how to join.
 import { hallSignAboutFeature } from './hall-sign-about-feature.js?v=ccb8782f'; FEATURES.push(hallGatedFeature(hallSignAboutFeature));
 // I414 (ours): the hall's guestbook on its stand in the Hall Room, and at the hall's front.

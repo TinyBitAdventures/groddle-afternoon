@@ -263,7 +263,7 @@ describe('the chat box: wired', () => {
   it('both skins\' boxes are text areas of the original length, Enter sends, nothing resizes them by hand', () => {
     for (const p of ['public/play/index.html', 'public/play/online/index.html']) {
       const html = read(p);
-      assert.match(html, /<textarea id="local-chat-input" rows="1" maxlength="1000" /, p);
+      assert.match(html, /<textarea id="local-chat-input" name="search-chat" rows="1" maxlength="1000" /, p);
       assert.doesNotMatch(html, /<input id="local-chat-input"/, p);
     }
     const panes = read('public/js/classic/classic-panes.js');

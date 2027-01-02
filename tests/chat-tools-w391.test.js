@@ -2,7 +2,7 @@
 import { after, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=b7eeae0c';
+import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=a59cc906';
 import { createNotifier } from '../public/js/notify.js?v=ad1a1b27';
 import { memoryStore, page } from './social-fake-dom.js';
 

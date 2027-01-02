@@ -147,6 +147,7 @@ import { PLACE_TEXT } from '../chat-places.js?v=529a564d';
 import { NEW_PLAYERS_TEXT } from '../greeters.js?v=23f2c97a';
 import { isBuddyChat } from '../buddy-chats.js?v=74ceb18c';
 import { SNAP_PICK_ICON, SNAP_PICK_TEXT, backToBox, openSnapPick, putInBox } from '../chat-snap-pick.js?v=fb406842';
+import { PUBLIC_CHATS, TRANSLATE_TEXT, createChatTranslator } from '../chat-translate.js?v=4d6e5c91';
 import { followEnd } from './follow-end.js?v=eab8cf24';
 
 export const SOCIAL_STORE_KEY = 'groddle-social-drawer';
@@ -241,6 +242,7 @@ export function lastLineText(lines, { label = '', section = '' } = {}) {
 const QUOTE_TEXT = Object.freeze({ button: 'Quote', label: (name) => (name ? `Quote ${name}` : 'Quote your line') });
 
 const ICONS = {
+  translate: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 5h9M7 3v2M9.5 5c-.6 3-2.9 5.6-6 6.8M4.6 7.4c1 2 2.7 3.5 4.9 4.4M10.5 17l3.4-8 3.4 8M11.7 14.4h4.4"/></svg>',
   poll: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 5h9M4 10h12M4 15h6"/></svg>',
   pin: '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M5 1h6v1.6L10 4v3.4l2.6 2.4V11H8.8v3.4L8 16l-.8-1.6V11H3.4V9.8L6 7.4V4L5 2.6z"/></svg>',
   quote: '<svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M4 11.2C4 7.6 5.9 5.3 8.6 4.6l.5 1.2c-1.6.6-2.5 1.7-2.6 3h2.4v5H4zm7 0c0-3.6 1.9-5.9 4.6-6.6l.5 1.2c-1.6.6-2.5 1.7-2.6 3h2.4v5H11z"/></svg>',
@@ -814,6 +816,76 @@ export function mountSocialDrawer({
     row.append(b);
     row.classList.add('can-quote');
   }
+  /**
+   * I888: the Translate button, on another player's line in a chat everybody reads, when the browser can translate and the
+   * line is in another language (js/chat-translate.js). Its words stand under the line until the button is pressed again;
+   * they are kept by the line, so a redraw shows them still.
+   */
+  let chatTranslator;
+  const translateParts = new WeakMap();
+  /** chat|key|words -> { open, busy, ok, text, note, rows }, the newest 200. */
+  const translations = new Map();
+  function paintTranslation(st) {
+    for (const row of st.rows) {
+      const p = translateParts.get(row);
+      if (!p) continue;
+      p.btn.setAttribute('aria-pressed', String(st.open));
+      p.btn.title = st.open ? TRANSLATE_TEXT.hide : TRANSLATE_TEXT.button;
+      if (!st.open) {
+        p.box.remove();
+        continue;
+      }
+      p.box.setAttribute('aria-busy', String(st.busy));
+      p.box.replaceChildren(...(st.ok ? [el('span', { class: 'line-translation-words' }, st.text)] : []), el('small', {}, st.note));
+      if (p.box.parentElement !== row) row.insertBefore(p.box, toolBars.get(row)?.nextSibling || null);
+    }
+  }
+  /** The words under the line that was pressed are brought into view (the last line's would open below the log). */
+  const showTranslation = (st, row) => {
+    paintTranslation(st);
+    if (st.open) translateParts.get(row)?.box.scrollIntoView?.({ block: 'nearest' });
+  };
+  async function pressTranslate(st, text, row) {
+    // One that did not work is tried again by the next press, not put away.
+    st.open = !st.open || st.retry;
+    if (!st.open || st.ok || st.busy) return showTranslation(st, row);
+    st.retry = false;
+    st.busy = true;
+    st.note = TRANSLATE_TEXT.busy;
+    showTranslation(st, row);
+    const got = await chatTranslator.translate(text, (note) => { st.note = note; showTranslation(st, row); });
+    Object.assign(st, got, { busy: false });
+    showTranslation(st, row);
+    setData('socialTranslate', got.ok ? 'ok' : 'no');
+    return undefined;
+  }
+  function decorateTranslate(row, line, chatId) {
+    if (!online || translateParts.has(row) || !PUBLIC_CHATS.includes(chatId) || !(line.playerId > 0) || !line.text || line.mine || line.own || line.feat || line.note || line.sep || extras?.isPoll(line.rk)) return;
+    if (chatTranslator === undefined) chatTranslator = createChatTranslator();
+    if (!chatTranslator) return;
+    const yes = chatTranslator.foreign(line.text);
+    if (yes?.then) {
+      yes.then((ok) => { if (ok && !translateParts.has(row)) { decorateTranslate(row, line, chatId); gatherTools(row); } });
+      return;
+    }
+    if (!yes) return;
+    const key = `${chatId}|${line.rk || line.at}|${line.text}`;
+    let st = translations.get(key);
+    if (!st) {
+      translations.set(key, (st = { open: false, busy: false, ok: false, text: '', note: '', rows: new Set() }));
+      if (translations.size > 200) translations.delete(translations.keys().next().value);
+    }
+    for (const old of st.rows) if (old.isConnected === false) st.rows.delete(old);
+    const btn = el('button', { type: 'button', class: 'line-quote line-translate', 'data-line-translate': '', 'aria-pressed': 'false', 'aria-label': TRANSLATE_TEXT.label(line.name), title: TRANSLATE_TEXT.button });
+    btn.innerHTML = ICONS.translate;
+    btn.addEventListener('pointerdown', (e) => {
+      if (e.button === 0) e.preventDefault?.();
+    });
+    btn.addEventListener('click', () => pressTranslate(st, line.text, row));
+    translateParts.set(row, { btn, box: el('span', { class: 'line-translation', 'data-line-translation': '', role: 'status' }) });
+    st.rows.add(row);
+    row.append(btn);
+  }
   /** I1345: the pin button, for who looks after the chat; pressed for a line that is pinned. */
   const pinParts = new WeakMap();
   function decoratePin(row, line, chatId) {
@@ -1205,7 +1277,9 @@ export function mountSocialDrawer({
     if (chatId && (extras || pinParts.has(node))) decoratePin(node, line, chatId);
     if (modChat || editParts.has(node) || revParts.has(node)) decorateEdit(node, line, modChat);
     if (modChat || deleteParts.has(node)) decorateDelete(node, line, modChat);
+    if (modChat) decorateTranslate(node, line, modChat);
     gatherTools(node);
+    for (const st of translations.values()) if (st.open && st.rows.has(node)) paintTranslation(st);
     return node;
   };
   /**
@@ -1213,7 +1287,7 @@ export function mountSocialDrawer({
    * right corner (style.css .line-tools), so they take no room among the words. A mouse or the keyboard on the line
    * shows it; on a touch screen a tap on the line does (toolsRow), and a tap elsewhere puts it away.
    */
-  const TOOL_ORDER = ['data-react-add', 'data-thread-reply', 'data-line-quote', 'data-line-edit', 'data-line-pin', 'data-line-delete'];
+  const TOOL_ORDER = ['data-react-add', 'data-thread-reply', 'data-line-quote', 'data-line-translate', 'data-line-edit', 'data-line-pin', 'data-line-delete'];
   const toolBars = new WeakMap();
   let toolsRow = null;
   function showTools(row) {
@@ -1226,7 +1300,7 @@ export function mountSocialDrawer({
     const want = TOOL_ORDER.map((a) => row.querySelector?.(`[${a}]`)).filter(Boolean);
     let bar = toolBars.get(row);
     if (!want.length) return;
-    const before = row.querySelector?.('[data-snap-cards], [data-chat-poll], [data-poll], [data-react-strip], [data-thread-open]') || null;
+    const before = row.querySelector?.('[data-line-translation], [data-snap-cards], [data-chat-poll], [data-poll], [data-react-strip], [data-thread-open]') || null;
     const ref = before?.parentElement === row ? before : null;
     if (!bar) {
       bar = el('span', { class: 'line-tools', 'data-line-tools': '' });

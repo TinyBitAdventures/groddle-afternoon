@@ -14,7 +14,7 @@ import { SITE_DIR } from '../tools/repos.mjs';
 import { BUDDY_CHAT_BASE, buddiesToAdd, buddyChatLabel, isBuddyChat, normalizeBuddyChats, openBuddyChat } from '../public/js/buddy-chats.js?v=74ceb18c';
 import { chatLabel, mayOpen, normalizeGroups } from '../public/js/groups.js?v=6e197b84';
 import { playerReportView } from '../public/js/player-report.js?v=d52afad8';
-import { chatSearchKey } from '../public/js/ui/social-drawer.js?v=b7eeae0c';
+import { chatSearchKey } from '../public/js/ui/social-drawer.js?v=a59cc906';
 import { page } from './social-fake-dom.js';
 import { dbSkip, engineDir, runFixture } from './php-db.js';
 

@@ -235,6 +235,24 @@
       "rows": []
     },
     {
+      "id": "chat-translate",
+      "title": "Translate on a public chat line",
+      "kind": "UI",
+      "status": "kept",
+      "where": [
+        {
+          "file": "public/js/chat-translate.js"
+        },
+        {
+          "file": "public/js/ui/social-drawer.js",
+          "symbol": "decorateTranslate"
+        }
+      ],
+      "why": "Players who share no language copied lines into a translation site and back (I888). Glitch had no such thing. The browser's own translator does it on the player's machine, in chats everybody reads only.",
+      "ruling": "Austin 2027-01-01 (the browser's free translator, public chat only: \"Yes\")",
+      "rows": []
+    },
+    {
       "id": "chat-names-and-pictures",
       "title": "@name in chat, and little pictures by :word: with a list over the box",
       "kind": "UI",

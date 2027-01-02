@@ -13109,6 +13109,22 @@ html[data-street-cards] .notify-notices { visibility: hidden; }
   background: var(--surface-parchment);
   font-size: var(--fs-sm);
 }
+/* I888 (js/chat-translate.js): a line in the reader's own language, under the one that was said. */
+.line-translation {
+  position: relative; /* over the foot of the line's buttons */
+  display: grid;
+  gap: 1px;
+  margin: var(--sp-2) 0;
+  padding: var(--sp-2) var(--sp-3);
+  border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent);
+  border-radius: var(--radius-md);
+  background: var(--accent-soft);
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.line-translation-words { white-space: pre-line; }
+.line-translation small { color: var(--text-muted); font-size: var(--fs-sm); }
+.line-translate[aria-pressed="true"] { color: var(--accent); }
 .line-revisions-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--sp-2); color: var(--text-muted); }
 .line-revisions-close {
   border: 0;
