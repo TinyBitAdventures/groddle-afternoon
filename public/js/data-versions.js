@@ -5778,7 +5778,7 @@
       "play/whats-new/winter-homes.webp": "50422cf2",
       "play/whats-new/winter-quarter.webp": "4f5c0ef8",
       "restoration/animations/data.json": "042056a6",
-      "restoration/gaps.json": "16fc6ba5",
+      "restoration/gaps.json": "9da92c41",
       "restoration/made.json": "be3ea78b",
       "world/data.json": "0c5a3172",
       "world/preview.webp": "6c0f58fd",
