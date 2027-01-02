@@ -12862,6 +12862,10 @@ html[data-street-cards] .notify-notices { visibility: hidden; }
   user-select: none;
 }
 .line-tools:empty, .is-editing > .line-tools { display: none; }
+/* W590: when a line was written: on a touch screen before its buttons (a mouse has the tooltip), and after the words of
+   one that came late. */
+.line-when { align-self: center; padding-right: var(--sp-2); font-size: var(--fs-xs); font-weight: 700; color: var(--text-muted); white-space: nowrap; }
+.line-late { font-size: var(--fs-xs); font-weight: 700; color: var(--text-muted); white-space: nowrap; }
 .social-msg.shows-tools > .line-tools, .social-msg.has-tools:focus-within > .line-tools, .line-tools:has([aria-expanded="true"]) { opacity: 1; pointer-events: auto; }
 @media (hover: hover) { .social-msg.has-tools:hover > .line-tools { opacity: 1; pointer-events: auto; } }
 .line-tools > button {
@@ -18504,8 +18508,6 @@ body.is-booting .touch-controls { display: none; }
   /* The card: as tall as the room under the row and over the footer (the window's 44 px top gap, the
      row, the hand's padding, the footer), never taller than its own 279 px. */
   :root.touch-phone[data-ui="modern"] #game-root #imagination-panel .img-card { --h: clamp(120px, 100dvh - var(--hud-h) - 112px, 279px); --w: calc(var(--h) * 207 / 279); max-width: none; aspect-ratio: auto; }
-  /* W206: no room above the hand here for a turned card to grow into. */
-  :root.touch-phone[data-ui="modern"] #game-root #imagination-panel .img-card.flipped { transform: rotateY(180deg); }
   :root.touch-phone[data-ui="modern"] #game-root #imagination-panel .img-front .img-title { left: 3px; right: 3px; bottom: 3px; padding: var(--sp-3) var(--sp-2); font-size: var(--fs-xs); }
   :root.touch-phone[data-ui="modern"] #game-root #imagination-panel .img-front .img-cost { top: var(--sp-3); right: var(--sp-4); font-size: var(--fs-sm); }
   :root.touch-phone[data-ui="modern"] #game-root #imagination-panel .img-front.keepable .img-title { bottom: var(--sp-10); }
@@ -19250,6 +19252,11 @@ html[data-social-big][data-big-drag] #local-chat-dock { box-shadow: var(--shadow
 :root.phone-layout[data-ui="modern"] #game-root #new-ur-hud { top: var(--pr-newur-t, calc(2 * var(--hud-h) + var(--space-4) + var(--safe-t))); left: var(--pr-newur-l, var(--sp-4)); max-width: calc(var(--pr-newur-w, calc(100% - 29px)) + 1px); transform: none; }
 :root.phone-layout[data-ui="modern"][data-phone-sheet="map"] #game-root :is(#party-hud, #quest-instance-hud, #quest-caption, #crowns-hud, #race-hud, #new-ur-hud),
 :root.phone-layout[data-ui="modern"][data-phone-sheet="map"] .hall-bar { visibility: hidden; }
+/* W589 (js/features/follow-mp-feature.js): who you follow or lead, while Social is closed: right, at the top of the
+   notices' room, and the notices start under it. */
+:root.phone-layout[data-ui="modern"] #game-root > .mp-follow.is-hud { top: max(var(--pr-notice-t, calc(2 * var(--hud-h) + var(--space-4) + var(--safe-t))), var(--follow-top, 0px)); right: calc(var(--safe-r, 0px) + 8px); }
+:root.phone-layout[data-ui="modern"]:is([data-phone-sheet="map"], [data-phone-sheet="half"]) #game-root > .mp-follow.is-hud { visibility: hidden; }
+:root.phone-layout[data-ui="modern"] #game-root:has(> .mp-follow.is-hud:not([hidden])) .notify-notices { margin-top: 34px; }
 /* No room for the pinned quest clear of the controls (js/ui/phone-layout.js): it waits. */
 :root.phone-layout[data-ui="modern"][data-phone-pin="off"] #game-root #quest-pins { visibility: hidden; }
 /* A sheet or an open bag covers the street's floor: the controls and the pinned quest wait. */

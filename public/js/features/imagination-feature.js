@@ -65,14 +65,14 @@ import {
 } from '../imagination.js?v=e6e123db';
 import { brainCapacityRescale, skillTimeFactor } from '../imagination-effects.js?v=97efb054';
 import { betterLearningDiscount } from '../better-learning.js?v=044ff9ff';
-import { rescaleStudiesForLearningModifier } from '../skills.js?v=ccb056ba';
+import { rescaleStudiesForLearningModifier } from '../skills.js?v=b11b18b9';
 import { isOfferedInRemake, isOfferedOnline, remakeStatus } from '../imagination-remake.js?v=6355d529';
-import { hellFeature } from './hell-feature.js?v=3562d870';
+import { hellFeature } from './hell-feature.js?v=79cedf3f';
 import { CARD_ZOOM_MS, createImgReveal, createLabelPicker, measureArt, playAreaRect, revealContent } from '../img-reveal.js?v=72b4f344';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
-import { cardBadgeLine, cardQuestLine, lockedBadgeCards, lockedQuestCards } from '../upgrade-badge-locks.js?v=15b61e33';
-import { skillTitle } from '../skill-tree.js?v=07ad28c4';
-import { getSkillCatalog } from '../content-catalogs.js?v=3a86ad8f';
+import { cardBadgeLine, cardQuestLine, lockedBadgeCards, lockedQuestCards } from '../upgrade-badge-locks.js?v=ae4eab95';
+import { skillTitle } from '../skill-tree.js?v=048656d2';
+import { getSkillCatalog } from '../content-catalogs.js?v=f7887cfb';
 import { forceMetabolic } from '../metabolics.js?v=48f784bf';
 import { PLAY_JUMP, playJumpFixed } from '../builder/play-jump.js?v=a55134ee';
 import { statAmount, statIconSvg } from '../stat-icons.js?v=bda12122';
@@ -423,20 +423,20 @@ const PANEL_CSS = `
 .img-tabs button{font:inherit;font-size:var(--fs-md);font-weight:700;color:var(--c-violet-88);background:color-mix(in srgb, var(--surface-bright) 8%, transparent);border:1px solid color-mix(in srgb, var(--c-white) 14%, transparent);
   border-radius:var(--radius-pill);padding:var(--sp-2) var(--sp-6);cursor:pointer}
 .img-tabs button[aria-selected="true"]{background:var(--surface-bright);color:var(--c-violet-30)}
-.img-hand{position:relative;display:flex;justify-content:center;gap:var(--sp-9);padding:var(--sp-8) 0 var(--sp-3);perspective:1100px;flex-wrap:wrap}
+.img-hand{position:relative;display:flex;justify-content:center;gap:var(--sp-9);padding:var(--sp-8) 0 var(--sp-3);flex-wrap:wrap}
 .img-card{--w:207px;--h:279px;position:relative;width:var(--w);height:var(--h);border:0;padding:0;background:none;cursor:pointer;
-  transform-style:preserve-3d;transition:transform .5s cubic-bezier(.2,.7,.2,1);border-radius:var(--radius-md);outline-offset:2px}
+  perspective:1100px;border-radius:var(--radius-md);outline-offset:2px}
 .img-card.dealing{animation:img-deal .55s cubic-bezier(.2,.8,.25,1) both}
 .img-card.dealing:nth-child(2){animation-delay:.09s}.img-card.dealing:nth-child(3){animation-delay:.18s}
 @keyframes img-deal{from{transform:translateY(-90px) rotate(-8deg) scale(.7);opacity:0}to{transform:none;opacity:1}}
-.img-card.flipped{transform:rotateY(180deg);animation:none}
+.img-card.flipped{animation:none}
 /* ImaginationHandUI.as showPurchase 339-347: the bought card zooms off (rotation 20, scale 4, fading, .3 s easeInExpo). */
 .img-card.bought{animation:img-bought ${CARD_ZOOM_MS}ms cubic-bezier(.95,.05,.795,.035) forwards;pointer-events:none;z-index:var(--z-raised)}
 @keyframes img-bought{from{transform:none;opacity:1}to{transform:rotate(20deg) scale(4);opacity:0}}
 /* onPurchaseTweenComplete / closePurchaseScreen: the hand fades out (.2 s) while the reveal shows, and back in after. */
 #imagination-panel{transition:opacity .2s linear}
 #imagination-panel.img-revealing{opacity:0;pointer-events:none}
-.img-face{position:absolute;inset:0;border-radius:var(--radius-md);overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+.img-face{position:absolute;inset:0;border-radius:var(--radius-md);overflow:hidden;
   box-shadow:0 6px 16px color-mix(in srgb, var(--c-black) 45%, transparent);background:var(--c-grey-94)}
 .img-face::after{content:"";position:absolute;inset:0;border-radius:var(--radius-md);box-shadow:inset 0 0 0 4.5px color-mix(in srgb, var(--c-white) 30%, transparent);pointer-events:none}
 .img-face img.layer{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;user-select:none}
@@ -451,11 +451,14 @@ const PANEL_CSS = `
   color:color-mix(in srgb, var(--c-black) 70%, transparent);text-shadow:none}
 .img-card.poor .img-front img.art,.img-card.poor .img-front img.icon{opacity:.35}
 .img-card.poor .img-front .img-title{background:color-mix(in srgb, var(--surface-bright) 60%, transparent);color:color-mix(in srgb, var(--c-black) 70%, transparent);text-shadow:none}
-.img-back{transform:rotateY(180deg);color:var(--c-navy-36);text-align:left}
-/* The mobile QA (2026-11-12): iOS WebKit flattened the flip and drew every card's back over its front,
-   mirrored. Each face also hides while turned away, switching at the half turn (edge on), in any engine. */
-.img-face{transition:visibility 0s linear .25s}
-.img-card:not(.flipped) .img-back,.img-card.flipped .img-front{visibility:hidden}
+.img-back{color:var(--c-navy-36);text-align:left}
+/* The flip (#2333): the face showing turns to edge on and hides, then the other turns in from edge on. Each face turns
+   by itself and never past 90 degrees, so neither can ever show from behind, mirrored. Before, the whole card turned over
+   and counted on backface-visibility, which Safari drops inside a button. */
+.img-face{transition:transform .28s cubic-bezier(.2,.55,.4,1) .2s,visibility 0s linear .2s}
+.img-card:not(.flipped) .img-back,.img-card.flipped .img-front{visibility:hidden;transition:transform .2s cubic-bezier(.45,.1,.9,.8),visibility 0s linear .2s}
+.img-card:not(.flipped) .img-back{transform:rotateY(-90deg)}
+.img-card.flipped .img-front{transform:rotateY(90deg)}
 .img-back .img-back-text{position:absolute;inset:0;padding:var(--sp-8) var(--sp-8) var(--sp-6);display:flex;flex-direction:column}
 .img-back h3{margin:0 0 var(--sp-4);font-size:var(--fs-base);line-height:var(--lh-tight);color:var(--text);text-shadow:0 1px 0 var(--c-white)}
 .img-back p{margin:0;font-size:var(--fs-sm);line-height:var(--lh-normal);color:var(--c-mauve-40);text-shadow:0 1px 0 color-mix(in srgb, var(--c-white) 70%, transparent)}
@@ -501,6 +504,7 @@ const PANEL_CSS = `
 .img-mini .img-count{position:absolute;top:2px;right:calc(50% - 50px);background:var(--c-gold-89);color:var(--c-umber-30);font-weight:800;border-radius:var(--radius-pill);padding:0 var(--sp-3);font-size:var(--fs-xs)}
 .img-sparkle{position:absolute;inset:0;pointer-events:none}
 .img-card.flipped .img-sparkle{visibility:hidden}
+.img-card:not(.flipped) .img-sparkle{transition:visibility 0s linear .2s}
 /* Glitch's gold cards twinkled: small stars lit one by one on the card and just past its edge (ImgCardUI.as 411-422, sparkle.svg). */
 .img-star{position:absolute;width:13px;height:13px;margin:-6.5px 0 0 -6.5px;opacity:0;animation:img-sparkle 3.2s ease-in-out infinite;background:var(--c-white);
   clip-path:polygon(50% 0,58% 42%,100% 50%,58% 58%,50% 100%,42% 58%,0 50%,42% 42%)}
@@ -556,7 +560,7 @@ const PANEL_CSS = `
   .img-slot:first-child:not(:last-child){--lean:-4deg;--drop:7px}.img-slot:last-child:not(:first-child){--lean:4deg;--drop:7px}
   .img-hand{padding-top:var(--sp-10)}.img-pin img{width:32px;height:32px;left:6px;top:5px}.img-pin[aria-pressed="true"] img{width:28px;height:28px;left:8px;top:8px}
   .img-back .img-back-text{padding-top:18px}}
-@media (prefers-reduced-motion:reduce){.img-slot,.img-pin img{transition:none}.img-star{animation:none;opacity:.8}}
+@media (prefers-reduced-motion:reduce){.img-slot,.img-pin img,.img-card .img-face.img-front,.img-card .img-face.img-back{transition:none}.img-star{animation:none;opacity:.8}}
 `;
 
 function el(tag, attrs = {}, text = '') {

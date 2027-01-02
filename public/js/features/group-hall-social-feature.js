@@ -47,30 +47,30 @@ import { itemName } from '../item-names.js?v=02574403';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { exposeQA, qaHandlesAllowed } from '../qa-gate.js?v=49b01be4';
-import { CARD_CATALOG_TEXT } from '../library-card-catalog.js?v=3f7de6c4';
+import { CARD_CATALOG_TEXT } from '../library-card-catalog.js?v=9390e61a';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=f2b875a0';
 import { keptLeaves, keptWhy } from '../kept-items.js?v=bbd9c621';
-import { flipFurniture, furnitureDef, furnitureDrawsInFront, furnitureSize, isFurniture, listTextures, moveFurniture, normalizeHomeDecorState, pickUpFurniture, pieceArt, placeFurniture, placedItem, restLines, restackFurniture, riders, setHomeTexture, stackSurfaceAt, pieceScale } from '../home-decor.js?v=715632c8';
-import { DROP_REACH } from '../drops-mp.js?v=99f9a876';
+import { flipFurniture, furnitureDef, furnitureDrawsInFront, furnitureSize, isFurniture, listTextures, moveFurniture, normalizeHomeDecorState, pickUpFurniture, pieceArt, placeFurniture, placedItem, restLines, restackFurniture, riders, setHomeTexture, stackSurfaceAt, pieceScale } from '../home-decor.js?v=9f15b655';
+import { DROP_REACH } from '../drops-mp.js?v=9661b550';
 import { registerDropTarget } from '../drop-targets.js?v=ccad6d32';
-import { draggedCount, draggedStack, markDragged, takeDragged } from '../drag-stack.js?v=d4f85ced';
-import { showWorldDropTip, worldPoint } from './world-drop-feature.js?v=06596bcd';
-import { UPGRADE_TEXT, applyUpgrade, currantsText, pieceLabel, upgradeVerb } from '../furniture-upgrades.js?v=534a2de3';
-import { closeUpgradePicker, openUpgradePicker, placeUpgradePicker, upgradePickerOpen } from '../furniture-upgrade-picker.js?v=851d57a2';
-import { textureFromUrl } from '../textures.js?v=11bd5173';
-import { anchorBottomCentre } from '../sprite-feet.js?v=c11b1587';
+import { draggedCount, draggedStack, markDragged, takeDragged } from '../drag-stack.js?v=948103e6';
+import { showWorldDropTip, worldPoint } from './world-drop-feature.js?v=641ff0f3';
+import { UPGRADE_TEXT, applyUpgrade, currantsText, pieceLabel, upgradeVerb } from '../furniture-upgrades.js?v=b26877b1';
+import { closeUpgradePicker, openUpgradePicker, placeUpgradePicker, upgradePickerOpen } from '../furniture-upgrade-picker.js?v=65e81bc9';
+import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=11bd5173';
+import { anchorBottomCentre } from '../sprite-feet.js?v=d14cf546';
 import { drawnCopy } from '../drawn-copy.js?v=62b6da09';
 import { pickFront } from '../pick.js?v=458da753';
 import { TOOL_CONDITION_CATALOG, fullChargeCopyTags, keepsOnlyLook, plainCopies, pickToolCopies, plainCopiesLast, receiveToolCopies, syncToolCopies, takeFullChargeCopies } from '../tools.js?v=b7d8e78e';
-import { copyNote } from '../copy-picks.js?v=11cea385';
+import { copyNote } from '../copy-picks.js?v=936a411c';
 import { FREE_TEXT, dressPriceDialog } from '../hall-free-box.js?v=9a795c32';
-import { normalizeAbout } from '../hall-sign-about.js?v=990ef047';
+import { normalizeAbout } from '../hall-sign-about.js?v=dfcff13b';
 import { STORAGE_TEXT, cabinetDef, isStorageClass, newOpId, normalizeContents } from '../home-storage.js?v=f7a77faa';
 import { isTrophyCaseClass } from '../old-house-storage.js?v=220823ed';
 import { stackMaxOf } from '../pack-slots.js?v=0b3145e8';
-import { reportBoxSlip } from '../box-slip.js?v=535608d5';
+import { reportBoxSlip } from '../box-slip.js?v=e864e461';
 import { openReportView } from '../note-view.js?v=2c43f4c5';
-import { openCabinetWindow, openCountDialog, openPickDialog, openPriceDialog, openStoreDialog, closeStorageWindow } from '../ui/storage-windows.js?v=bfd4a6a1';
+import { openCabinetWindow, openCountDialog, openPickDialog, openPriceDialog, openStoreDialog, closeStorageWindow } from '../ui/storage-windows.js?v=fccae8fe';
 import { markOff } from '../ui/why-off.js?v=98613a13';
 import { BAND_Z, WORLD_LABEL_Z } from '../item-bands.js?v=ef8603a4';
 import { HALL_MASCOT, LOT_SHOP_SIGN, floorYAt, hallMascotChoice, hallMascotPose, HALL_STREETS, shopSignX } from '../group-hall-lot.js?v=12bd1d08';
@@ -150,24 +150,24 @@ import {
   shouldPromptShopPrice,
   cleanOpenings,
   grandOpeningDue,
-} from '../group-hall-social.js?v=28f20fa4';
+} from '../group-hall-social.js?v=1ee5b5b8';
 import { makeWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { hallRoomJob as machineRoomJob, hallRoomTsid as machineRoomTsid } from '../group-hall-room.js?v=455924f5';
-import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=4f334ead';
-import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=8e0cbb5e';
+import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=1fafd2ac';
+import { displayIconScale, hallRoomScene, moveGrabOffset } from './homes-feature.js?v=cc17fc24';
 import { HALL_HUT_ART } from '../group-hall-upgrades.js?v=cbf0c053';
-import { enterHall, leaveToLot } from './group-hall-street-feature.js?v=7c284026';
-import { loadStreetData } from '../street-loader.js?v=59ab0eb2';
-import { platformsScreen } from '../street-model.js?v=f049b36b';
-import { LIBRARY_ARRIVE_X, LIBRARY_EXIT, LIBRARY_TEXT, libraryAnnexFor, libraryClearOfDoor, libraryFrontSpot, libraryJob, libraryRoomDecor, libraryTsid } from '../group-hall-library.js?v=f4c6260c';
-import { HALL_BOOK_PLACES } from '../group-hall-books.js?v=83167c6e';
+import { enterHall, leaveToLot } from './group-hall-street-feature.js?v=5517fa55';
+import { loadStreetData } from '../street-loader.js?v=cb1145ad';
+import { platformsScreen } from '../street-model.js?v=baab7932';
+import { LIBRARY_ARRIVE_X, LIBRARY_EXIT, LIBRARY_TEXT, libraryAnnexFor, libraryClearOfDoor, libraryFrontSpot, libraryJob, libraryRoomDecor, libraryTsid } from '../group-hall-library.js?v=88ed18ef';
+import { HALL_BOOK_PLACES } from '../group-hall-books.js?v=9572b384';
 import { HOUSE_RADIO_ICON } from '../house-radio.js?v=38b3635f';
-import { HALL_ARRANGE_TEXT, createHallArrange, fixtureOfTarget } from '../hall-arrange.js?v=87e2b80f';
-import { ARRANGE_TEXT, arrangeStorage, furnitureDepthStep, furnitureDepthTarget, loadArrangePrefs } from '../home-arrange.js?v=ab25bd85';
+import { HALL_ARRANGE_TEXT, createHallArrange, fixtureOfTarget } from '../hall-arrange.js?v=ab77e3af';
+import { ARRANGE_TEXT, arrangeStorage, furnitureDepthStep, furnitureDepthTarget, loadArrangePrefs } from '../home-arrange.js?v=ad165e9c';
 import { FINE_TOUCH_TEACHES, hasFineTouch } from '../nudgery.js?v=a3bb1e8a';
-import { arrangeOnlyChange, arrangeOnto } from '../home-steward.js?v=494169b4';
-import { isHomePlaceTsid } from '../homes.js?v=4984e897';
-import { isTesterLabTsid, isWeirdRoomTsid } from '../tester-lab.js?v=537e0ead';
+import { arrangeOnlyChange, arrangeOnto } from '../home-steward.js?v=2d05c406';
+import { isHomePlaceTsid } from '../homes.js?v=25fc3f8b';
+import { isTesterLabTsid, isWeirdRoomTsid } from '../tester-lab.js?v=eeb6b6ee';
 import { LIGHT_TEXT, isLampFurniture, lightPickerRows, lightStep, pickedLevel, pieceLightLevel, setPieceLight, setRoomLights, togglePieceLight } from '../home-lights.js?v=080f451a';
 import { createContextMenu } from '../ui/context-menu.js?v=9d937dd7';
 
@@ -3116,8 +3116,15 @@ function drawShop(engine) {
       // Inside the glass, as a house's box shows what it holds (homes-feature SDB_ITEM_DY and SDB_BASE_FOOT, 34 px).
       const icon = new engine.PIXI.Sprite(textureFromUrl(iconOf(b.cls)));
       icon.anchor.set(0.5, 0.5);
-      icon.width = 34;
-      icon.height = 34;
+      // #2345: fitted with its own shape kept, as the house's box fits it; one still loading is fitted when it arrives.
+      const fit = () => {
+        if (!icon.destroyed) icon.scale.set(displayIconScale(icon.texture.width, icon.texture.height));
+      };
+      if (isLoaded(icon.texture)) fit();
+      else {
+        icon.scale.set(0);
+        onLoaded(icon.texture, fit);
+      }
       icon.y = -38;
       icon.alpha = b.stock ? 1 : 0.4;
       box.addChild(icon);

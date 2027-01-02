@@ -90,7 +90,7 @@ import { canvasTransparent } from '../render-probe.js?v=a3ce655a';
 import { marksLine, startBaitCheck } from '../extension-marks.js?v=36c70f4b';
 import { imageFailureLine } from '../textures.js?v=11bd5173';
 import { mapVisit } from '../map-visit.js?v=258d6ccd';
-import { TESTER_LAB_LABEL, isTesterLabTsid, testerLabAllowed, testerLabPlaceSubtitle } from '../tester-lab.js?v=537e0ead';
+import { TESTER_LAB_LABEL, isTesterLabTsid, testerLabAllowed, testerLabPlaceSubtitle } from '../tester-lab.js?v=eeb6b6ee';
 
 export const BUG_REPORT_FEATURE_ID = 'bug-report';
 
@@ -1153,9 +1153,10 @@ const STYLE = `
 [data-ui="modern"] #bug-report-panel .reports-status.is-error { color: var(--text-danger); white-space: normal; }
 /* Several pictures a message (Austin 2026-11-15): a row of thumbnails under the box, each opening the
    pictures over the game, each with its x; the window lit while pictures are dragged over it. */
-/* 2026-12-07: up to 30 a message, so the tray is a grid that scrolls: up to a row and a half (the half row says there
-   is more), and in a short window never squeezed below one whole row by the form's column; its padding keeps each x inside it. */
-#bug-report-panel .reports-tray { list-style: none; margin: 0; padding: var(--space-2) var(--space-2) var(--space-1) 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, max-content)); align-items: center; gap: var(--space-3); flex: 0 1 auto; min-height: 100px; max-height: 148px; overflow-y: auto; overscroll-behavior: contain; }
+/* 2026-12-07: up to 30 a message, so the tray wraps and scrolls: up to a row and a half (the half row says there
+   is more), and in a short window never squeezed below one whole row by the form's column; its padding keeps each x inside it.
+   #2344: no columns, so each frame is as wide as its own picture (a tall one stood in a 120 px box). */
+#bug-report-panel .reports-tray { list-style: none; margin: 0; padding: var(--space-2) var(--space-2) var(--space-1) 0; display: flex; flex-wrap: wrap; align-items: center; align-content: flex-start; gap: var(--space-3); flex: 0 1 auto; min-height: 100px; max-height: 148px; overflow-y: auto; overscroll-behavior: contain; }
 #bug-report-panel .reports-tray[hidden], #bug-report-panel .reports-thumb[hidden] { display: none; }
 #bug-report-panel .reports-thumb { position: relative; flex: none; display: block; }
 #bug-report-panel .reports-file { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
@@ -1276,8 +1277,8 @@ const STYLE = `
 :root.touch-phone[data-ui="modern"] #bug-report-panel .reports-picture-thumb { width: auto; max-width: 35%; }
 :root.touch-phone[data-ui="modern"] #bug-report-panel .reports-picture-thumb img { width: auto; max-width: 100%; max-height: 96px; }
 :root.touch-phone[data-ui="modern"] #bug-report-panel .reports-tray .reports-picture-thumb { max-width: none; }
-:root.touch-phone[data-ui="modern"] #bug-report-panel .reports-tray .reports-picture-thumb img { max-width: 88px; max-height: 60px; }
-:root.touch-phone[data-ui="modern"] #bug-report-panel .reports-tray { grid-template-columns: repeat(auto-fill, minmax(88px, max-content)); max-height: 160px; }
+:root.touch-phone[data-ui="modern"] #bug-report-panel .reports-tray .reports-picture-thumb img { max-width: 88px; max-height: 80px; }
+:root.touch-phone[data-ui="modern"] #bug-report-panel .reports-tray { max-height: 160px; }
 `;
 
 function el(tag, attrs = {}, text = '') {
