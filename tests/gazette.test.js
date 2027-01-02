@@ -25,11 +25,11 @@ globalThis.Image ??= class { set src(_) {} };
 const root = join(import.meta.dirname, '..');
 const street = (tsid) => JSON.parse(readFileSync(join(root, 'public/assets/streets', `${tsid.replace(/^L/, 'G')}.json`), 'utf8'));
 
-const { GAZETTE_CLASS, GAZETTE_HUBS, GAZETTE_SPOTS, GAZETTE_TEXT, gazetteDay, gazettePage, gazetteSpot, gazetteTagDay, hasTodaysGazette } = await import('../public/js/gazette.js?v=9fb0647b');
-const { gazetteFeature, resetGazetteForTests, GAZETTE_SPOT_CLASS } = await import('../public/js/features/gazette-feature.js?v=949aa970');
-const { LISTING_SEEDS, listingDayEnds, treehouseListing } = await import('../public/js/treehouse-listing.js?v=1add12db');
-const { TREEHOUSE_QUARTER, TREEHOUSE_BLOCKS, TREEHOUSE_LOTS, treehouseQuarterOf } = await import('../public/js/treehouse.js?v=45817143');
-const { floorYAt } = await import('../public/js/treehouse-quarter.js?v=da3cd582');
+const { GAZETTE_CLASS, GAZETTE_HUBS, GAZETTE_SPOTS, GAZETTE_TEXT, gazetteDay, gazettePage, gazetteSpot, gazetteTagDay, hasTodaysGazette } = await import('../public/js/gazette.js?v=0491cadf');
+const { gazetteFeature, resetGazetteForTests, GAZETTE_SPOT_CLASS } = await import('../public/js/features/gazette-feature.js?v=b64c42eb');
+const { LISTING_SEEDS, listingDayEnds, treehouseListing } = await import('../public/js/treehouse-listing.js?v=34ac8358');
+const { TREEHOUSE_QUARTER, TREEHOUSE_BLOCKS, TREEHOUSE_LOTS, treehouseQuarterOf } = await import('../public/js/treehouse.js?v=9294dde3');
+const { floorYAt } = await import('../public/js/treehouse-quarter.js?v=08ba91d0');
 const { ITEM_CATALOG, addItem, countItem } = await import('../public/js/inventory.js?v=f2b875a0');
 const { bindToolInventory, copyTags, createToolConditionState, setCopyTag } = await import('../public/js/tools.js?v=b7d8e78e');
 
@@ -96,13 +96,15 @@ describe('the rules (js/gazette.js)', () => {
     // Lane treeq + Vuos Bosca: every quarter's treehouses, Doon Way's first.
     assert.match(page.body, /^Treehouse quarters in Groddle Forest and Bortola, past the signposts on Doon Way, Pasha's Place, Fairgower Lane, Tii Street and Vuos Bosca\. Every treehouse nobody holds is for sale\.$/m);
     // Austin 2026-12-07: no daily limit; every lot but the one sold today is printed for sale, and that one as sold.
-    assert.equal(L.listed.length, TREEHOUSE_LOTS.length - 1);
+    // Austin 2027-01-01: Pasha's 3100 block is open to walk round, its twelve not for sale yet.
+    assert.equal(L.listed.length, TREEHOUSE_LOTS.length - 12 - 1);
+    assert.match(page.body, /^Pasha's Place Treehouses, 3100 block: coming soon\. You can look around, but none there is for sale yet\.$/m);
     assert.deepEqual(L.sold.map((l) => l.lot), [1105]);
     for (const l of L.listed) assert.match(page.body, new RegExp(`${l.lot} ${treehouseQuarterOf(l.street).label}: for sale`));
     for (const l of L.sold) assert.match(page.body, new RegExp(`${l.lot} ${TREEHOUSE_QUARTER.label}: sold`));
     // Quarter by quarter, Doon Way's first; each quarter's 1105 its own line.
     const lines = page.body.split('\n').filter((t) => /: (for sale|sold)$/.test(t));
-    assert.equal(lines.length, TREEHOUSE_LOTS.length);
+    assert.equal(lines.length, TREEHOUSE_LOTS.length - 12);
     assert.deepEqual([...new Set(lines.map((t) => t.replace(/^\d+ /, '').replace(/: .*$/, '')))], ['Doon Way Treehouses', "Pasha's Place Treehouses", 'Fairgower Lane Treehouses', 'Tii Street Treehouses', 'Vuos Bosca Treehouses']);
     assert.match(page.body, /Bring this copy to a lot with a For Sale board to buy it\./);
     // Austin 2026-12-07: "The paper is still good for treehouse purpose, even on a different day": no stale page.

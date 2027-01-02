@@ -8,9 +8,10 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { TREEHOUSE_BLOCKS, TREEHOUSE_PICKS, TREEHOUSE_STYLES, treehouseWayThere } from '../public/js/treehouse.js?v=45817143';
-import { HANG_ART, PORCH_DOOR_FOOT, floorYAt, lotStyled, treehouseRoofLines } from '../public/js/treehouse-quarter.js?v=da3cd582';
-import { TALL_TREES } from '../public/js/treehouse-tall.js?v=b27b2d2b';
+import { TREEHOUSE_BLOCKS, TREEHOUSE_PICKS, TREEHOUSE_STYLES, isSoonTreehouseBlock, treehouseWayThere } from '../public/js/treehouse.js?v=9294dde3';
+import { isListed, treehouseListing } from '../public/js/treehouse-listing.js?v=34ac8358';
+import { HANG_ART, PORCH_DOOR_FOOT, floorYAt, lotStyled, treehouseRoofLines } from '../public/js/treehouse-quarter.js?v=08ba91d0';
+import { TALL_TREES } from '../public/js/treehouse-tall.js?v=9839778c';
 import { NORMAL_BUFF, avatarGround, steerBody, stepAvatar } from '../public/js/avatar-step.js?v=69c3b8bb';
 
 const root = join(import.meta.dirname, '..');
@@ -46,6 +47,25 @@ describe('the 3100 block as the picture of Glitch\'s shows it', () => {
     for (const l of lots) { const b = box(l); assert.ok(b.l > S.bounds.l - 60 && b.r < S.bounds.r + 60 && b.b < 60 && b.t > S.bounds.t - 200, `${l.lot}: ${JSON.stringify(b)}`); }
     const doors = lots.map((l) => l.door);
     for (let i = 0; i < doors.length; i += 1) for (let j = i + 1; j < doors.length; j += 1) assert.ok(Math.abs(doors[i].x - doors[j].x) > 180 || Math.abs(doors[i].y - doors[j].y) > 250, `${lots[i].lot} and ${lots[j].lot}: their doors apart`);
+  });
+});
+
+describe('open to walk round, not for sale yet (Austin 2027-01-01)', () => {
+  const js = (p) => readFileSync(join(root, 'public/js', p), 'utf8');
+  it('the block and its street say `soon`, and it is the only treehouse block that does', () => {
+    assert.equal(S.quarter.soon, true);
+    assert.deepEqual(TREEHOUSE_BLOCKS.filter((b) => isSoonTreehouseBlock(b.tsid)).map((b) => b.tsid), [S.tsid]);
+  });
+  it('no listing offers one; the other blocks sell as before', () => {
+    const L = treehouseListing({ day: 1 });
+    for (const l of lots) assert.equal(isListed(L, S.tsid, l.lot), false, `${l.lot}`);
+    assert.equal(L.listed.length, TREEHOUSE_BLOCKS.filter((b) => b.tsid !== S.tsid).flatMap((b) => b.lots).length);
+  });
+  it('a door there has no For Sale board and no Buy, even on a listing that names it, and a purchase is refused', () => {
+    const f = js('features/treehouse-feature.js');
+    assert.ok(f.includes('const sale = !who && !soon && isListed(L, street.tsid, l.lot);'));
+    assert.ok(f.includes("if (isSoonTreehouseBlock(street.tsid)) return 'soon';"));
+    assert.ok(f.includes('soon: TREEHOUSE_TEXT.soonLine,'));
   });
 });
 

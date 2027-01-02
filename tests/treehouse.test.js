@@ -76,18 +76,18 @@ const {
   TREEHOUSE_GROUND_YARD,
   setTreehouseGround,
   treehouseEdgePieces,
-} = await import('../public/js/treehouse.js?v=45817143');
+} = await import('../public/js/treehouse.js?v=9294dde3');
 const { HOME_TREEHOUSE_TSID, homePlaceOf, isHomePlaceTsid } = await import('../public/js/homes.js?v=4984e897');
-const { treehouseFeature, resetTreehouseForTests, _treehouseOnline, _treehouseStreetForTests, buyTreehouse, sellTreehouse } = await import('../public/js/features/treehouse-feature.js?v=9db847aa');
-const { homesFeature, normalizeTreehouseAt } = await import('../public/js/features/homes-feature.js?v=2ee66be3');
+const { treehouseFeature, resetTreehouseForTests, _treehouseOnline, _treehouseStreetForTests, buyTreehouse, sellTreehouse } = await import('../public/js/features/treehouse-feature.js?v=5bd8590a');
+const { homesFeature, normalizeTreehouseAt } = await import('../public/js/features/homes-feature.js?v=8e0cbb5e');
 const { expandQaTreehouse } = await import('../public/js/qa-treehouse.js?v=ee5132e9');
-const { placementRoom, INTERIOR, SEGMENT_W } = await import('../public/js/home-decor.js?v=204f5fe2');
+const { placementRoom, INTERIOR, SEGMENT_W } = await import('../public/js/home-decor.js?v=715632c8');
 const { DOOR_SALE_ART } = await import('../public/js/door-sign-art.js?v=e9759562');
 const { groundYAt } = await import('../public/js/quarter.js?v=ad7593a3');
 
-const { HANG_ART, PORCH_RISE, floorYAt, lotDoorSpot, treehouseQuarterSignpost, treehouseQuarterStreet } = await import('../public/js/treehouse-quarter.js?v=da3cd582');
+const { HANG_ART, PORCH_RISE, floorYAt, lotDoorSpot, treehouseQuarterSignpost, treehouseQuarterStreet } = await import('../public/js/treehouse-quarter.js?v=08ba91d0');
 const { buildTreehouseQuarter } = await import('../tools/build-treehouse-quarter.mjs');
-const { LISTING_DAY_MS, LISTING_EPOCH_MS, fnv1a, heldKey, isListed, listingDay, listingDayEnds, normalizeListing, treehouseListing } = await import('../public/js/treehouse-listing.js?v=1add12db');
+const { LISTING_DAY_MS, LISTING_EPOCH_MS, fnv1a, heldKey, isListed, listingDay, listingDayEnds, normalizeListing, treehouseListing } = await import('../public/js/treehouse-listing.js?v=34ac8358');
 const { ladderTopDeck } = await import('../public/js/street-model.js?v=f049b36b');
 const { HAS_SERVER, serverPath } = await import('../tools/repos.mjs');
 const { balconyJumpFeature, _resetBalconyJump } = await import('../public/js/features/balcony-jump-feature.js?v=5496e160');
@@ -182,7 +182,7 @@ const DAY = listingDay(NOW);
 const realNow = Date.now;
 
 /** A solo page on the 1100 block with `currants`, a home street and a dialogue that says yes. */
-async function soloBlock({ held = null, currants = 5000, owned = true } = {}) {
+async function soloBlock({ held = null, currants = 5000, owned = true, block = QUARTER } = {}) {
   const solo = streetEngine();
   solo.pc = { currants };
   solo.updateHud = () => {};
@@ -192,8 +192,8 @@ async function soloBlock({ held = null, currants = 5000, owned = true } = {}) {
   solo.query = (hook, ...args) => { solo.log.queries.push([hook, ...args.filter((a) => a !== solo)]); return hook === 'treehouseGiveBack' ? { ok: true } : null; };
   treehouseFeature.init(solo);
   treehouseFeature.restore(held ? { v: 2, held } : undefined, solo);
-  solo.street = QUARTER;
-  treehouseFeature.onStreetEnter(QUARTER, solo);
+  solo.street = block;
+  treehouseFeature.onStreetEnter(block, solo);
   await settle();
   return solo;
 }
@@ -399,7 +399,8 @@ describe('the listing: every treehouse nobody holds is for sale (Austin 2026-12-
 
   it('every free lot listed, any day; one held from before is never listed; one bought today shows as sold', () => {
     const a = treehouseListing({ day: DAY });
-    const byStreet = [...TREEHOUSE_LOTS].sort((x, y) => (x.street < y.street ? -1 : x.street > y.street ? 1 : x.lot - y.lot));
+    // But Pasha's 3100 block's, open to walk round and not for sale yet (Austin 2027-01-01).
+    const byStreet = TREEHOUSE_LOTS.filter((l) => l.street !== 'GTRPP3100BLOCK1').sort((x, y) => (x.street < y.street ? -1 : x.street > y.street ? 1 : x.lot - y.lot));
     assert.deepEqual(a.listed, byStreet.map((l) => ({ street: l.street, lot: l.lot })), 'all of them, by street then lot');
     assert.deepEqual(treehouseListing({ day: DAY + 1 }).listed, a.listed, 'no daily pick');
     assert.deepEqual(a.sold, []);
@@ -467,10 +468,24 @@ describe('buying and selling solo: the familiar offers a listed lot, one treehou
     assert.equal(treehouseFeature.verbsFor(doorOf(solo, lot), solo).at(-1).danger, true);
   });
 
+  it('a block that sells none yet (Austin 2027-01-01, Pasha\'s 3100): Coming soon on every door, no For Sale board, no Buy, and a purchase refused', async () => {
+    const solo = await soloBlock({ block: JSON.parse(readFileSync(new URL('../public/assets/streets/GTRPP3100BLOCK1.json', import.meta.url), 'utf8')) });
+    const doors = doorTargets(solo);
+    assert.equal(doors.length, 12);
+    for (const d of doors) {
+      assert.deepEqual([d.state.sale, d.state.soon, d.subtitle, d.sprite.label], [false, true, 'Coming soon', 'treehouse-door-shut'], `${d.state.lot}`);
+      assert.deepEqual(treehouseFeature.verbsFor(d, solo).map((v) => v.id), ['treehouse_look']);
+    }
+    buyTreehouse(solo, 3134);
+    assert.match(solo.log.data.treehouseLast, /^Coming soon\. This treehouse is not for sale yet/);
+    assert.equal(solo.pc.currants, 5000);
+    assert.equal(solo.dialogs.length, 0);
+  });
+
   it('refused: a second treehouse, too few currants, no home street (every free lot is listed)', async () => {
     const L = treehouseListing({ day: DAY });
     const [a, b] = L.listed.map((l) => l.lot);
-    const unlisted = TREEHOUSE_LOTS.map((l) => l.lot).find((n) => !L.listed.some((l) => l.lot === n));
+    const unlisted = TREEHOUSE_LOTS.filter((l) => l.street === BLOCK).map((l) => l.lot).find((n) => !L.listed.some((l) => l.street === BLOCK && l.lot === n));
     const have = await soloBlock({ held: { street: BLOCK, lot: a, paid: 2000, day: DAY } });
     buyTreehouse(have, b);
     assert.equal(have.log.data.treehouseLast, "This location is for sale. You already own a treehouse, which you'll need to sell before you can buy a new one.");

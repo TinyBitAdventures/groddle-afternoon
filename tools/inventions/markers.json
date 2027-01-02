@@ -3942,6 +3942,7 @@
     "ours: 2026-12-08, Tii Street's Ground treehouses; ours): a Ground treehouse's room stands on": "treehouse-yard",
     "ours: The words (ours).": "treehouse-room",
     "ours: allows player to walk/jump out of the tree.\"; ours,": "treehouse-back-ledge",
+    "ours: its homes are sold (`soon`, Austin 2027-01-01). Ours.": "treehouse-tall-block",
     "ours: treehouse to pick one of the different styles?\"; ours, inventions": "treehouse-change-style",
     "remake-own: * The remake's own (inventions: treehouse-room,": "treehouse-room"
   },

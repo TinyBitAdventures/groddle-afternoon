@@ -8,12 +8,12 @@
  * groddle-afternoon-server treehouse_listing.go decides it online; a solo game here, its own world):
  * - the Groddle day D = floor((ms - 1238562000000) / 14400000) (js/game-day.js: four real hours);
  * - every treehouse lot in order, street then lot;
- * - "listed" (for sale): every lot nobody holds;
+ * - "listed" (for sale): every lot nobody holds, but a block's that sells none yet (`soon`, js/treehouse.js);
  * - "sold": every lot claimed during day D (the Gazette prints today's sales), the rest held from before not shown.
  * The frame keeps the daily pick's shape ({ day, listed, sold, endsIn }) so older clients read it unchanged.
  */
 
-import { TREEHOUSE_LOTS, treehouseQuarterOf } from './treehouse.js?v=45817143';
+import { TREEHOUSE_LOTS, isSoonTreehouseBlock, treehouseQuarterOf } from './treehouse.js?v=9294dde3';
 
 /** js/game-day.js GAME_EPOCH_MS and GAME_DAY_MS (the realtime server's objects.go gameEpochMs, gameDayMs). */
 export const LISTING_EPOCH_MS = 1_238_562_000_000;
@@ -58,7 +58,9 @@ export function treehouseListing({ day, held = new Map(), lots = TREEHOUSE_LOTS,
   const sold = [];
   for (const l of [...lots].sort(byStreetLot)) {
     if (shut.size && shut.has(treehouseQuarterOf(l.street)?.id)) continue;
-    if (!has(l.street, l.lot)) listed.push({ street: l.street, lot: l.lot });
+    if (!has(l.street, l.lot)) {
+      if (!isSoonTreehouseBlock(l.street)) listed.push({ street: l.street, lot: l.lot });
+    }
     else if (get(l.street, l.lot) === day) sold.push({ street: l.street, lot: l.lot });
   }
   return { day, listed, sold, endsAt: listingDayEnds(day) };

@@ -11,8 +11,8 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { TREEHOUSE_STYLES } from '../public/js/treehouse.js?v=45817143';
-import { HANG_ART } from '../public/js/treehouse-quarter.js?v=da3cd582';
+import { TREEHOUSE_STYLES } from '../public/js/treehouse.js?v=9294dde3';
+import { HANG_ART } from '../public/js/treehouse-quarter.js?v=08ba91d0';
 import { GAME_DIR, SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { PHP, phpSkip } from './php.js';
 
@@ -80,7 +80,10 @@ describe('the Homes page: a treehouse block drawn simply', { skip }, () => {
     assert.equal((html.match(/data-grove="hang"/g) || []).length, 2);
     assert.equal((html.match(/data-grove="tall"/g) || []).length, 1);
     assert.equal((html.match(/homes-floor-price/g) || []).length, 1);
-    assert.equal((html.match(/class="homes-lot-price"/g) || []).length, 26);
+    // Austin 2027-01-01: the tall block is open to walk round, its twelve not for sale yet.
+    assert.equal((html.match(/class="homes-lot-price"/g) || []).length, 14);
+    assert.equal((html.match(/data-state="soon"/g) || []).length, 12);
+    assert.match(html, /3100 block <span class="homes-count">coming soon<\/span>/);
     assert.equal((html.match(/data-flip/g) || []).length, 0);
     const left = draw('door_asset_treehouse_04');
     assert.equal((left.match(/data-tree="right" data-flip=""/g) || []).length, 6, 'the six on a right-hand tree');

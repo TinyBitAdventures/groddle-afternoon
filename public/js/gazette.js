@@ -20,9 +20,9 @@
  * Art: Tiny Speck's note_hint item icon (glitch-items misc/note/note_hint, CC0), in the pack and on the ground.
  */
 
-import { LISTING_SEEDS, fnv1a, listingDay } from './treehouse-listing.js?v=1add12db';
-import { TREEHOUSE_QUARTERS, TREEHOUSE_TEXT, treehouseLotName, treehouseQuarterOf } from './treehouse.js?v=45817143';
-import { closedRoadText } from './home-quarter-road.js?v=d5394d07';
+import { LISTING_SEEDS, fnv1a, listingDay } from './treehouse-listing.js?v=34ac8358';
+import { TREEHOUSE_QUARTERS, TREEHOUSE_TEXT, treehouseLotName, treehouseQuarterOf } from './treehouse.js?v=9294dde3';
+import { closedRoadText } from './home-quarter-road.js?v=f1255842';
 
 export const GAZETTE_CLASS = 'groddle_gazette';
 
@@ -133,6 +133,8 @@ export const GAZETTE_TEXT = Object.freeze({
       : `${hubs[0] || 'Groddle Forest'}'s treehouse quarters`;
     return `${where}, past the signposts on ${quarters.map((q) => q.parentLabel).join(', ').replace(/, ([^,]+)$/, ' and $1')}. Every treehouse nobody holds is for sale.`;
   },
+  // A block open to walk round before it sells (its `soon`, js/treehouse.js; Austin 2027-01-01).
+  soonLine: (block) => `${block.label}: coming soon. You can look around, but none there is for sale yet.`,
   lotLine: (lot, sold, street = null) => `${treehouseLotName(lot, street)}: ${sold ? 'sold' : 'for sale'}`,
   noLots: 'Every treehouse has an owner right now.',
   checking: 'Checking with the realty office...',
@@ -154,6 +156,7 @@ export function gazettePage({ listing = null, closed = [] } = {}) {
   const open = TREEHOUSE_QUARTERS.filter((q) => !shut.has(q.id));
   const lines = [GAZETTE_TEXT.leadLine(open)];
   for (const q of TREEHOUSE_QUARTERS) if (shut.has(q.id)) lines.push(closedRoadText(q));
+  for (const q of open) for (const b of q.blocks) if (b.soon) lines.push(GAZETTE_TEXT.soonLine(b));
   if (!listing) lines.push('', GAZETTE_TEXT.checking);
   else {
     // Lane treeq: quarter by quarter (Doon Way's first), then by lot.

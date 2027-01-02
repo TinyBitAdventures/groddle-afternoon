@@ -36,19 +36,19 @@
  */
 
 import { noteCurrants } from '../currants-note.js?v=413baa0a';
-import { loadDecoManifest } from '../street-render.js?v=6602d02a';
+import { loadDecoManifest } from '../street-render.js?v=2190874e';
 import { DOOR_Z, buildDoorSprite } from '../door-view.js?v=54087be8';
 import { loadStreetData } from '../street-loader.js?v=59ab0eb2';
 import { createMinnAccount } from '../minn-account.js?v=d29d2312';
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
 import { plankAt, plankBanner, plankDoorLabel, plankWords, treehousePlankView } from '../treehouse-name-plank.js?v=31b336fd';
 import { QUARTER_LOT_WORD } from '../quarter-lot-look.js?v=d3f1cff3';
-import { closedHomeQuarterOf, closedHomeQuarters, closedQuarterGate, closedQuarterLine, closedRoadText } from '../home-quarter-road.js?v=d5394d07';
+import { closedHomeQuarterOf, closedHomeQuarters, closedQuarterGate, closedQuarterLine, closedRoadText } from '../home-quarter-road.js?v=f1255842';
 import { cleanRoomNo, freeRoomNo, placeName } from '../home-rooms.js?v=6bb87bd6';
-import { doorAccessVerb } from '../door-access.js?v=ddbba70d';
+import { doorAccessVerb } from '../door-access.js?v=a3ab64be';
 import { HOME_TREEHOUSE_TSID } from '../homes.js?v=4984e897';
 import { abodeReturnStillValid, snapshotAbodeOrigin } from '../abode-return.js?v=a1236db2';
-import { closeTreehousePicker, openTreehousePicker, refreshTreehousePicker, treehousePickerOpen } from '../ui/treehouse-picker.js?v=604087f8';
+import { closeTreehousePicker, openTreehousePicker, refreshTreehousePicker, treehousePickerOpen } from '../ui/treehouse-picker.js?v=de1b3a12';
 import {
   LEGACY_TREEHOUSE_TSID,
   TREEHOUSE_BLOCKS,
@@ -58,6 +58,7 @@ import {
   TREEHOUSE_STYLE_NAMES,
   TREEHOUSE_TEXT,
   grantTestTreehouse,
+  isSoonTreehouseBlock,
   isTreehousePick,
   normalizeTreehouseHeld,
   normalizeTreehouseSlice,
@@ -68,18 +69,18 @@ import {
   treehouseQaAsk,
   treehouseQaSpot,
   treehouseSliceSave,
-} from '../treehouse.js?v=45817143';
+} from '../treehouse.js?v=9294dde3';
 import { abodeDeedHint } from '../ui/abode-slots.js?v=6583e136';
-import { hallDoorsOf } from '../door-gnome.js?v=421edc7b';
+import { hallDoorsOf } from '../door-gnome.js?v=d1734410';
 import { dressDeco, ownTreehouseLamp } from '../home-front.js?v=cc2a6000';
-import { PORCH_DOOR_FX, PORCH_RISE, QUARTER_ART, TREEHOUSE_ROOF_LINE_PREFIX, lotDoorSpot, lotStyled, quarterLot, treehouseRoofLines } from '../treehouse-quarter.js?v=da3cd582';
+import { PORCH_DOOR_FX, PORCH_RISE, QUARTER_ART, TREEHOUSE_ROOF_LINE_PREFIX, lotDoorSpot, lotStyled, quarterLot, treehouseRoofLines } from '../treehouse-quarter.js?v=08ba91d0';
 import { homeSaleDialog } from '../home-sale.js?v=6590b348';
 import { buyButton } from '../quarter.js?v=ad7593a3';
 import { doorSaleArt } from '../door-sign-art.js?v=e9759562';
-import { buybackLine } from '../home-buyback.js?v=2eb164c0';
-import { MOVE_TEXT, moveCost, moveKind, moveText, moveWhy, movedTreeStyle } from '../home-move.js?v=99c01190';
-import { GAZETTE_TEXT } from '../gazette.js?v=9fb0647b';
-import { heldKey, isListed, listingDay, normalizeListing, openListing, treehouseListing } from '../treehouse-listing.js?v=1add12db';
+import { buybackLine } from '../home-buyback.js?v=d5ebb615';
+import { MOVE_TEXT, moveCost, moveKind, moveText, moveWhy, movedTreeStyle } from '../home-move.js?v=ca34e76b';
+import { GAZETTE_TEXT } from '../gazette.js?v=0491cadf';
+import { heldKey, isListed, listingDay, normalizeListing, openListing, treehouseListing } from '../treehouse-listing.js?v=34ac8358';
 
 export const TREEHOUSE_FEATURE_ID = 'treehouse';
 const DOOR_CLASS = 'treehouse_door';
@@ -583,7 +584,8 @@ async function drawLots(street, engine) {
     const who = ownerOf(engine, street, l.lot);
     const owned = who === 'mine';
     const other = Boolean(who && who !== 'mine');
-    const sale = !who && isListed(L, street.tsid, l.lot);
+    const soon = !who && isSoonTreehouseBlock(street.tsid);
+    const sale = !who && !soon && isListed(L, street.tsid, l.lot);
     const s = lotLook(engine, street, l);
     styleLot(engine, l, s, B);
     const door = { sprite: s.sprite, x: Math.round(s.x - B.l), y: Math.round(s.y - B.t), w: s.w, h: s.h, flip: Boolean(s.flip), for_sale: sale };
@@ -603,7 +605,8 @@ async function drawLots(street, engine) {
     const words = banner || (owned ? plankWords({ name: myName(engine, l.lot), showName: (treeAtDoor(engine, l.lot) || slice.held)?.showName }) : other ? plankWords({ name, showName: who.showName }) : '');
     // Lane treeq: a ground house has no porch: its plank hangs on its right-hand roots, a little over the floor.
     const plankLot = s.ground ? { ...s, trunkSide: 'right', vine: { x: s.x + s.w * 0.32, top: s.door.y - 110 } } : s;
-    const plank = treehousePlankView(engine.PIXI, words, plankLot, B);
+    // A block that sells none yet says so where an owner's name would hang (Austin 2027-01-01).
+    const plank = treehousePlankView(engine.PIXI, soon ? TREEHOUSE_TEXT.soonTip : words, plankLot, B);
     if (plank) engine.entityLayer.addChild(plank);
     const nail = plankAt(plankLot, B);
     const hang = plank ? { x: plank.x, y: plank.y + plank.boardH * 0.34, turn: plank.textAngle } : { x: nail.x, y: nail.y - nail.h * 0.4, turn: 0 };
@@ -613,9 +616,9 @@ async function drawLots(street, engine) {
       featureId: TREEHOUSE_FEATURE_ID,
       label: banner || (words && (yours ? TREEHOUSE_TEXT.yourTreehouse : plankDoorLabel(words))) || (owned ? TREEHOUSE_TEXT.houseName : treehouseLotName(l.lot, street?.tsid)),
       // Glitch's tooltip left out "Owned by" when the label already named the owner (LocationRenderer.as 2071-2079).
-      subtitle: owned ? TREEHOUSE_TEXT.enterTip : other ? (name && !words ? TREEHOUSE_TEXT.owned(name) : '') : sale ? TREEHOUSE_TEXT.saleTip : TREEHOUSE_TEXT.forSaleTip,
+      subtitle: owned ? TREEHOUSE_TEXT.enterTip : other ? (name && !words ? TREEHOUSE_TEXT.owned(name) : '') : sale ? TREEHOUSE_TEXT.saleTip : soon ? TREEHOUSE_TEXT.soonTip : TREEHOUSE_TEXT.forSaleTip,
       sprite,
-      state: { owned, other, sale, lot: l.lot, owner: other ? { id: who.id, name, hidden: who.hidden } : null },
+      state: { owned, other, sale, soon, lot: l.lot, owner: other ? { id: who.id, name, hidden: who.hidden } : null },
     });
     // The porch you stand on (street screen px): the boards' width round the door, and over the ground under it.
     // Lane treeq: a ground house's is the floor across its width.
@@ -632,7 +635,7 @@ async function drawLots(street, engine) {
 /* Buying and selling                                                  */
 /* ------------------------------------------------------------------ */
 
-/** pols_canBuy for a treehouse lot here: null, or why ('closed', 'unlisted', 'have', 'paper', 'currants', 'no_home', 'taken', 'checking'). */
+/** pols_canBuy for a treehouse lot here: null, or why ('closed', 'soon', 'unlisted', 'have', 'paper', 'currants', 'no_home', 'taken', 'checking'). */
 function buyWhy(engine, lot) {
   const street = engine.street;
   if (!street || !quarterLot(street, lot)) return 'lot';
@@ -640,6 +643,7 @@ function buyWhy(engine, lot) {
   if (who === 'mine') return 'mine';
   if (who) return 'taken';
   if (closedQuarterOf(engine, street.tsid)) return 'closed';
+  if (isSoonTreehouseBlock(street.tsid)) return 'soon';
   const L = currentListing(engine);
   if (!L) return 'checking';
   if (!isListed(L, street.tsid, lot)) return 'unlisted';
@@ -669,6 +673,7 @@ function whyText(why, price, engine = null) {
   const shut = why === 'closed' ? closedQuarterOf(engine, engine?.street?.tsid) : null;
   return {
     closed: closedRoadText(shut),
+    soon: TREEHOUSE_TEXT.soonLine,
     unlisted: TREEHOUSE_TEXT.unlisted,
     paper: GAZETTE_TEXT.needPaper(engine?.query?.('gazetteHint', engine) || ''),
     have: haveText(engine),
@@ -1218,7 +1223,7 @@ export const treehouseFeature = {
         ...[why === 'closed' ? null : engine.query?.('lookInsideVerb', engine.street?.tsid, s.lot)].filter(Boolean),
         v('treehouse_look', 'look', TREEHOUSE_TEXT.saleTip)];
     }
-    return [v('treehouse_look', 'look', TREEHOUSE_TEXT.forSaleTip, true)];
+    return [v('treehouse_look', 'look', s.soon ? TREEHOUSE_TEXT.soonTip : TREEHOUSE_TEXT.forSaleTip, true)];
   },
 
   runVerb(target, verbId, engine) {
@@ -1240,7 +1245,7 @@ export const treehouseFeature = {
       case 'treehouse_inside':
         engine.query?.('visitTreehouse', { owner: s.owner, lot: s.lot, street: engine.street?.tsid, inside: verbId === 'treehouse_inside', roomNo: cleanRoomNo(owners.get(s.lot)?.room) }, engine);
         return true;
-      case 'treehouse_look': tell(engine, s.sale ? TREEHOUSE_TEXT.saleTip : TREEHOUSE_TEXT.notTodayLine, 3000); return true;
+      case 'treehouse_look': tell(engine, s.sale ? TREEHOUSE_TEXT.saleTip : s.soon ? TREEHOUSE_TEXT.soonLine : TREEHOUSE_TEXT.notTodayLine, 3000); return true;
       default: return false;
     }
   },

@@ -226,10 +226,13 @@ const WIDE_NEXT_X = 2890;
  * three climbing trees (js/treehouse-tall.js). Each lot: the tree it hangs from, the side its branch grows to, its
  * branch's walk line (street px) and its style; the two on the ground have their door's `x` instead. Numbers, trees,
  * heights and styles are the picture's. `arrive` where its signpost lands you (px from the street's top left).
+ * `soon`: open to walk round, none for sale yet (Austin 2027-01-01: "I'm open if folks visits Pasha's 3100 block however they
+ * shouldn't be able to buy one yet"). Take it out, then rebuild the street and the server's quarters, to sell them.
  */
 const PASHA_TALL = Object.freeze({
   x: 3,
   y: 1,
+  soon: true,
   arrive: Object.freeze({ x: 850, y: 2370 }),
   lots: Object.freeze([
     { lot: 3127, x: -504, style: 'gf09' },
@@ -359,8 +362,8 @@ function treehouseBlocks(q) {
     }
   }
   if (q.tall) {
-    const { x, y, arrive, lots } = q.tall;
-    out.push(Object.freeze({ tsid: treehouseBlockTsid(x, y, q.id), quarter: q.id, x, y, index: out.length, label: `${q.label}, ${x}${y}00 block`, layout: 'tall', arrive, lots }));
+    const { x, y, arrive, lots, soon = false } = q.tall;
+    out.push(Object.freeze({ tsid: treehouseBlockTsid(x, y, q.id), quarter: q.id, x, y, index: out.length, label: `${q.label}, ${x}${y}00 block`, layout: 'tall', arrive, lots, ...(soon ? { soon: true } : {}) }));
   }
   return Object.freeze(out);
 }
@@ -399,6 +402,9 @@ export function treehouseBlockOf(tsid) {
   if (body === tsidBody(LEGACY_TREEHOUSE_TSID)) return TREEHOUSE_BLOCKS[0];
   return TREEHOUSE_BLOCKS.find((b) => tsidBody(b.tsid) === body) || null;
 }
+
+/** A block that sells none of its treehouses yet (its `soon`), though its street is open. PURE. */
+export const isSoonTreehouseBlock = (tsid) => treehouseBlockOf(tsid)?.soon === true;
 
 /** A treehouse block street? PURE. */
 export const isTreehouseBlock = (tsid) => Boolean(treehouseBlockOf(tsid));
@@ -1042,6 +1048,9 @@ export const TREEHOUSE_TEXT = Object.freeze({
   /** #1749: a further treehouse's own set, given when you go in. */
   furnished: 'A Treehouse Cabinet and a Trophy Case came with this treehouse. They are in Furniture storage.',
   bought: (label, paid) => `${label} is yours!${paid > 0 ? ` You paid ${Math.floor(paid).toLocaleString('en-US')} currants.` : ''}`,
+  // A block open to walk round before its homes are sold (`soon`, Austin 2027-01-01). Ours.
+  soonTip: 'Coming soon',
+  soonLine: 'Coming soon. This treehouse is not for sale yet, but you can climb up and look around.',
   unlisted: "That treehouse isn't for sale.", // since 2026-12-07 every free lot is listed: only an older server or a stale listing says it
   hasOther: "This location is for sale. You already own a treehouse, which you'll need to sell before you can buy a new one.", // inc_houses.js:344, the kind named
   none: "You don't have a treehouse.",

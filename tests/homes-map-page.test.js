@@ -251,7 +251,7 @@ describe('the Homes page: drawing (HomesPages::body)', { skip }, () => {
 
   it('2026-12-28: the top is a card for each kind of home: its scene, what is left and from what price, its streets as links', () => {
     const html = draw('false');
-    assert.match(html, /<p class="homes-all"><strong>11<\/strong> of <strong>350<\/strong> homes are taken\. <strong>339<\/strong> are for sale\.<\/p>/);
+    assert.match(html, /<p class="homes-all"><strong>11<\/strong> of <strong>338<\/strong> homes are taken\. <strong>327<\/strong> are for sale\.<\/p>/);
     assert.deepEqual([...html.matchAll(/<li class="homes-kind" data-kind="(\w+)">/g)].map((m) => m[1]), ['estates', 'winter', 'quarters', 'towers', 'treehouses', 'bogs']);
     assert.deepEqual([...html.matchAll(/<div class="homes-group" data-kind="(\w+)">/g)].map((m) => m[1]), ['estates', 'winter', 'quarters', 'towers', 'treehouses', 'bogs'], 'the page below in the same order');
     const ids = new Set([...html.matchAll(/<section class="homes-area[^"]*" id="([^"]+)"/g)].map((m) => m[1]));
@@ -302,7 +302,8 @@ describe('the Homes page: Sabudana Drama Towers\' floor 1, kept for a coffee sho
   it('the place: floor 1 alone is marked soon, its eight doors still listed (its street JSON\'s quarter.soon, Quarter::soonOf)', () => {
     const places = php('echo json_encode($places);');
     const parts = places.areas.flatMap((a) => a.parts);
-    assert.deepEqual(parts.filter((p) => p.soon).map((p) => p.street), [SD1]);
+    // Austin 2027-01-01: and Pasha's tall treehouse block, open to walk round before its homes are sold.
+    assert.deepEqual(parts.filter((p) => p.soon).map((p) => p.street).sort(), [SD1, 'GTRPP3100BLOCK1'].sort());
     assert.deepEqual(parts.find((p) => p.street === SD1).lots.map((l) => l.lot), [110, 120, 130, 140, 160, 170, 180, 190]);
     assert.equal(php(`echo json_encode([\\Groddle\\Minn\\Quarter::soonOf(["quarter" => ["soon" => true]]), \\Groddle\\Minn\\Quarter::soonOf(["quarter" => ["soon" => 1]]), \\Groddle\\Minn\\Quarter::soonOf(["quarter" => []]), \\Groddle\\Minn\\Quarter::soonOf(null)]);`).join(), 'true,false,false,false', 'only a true soon');
   });
@@ -330,7 +331,7 @@ describe('the Homes page: Sabudana Drama Towers\' floor 1, kept for a coffee sho
     assert.match(html, /<p class="homes-floor-name">Floor 1 <span class="homes-count">0 of 8<\/span> <span class="homes-floor-price">1,500 currants each<\/span>/);
     assert.match(cardOf(html, 'towers'), /0 of 80 taken<\/p>/, 'the coffee shop floor counts nowhere');
     assert.equal((html.match(/data-soon=""/g) || []).length, 1);
-    assert.match(html, /<li><a href="\/homes\/\?show=coming-soon#homes-key"><span class="homes-key" data-state="soon" aria-hidden="true"><\/span>Coming soon <span class="homes-count">8<\/span><\/a><\/li>/, 'the key says so');
+    assert.match(html, /<li><a href="\/homes\/\?show=coming-soon#homes-key"><span class="homes-key" data-state="soon" aria-hidden="true"><\/span>Coming soon <span class="homes-count">20<\/span><\/a><\/li>/, 'the key says so');
     assert.doesNotMatch(html, /—/);
   });
 
