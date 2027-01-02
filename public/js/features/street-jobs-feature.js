@@ -50,25 +50,28 @@
  */
 
 import { noteCurrants } from '../currants-note.js?v=413baa0a';
+import { registerDropTarget } from '../drop-targets.js?v=ccad6d32';
+import { dropTip, GIVE_PROJECT_TIP, PROJECT_THING } from '../world-drop.js?v=ae394e4e';
+import { showWorldDropTip } from './world-drop-feature.js?v=06596bcd';
 import { itemName } from '../item-names.js?v=02574403';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { ensureStreetIndex } from '../street-loader.js?v=59ab0eb2';
 import { priceText } from '../price.js?v=35cd2331';
 import { pluralize } from '../words.js?v=274023af';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, packStamp, removeItem } from '../inventory.js?v=f2b875a0';
-import { keptLeaves, keptWhy } from '../kept-items.js?v=99d9e3d2';
+import { keptLeaves, keptWhy } from '../kept-items.js?v=bbd9c621';
 import { canUseTool, useToolCondition, workStepCost } from '../tools.js?v=b7d8e78e';
 import { ecologyForStreet, streetReservedSpots, vendorPaceBlock } from '../street-ecology.js?v=70b96171';
 import { LOT_BLOCK_KEYS, lotBlocks } from '../group-hall-lot-blocks.js?v=59bbcde8';
 import { floorRun } from '../street-spirits.js?v=4f233f1d';
 import { worldToScreen } from '../street-model.js?v=f049b36b';
-import { signArmWidth } from '../street-render.js?v=6602d02a';
+import { signArmWidth } from '../street-render.js?v=2190874e';
 import { makeWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
-import { getSkillCatalog } from '../content-catalogs.js?v=d68f2301';
+import { getSkillCatalog } from '../content-catalogs.js?v=3a86ad8f';
 import { listRecipesProducing } from '../making.js?v=22d3c370';
-import { GIANTS } from '../shrines.js?v=fb75fd2b';
+import { GIANTS } from '../shrines.js?v=79ee825c';
 import { giantDisplayName } from '../giant-names.js?v=0e295891';
-import { teleportationFeature } from './teleportation-feature.js?v=cff6248b';
+import { teleportationFeature } from './teleportation-feature.js?v=d1c22deb';
 import {
   SOLO_DIVISOR,
   WORK_UNIT_MS,
@@ -133,12 +136,12 @@ import {
 import { gateTerms } from '../subway.js?v=0e5cd8a5';
 import { engineCollectionOwnedCounter } from '../collection-trophies.js?v=a67c4657';
 import { forceMetabolic, gainMetabolic, loseEnergy } from '../metabolics.js?v=48f784bf';
-import { holdNote, placeIndex, questHold, questStoryKey } from '../quest-reach.js?v=cb9559c2';
+import { holdNote, placeIndex, questHold, questStoryKey } from '../quest-reach.js?v=6b27ee97';
 import { fewestClosures, loadStreetGraph, reachableStreets, roadJoins, streetGraph, worldRoads } from '../street-graph.js?v=f8e1e050';
 import { doorKeysHeld } from '../doors.js?v=c68aff30';
 import { openWorld } from '../open-roads.js?v=47e24943';
 import { NEW_UR_PARTY, bitAt, burstBits } from '../new-ur-party.js?v=fe83c9fc';
-import { getQuestCatalog as questCatalog } from '../content-catalogs.js?v=d68f2301';
+import { getQuestCatalog as questCatalog } from '../content-catalogs.js?v=3a86ad8f';
 import { saveStore, savedThrough } from '../save-store.js?v=26cb01ad';
 import {
   HALL_CLAIM_TEXT,
@@ -180,10 +183,10 @@ import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=11bd5173';
 import { createJobIndicator, jobIndicatorTip, jobIndicatorView, jobPerc } from '../job-indicator.js?v=eb621a81';
 import { HALL_ICON_SIZE, LOT_ART, LOT_CLASS, LOT_PLOT_FRONT, hallIconUrl, LOT_STAGES, lotStage, lotStageUrls, LOT_NAME_SIGN, LOT_OWNER_PLATE, LOT_PLACEMENT, LOT_SIGN_BLOCKERS, LOT_SIGN_X, LOT_SIGNPOST, LOT_TEXT, OWNED_TEXT, ownerLabel, orphanDays, floorYAt, walkFloorAt, hallStreetName, lotBuilding, lotBuildingTop, lotFit, lotFitScale, lotHeadline, lotRun, lotJobIds, lotLayout, lotOwner, lotShopXs, lotSignpostDestinations, lotSignpostHitArm, lotSignpostKey, lotSignpostLayout, lotVerb, ownedVerb, hallFeatures, hallStreetOpen } from '../group-hall-lot.js?v=12bd1d08';
 import { HALL_ART_BUILDINGS, HALL_LIBRARY, HALL_UPGRADE_TEXT, hallArt, hallLevel, hallUpgradeBegun, hallUpgradeId } from '../group-hall-upgrades.js?v=cbf0c053';
-import { hallDemo, hallDemoRows } from '../hall-demo.js?v=16fc4ea5';
+import { hallDemo, hallDemoRows } from '../hall-demo.js?v=4f334ead';
 import { HALL_STREET_TEXT, hallStreetOf, hallStreetJob, memberHallGroup } from '../group-hall-street.js?v=e3313d1f';
-import { hallBoardPlanned, hallBoardSpot } from '../group-hall-board.js?v=0d974167';
-import { enterBackyard, enterBackyardVerb, enterHall, enterLibraryVerb, enterVerb, hallLevelOf } from './group-hall-street-feature.js?v=ef5d33bd';
+import { hallBoardPlanned, hallBoardSpot } from '../group-hall-board.js?v=32b513e8';
+import { enterBackyard, enterBackyardVerb, enterHall, enterLibraryVerb, enterVerb, hallLevelOf } from './group-hall-street-feature.js?v=7c284026';
 import { decoUrl, wantsHiresDecos } from '../deco-hires.js?v=947abcac';
 import { signWords } from '../deco-sign.js?v=457c4e93';
 import { JOB_WORK_REMOTE_BUBBLE_DY, avatarDrawnHeight, buildJobWorkBubble, jobWorkBubbleY, jobWorkFloatPoint, jobWorkSoundKey, jobWorkToolSheet } from '../job-work-fx.js?v=0694974a';
@@ -203,12 +206,12 @@ import { markOff, markWhyRow, WHY_HOST, WHY_NOTE } from '../ui/why-off.js?v=9861
 import { JOB_ASK_TEXT, askOffReason, itemAskSubject, itemAskWords, itemGetHref, itemMakeNote, phaseDelayNotice, phasePageSubject, showAskRule, skillRankLabel, workSkillMissing, workSkillNote } from '../street-job-asks.js?v=f57a918e';
 import { applySoloScale, hopsFromStart, soloAmountsLine } from '../street-jobs-solo.js?v=60465b24';
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=c11b1587';
-import { syncWorkCard } from '../ui/work-card.js?v=79634eef';
+import { syncWorkCard } from '../ui/work-card.js?v=86258f87';
 import { sitePageWhere } from '../site-pages.js?v=639cc988';
 import { streetUpgradePayload, upgradeChangedHere } from '../street-upgrade-screen.js?v=d7cf39a2';
 import { mergeTowerRestores, onTowerProjects, restoreForJob, setTowerProjects, towerBoardSpot } from '../apartment-tower-restore.js?v=a0b3924b';
 import { isUpkeepJob, mergeUpkeep, onUpkeep, setUpkeepRunning, UPKEEP_CLASSES, UPKEEP_JOBS, upkeepJob, upkeepRunning } from '../upkeep.js?v=d8d718f8';
-import { readWireId } from '../home-street-mp.js?v=7742e481';
+import { readWireId } from '../home-street-mp.js?v=19eb1aca';
 import { readTowerFloorWire, towerFloorClass, towerFloorProject } from '../home-tower.js?v=435573f9';
 
 export const STREET_JOBS_FEATURE_ID = 'street-jobs';
@@ -2496,6 +2499,86 @@ function openPanel(engine, jobId) {
   // as you open it (a phase settles on a contribution, and none is left to give).
   const status = catalog && !shared(jobId) ? jobStatus(state, catalog, jobId, Date.now(), { ...opts(), street: engine.streetTsid }) : null;
   if (status?.status === 'active' && phaseIsComplete(state, catalog, jobId)) finishPhase(engine, jobId);
+}
+
+/* ---- I1657: a stack dragged onto a worn out garden, the project board or the open window ---- */
+
+/**
+ * The open step of project `jobId` that asks for `cls`: { rid, left, have, why } (left: what it still
+ * needs from you; why: it asks for it but you can't give it now), or null when none does. The window's
+ * own rules (renderPanel): a claim, a start, a pause between phases and a street elsewhere all take nothing.
+ */
+function projectAsk(engine, jobId, cls) {
+  const job = catalog && jobId && cls !== 'wine_of_the_dead' ? jobDef(catalog, jobId) : null;
+  if (!job) return null;
+  const now = Date.now();
+  const { status } = jobStatus(state, catalog, jobId, now, { ...opts(), street: engine.streetTsid });
+  if (status !== 'active' && status !== 'open') return null;
+  const row = state.jobs[jobId] || {};
+  if (job.kind === 'hall' && !row.hall?.claimed) return null;
+  if (job.kind === 'hallup' && (!hallUpgradeBegun(row) || !awayOk(engine, job))) return null;
+  for (const r of phaseRequirements(state, catalog, jobId)) {
+    if (r.type !== 'item' || r.classId !== cls || !r.open) continue;
+    const left = Math.max(0, r.need - r.got - (shared(jobId) ? n0(row.held?.[r.id]) : 0));
+    if (left < 1) continue;
+    const cap = shared(jobId) ? reqCapInfo(row, r.id, now) : null;
+    const can = cap ? Math.min(left, cap.capLeft) : left;
+    const have = Math.min(countItem(engine.inv, cls), keptLeaves(cls));
+    const why = can < 1 ? reqCapHint(cap, now) : have < 1 ? keptWhy(cls) : '';
+    return { rid: r.id, left, give: Math.max(0, Math.min(have, can)), why };
+  }
+  return null;
+}
+
+/** The project a thing on the street stands for and its step for `cls`: { jobId, ask } or null. */
+function projectAt(engine, target, cls) {
+  let ids = [];
+  if (target?.classId === BOARD_CLASS) ids = headRows(engine).filter((r) => !(giver && spiritOffers(r.jobId)) && !lotOffers(r.jobId)).map((r) => r.jobId);
+  else if (PROJECT_THING(String(target?.classId || ''))) ids = [...external].filter(([, hooks]) => hooks.target?.() === target).map(([id]) => id);
+  for (const jobId of ids) {
+    const ask = projectAsk(engine, jobId, cls);
+    if (ask) return { jobId, ask };
+  }
+  return null;
+}
+
+/** The project's window, its step for `cls` in view with what you can give filled in. Contribute gives it. */
+function openFilled(engine, jobId, cls) {
+  if (panelJobId !== jobId || !panel || panel.hidden) openPanel(engine, jobId);
+  const ask = projectAsk(engine, jobId, cls);
+  if (!ask || ask.give < 1) return Boolean(ask);
+  pickQty.set(`${jobId}:${ask.rid}`, ask.give);
+  renderPanel(engine);
+  panel.querySelector(`[data-sj-req="${ask.rid}"]`)?.scrollIntoView?.({ block: 'nearest' });
+  return true;
+}
+
+/** The open window takes a pack stack too (js/drop-targets.js): letting go there fills in the same count. */
+function windowTarget(engine) {
+  const askFor = (d) => (d.stack.from === 'pack' && !d.stack.bag && d.stack.cls ? projectAsk(engine, panelJobId, d.stack.cls) : null);
+  return {
+    id: 'street-job',
+    order: 14,
+    scope: () => (panel && !panel.hidden && panelJobId ? panel : null),
+    over(d, at) {
+      const ask = askFor(d);
+      if (!ask) {
+        showWorldDropTip('');
+        return null;
+      }
+      const meta = ITEM_CATALOG[d.stack.cls] || {};
+      showWorldDropTip(ask.why || dropTip(GIVE_PROJECT_TIP, { stackName: meta.label || d.stack.cls, stackPlural: meta.namePlural, needed: ask.left }), Boolean(ask.why), at.x, at.y);
+      return { ok: !ask.why };
+    },
+    leave: () => showWorldDropTip(''),
+    end: () => showWorldDropTip(''),
+    drop(d) {
+      const ask = askFor(d);
+      showWorldDropTip('');
+      if (ask?.why) engine.toast?.(ask.why, 2400);
+      else if (ask) openFilled(engine, panelJobId, d.stack.cls);
+    },
+  };
 }
 
 /** What the "How many?" pickers hold while the panel is open: `${jobId}:${rid}` -> count. */
@@ -4956,8 +5039,19 @@ export const streetJobsFeature = {
     return work ? true : null;
   },
 
+  /** I1657: the step of a thing's project that asks for a dragged stack ({ left, why }), or null (js/world-drop.js give_project). */
+  projectTakes(target, cls, engine) {
+    return projectAt(engine, target, cls)?.ask || null;
+  },
+  /** I1657: let go on it: its window, the count filled in. */
+  projectFill(target, cls, engine) {
+    const at = projectAt(engine, target, cls);
+    return at ? openFilled(engine, at.jobId, cls) : null;
+  },
+
   init(engine) {
     engineRef = engine;
+    registerDropTarget(windowTarget(engine));
     mpMode = engine?.mode === 'multiplayer';
     if (state.trackerSeen == null) state.trackerSeen = Date.now();
     mountProjects(engine);

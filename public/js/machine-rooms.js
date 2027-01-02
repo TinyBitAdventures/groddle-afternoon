@@ -54,7 +54,7 @@
 
 import { itemCount } from './item-names.js?v=02574403';
 import { FOREST_MACHINE_ROOM_HELD, FOREST_MACHINE_ROOM_TSID } from './forest-machine-room.js?v=61f0117b';
-import { MACHINE_ROOMS } from './exploration.js?v=c8a72fc5';
+import { MACHINE_ROOMS } from './exploration.js?v=9cc05946';
 import { FRESH_FUEL, FUEL_PER_CELL, MAX_FUEL } from './machines.js?v=ad21af71';
 import { ITEM_CATALOG } from './inventory.js?v=f2b875a0';
 import { MAKING_BUSY } from './make-tools.js?v=86877c3e';
@@ -483,6 +483,31 @@ export function machineRoomPlace(tsid) {
 export const fixedMachineId = (localId) => `rm-${String(localId || '')}`;
 export const localMachineId = (wireId) => (String(wireId || '').startsWith('rm-') ? String(wireId).slice(3) : '');
 
+/** The first thing waiting in a machine for each player, as the site names it: { user: class }. */
+export function normalizeWaitingClass(raw) {
+  const out = {};
+  for (const [user, cls] of Object.entries(raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {})) {
+    if (/^\d{1,20}$/.test(user) && typeof cls === 'string' && /^[a-z0-9_]{1,80}$/.test(cls)) out[user] = cls;
+  }
+  return out;
+}
+
+/**
+ * PURE: the class of what waits in a machine for `me`, for its Collect bubble: what the save or the
+ * site says, else (my job's time is up and nobody has settled it yet) what its recipe makes. '' when not known.
+ * `m`: { classTsid, contents (solo), waitingClass (the site's), job }.
+ */
+export function waitingClassFor(m, me, recipes = {}) {
+  const user = String(me);
+  const own = Object.entries(m?.contents?.[user]?.items || {}).find(([, n]) => n > 0)?.[0];
+  if (own) return own;
+  if (m?.waitingClass?.[user]) return m.waitingClass[user];
+  const job = m?.job;
+  if (!job || String(job.user) !== user) return '';
+  const recipe = recipes[job.key] || Object.values(recipes).find((r) => r?.name === job.name && r?.tool === m.classTsid);
+  return String(recipe?.outputs?.[0]?.classTsid || '');
+}
+
 /** Normalize a fixed room machine payload from HomeMachines.php / home_machines.go onto the local clock. */
 export function normalizeFixedMachine(raw, offset = 0) {
   if (!raw || typeof raw !== 'object') return null;
@@ -499,6 +524,7 @@ export function normalizeFixedMachine(raw, offset = 0) {
       readyAt: (Number(raw.job.ready ?? raw.job.readyAt) || 0) + offset,
     }
     : null;
+  const waitingClass = normalizeWaitingClass(raw.waitingClass);
   return {
     id,
     wireId,
@@ -509,6 +535,7 @@ export function normalizeFixedMachine(raw, offset = 0) {
     music: raw.music !== false,
     job,
     waiting: Array.isArray(raw.waiting) ? raw.waiting.map((u) => String(u)) : [],
+    ...(Object.keys(waitingClass).length ? { waitingClass } : {}),
     fixed: true,
   };
 }

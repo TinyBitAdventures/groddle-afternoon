@@ -102,7 +102,7 @@
  * Each row's place names its room ("mr:meadow", "mr:besara", "mr:forest").
  */
 
-import { packPickupRow } from './pickup-room.js?v=1acc430c';
+import { packPickupRow } from './pickup-room.js?v=d72989e8';
 import { itemName as nameOfItem } from './item-names.js?v=02574403';
 import {
   COLLECT_TOOLTIPS,
@@ -115,17 +115,18 @@ import {
   jobRunning,
   jobSecondsLeft,
   machineTank,
+  normalizeWaitingClass,
   roomMachineVerbs,
   secondsToString,
   tankFuel,
-} from './machine-rooms.js?v=620dbeb5';
+} from './machine-rooms.js?v=31735efc';
 import { ASSEMBLY_SKILL, FUEL_PER_CELL, MACHINE_ASSEMBLIES, MACHINE_PART_ITEMS, MACHINE_PART_SOUNDS, MACHINE_STAND, MAX_FUEL, isMachine, FRESH_FUEL } from './machines.js?v=ad21af71';
 import { hasMasterExploder, machinePartInstallMs, hasMasterAssembler } from './imagination-effects.js?v=97efb054';
-import { INTERIOR, interiorBounds } from './home-decor.js?v=204f5fe2';
-import { machineRoomLayout } from './machine-rooms.js?v=620dbeb5';
-import { housePlace, isHousePlace } from './home-floors.js?v=9be11229';
+import { INTERIOR, interiorBounds } from './home-decor.js?v=715632c8';
+import { machineRoomLayout } from './machine-rooms.js?v=31735efc';
+import { housePlace, isHousePlace } from './home-floors.js?v=438faf3e';
 import { readPlaceName } from './home-rooms.js?v=6bb87bd6';
-import { BACK_YARD_OPENING, createBackYardState, homeStreetLayout } from './home-cultivation.js?v=e4f865dc';
+import { BACK_YARD_OPENING, createBackYardState, homeStreetLayout } from './home-cultivation.js?v=ca7d6543';
 
 export const HOME_MACHINES_ID = 'home-machines';
 
@@ -532,6 +533,7 @@ export function normalizeMachine(raw, offset = 0) {
       readyAt: finite(raw.job.ready ?? raw.job.readyAt) + offset,
     }
     : null;
+  const waitingClass = normalizeWaitingClass(raw.waitingClass);
   return {
     id,
     classTsid,
@@ -544,6 +546,8 @@ export function normalizeMachine(raw, offset = 0) {
     music: raw.music !== false,
     job,
     waiting: Array.isArray(raw.waiting) ? raw.waiting.map((u) => String(u)) : [],
+    // I1658: the class of what waits for each of them (never how many).
+    ...(Object.keys(waitingClass).length ? { waitingClass } : {}),
     // #781: how far it is built (current_step_id: 4 assembled, 3 and 2 a part or two off; the
     // stand 1 standing, 0 folded) and whether its top part sits loose (placing_part_step).
     step: apartStep(classTsid, raw.step),

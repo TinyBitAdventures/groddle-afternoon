@@ -1,6 +1,6 @@
 /**
- * Tend-verb bubbles: the pill over an animal or tree you point at that names what it wants from you
- * now (Feed, Pet, Water, Massage, Milk, Squeeze, Nibble), with a red rim when it is urgent. The rules
+ * Tend-verb bubbles: the pill over an animal, tree or machine you point at that names what it wants from
+ * you now (Feed, Pet, Water, Massage, Milk, Squeeze, Nibble, Collect, Refuel), with a red rim when it is urgent. The rules
  * and the sources are in js/tend-status.js; this draws them as glitch-client's AIVManager.as and
  * ItemstackActionIndicatorView.as did:
  *
@@ -52,14 +52,15 @@ import {
   touchTendMode,
   TEND_ACTION_ICONS,
   TEND_BUBBLE,
+  TEND_WHOLE_VERBS,
   streetShowsTendBubbles,
   tendBubbleFor,
   tendBubbleShown,
   tendBubbleTextX,
   tendBubbleWidth,
   tendTouchBox,
-} from '../tend-status.js?v=7d5653b7';
-import { homesFeature } from './homes-feature.js?v=2ee66be3';
+} from '../tend-status.js?v=5adb0533';
+import { homesFeature } from './homes-feature.js?v=8e0cbb5e';
 
 export const TEND_BUBBLES_FEATURE_ID = 'tend-bubbles';
 
@@ -69,8 +70,8 @@ const LINGER_MS = 300;
 const STATUS_EVERY_MS = 200;
 /** How often touch looks again for the nearest of each class (limitRenderingOfPcsAndStacks ran each frame). */
 const TOUCH_SCAN_MS = 400;
-/** A broken tool's picture, px: inside the bubble's 26 px circle. */
-const BROKEN_ICON = 21;
+/** An item drawn whole (a broken tool, what waits in a machine), px: inside the bubble's 26 px circle. */
+const WHOLE_ICON = 21;
 const HEIGHT = TEND_BUBBLE.pointyY + TEND_BUBBLE.pointyWidth / 2;
 
 /** The refusal lines that mean the animal is sad (isSad: onStatus sends nothing). */
@@ -259,6 +260,11 @@ function runBubble(engine, e) {
     engine.openPicker?.(target, verb);
     return;
   }
+  // A machine's Refuel with room for more than one cell asks how many, as its menu row does.
+  if (verb.count?.max > 1 && engine.openVerbCount) {
+    engine.requestVerb?.(target, verb, { run: () => engine.openVerbCount(target, verb.id) });
+    return;
+  }
   engine.requestVerb?.(target, verb, { label: verb.label });
 }
 
@@ -348,8 +354,9 @@ function draw(engine, e) {
     const action = bubble.brokenTool ? null : TEND_ACTION_ICONS[bubble.verb];
     // The verb's own picture at its size; an item's icon fitted to 36 px and masked to the 22 px
     // circle (ItemIconView(type, ICON_WH * 2), icon.mask = icon_mask).
-    // A broken tool is drawn whole, or its crack is cut off (I730).
-    const whole = Boolean(action || bubble.brokenTool);
+    // A broken tool is drawn whole, or its crack is cut off (I730); so is what a machine holds (I1658).
+    const wholeItem = Boolean(bubble.brokenTool) || TEND_WHOLE_VERBS.includes(bubble.verb);
+    const whole = Boolean(action) || wholeItem;
     view.icon.mask = whole ? null : view.mask;
     view.mask.visible = !whole;
     const size = () => {
@@ -360,7 +367,7 @@ function draw(engine, e) {
       } else {
         const tw = tex.width || 1;
         const th = tex.height || 1;
-        const k = (bubble.brokenTool ? BROKEN_ICON : TEND_BUBBLE.itemIcon) / Math.max(tw, th);
+        const k = (wholeItem ? WHOLE_ICON : TEND_BUBBLE.itemIcon) / Math.max(tw, th);
         e.view.icon.width = tw * k;
         e.view.icon.height = th * k;
       }

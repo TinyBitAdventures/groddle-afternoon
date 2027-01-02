@@ -29,8 +29,11 @@ import {
   touchTendMode,
   tendTouchBox,
   TEND_TOUCH,
-} from '../public/js/tend-status.js?v=7d5653b7';
-import { getVerbsFor } from '../public/content.js?v=7998862b';
+  TEND_WHOLE_VERBS,
+} from '../public/js/tend-status.js?v=5adb0533';
+import { machineTank, normalizeWaitingClass, roomMachineVerbs, waitingClassFor } from '../public/js/machine-rooms.js?v=31735efc';
+import { ART_HEIGHT_CLASS } from '../public/js/speech-placement.js?v=8f66f47b';
+import { getVerbsFor } from '../public/content.js?v=50e2d35a';
 import { applyPigState, applyTreeState } from '../public/js/street-objects.js?v=18b25817';
 import { PIGGY_LINES } from '../public/js/animal-mood.js?v=c8cc8797';
 
@@ -170,6 +173,45 @@ describe('tend bubbles: the other classes', () => {
 
   it('a rooked thing (the Rook verbs replace its menu) shows nothing', () => {
     assert.equal(tendVerbStates(tree(), [{ id: 'revive', enabled: true }]).pet, undefined);
+  });
+});
+
+describe('I1658: a machine shows what is ready in it, or that it needs fuel', () => {
+  const verbs = (fuel, { cells = 0, contents = null, job = null } = {}) => roomMachineVerbs('metalmaker', machineTank({ condition: { metalmaker: { remaining: fuel } } }, 'metalmaker'), { learned: ['smelting_1', 'metalworking_1'], fuelCells: cells, contents, job, now: 1000, user: 'me' });
+  const bubble = (fuel, opts = {}, waitingClass = '') => tendBubbleFor({ classId: 'metalmaker', state: {} }, verbs(fuel, opts), { tendState: { fuel, waitingClass } });
+
+  it('something of yours waiting: Collect with its picture, whatever the fuel; not known: the machine', () => {
+    assert.deepEqual(bubble(4, { cells: 3, contents: { items: { metal_rod: 2 } } }, 'metal_rod'), { verb: 'collect', warning: false, itemClass: 'metal_rod', icon: 'item', text: 'Collect?' });
+    assert.equal(bubble(100, { contents: { items: { output: 1 } } })?.itemClass, 'metalmaker');
+  });
+
+  it('10 fuel or less: a red Fuel Cell, only with one in the pack', () => {
+    assert.deepEqual(bubble(10, { cells: 1 }), { verb: 'refuel', warning: true, itemClass: 'fuel_cell', icon: 'item', text: 'Refuel?' });
+    assert.equal(bubble(0, { cells: 0 }), null);
+    assert.equal(bubble(11, { cells: 1 }), null);
+    assert.equal(bubble(200, { cells: 1 }), null);
+  });
+
+  it('part way apart (no such verbs), or with no state of its own: nothing', () => {
+    assert.equal(tendBubbleFor({ classId: 'metalmaker' }, [{ id: 'machine_disassemble', enabled: true }], { tendState: { fuel: 0, waitingClass: '' } }), null);
+    assert.equal(tendBubbleFor({ classId: 'metalmaker', state: {} }, verbs(0, { cells: 1 })), null);
+  });
+
+  it('what waits: the save\'s, the site\'s, or the recipe of a job whose time is up', () => {
+    const recipes = { rod: { name: 'Metal Rod', tool: 'metalmaker', outputs: [{ classTsid: 'metal_rod', qty: 1 }] } };
+    assert.equal(waitingClassFor({ contents: { you: { items: { metal_rod: 3 } } } }, 'you'), 'metal_rod');
+    assert.equal(waitingClassFor({ waitingClass: { 9: 'board' } }, 9), 'board');
+    assert.equal(waitingClassFor({ waitingClass: { 9: 'board' } }, 8), '', 'never another player\'s');
+    assert.equal(waitingClassFor({ classTsid: 'metalmaker', job: { user: '9', name: 'Metal Rod' } }, 9, recipes), 'metal_rod');
+    assert.deepEqual(normalizeWaitingClass({ 9: 'board', x: 'board', 8: '../a', 7: 5 }), { 9: 'board' });
+    assert.deepEqual(normalizeWaitingClass([]), {});
+  });
+
+  it('draws them whole, on top of the machine, and a Refuel with room for more asks how many', () => {
+    assert.deepEqual([...TEND_WHOLE_VERBS], ['collect', 'refuel']);
+    for (const cls of ['blockmaker', 'fuelmaker', 'metalmaker', 'woodworker']) assert.ok(ART_HEIGHT_CLASS.test(cls), cls);
+    const src = readFileSync(join(pub, 'js/features/tend-bubbles-feature.js'), 'utf8');
+    assert.match(src, /openVerbCount\(target, verb\.id\)/);
   });
 });
 

@@ -22,12 +22,12 @@
 import { ITEM_CATALOG } from '../inventory.js?v=f2b875a0';
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
 import { listAnimalFeedOptions } from '../animals.js?v=d5298338';
-import { isBagClass } from '../pack-slots.js?v=faee49b7';
-import { dropFor, dropTip } from '../world-drop.js?v=f186a2e3';
+import { isBagClass } from '../pack-slots.js?v=0b3145e8';
+import { dropFor, dropTip } from '../world-drop.js?v=ae394e4e';
 import { canUseTool } from '../tools.js?v=b7d8e78e';
 import { chooseTool } from '../tool-choice.js?v=e0dcb60e';
 import { registerDropTarget } from '../drop-targets.js?v=ccad6d32';
-import { draggedStack, markDragged } from '../drag-stack.js?v=b537d097';
+import { draggedStack, markDragged } from '../drag-stack.js?v=d4f85ced';
 
 export const WORLD_DROP_FEATURE_ID = 'world-drop';
 
@@ -85,6 +85,8 @@ function ctxFor(engine, target, copy = null) {
     feastTakes: (cls) => engine.query?.('feastTakes', target, cls, engine) === true,
     // Lane partsback: the part a placed stand or machine takes next (features/home-machines-feature.js).
     partFits: (cls) => engine.query?.('machinePartFits', target, cls, engine) === true,
+    // I1657: what an open step of a worn out garden's or the street's project asks for (features/street-jobs-feature.js).
+    projectTakes: (cls) => engine.query?.('projectTakes', target, cls, engine) || null,
     // #926: during a Rook attack, the offerings a shrine takes (features/rook-attack-feature.js); null otherwise.
     rookOffer: (cls) => {
       const r = engine.query?.('rookOfferTakes', target, cls, engine);
@@ -110,17 +112,22 @@ export function overAt(engine, canvas, clientX, clientY, cls, copy = null) {
   const target = engine.query?.('dropTargetAt', p.x, p.y, cls, engine) || (engine.frontAt || engine.interactableAt)?.(p.x, p.y);
   if (!target || target.classId === 'garden_plot') return null;
   const verbs = engine.targetVerbs?.(target) || [];
-  const drop = dropFor(dropClassOf(target), cls, verbs, ctxFor(engine, target, copy));
+  const ctx = ctxFor(engine, target, copy);
+  const drop = dropFor(dropClassOf(target), cls, verbs, ctx);
   if (!drop) return null;
   const def = ITEM_CATALOG[cls] || {};
-  const ok = drop.verb.enabled !== false;
+  // I1657: a step that wants it can still refuse it now (kept by you, or your share is given): its words.
+  const ask = drop.rule.use === 'project' ? ctx.projectTakes(cls) : null;
+  const why = ask?.why || (drop.verb.enabled === false ? drop.verb.reason || '' : '');
+  const ok = drop.verb.enabled !== false && !ask?.why;
   const words = dropTip(drop.rule.tip, {
     count: Math.max(1, Number(engine.inv?.[cls]) || 1),
     stackName: def.label || cls,
     stackPlural: def.namePlural || '',
     itemName: target.label || ITEM_CATALOG[target.classId]?.label || '',
+    needed: ask?.left || 0,
   });
-  return { target, drop, ok, tip: ok ? words : drop.verb.reason || words };
+  return { target, drop, ok, why, tip: ok ? words : why || words };
 }
 
 function light(engine, target) {
@@ -147,15 +154,19 @@ export function runDrop(engine, over, cls, copy = null, ds = null) {
   engine.setData?.('worldDropLast', `${ok ? 'ran' : 'refused'}:${target.classId}:${verb.id}`);
   if (!ok) {
     engine.playSound?.('CLICK_FAILURE', { volume: 0.4 });
-    if (verb.reason) engine.toast?.(verb.reason, 2400);
+    if (over.why || verb.reason) engine.toast?.(over.why || verb.reason, 2400);
     return false;
   }
   engine.closeVerbMenu?.();
+  // I1657: nothing leaves the pack: the project's window opens with the count filled in.
+  if (drop.rule.use === 'project') return engine.requestVerb?.(target, verb, { run: () => engine.query?.('projectFill', target, cls, engine) });
   // A tool dragged onto a rock or a node is the one that works it (js/tool-choice.js); it stays in the pack.
   if (drop.rule.tool) chooseTool(target, cls, { copy });
   // What the verb uses up comes off the dragged stack when it does (a class with copies: its own pick).
   else markDragged(engine, ds, ds?.count || 1);
   if (drop.rule.use === 'pick') return engine.requestVerb?.(target, verb, { run: () => engine.openPicker?.(target, verb, cls) });
+  // I1659: a machine's Refuel with room for more than one cell asks how many; one goes straight in.
+  if (drop.rule.use === 'count' && verb.count?.max > 1) return engine.requestVerb?.(target, verb, { run: () => engine.openVerbCount?.(target, verb.id) });
   // #926: dropped on a shrine during a Rook attack, the stack is an offering: Strike the Rook's chooser on it.
   if (drop.rule.use === 'donate' && verb.id === 'rook_strike') return engine.requestVerb?.(target, verb, { run: () => engine.query?.('rookStrikeWith', target, cls, engine) });
   if (drop.rule.use === 'donate') return engine.requestVerb?.(target, verb, { run: () => engine.openShrineDonate?.(target, cls, { copy: ds?.pick ? ds.pick.copy : null }) });
@@ -280,6 +291,8 @@ function wire(engine) {
 
 export const worldDropFeature = {
   id: WORLD_DROP_FEATURE_ID,
+  /** I1659: no Enter name tag while you hold a stack: the tip says what letting go does (game.js quietEnterHint). */
+  quietEnterHint: () => (dragging ? true : null),
   onStreetEnter(street, engine) {
     wire(engine);
   },

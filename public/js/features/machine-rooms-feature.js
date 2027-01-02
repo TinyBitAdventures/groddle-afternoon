@@ -85,15 +85,16 @@ import {
   secondsToString,
   takeJobIngredients,
   tankFuel,
+  waitingClassFor,
   fixedMachineId,
   localMachineId,
   machineRoomPlace,
   machineRoomSlug,
   normalizeFixedMachine,
-} from '../machine-rooms.js?v=620dbeb5';
+} from '../machine-rooms.js?v=31735efc';
 import { FUEL_CELL, FUEL_PER_CELL, FRESH_FUEL, refuelMachine, MAX_FUEL } from '../machines.js?v=ad21af71';
 import { setToolRemaining } from '../tools.js?v=b7d8e78e';
-import { isMachineOp, jobFuel, jobLimit } from '../home-machines.js?v=d90d86d9';
+import { isMachineOp, jobFuel, jobLimit } from '../home-machines.js?v=32857a34';
 import { RECIPE_CATALOG } from '../making.js?v=22d3c370';
 import { playMachineOutputOverlay } from '../overlays.js?v=fdf747d6';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
@@ -103,7 +104,7 @@ import { characterOf } from '../character-guard.js?v=510034a7';
 import { DROP_ITEMS, applyDropResult, isEmptyDrop, rollDropTable } from '../drop-tables.js?v=e2bd83de';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=f2b875a0';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
-import { getSkillCatalog } from '../content-catalogs.js?v=d68f2301';
+import { getSkillCatalog } from '../content-catalogs.js?v=3a86ad8f';
 import { worldToScreen } from '../street-model.js?v=f049b36b';
 import { nearestSurfaceY } from '../walk-surface.js?v=b3938bb1';
 import { textureFromUrl } from '../textures.js?v=11bd5173';
@@ -121,7 +122,7 @@ import {
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { standOnFeet } from '../sprite-feet.js?v=c11b1587';
 import { hallRoomJob } from '../group-hall-room.js?v=455924f5';
-import { markStreetEntity } from '../street-render.js?v=6602d02a';
+import { markStreetEntity } from '../street-render.js?v=2190874e';
 
 export const MACHINE_ROOMS_FEATURE_ID = 'machine-rooms';
 const MUSIC_CARD = 'metalmaking_music';
@@ -1246,6 +1247,16 @@ export const machineRoomsFeature = {
       musicOn: musicOnFor(m, engine),
       making: engine.makingNow?.() === true,
     });
+  },
+
+  /** What a room machine's bubble says (js/tend-status.js): the fuel left and what waits in it for you. */
+  tendState(target, engine) {
+    const m = machineFor(target);
+    if (!m) return null;
+    const row = isOnline(engine)
+      ? { ...mpMachines.get(m.def.id), classTsid: m.def.classTsid }
+      : { classTsid: m.def.classTsid, contents: { [SOLO_USER]: contents[m.def.id] } };
+    return { fuel: tankFuel(m.tank, m.def.classTsid), waitingClass: waitingClassFor(row, isOnline(engine) ? myUser(engine) : SOLO_USER, RECIPE_CATALOG) };
   },
 
   runVerb(target, verbId, engine) {

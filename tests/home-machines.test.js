@@ -41,8 +41,8 @@ import {
   isHousePlace,
   settleSolo,
   soloRow,
-} from '../public/js/home-machines.js?v=d90d86d9';
-import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=20eb1db4';
+} from '../public/js/home-machines.js?v=32857a34';
+import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=a8573515';
 import { RECIPE_CATALOG, setRecipeCatalog } from '../public/js/making.js?v=22d3c370';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
@@ -413,10 +413,14 @@ describe('the site decides (src/HomeMachines.php)', { skip: skipSite }, () => {
     assert.deepEqual(php('echo json_encode([H::refuelFit($R, 151, 4), H::refuelFit($R, 150, 4), H::refuelFit($R, 50, 1), H::refuelFit($R, 0, 4)]);'), [0, 1, 1, 4]);
     assert.equal(php('echo json_encode(H::jobFuel($R, "blockmaker", 5, 10, ["blockmaking_save_fuel_1"]));'), jobFuel('blockmaker', 5, 10, ['blockmaking_save_fuel_1']));
   });
-  it('the view shows no one\'s output, only who has some', () => {
-    const v = php(`$r = ${row}; $r["contents"] = ["9" => ["items" => ["fuel_cell" => 1], "at" => 0]]; echo json_encode(H::view($r));`);
+  it('the view says who has something waiting and what kind it is (I1658), never how much', () => {
+    const v = php(`$r = ${row}; $r["contents"] = ["9" => ["items" => ["fuel_cell" => 7654], "at" => 0]]; echo json_encode(H::view($r));`);
     assert.deepEqual(v.waiting, [9]);
-    assert.equal(JSON.stringify(v).includes('fuel_cell'), false);
+    assert.deepEqual(v.waitingClass, { 9: 'fuel_cell' });
+    assert.equal(JSON.stringify(v).includes('7654'), false);
+    const empty = php(`echo json_encode(H::view(${row}));`);
+    assert.equal('waitingClass' in empty, false);
+    assert.deepEqual(normalizeMachine({ ...v, id: 'hm-00000000000000aa', class: 'fuelmaker', place: 'street' })?.waitingClass, { 9: 'fuel_cell' });
   });
   it('has its table', () => {
     const minn = JSON.parse(readFileSync(join(SITE_DIR, 'minn.json'), 'utf8'));

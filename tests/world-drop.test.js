@@ -4,8 +4,8 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { WORLD_DROP_RULES, dropFor, dropRulesFor, dropTip } from '../public/js/world-drop.js?v=f186a2e3';
-import { overAt, runDrop } from '../public/js/features/world-drop-feature.js?v=ff3ad646';
+import { WORLD_DROP_RULES, dropFor, dropRulesFor, dropTip } from '../public/js/world-drop.js?v=ae394e4e';
+import { overAt, runDrop } from '../public/js/features/world-drop-feature.js?v=06596bcd';
 
 const root = join(import.meta.dirname, '..');
 const pub = (f) => readFileSync(join(root, 'public', f), 'utf8');
@@ -22,10 +22,10 @@ describe('the drop-target table', () => {
       apply_antidote: 'trant_bean.js', poison: 'trant_bean.js', mine_metal: 'rock_metal_1.js', mine: 'rock_beryl_1.js', dig: 'patch.js', tend: 'patch.js',
       dig_dirt: 'dirt_pile.js', scrape: 'mortar_barnacle.js', scrape_ice: 'ice_knob.js',
       peat: 'peat_1.js', brush: 'npc_fox.js', add_note: 'bag_notice_board.js', donate: 'npc_shrine_cosma.js', distill: 'still.js',
-      deposit: 'piggy_feeder.js', add_part: 'machine_stand.js',
+      deposit: 'piggy_feeder.js', add_part: 'machine_stand.js', add_fuel: 'metalmaker.js',
     };
     // G982: the Pot Luck Day rules are ours (no drop_tip in GSJS), in our own words: the costumes and the Harvest Table.
-    for (const rule of WORLD_DROP_RULES.filter((r) => r.ours)) assert.ok((/^dress_/.test(rule.id) && rule.tip === 'Dress this Chicken up for Pot Luck Day') || (rule.id === 'lay_feast' && rule.tip === 'Lay {$stack_name} on the {$item_name}'), rule.id);
+    for (const rule of WORLD_DROP_RULES.filter((r) => r.ours)) assert.ok((rule.id === 'give_project' && rule.tip === 'Give {$stack_plural} to this project ({$needed} needed)') || (/^dress_/.test(rule.id) && rule.tip === 'Dress this Chicken up for Pot Luck Day') || (rule.id === 'lay_feast' && rule.tip === 'Lay {$stack_name} on the {$item_name}'), rule.id);
     for (const rule of WORLD_DROP_RULES.filter((r) => !r.ours)) {
       const src = gsjs(files[rule.id]);
       assert.ok(src, rule.id);
@@ -202,4 +202,72 @@ describe('the feature', () => {
     for (const call of game.match(/[^\n]*openShrinePanel\(target[^\n]*/g)) assert.match(call, /openShrinePanel\(target(, \{ (item|via)[^)]*\})?\)/, call);
   });
 
+});
+
+describe('I1659: a Fuel Cell on a machine', () => {
+  const canvas = { getBoundingClientRect: () => ({ left: 0, top: 0, width: 960, height: 540 }) };
+  const world = (classId, verbs, answers = {}) => {
+    const calls = [];
+    const target = { classId, label: 'Thing' };
+    return { calls, target, engine: {
+      PIXI: { Point: class { constructor(x, y) { this.x = x; this.y = y; } } },
+      camera: { w: 960 },
+      entityLayer: { toLocal: (p) => p },
+      interactableAt: () => target,
+      targetVerbs: () => verbs,
+      inv: { fuel_cell: 3, plank: 20 },
+      setData() {},
+      query: (hook, ...a) => (typeof answers[hook] === 'function' ? answers[hook](...a) : null),
+      playSound: () => {},
+      toast: (m) => calls.push(['toast', m]),
+      requestVerb: (t, v, opts) => { if (opts?.run) opts.run(); else calls.push(['verb', v.id]); return true; },
+      openVerbCount: (t, id) => calls.push(['count', id]),
+    } };
+  };
+  const refuel = (max) => ({ id: 'refuel', label: 'Refuel', enabled: true, count: { max, kind: 'refuel' } });
+
+  it('one goes straight in, room for more asks how many', () => {
+    for (const cls of ['fuelmaker', 'blockmaker', 'metalmaker', 'woodworker']) {
+      assert.deepEqual(dropRulesFor(cls).map((r) => r.id), ['add_part', 'add_fuel']);
+      const one = world(cls, [refuel(1)]);
+      const o = overAt(one.engine, canvas, 1, 1, 'fuel_cell');
+      assert.equal(o.tip, 'Add fuel');
+      runDrop(one.engine, o, 'fuel_cell');
+      assert.deepEqual(one.calls, [['verb', 'refuel']]);
+      const more = world(cls, [refuel(3)]);
+      runDrop(more.engine, overAt(more.engine, canvas, 1, 1, 'fuel_cell'), 'fuel_cell');
+      assert.deepEqual(more.calls, [['count', 'refuel']]);
+    }
+  });
+
+  it('too full: the reason, and nothing is asked of the machine; a part that fits still goes on', () => {
+    const why = 'There is not enough space for a fuel cell. Current level: 160/200';
+    const full = world('metalmaker', [{ id: 'refuel', enabled: false, reason: why }]);
+    const o = overAt(full.engine, canvas, 1, 1, 'fuel_cell');
+    assert.deepEqual([o.ok, o.tip], [false, why]);
+    assert.equal(runDrop(full.engine, o, 'fuel_cell'), false);
+    assert.deepEqual(full.calls, [['toast', why]]);
+    const apart = dropFor('metalmaker', 'metalmaker_part', [{ id: 'machine_add_component', enabled: true }], { partFits: () => true });
+    assert.equal(apart.rule.id, 'add_part');
+  });
+
+  it('I1657: a stack on a worn out garden or the project board opens the project, and gives nothing', () => {
+    for (const [cls, verb] of [['proto_garden_new_small', 'restore'], ['mp_restore_proto', 'restore'], ['street_job_board', 'view']]) {
+      const w = world(cls, [{ id: verb, enabled: true }], {
+        projectTakes: (t, c) => (c === 'plank' ? { left: 1600, why: '' } : null),
+        projectFill: (t, c) => { w.calls.push(['fill', c]); return true; },
+      });
+      const o = overAt(w.engine, canvas, 1, 1, 'plank');
+      assert.equal(o.tip, 'Give Planks to this project (1,600 needed)');
+      runDrop(w.engine, o, 'plank');
+      assert.deepEqual(w.calls, [['fill', 'plank']]);
+      assert.equal(overAt(w.engine, canvas, 1, 1, 'fuel_cell'), null, 'not asked for');
+    }
+    assert.equal(dropFor('proto_patch', 'wine_of_the_dead', [{ id: 'restore' }], { projectTakes: () => ({ left: 1 }) }), null);
+    const kept = world('street_job_board', [{ id: 'view', enabled: true }], { projectTakes: () => ({ left: 16, why: 'You are keeping it.' }) });
+    const k = overAt(kept.engine, canvas, 1, 1, 'plank');
+    assert.deepEqual([k.ok, k.tip], [false, 'You are keeping it.']);
+    runDrop(kept.engine, k, 'plank');
+    assert.deepEqual(kept.calls, [['toast', 'You are keeping it.']]);
+  });
 });

@@ -15,7 +15,9 @@
  *            with `tool: true` the dragged stack is the tool the verb uses and wears (a Pick, a
  *            Shovel, a Scraper: GSJS msg.target_itemstack_tsid; js/tool-choice.js);
  *   'pick'   the target-item picker with the dragged stack chosen (Feed: its how many step follows);
- *   'donate' the shrine's donation window with the dragged stack chosen.
+ *   'donate' the shrine's donation window with the dragged stack chosen;
+ *   'count'  the verb's own How many step when it carries a count (a machine's Refuel), else the verb;
+ *   'project' the project's window with the dragged stack's step filled in: nothing is given yet.
  * Garden plots and Guano stay with features/garden-guano-feature.js (G403).
  */
 
@@ -24,6 +26,11 @@ const ANIMAL = (c) => ['npc_piggy', 'npc_chicken', 'npc_butterfly', 'npc_batterf
 const PICKS = new Set(['pick', 'fancy_pick']);
 const SHOVELS = new Set(['shovel', 'ace_of_spades']);
 const SCRAPERS = new Set(['scraper', 'super_scraper']);
+
+/** I1657: a worn out garden or tree at your own home (proto_*), one at a friend's, and a street's project board. */
+export const PROJECT_THING = (c) => /^proto_/.test(c) || c === 'mp_restore_proto' || c === 'street_job_board';
+/** I1657: over a project that asks for the stack. */
+export const GIVE_PROJECT_TIP = 'Give {$stack_plural} to this project ({$needed} needed)';
 
 /** GSJS drop-target verbs the remake implements, in the order a target's verbs are tried. */
 export const WORLD_DROP_RULES = Object.freeze([
@@ -141,6 +148,19 @@ export const WORLD_DROP_RULES = Object.freeze([
     src: 'machine_stand.js add_chassis 41-49 (drop_ok_code machine_step_id 2); fuelmaker.js place 119-127 (getNextPartClass)',
   },
   {
+    // I1659: a Fuel Cell dragged onto a machine, as its Refuel takes it (the same refusals, so a cell that
+    // does not fit stays in the pack).
+    id: 'add_fuel', classes: (c) => ['fuelmaker', 'blockmaker', 'metalmaker', 'woodworker'].includes(c), verbs: ['refuel'], use: 'count',
+    accepts: (s) => s === 'fuel_cell', tip: 'Add fuel', src: 'metalmaker.js verbs.refuel 502-608 (drop_ok_code fuel_cell)',
+  },
+  {
+    // I1657 (Austin 2027-01-01, the smaller version): a stack dragged onto a worn out garden (yours or a friend's) or a
+    // street's project board opens that project with the count filled in; Contribute gives it. Only what
+    // an open step asks for (features/street-jobs-feature.js projectTakes).
+    id: 'give_project', ours: true, classes: (c) => PROJECT_THING(c), verbs: ['restore', 'view'], use: 'project',
+    accepts: (s, ctx) => s !== 'wine_of_the_dead' && Boolean(ctx?.projectTakes?.(s)), tip: GIVE_PROJECT_TIP, src: 'I1657',
+  },
+  {
     // G982 (ours, Pot Luck Day): a dish or a crop dragged onto the Harvest Table lays it there, as a
     // stack dropped on a Still on the ground distills (features/pot-luck-feast-feature.js feastTakes).
     id: 'lay_feast', ours: true, classes: (c) => c === 'pot_luck_harvest_table' || c === 'new_ur_party_table', verbs: ['lay'], use: 'pick',
@@ -184,13 +204,15 @@ export function dropFor(classId, stackClass, verbs, ctx = {}) {
   return null;
 }
 
-/** PURE: a drop_tip with the client's tokens filled in (count, the stack's name, the thing's name). */
-export function dropTip(tip, { count = 1, stackName = '', stackPlural = '', itemName = '' } = {}) {
+/** PURE: a drop_tip with the client's tokens filled in (count, the stack's name, the thing's name), and how many a project needs. */
+export function dropTip(tip, { count = 1, stackName = '', stackPlural = '', itemName = '', needed = 0 } = {}) {
   const n = Math.max(1, Math.floor(Number(count) || 1));
   const stack = n > 1 && stackPlural ? stackPlural : stackName;
   return String(tip || '')
     .replace(/\{\$count\}/g, String(n))
     .replace(/\{\$stack_name\}/g, stack)
+    .replace(/\{\$stack_plural\}/g, stackPlural || stackName)
+    .replace(/\{\$needed\}/g, Math.max(0, Math.floor(Number(needed) || 0)).toLocaleString('en-US'))
     .replace(/\{\$item_name\}/g, itemName)
     .replace(/\s+/g, ' ')
     .trim();

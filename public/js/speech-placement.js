@@ -298,8 +298,8 @@ export function artHeightOf(sprite, read = readFrameAlpha) {
   return Math.max(0, best * Math.abs(Number(sprite.scale?.y) || 1));
 }
 
-/** Animals, trees and Icons measure their art (G214); Street Spirits use their sheet's crop. */
-export const ART_HEIGHT_CLASS = /^(npc_(piggy|chicken|butterfly|batterfly)|trant_\w+|wood_tree|icon_\w+)$/;
+/** Animals, trees, Icons and machines measure their art (G214); Street Spirits use their sheet's crop. */
+export const ART_HEIGHT_CLASS = /^(npc_(piggy|chicken|butterfly|batterfly)|trant_\w+|wood_tree|icon_\w+|blockmaker|fuelmaker|metalmaker|woodworker)$/;
 
 /**
  * Give a target an artHeight read from its sprite each time it is asked

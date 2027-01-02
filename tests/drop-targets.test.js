@@ -16,9 +16,9 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { DROP_THROUGH, dropPoint, dropTargetIds, registerDropTarget, resolveDrop, currentDrag, beginDrag, dragDrop, endDrag } from '../public/js/drop-targets.js?v=ccad6d32';
 import { dropPage, fakeSlot, touchDrop, mouseDrop } from './drop-fake.js';
-import { worldDropFeature } from '../public/js/features/world-drop-feature.js?v=ff3ad646';
-import { gardenGuanoFeature } from '../public/js/features/garden-guano-feature.js?v=3efdd342';
-import { createGarden } from '../public/js/garden.js?v=e14b05cc';
+import { worldDropFeature } from '../public/js/features/world-drop-feature.js?v=06596bcd';
+import { gardenGuanoFeature } from '../public/js/features/garden-guano-feature.js?v=b42cdbd5';
+import { createGarden } from '../public/js/garden.js?v=f6fb6c8e';
 
 const root = join(import.meta.dirname, '..', 'public');
 const read = (f) => readFileSync(join(root, f), 'utf8');
@@ -73,6 +73,7 @@ describe('one registry (R9, G967)', () => {
       'js/features/homes-feature.js': ['home-decorate', 'home-pour', 'home-display-box'],
       'js/features/garden-guano-feature.js': ['garden'],
       'js/features/world-drop-feature.js': ['world'],
+      'js/features/street-jobs-feature.js': ['street-job'],
       'js/butler-drop.js': ['butler', 'butler-own'],
     };
     const orders = {};
@@ -89,7 +90,7 @@ describe('one registry (R9, G967)', () => {
     // DragVO.as findDragTargetForStack: windows over the room first; then players (not while
     // decorating, which asks first and takes the room), plots, and the location's things last
     // (G972: a friend's Butler is one of them, asked before the street's other things).
-    assert.deepEqual(asked, ['vendor', 'trade', 'cabinet', 'cabinet-out', 'pack', 'home-decorate', 'gift', 'home-pour', 'home-display-box', 'garden', 'butler', 'butler-own', 'world']);
+    assert.deepEqual(asked, ['vendor', 'trade', 'street-job', 'cabinet', 'cabinet-out', 'pack', 'home-decorate', 'gift', 'home-pour', 'home-display-box', 'garden', 'butler', 'butler-own', 'world']);
   });
 
   it('the pack bar\'s mouse drag and its touch lift both go through the registry', () => {

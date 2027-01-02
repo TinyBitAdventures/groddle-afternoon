@@ -33,11 +33,12 @@
  * Animal Kinship counters stay on their client, as GSJS kept petters/massagers per player.
  */
 
+import { LOW_FUEL_LEVEL } from './machine-art.js?v=233ae16e';
+
 /**
  * Every GSJS class with an onStatus, and what the remake does with it.
- * live: drawn here. pack: the remake's machines are pack tools (js/machines.js), never a stack on
- * the street, so no bubble can stand over one. absent: not in the remake. empty: its onStatus
- * returns no verbs.
+ * live: drawn here (a machine where it stands: placed at a home or a hall, or in a machine room).
+ * absent: not in the remake. empty: its onStatus returns no verbs.
  */
 export const TEND_STATUS_CLASSES = Object.freeze({
   npc_piggy: Object.freeze({ src: 'items/npc_piggy.js 1166-1210', use: 'live' }),
@@ -53,10 +54,10 @@ export const TEND_STATUS_CLASSES = Object.freeze({
   wood_tree: Object.freeze({ src: 'items/wood_tree.js getStatus', use: 'live' }),
   paper_tree: Object.freeze({ src: 'items/paper_tree.js onStatus', use: 'live' }),
   patch_seedling: Object.freeze({ src: 'items/patch_seedling.js 258-268', use: 'live' }),
-  blockmaker: Object.freeze({ src: 'items/blockmaker.js onStatus (machine_base)', use: 'pack' }),
-  fuelmaker: Object.freeze({ src: 'items/fuelmaker.js onStatus (machine_base)', use: 'pack' }),
-  metalmaker: Object.freeze({ src: 'items/metalmaker.js onStatus (machine_base)', use: 'pack' }),
-  woodworker: Object.freeze({ src: 'items/woodworker.js onStatus (machine_base)', use: 'pack' }),
+  blockmaker: Object.freeze({ src: 'items/blockmaker.js onStatus (machine_base)', use: 'live' }),
+  fuelmaker: Object.freeze({ src: 'items/fuelmaker.js onStatus (machine_base)', use: 'live' }),
+  metalmaker: Object.freeze({ src: 'items/metalmaker.js onStatus (machine_base)', use: 'live' }),
+  woodworker: Object.freeze({ src: 'items/woodworker.js onStatus (machine_base)', use: 'live' }),
   wood_tree_enchanted: Object.freeze({ src: 'items/wood_tree_enchanted.js 941', use: 'absent' }),
   npc_kitty_chicken: Object.freeze({ src: 'items/npc_kitty_chicken.js onStatus', use: 'empty' }),
   npc_test: Object.freeze({ src: 'items/npc_test.js onStatus', use: 'empty' }),
@@ -64,6 +65,12 @@ export const TEND_STATUS_CLASSES = Object.freeze({
 });
 
 export const LIVING_TRANTS = Object.freeze(['trant_fruit', 'trant_egg', 'trant_bean', 'trant_bubble', 'trant_spice', 'trant_gas']);
+
+/** The machines that stand in the world (machine_base's four). */
+export const TEND_MACHINES = Object.freeze(['blockmaker', 'fuelmaker', 'metalmaker', 'woodworker']);
+
+/** Verbs whose item is drawn whole in the circle, not cut to it (I1658, Austin 2027-01-01: a cut Metal Rod is only a grey bar). */
+export const TEND_WHOLE_VERBS = Object.freeze(['collect', 'refuel']);
 
 /** The verbs with a picture of their own (ItemstackActionIndicatorView.as IMG_ICONS). */
 export const TEND_ACTION_ICONS = Object.freeze({
@@ -154,7 +161,7 @@ function brokenRow(verbs, id) {
  * rooked thing has only its Rook verbs and none of these). ctx:
  *   sadLines   a Set of the refusal lines that mean "sad" (the animal's isSad())
  *   akRank     the player's Animal Kinship rank (a Butterfly needs no massage from VI, npc_butterfly.js)
- *   tendState  a feature's own state for the thing (a seedling's petted count)
+ *   tendState  a feature's own state for the thing (a seedling's petted count; a machine's { fuel, waitingClass })
  */
 export function tendVerbStates(target, verbs = [], ctx = {}) {
   const classId = String(target?.classId || '');
@@ -218,6 +225,14 @@ export function tendVerbStates(target, verbs = [], ctx = {}) {
     if (wanted(list, 'pet')) out.pet = row();
     if (wanted(list, 'water')) out.water = row();
     else if (!s.watered) Object.assign(out, brokenRow(list, 'water'));
+    return out;
+  }
+  if (TEND_MACHINES.includes(classId)) {
+    // metalmaker.js onStatus 1565-1604: Collect with the picture of what waits for you; else, at 10
+    // fuel or less, Refuel in red with the Fuel Cell, off without one in the pack. One part way apart
+    // offers neither verb.
+    if (wanted(list, 'collect')) out.collect = row(false, String(s.waitingClass || '') || classId);
+    else if (s.fuel != null && Number(s.fuel) <= LOW_FUEL_LEVEL && wanted(list, 'refuel')) out.refuel = row(true, 'fuel_cell');
     return out;
   }
   if (classId === 'patch_seedling') {

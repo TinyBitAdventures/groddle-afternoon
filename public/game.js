@@ -19935,6 +19935,8 @@ const engine = {
   /** The target-item chooser (Feed what? / how many) for a feature target or pack pseudo-target. */
   /** The target-item picker; `pick` chooses that stack at once (a food dragged onto it, features/world-drop-feature.js). */
   openPicker: (target, verb, pick = '') => openFeedPicker(target, verb, pick),
+  /** A verb's How many step with no menu open yet (a Fuel Cell dropped on a machine, its Refuel bubble). */
+  openVerbCount: (target, verbId) => openVerbCountFor(target, verbId),
   /** A shrine's donation window with that pack stack chosen (a stack dragged onto it, features/world-drop-feature.js). */
   openShrineDonate: (target, classTsid, { copy = null } = {}) => openShrinePanel(target, { item: classTsid, copy }),
   /** Light a thing as the pointer does (null: none), for a stack dragged over it (features/world-drop-feature.js). */
@@ -22795,6 +22797,16 @@ function openVerbCount(target, verb) {
   requestAnimationFrame(() => {
     if (menuTarget === target && !menu.hidden) chooser.focus();
   });
+}
+
+/** I1659: the menu opened at a verb's How many step, by the verb as it stands now (off meanwhile: the menu says why). */
+function openVerbCountFor(target, verbId) {
+  openVerbMenu(target);
+  if (menuTarget !== target) return false;
+  const verb = menuVerbsFor(target).find((v) => v.id === verbId);
+  if (!verb?.count || verb.enabled === false) return false;
+  openVerbCount(target, verb);
+  return true;
 }
 
 /** A pick up the pack (or the pouch) can't take: the sound and the line (takeable.js:76-79). */
