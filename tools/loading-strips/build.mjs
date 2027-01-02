@@ -41,7 +41,6 @@
  *   node tools/loading-strips/build.mjs [--only <tsid,...>] [--missing] [--port 8797]
  *       [--scale 2] [--quality 70] [--out <dir>] [--batch 15] [--pages 1] [--gpu]
  *   node tools/loading-strips/build.mjs --only <tsid,...> --looks   (only the STRIP_LOOKS strips)
- *   node tools/loading-strips/build.mjs --full   (the whole street of each FULL_STREETS row, for the website's Homes page)
  *   node tools/loading-strips/build.mjs --check   (map, skip list and files agree; no browser)
  *
  * --gpu draws with the real graphics chip, not in software: the same picture many times sooner (a full rebuild).
@@ -81,13 +80,6 @@ export const NO_GRADIENT_SKY = '8ec8e8';
 export const STRIP_LOOKS = Object.freeze(Object.fromEntries(
   Object.values(TOWER_RESTORES).map((r) => [r.street, Object.freeze({ restored: Object.freeze({ tower: r.tower }) })]),
 ));
-/**
- * Streets whose whole height is drawn too (Austin 2027-01-01: the Homes page's treehouse blocks look as their streets
- * do; the low blocks' strips already show all of theirs): street tsid -> its width / height. Written as
- * public/assets/street-pictures/<street>.webp, the sky left out as in a strip.
- */
-export const FULL_STREETS = Object.freeze({ GTRPP3100BLOCK1: 2000 / 2400 });
-export const FULL_DIR = 'assets/street-pictures';
 /** The picture and far map of `street` in `look` ('' its own). */
 export const stripFiles = (street, look = '') => {
   const base = `${STRIP_DIR}/${street}${look ? `.${look}` : ''}`;
@@ -223,29 +215,6 @@ function check() {
   for (const p of problems) console.log(`  ${p}`);
   console.log(`${Object.keys(want).length} strips (${(bytes / 1048576).toFixed(1)} MB), ${Object.keys(skippedStreets()).length} skipped; ${problems.length} problems`);
   process.exit(problems.length ? 1 : 0);
-}
-
-/** --full: each FULL_STREETS street's whole picture, 840 px wide. */
-async function buildFull() {
-  const { openBrowser } = await import('../qa/browser.mjs');
-  const port = Number(arg('--port', '8797'));
-  const server = spawn(process.execPath, [join(ROOT, 'tools/serve-static.mjs'), ROOT, String(port)], { stdio: 'ignore' });
-  const { browser, close } = await openBrowser({ label: 'street pictures', waitMs: 600000 });
-  try {
-    mkdirSync(join(PUBLIC, FULL_DIR), { recursive: true });
-    for (const [tsid, ratio] of Object.entries(FULL_STREETS)) {
-      const page = await browser.newPage();
-      await page.goto(`http://127.0.0.1:${port}/tools/loading-strips/render.html?scale=1&full=${ratio}`);
-      await page.waitForFunction(() => window.stripReady === true, null, { timeout: 60000 });
-      const r = await withTimeout(page.evaluate((file) => window.renderStrip(file), streetIndex()[tsid].file), 120000);
-      if (!r.drawn || r.missing) throw new Error(`${tsid}: ${r.drawn} decos, ${r.missing} never loaded`);
-      console.log(`${tsid}: ${r.W}x${r.H}, ${encodePicture(Buffer.from(r.url.split(',')[1], 'base64'), join(PUBLIC, FULL_DIR, `${tsid}.webp`))} bytes`);
-      await page.close();
-    }
-  } finally {
-    await close();
-    server.kill();
-  }
 }
 
 const withTimeout = (p, ms) => {
@@ -406,9 +375,8 @@ async function build() {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   // A word it doesn't know used to be ignored, and every street was drawn again.
   const VALUED = ['--batch', '--only', '--out', '--pages', '--port', '--quality', '--scale'];
-  const odd = process.argv.slice(2).filter((a, i, all) => !['--check', '--full', '--gpu', '--looks', '--missing', ...VALUED].includes(a.split('=')[0]) && !VALUED.includes(all[i - 1]));
+  const odd = process.argv.slice(2).filter((a, i, all) => !['--check', '--gpu', '--looks', '--missing', ...VALUED].includes(a.split('=')[0]) && !VALUED.includes(all[i - 1]));
   if (odd.length) { console.error(`loading-strips: what is ${odd.join(' ')}? To draw some streets: --only <tsid>,<tsid>`); process.exit(2); }
   if (process.argv.includes('--check')) check();
-  else if (process.argv.includes('--full')) await buildFull();
   else await build();
 }

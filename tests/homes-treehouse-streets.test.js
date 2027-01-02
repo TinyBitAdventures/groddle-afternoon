@@ -1,19 +1,18 @@
 /**
- * The Homes page's treehouse blocks as their streets look (Austin 2027-01-01: "design the treehouse section to match
- * their actual layout, similar to how the bogs look like the bog layouts"). The site draws the game's own picture of
- * each block (a low block's loading strip; the tall block's whole street, tools/loading-strips/build.mjs --full) and puts
- * every treehouse where the street has it, by numbers of its own (HomesMap::TREE_ART): held here to the game's.
+ * The Homes page's treehouse blocks, drawn simply (Austin 2027-01-01: "an illustrated simplified version so treehouses
+ * themselves are more clickable"): big treehouses on plain trees in their street's order and heights, the Ground ones
+ * along their slope, the tall block's up its climbing trees. The places come from the streets (HomesMap::treeScene).
  *
  * Run: GRODDLE_SITE_DIR=<site checkout> node --test tests/homes-treehouse-streets.test.js
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { TREEHOUSE_STYLES } from '../public/js/treehouse.js?v=da61bcbe';
-import { GROUND_ART, HANG_ART, tallHouseAt } from '../public/js/treehouse-quarter.js?v=33bd457f';
+import { HANG_ART } from '../public/js/treehouse-quarter.js?v=33bd457f';
 import { GAME_DIR, SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { PHP, phpSkip } from './php.js';
 
@@ -27,63 +26,64 @@ const php = (body) => JSON.parse(execFileSync(PHP, ['-r', `foreach (["WordFilter
 const index = JSON.parse(readFileSync(join(PUB, 'assets/streets/index.json'), 'utf8')).streets;
 const street = (tsid) => JSON.parse(readFileSync(join(PUB, index[tsid].file), 'utf8'));
 
-describe('the Homes page: a treehouse block as its street', { skip }, () => {
+describe('the Homes page: a treehouse block drawn simply', { skip }, () => {
   const parts = skip ? [] : php(`$out = [];
-    foreach (HomesMap::build($places, [], 1798761600)['areas'] as $a) if ($a['kind'] === 'treehouse') foreach ($a['parts'] as $p) {
-      foreach ($p['lots'] as $i => $l) $p['lots'][$i]['box'] = HomesMap::treeBox($p['scene'], $l['at'], $l['sprite']);
-      $out[] = $p;
-    }
+    foreach (HomesMap::build($places, [], 1798761600)['areas'] as $a) if ($a['kind'] === 'treehouse') foreach ($a['parts'] as $p) $out[] = $p;
     echo json_encode($out);`);
 
-  it('the nine looks measure as the game measures them', () => {
-    const art = php('echo json_encode(HomesMap::TREE_ART);');
-    assert.equal(Object.keys(art).length, Object.keys(TREEHOUSE_STYLES).length);
-    for (const st of Object.values(TREEHOUSE_STYLES)) {
-      const hang = HANG_ART[st.id];
-      assert.deepEqual(art[st.sprite], hang ? [st.w, st.h, hang.doorX, hang.sill, hang.trunkX] : [st.w, st.h, GROUND_ART[st.id].doorX, 1, null], st.id);
+  it('each hanging look holds its tree on the side its art does', () => {
+    const want = Object.fromEntries(Object.entries(HANG_ART).map(([id, a]) => [TREEHOUSE_STYLES[id].sprite, a.trunkX > 0.5 ? 'right' : 'left']));
+    assert.deepEqual(php('echo json_encode(HomesMap::TREE_SIDE);'), want);
+  });
+
+  it('a low block keeps its street\'s order and heights, and a slope\'s pieces meet', () => {
+    const low = parts.filter((p) => p.scene.kind !== 'tall');
+    assert.ok(low.length >= 13, `${low.length} blocks`);
+    for (const p of low) {
+      const lots = street(p.street).treehouses.lots;
+      const x = (n) => lots.find((l) => l.lot === n).x;
+      const y = (n) => lots.find((l) => l.lot === n).door.y;
+      assert.equal(p.scene.cols, p.lots.length);
+      p.lots.forEach((l, i) => {
+        const next = p.lots[i + 1];
+        if (!next) return;
+        assert.ok(x(l.lot) < x(next.lot), `${p.label} ${l.lot}: in order`);
+        if (p.scene.kind === 'hang') { if (y(l.lot) < y(next.lot)) assert.ok(l.at.up >= next.at.up, `${p.label} ${l.lot}: higher`); } else assert.equal(l.at.to, next.at.from, `${p.label} ${l.lot}: no step in the slope`);
+      });
+      for (const l of p.lots) for (const v of Object.values(l.at)) assert.ok(v >= 0 && v <= 80, `${p.label} ${l.lot}: ${v}`);
     }
   });
 
-  it('every block has its picture, and every treehouse is where its street has it, to 2 px', () => {
-    assert.ok(parts.length >= 14, `${parts.length} blocks`);
-    for (const p of parts) {
-      assert.ok(existsSync(join(PUB, p.scene.pic)), p.scene.pic);
-      const s = street(p.street);
-      assert.equal(p.scene.w, s.bounds.r - s.bounds.l);
-      for (const l of p.lots) {
-        const lot = s.treehouses.lots.find((x) => x.lot === l.lot);
-        const [left, bottom, w, flip] = l.box;
-        const at = `${p.label} ${l.lot}`;
-        assert.ok(Math.abs(left / 100 * p.scene.w - (lot.x - lot.w / 2 - s.bounds.l)) <= 2, `${at}: across ${left / 100 * p.scene.w} ${lot.x - lot.w / 2 - s.bounds.l}`);
-        assert.ok(Math.abs(bottom / 100 * p.scene.h - (s.bounds.b - lot.y)) <= 2, `${at}: up ${bottom / 100 * p.scene.h} ${s.bounds.b - lot.y}`);
-        assert.ok(Math.abs(w / 100 * p.scene.w - lot.w) <= 1, at);
-        assert.equal(flip, false, `${at}: a lot's own look is never mirrored`);
-        assert.ok(left >= 0 && left + w <= 100 && bottom > -2, `${at} is inside the picture`);
+  it('the tall block: each treehouse on its own tree\'s side, higher ones above, no two in one place', () => {
+    const tall = parts.filter((p) => p.scene.kind === 'tall');
+    assert.deepEqual(tall.map((p) => p.street), ['GTRPP3100BLOCK1']);
+    const [p] = tall;
+    const lots = street(p.street).treehouses.lots;
+    const own = (n) => lots.find((l) => l.lot === n);
+    assert.deepEqual([p.scene.cols, p.scene.rows], [4, 5]);
+    assert.equal(new Set(p.lots.map((l) => `${l.at.col}:${l.at.row}`)).size, 12);
+    for (const l of p.lots) {
+      assert.equal(l.at.side, own(l.lot).trunkSide ?? '');
+      assert.equal(l.at.row === p.scene.rows, !own(l.lot).trunkSide, `${l.lot}: only the Ground ones in the last row`);
+      for (const m of p.lots) {
+        if (m.at.col === l.at.col && m.at.row < l.at.row) assert.ok(own(m.lot).door.y < own(l.lot).door.y, `${m.lot} above ${l.lot}`);
+        if (l.at.side && m.at.side && m.at.col < l.at.col) assert.ok(own(m.lot).x < own(l.lot).x, `${m.lot} left of ${l.lot}`);
       }
     }
   });
 
-  it('on the tall block another look is mirrored where its art hangs the other way, as the game does', () => {
-    const tall = parts.find((p) => p.scene.tall);
-    assert.equal(tall.street, 'GTRPP3100BLOCK1');
-    const s = street(tall.street);
-    for (const l of tall.lots.filter((x) => x.at[2])) {
-      for (const style of Object.keys(HANG_ART)) {
-        const [left, , , flip] = php(`echo json_encode(HomesMap::treeBox(json_decode('${JSON.stringify(tall.scene)}', true), json_decode('${JSON.stringify(l.at)}', true), '${TREEHOUSE_STYLES[style].sprite}'));`);
-        const game = tallHouseAt(style, l.at[2], l.at[3] + s.bounds.l);
-        assert.equal(flip, game.flip, `${l.lot} ${style}`);
-        assert.ok(Math.abs(left / 100 * tall.scene.w - (game.x - TREEHOUSE_STYLES[style].w / 2 - s.bounds.l)) <= 2, `${l.lot} ${style}`);
-      }
-      break;
-    }
-  });
-
-  it('the page: the picture, each house placed, the price once in the heading and still in each row', () => {
-    const html = php(`$out = ''; foreach (HomesMap::build($places, [], 1798761600)['areas'] as $a) if ($a['id'] === 'pasha-s-place-treehouses') $out = HomesPages::treehouses($a, false, '/game/'); echo json_encode($out);`);
-    assert.match(html, /street-pictures\/GTRPP3100BLOCK1\.webp/);
-    assert.equal((html.match(/class="homes-lot" data-state="free" style="--x: [\d.]+%; --y: -?[\d.]+%; --tw: [\d.]+%/g) || []).length, 26);
+  it('the page: the price once in the heading and still in each row; a look that holds on the other way is mirrored on the tall block only', () => {
+    const draw = (sprite) => php(`$out = ''; foreach (HomesMap::build($places, [], 1798761600)['areas'] as $a) if ($a['id'] === 'pasha-s-place-treehouses') {
+      foreach ($a['parts'] as &$p) foreach ($p['lots'] as &$l) if ('${sprite}' !== '' && ($l['at']['side'] ?? 'x') !== '') $l['sprite'] = '${sprite}'; unset($p, $l);
+      $out = HomesPages::treehouses($a, false, '/'); } echo json_encode($out);`);
+    const html = draw('');
+    assert.equal((html.match(/data-grove="hang"/g) || []).length, 2);
+    assert.equal((html.match(/data-grove="tall"/g) || []).length, 1);
     assert.equal((html.match(/homes-floor-price/g) || []).length, 1);
     assert.equal((html.match(/class="homes-lot-price"/g) || []).length, 26);
-    assert.equal((html.match(/data-tall/g) || []).length, 1);
+    assert.equal((html.match(/data-flip/g) || []).length, 0);
+    const left = draw('door_asset_treehouse_04');
+    assert.equal((left.match(/data-tree="right" data-flip=""/g) || []).length, 6, 'the six on a right-hand tree');
+    assert.equal((left.match(/data-flip/g) || []).length, 6);
   });
 });

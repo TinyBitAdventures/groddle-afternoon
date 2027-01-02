@@ -44,9 +44,7 @@ const PIXI = globalThis.PIXI;
  */
 const SCALE = Number(new URLSearchParams(location.search).get('scale')) || 2;
 const OUT_W = Math.round(840 * SCALE);
-/** ?full=<width / height>: the whole street, top to bottom, not only its bottom band (build.mjs --full: the Homes page's tall treehouse block). */
-const FULL = Number(new URLSearchParams(location.search).get('full')) || 0;
-const OUT_H = Math.round(FULL ? OUT_W / FULL : 160 * SCALE);
+const OUT_H = Math.round(160 * SCALE);
 /** Drawn at this multiple of the strip, then box-filtered down (no mipmaps in Pixi). */
 const OVER = SCALE >= 2 ? 2 : 4;
 /**
