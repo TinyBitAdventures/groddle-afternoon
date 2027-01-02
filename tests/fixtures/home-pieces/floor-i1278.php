@@ -228,6 +228,26 @@ try {
     $out['towerWas'] = $homesOf()->towerDecor[1]->placed[0]->was ?? null;
     $out['towerStock'] = $homesOf()->towerDecor[1]->placed[0]->display->count ?? 0;
 
+    // —— I1672: several at once, two floors up, one of them a selling box ——
+    $page = $stateOf(OWNER);
+    $hs = $page->systems->features->homes;
+    $hs->floors->upper[1] = (object) ['wallSegments' => 7, 'nextId' => 1, 'storage' => (object) [], 'placed' => []];
+    $was = $held(OWNER);
+    array_push($hs->decor->placed, (object) $piece(41, 'furniture_sofa', 100), (object) $piece(42, 'furniture_sofa', 200));
+    $db->execute('UPDATE ' . $db->table(MultiplayerSave::TABLE) . ' SET data = ? WHERE user_id = ?', [json_encode(['kind' => 'groddle-multiplayer', 'format' => 1, 'entries' => ['playerState' => json_encode($page)]]), OWNER]);
+    $many = static fn (array $pieces): array => ['op' => op(), 'writer' => 'page7aaaaaaa', 'from' => 'house', 'to' => 'house:2', 'pieces' => $pieces];
+    $one = static fn (int $id, string $class, int $x): array => ['id' => $id, 'class' => $class, 'x' => $x];
+    $body = $many([$one(41, 'furniture_sofa', 100), $one(6, 'bag_furniture_sdb', 300), $one(42, 'furniture_sofa', 200)]);
+    $v = $versionOf();
+    $out['group'] = array_diff_key($send(OWNER, $body), ['op' => 1]) + ['version' => $versionOf() - $v];
+    $out['groupThere'] = array_map(static fn ($r) => [$r->id, $r->classTsid, $r->was ?? 0], $homesOf()->floors->upper[1]->placed);
+    $v = $versionOf();
+    $out['groupAgain'] = $send(OWNER, $body);
+    $out['groupAgainVersion'] = $versionOf() - $v;
+    $out['groupNone'] = $code($send(OWNER, $many([$one(6, 'bag_furniture_sdb', 300)])));
+    $out['groupTwice'] = $code($send(OWNER, $many([$one(6, 'bag_furniture_sdb', 300), $one(6, 'bag_furniture_sdb', 300)])));
+    $out['groupHeld'] = $held(OWNER) == $was;
+
     // —— Somebody else has the owner's save row: the move waits for it (one step at a time) ——
     $other = connect($host, $user, $pass, $name);
     $other->begin_transaction();

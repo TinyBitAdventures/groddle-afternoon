@@ -23,8 +23,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { FURNITURE_CATALOG } from '../public/js/homes-catalog.js?v=b0793a8f';
 import { FURNITURE_UPGRADES } from '../public/js/furniture-upgrades-data.js?v=73f8e49c';
-import { createHomeDecorState, INTERIOR, placeFurniture, settleStacks, stackSurfaceAt, STALE_REST_GIVE, surfaceHeight } from '../public/js/home-decor.js?v=204f5fe2';
-import { normalizeDroppedItemState } from '../public/js/world-items.js?v=db0b7e34';
+import { createHomeDecorState, INTERIOR, placeFurniture, settleStacks, stackSurfaceAt, STALE_REST_GIVE, surfaceHeight } from '../public/js/home-decor.js?v=715632c8';
+import { normalizeDroppedItemState } from '../public/js/world-items.js?v=e8a25446';
 import { isStandable } from '../public/js/street-model.js?v=f049b36b';
 import { BUILDER_TEXT } from '../public/js/ui/home-builder.js?v=482d908e';
 import { hasMagick, itemBottoms } from '../tools/furniture-upgrades/tops.mjs';
@@ -298,7 +298,7 @@ describe('Decoration Mode moves and takes back what is set down', () => {
     const down = homes.slice(homes.indexOf("const stack = pick?.kind === 'stack' ? stackRow(engine, pick.id) : null;"));
     assert.match(down.slice(0, 600), /selectStack\(engine, stack\.id\)/);
     const end = homes.slice(homes.indexOf('function endStackDrag('));
-    assert.match(end.slice(0, 1200), /if \(overPack\(e\.clientX, e\.clientY\)\) return pickUpStack\(engine, was\.id\);/);
+    assert.match(end.slice(0, 1200), /if \(overPack\(e\.clientX, e\.clientY\)\) \{\s+const on = stackRow\(engine, was\.id\);\s+return pickUpStackAt\(engine, was\.id,/);
     // DECOPOLISH: onto a Storage Display Box it goes in the box (tests/decor-display-box.test.js), else it moves.
     assert.match(end.slice(0, 1200), /const p = toRoom\([\s\S]{0,120}rawP[\s\S]{0,120}\);[\s\S]{0,120}(?:return|const res =) moveStack\(engine, was\.id, p\);/);
     const move = homes.slice(homes.indexOf('function moveStack('));

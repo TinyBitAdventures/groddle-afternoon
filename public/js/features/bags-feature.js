@@ -107,7 +107,7 @@
 
 import { itemCount, itemName } from '../item-names.js?v=02574403';
 import { ITEM_CATALOG, addItem, isToolItem, itemCatalogClasses, itemIcon, removeItem } from '../inventory.js?v=f2b875a0';
-import { KEY_RING_TEXT, keyRingPack } from '../key-ring.js?v=83353557';
+import { KEY_RING_TEXT, keyRingPack } from '../key-ring.js?v=9c97994b';
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
 import {
   BAG_DEFS,
@@ -128,6 +128,7 @@ import {
   canSpecializeBag,
   fillBag,
   giveBag,
+  seatStack,
   magicSort,
   sortName,
   sortWords,
@@ -154,17 +155,17 @@ import {
   ringCanTakeOut,
   ringPutOn,
   ringTakeOut,
-} from '../pack-slots.js?v=faee49b7';
+} from '../pack-slots.js?v=0b3145e8';
 import { TOOL_CONDITION_CATALOG, moveToolCopy, pickToolCopies, placeToolCopies } from '../tools.js?v=b7d8e78e';
 import { createMinnAccount } from '../minn-account.js?v=d29d2312';
 import { BAG_NAME_MAX, BAG_RENAME_COPY, BAG_RENAME_HINT, bagLabel, canRenameBag, cleanBagName, renamedTo } from '../bag-names.js?v=7b298e6d';
 import { openNamePrompt } from '../ui/name-prompt.js?v=49f41661';
 import { BAG_PACKING_FIXED, bagPacking, parseBagPacking } from '../bag-packing.js?v=96fcfb56';
-import { KEPT_TEXT, isKept, isKeptBag, keptFree, keptFreeCopies, keptReason, normalizeKept, pruneKept, setKeeper } from '../kept-items.js?v=99d9e3d2';
+import { KEPT_TEXT, isKept, isKeptBag, keptFree, keptFreeCopies, keptReason, normalizeKept, pruneKept, setKeeper } from '../kept-items.js?v=bbd9c621';
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';
 import { BAG_NOT_FOUND, noteBagAction } from '../bag-trail.js?v=fe9c0e14';
 import { BAG_LOOK_TEXT, bagLookView } from '../bag-look.js?v=933fec04';
-import { openListDialog } from '../ui/storage-windows.js?v=b9714882';
+import { openListDialog } from '../ui/storage-windows.js?v=e6a41bc3';
 import { ARRIVAL_NAME_MS, bagArrivals, noteArrivalLine } from '../pack-arrivals.js?v=1b996635';
 import { filterText } from '../word-filter.js?v=bbb92ee0';
 import { sanitizeObjectName, strippedNameNotice } from '../object-names.js?v=7bf96d88';
@@ -239,6 +240,11 @@ let homeIds = 0;
 const HOME_KEPT_MS = 5 * 60000;
 /** What came back since the pack was last looked at, in the order it was added ({ cls, home }; home null when none is known). */
 let back = [];
+/**
+ * I1670: things let go over one slot or bag from a floor or a cabinet ({ cls, n, to, until }): the units come later
+ * (at once on your own floor, with the server's answer online), and take that place when they do (aimedPrefs).
+ */
+let aims = [];
 let demoDone = false;
 /** The bag whose menu is open (game.js renderPackPopover: packBagMenu), its prefs key, or ''. */
 let menuBag = '';
@@ -754,7 +760,8 @@ function freshArrivals(engine) {
   named = named.filter((b) => now - b.at < ARRIVAL_NAME_MS);
   if (reconciling || !lastLayout || !engine?.started) return arrivals;
   const live = takes.filter((t) => t.until > now);
-  const layout = layoutPack(engine.inv || {}, slice.prefs, live.length ? { ...opts(), takeFirst: live } : opts());
+  const prefs = aims.length ? aimedPrefs(engine, lastLayout, opts()).prefs : slice.prefs;
+  const layout = layoutPack(engine.inv || {}, prefs, live.length ? { ...opts(), takeFirst: live } : opts());
   const peeked = bagArrivals(lastLayout, layout, { open: slice.open }).map((a) => ({ ...a, at: now, line: named.find((b) => b.cls === a.cls)?.line ?? null, peek: true }));
   return [...arrivals, ...peeked];
 }
@@ -795,11 +802,37 @@ export function rockDropped(takes, before, after) {
   return out;
 }
 
+/**
+ * I1670: the arrangement with what came since the last look put where it was let go (pack-slots.js seatStack). Only
+ * places change, never a count; a place filled meanwhile, or a bag gone, leaves it to the pack's own rule.
+ * Returns { prefs, used } (used: the aims met). `layout`: the pack at the last look.
+ */
+function aimedPrefs(engine, layout, o) {
+  const now = Date.now();
+  let prefs = slice.prefs;
+  const used = [];
+  for (const a of aims) {
+    if (a.until <= now || !layout) continue;
+    const held = (layout.slotted[a.cls] || 0) + (layout.rock[a.cls] || 0) + (layout.ring?.[a.cls] || 0);
+    const gain = Math.floor(Number(engine.inv?.[a.cls]) || 0) - held;
+    if (gain <= 0 || used.some((u) => u.cls === a.cls)) continue;
+    used.push(a);
+    const res = seatStack({ ...engine.inv, [a.cls]: held }, prefs, a.to, a.cls, Math.min(gain, a.n), o);
+    if (res.ok) prefs = res.prefs;
+  }
+  return { prefs, used };
+}
+
 function reconcileNow(engine) {
   const inv = engine?.inv || {};
   if (engine?.started) migrate(engine);
   const now = Date.now();
   takes = takes.filter((t) => t.until > now);
+  if (aims.length && engine?.started) {
+    const { prefs, used } = aimedPrefs(engine, lastLayout, opts());
+    slice.prefs = prefs;
+    aims = aims.filter((a) => a.until > now && !used.includes(a));
+  }
   const came = engine?.started ? settleBack(engine) : null;
   const prefsBefore = takes.length ? slice.prefs : null;
   const heldNow = engine?.started ? engine.query?.('packHeld', engine) : null;
@@ -1440,6 +1473,33 @@ export const bagsFeature = {
   },
 
   /**
+   * I1670: what letting `count` of a class go over `to` would do, from outside the pack (a floor, a cabinet):
+   * { ok, n, bag }, { ok: false, reason, bag } when that bag refuses it, or { any: true } for the pack's own rule
+   * (js/ui/pack-aim.js lights the place and words the tag). contents: a bag's, with what it holds. Nothing moves.
+   */
+  packAimTry(cls, count, to, engine, contents = null) {
+    if (!engine?.inv) return null;
+    const res = seatStack(engine.inv, slice.prefs, to, String(cls || ''), count, opts());
+    if (res.ok && contents?.length && !giveBag(engine.inv, slice.prefs, String(cls), contents.map((c) => ({ cls: c.classTsid || c.cls, count: c.count })), opts(), '', {}, Math.floor(Number(to.index))).ok) return { ok: false, any: true, reason: '', bag: '' };
+    return { ok: res.ok, any: res.any === true, n: res.seated || 0, reason: res.reason || '', bag: res.bag || '' };
+  },
+
+  /** I1670: the next `n` of a class to come in take the place `to` (wait: how long they may take to come). */
+  packAim(cls, n, to, engine, { wait = TAKE_SOON_MS } = {}) {
+    if (!engine?.inv || !to) return false;
+    // The pack as it is now is what they are counted from.
+    reconcile(engine);
+    const c = String(cls || '');
+    aims = [...aims.filter((a) => a.cls !== c), { cls: c, n: Math.max(1, Math.floor(Number(n) || 1)), to: { ...to }, until: Date.now() + Math.max(0, Math.min(TAKE_WAIT_MS, Number(wait) || TAKE_SOON_MS)) }];
+    return true;
+  },
+
+  /** I1670: nothing of that class is coming after all (its pick up was refused). */
+  packAimOff(cls) {
+    aims = aims.filter((a) => a.cls !== String(cls || ''));
+  },
+
+  /**
    * game.js renderPackPopover: the stack the menu is about, from its slot's place
    * ({ cls, container, index }); null forgets it. Returns { cls, container, index, count }
    * when that slot holds the class, else null (then the menu stays on the class as a whole).
@@ -1760,7 +1820,9 @@ export const bagsFeature = {
     if (!engine?.inv) return { ok: false, reason: 'missing' };
     const o = opts();
     const list = (contents || []).map((c) => ({ cls: c.classTsid || c.cls, count: c.count, points: c.points, tags: c.tags })).filter((c) => c.cls && c.count > 0);
-    const res = giveBag(engine.inv, slice.prefs, String(cls || ''), list, o, cleanBagName(name), keep || {});
+    const aim = aims.find((a) => a.cls === String(cls || '') && a.until > Date.now() && a.to.container === 'pack');
+    aims = aims.filter((a) => a !== aim);
+    const res = giveBag(engine.inv, slice.prefs, String(cls || ''), list, o, cleanBagName(name), keep || {}, aim ? Math.floor(Number(aim.to.index)) : null);
     if (!res.ok) return res;
     addItem(engine.inv, String(cls), 1);
     for (const c of list) addItem(engine.inv, c.cls, c.count);
@@ -2003,6 +2065,7 @@ export const bagsFeature = {
     leaving = [];
     homes = [];
     back = [];
+    aims = [];
     menuBag = '';
     starterAsked = false;
     // Bag packing is the player's, kept in this slice: a save without it is Pack tightly (the default).

@@ -20698,7 +20698,7 @@
         },
         {
           "file": "public/js/features/homes-feature.js",
-          "symbol": "sendPiece"
+          "symbol": "sendPieces"
         }
       ],
       "why": "I1278: Glitch had only the drag, within one room, and a full cabinet could not be picked up. Ours sends any piece to the next floor with everything inside.",

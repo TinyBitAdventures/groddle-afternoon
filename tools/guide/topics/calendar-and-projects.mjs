@@ -42,6 +42,7 @@ export default {
       p: [
         'Players build new streets and improve old ones together. A bubble that says **Project available** shows where. Click it, and this window opens.',
         'Give what you can. One plank helps, and you share in the reward.',
+        'You can also drag a stack from your pack onto the window, a project board or a worn out garden. The amount it needs is filled in, and nothing is given until you press Contribute.',
       ],
       shot: {
         file: 'calendar-and-projects-window',

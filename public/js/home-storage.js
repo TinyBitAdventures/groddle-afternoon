@@ -143,6 +143,17 @@ export const STORAGE_TEXT = Object.freeze({
   removeHow: (plural) => `Remove how many ${plural}?`, // InteractionMenuController.as:1354
   deposit: 'deposit',
   depositTip: 'Add an item', // :620
+  // I1653.
+  putAway: 'put away',
+  putAwayTitle: 'Put away',
+  putAwayTip: 'What you carry, each into its own box here',
+  putAwayGo: (n) => `Put away ${n}`,
+  inItsBox: (n) => `${n} in its box`,
+  staysPack: 'Stays in your pack',
+  staysSelling: 'Stays: its box is selling',
+  staysForSale: 'Stays: its box is up for sale',
+  ofHave: (n) => `of ${n}`,
+  putAwayDone: (n, boxes) => `You put away ${n} ${n === 1 ? 'thing' : 'things'} in ${boxes} ${boxes === 1 ? 'box' : 'boxes'}.`,
   depositHow: (plural) => `Deposit how many ${plural}?`,
   dropTip: 'Deposit', // :623
   noneLeft: (plural) => `You don't have anymore ${plural}.`, // :658
@@ -933,12 +944,32 @@ export function sdbBuyMax(item, currants) {
 }
 
 /**
+ * I1653 (Glitch filled one box at a time): what you carry that has a box showing it in this room, one row a kind, in the
+ * boxes' order: [{ cls, id, inBox, have, stays }]. `boxes`: [{ id, cls, count, selling, forSale }]; `held(cls)`: how many
+ * you carry, in bags too; `leave(cls, id)`: true for a kind left out (a tool, what a box refuses). Two boxes of one kind
+ * fill the first that can take it. stays: '' or why it can not go ('selling', 'sale'). PURE.
+ */
+export function putAwayRows(boxes, held, leave = () => false) {
+  const rows = new Map();
+  for (const box of boxes || []) {
+    const have = box?.cls ? whole(held(box.cls)) : 0;
+    if (!have || leave(box.cls, box.id)) continue;
+    const stays = box.forSale ? 'sale' : box.selling ? 'selling' : '';
+    const was = rows.get(box.cls);
+    if (was && (!was.stays || stays)) continue;
+    rows.set(box.cls, { cls: box.cls, id: box.id, inBox: whole(box.count), have, stays });
+  }
+  return [...rows.values()];
+}
+
+/**
  * The verbs a box shows (sort_on order), for its owner or a visitor.
  * `forSale`: the box itself is up for sale (furniture_base); `income` the
  * currants waiting on it (online; the owner's alone); `has` whether the
- * owner has more of its class to deposit; `fits` whether anything at all fits.
+ * owner has more of its class to deposit; `fits` whether anything at all fits; `putAway` how many boxes here have
+ * something waiting in the pack (I1653: the row shows from two).
  */
-export function sdbVerbs(box, { owner = false, forSale = false, income = 0, has = true, fits = true, online = false } = {}) {
+export function sdbVerbs(box, { owner = false, forSale = false, income = 0, has = true, fits = true, online = false, putAway = 0 } = {}) {
   const T = STORAGE_TEXT;
   const v = (id, label, tooltip, enabled = true, reason = '', extra = {}) => ({ id, label, tooltip, enabled, reason, ...extra });
   if (!sdbSells(box?.classTsid ?? SDB_CLASS)) {
@@ -950,6 +981,7 @@ export function sdbVerbs(box, { owner = false, forSale = false, income = 0, has 
     if (box?.display?.count > 0 && !has) dep = { ...dep, enabled: false, reason: T.noneLeft(displayPlural(box.display)) };
     else if (!fits) dep = { ...dep, enabled: false, reason: T.nothingFits };
     out.push(dep);
+    if (putAway >= 2) out.push(v('sdb_put_away', T.putAway, T.putAwayTip));
     return out;
   }
   if (!owner) {
@@ -973,6 +1005,7 @@ export function sdbVerbs(box, { owner = false, forSale = false, income = 0, has 
   else if (full && !has) dep = { ...dep, enabled: false, reason: T.noneLeft(displayPlural(box.display)) };
   else if (!fits) dep = { ...dep, enabled: false, reason: T.nothingFits };
   out.push(dep);
+  if (putAway >= 2) out.push(v('sdb_put_away', T.putAway, T.putAwayTip));
   if (!forSale) {
     const n = whole(income);
     out.push(v('sdb_collect', T.collect, n ? T.collectTipN(n) : T.collectTip, n > 0, n > 0 ? '' : T.nothingToCollect, online ? {} : { solo: true }));

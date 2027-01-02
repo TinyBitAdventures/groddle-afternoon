@@ -18,7 +18,7 @@ const root = join(import.meta.dirname, '..');
 // The module's own import of home-decor.js, so the test holds the same one.
 const src = readFileSync(join(root, 'public/js/home-piece-floor.js'), 'utf8');
 const dep = (name) => import(`../public/js/${src.match(new RegExp(`${name}\\?v=[0-9a-f]+`))[0]}`);
-const P = await import('../public/js/home-piece-floor.js?v=2c8d8a47');
+const P = await import('../public/js/home-piece-floor.js?v=64f6c0eb');
 const D = await dep('home-decor\\.js');
 const T = P.FLOOR_MOVE_TEXT;
 
@@ -33,7 +33,8 @@ describe('I1278: which piece goes where', () => {
     assert.deepEqual(P.pieceFloorWays(cabinet, { floor: 0, count: 1 }), []);
     assert.deepEqual(P.pieceFloorWays(cabinet, { floor: 0, count: 2 }), [{ dir: 'up', floor: 1 }]);
     assert.deepEqual(P.pieceFloorWays(cabinet, { floor: 1, count: 3 }).map((w) => w.dir), ['up', 'down']);
-    assert.deepEqual(P.pieceFloorWays(cabinet, { floor: 2, count: 3 }), [{ dir: 'down', floor: 1 }]);
+    assert.deepEqual(P.pieceFloorWays(cabinet, { floor: 2, count: 3 }), [{ dir: 'down', floor: 1 }, { dir: 'down', floor: 0 }], 'I1672: a floor two away too');
+    assert.deepEqual(P.pieceFloorWays(cabinet, { floor: 4, count: 9 }).map((w) => w.floor), [8, 7, 6, 5, 3, 2, 1, 0]);
     for (const c of ['furniture_door', 'bag_cabinet_estate', 'furniture_light_switch', 'plank']) assert.deepEqual(P.pieceFloorWays(row(1, c, 1), { floor: 0, count: 3 }), [], c);
     assert.equal(P.pieceFloorWays(row(1, 'furniture_chair', 1), { floor: 0, count: 2 }).length, 1, 'any other piece');
   });
@@ -57,7 +58,7 @@ describe('I1278: which piece goes where', () => {
     assert.equal(P.pieceFloorAsk({ classTsid: 'bag_furniture_sdb' }, { floor: 0 }), '');
   });
   it('plain words', () => {
-    for (const w of Object.values(T).map((v) => (typeof v === 'function' ? `${v('up', { inside: true })} ${v('down', { tower: true })}` : v))) assert.doesNotMatch(w, /[\u2013\u2014]|glitch|\bI\b/i, w);
+    for (const w of Object.values(T).map((v) => (typeof v === 'function' ? `${v('up', { inside: true })} ${v('down', { tower: true })} ${v(1)} ${v(3)}` : v))) assert.doesNotMatch(w, /[\u2013\u2014]|glitch|\bI\b/i, w);
     assert.equal(T.tip('up', { inside: true }), 'Stands it by the Door upstairs, with everything still inside.');
   });
 });
@@ -109,6 +110,58 @@ describe('I1278: the move', () => {
     const b = D.interiorBounds(to);
     const edge = P.pieceArrivalX(house([]), item, b.left + 10);
     assert.ok(edge > b.left);
+  });
+});
+
+describe('I1672: several pieces, without you', () => {
+  it('says what goes, and what stays with why', () => {
+    assert.equal(P.pieceGroupLine(['', '', '', '', '', T.selling]), '5 can go. 1 stays: stop selling what is in it first.');
+    assert.equal(P.pieceGroupLine(['', '']), '');
+    assert.equal(P.pieceGroupLine([T.selling, T.selling, T.collect, 'Someone may buy it.', null]), 'None can go. 2 stay: stop selling what is in them first. 1 stays: collect its currants first. 1 stays: it belongs on this floor. 1 stays: it is up for sale.');
+  });
+  it('asks once for a group leaving the ground floor', () => {
+    const at = { floor: 0, online: true };
+    const box = { classTsid: 'bag_furniture_sdb' };
+    assert.equal(P.pieceGroupAsk([box, box, { classTsid: 'furniture_chair' }], at), T.askBoxes);
+    assert.equal(P.pieceGroupAsk([box, { classTsid: 'bag_furniture_cabinet' }], at), `${T.askBoxes} ${T.askCabinets}`);
+    assert.equal(P.pieceGroupAsk([box], at), T.askBox);
+    assert.equal(P.pieceGroupAsk([box, box], { floor: 1, online: true }), '');
+  });
+  const boxes = (ys) => house(ys.map((y, i) => row(i + 2, 'bag_furniture_sdb', 200 + i * 130, { y, display: { classTsid: 'apple', count: i + 1 } })));
+  const clear = (state) => {
+    const rows = state.placed.filter((r) => r.slot === 'wall').map((r) => ({ ...r, s: D.furnitureSize(r.classTsid) }));
+    rows.forEach((a, i) => rows.slice(i + 1).forEach((b) => {
+      const w = (a.s.w + b.s.w) / 2 - Math.abs(a.x - b.x);
+      const h = Math.min(a.y, b.y) - Math.max(a.y - a.s.h, b.y - b.s.h);
+      assert.ok(w <= 1 || h <= 1, `${a.id} at ${a.x},${a.y} and ${b.id} at ${b.x},${b.y}`);
+    }));
+  };
+  const sendAll = (from, to) => {
+    const items = [...from.placed];
+    for (const l of P.pieceLandings(to, items)) assert.equal(P.sendPieceToFloor(from, to, l.id, { x: l.x, y: l.y }).ok, true);
+  };
+  it('each lands on its own spot of the other floor when that is free', () => {
+    const from = boxes([420, 420, 420, 420, 420, 420]);
+    const spots = from.placed.map((r) => [r.x, r.y]);
+    const to = house([row(1, 'furniture_door', 520)]);
+    sendAll(from, to);
+    assert.deepEqual(to.placed.slice(1).map((r) => [r.x, r.y]), spots);
+    assert.equal(from.placed.length, 0);
+  });
+  it('where the same boxes hang already, each takes a gap, and no two hang on one another', () => {
+    const from = boxes([420, 420, 420, 420, 420, 420]);
+    const to = boxes([420, 420, 420, 420, 420, 420]);
+    sendAll(from, to);
+    assert.equal(to.placed.length, 12);
+    clear(to);
+  });
+  it('a wall with no room left still takes them, inside the walls', () => {
+    const to = house(Array.from({ length: 60 }, (_, i) => row(i + 1, 'bag_furniture_sdb', 60 + (i % 20) * 62, { y: 260 + Math.floor(i / 20) * 100 })));
+    const from = boxes([420, 420]);
+    sendAll(from, to);
+    assert.equal(to.placed.length, 62);
+    const b = D.interiorBounds(to);
+    for (const r of to.placed.slice(-2)) assert.ok(r.x > b.left && r.x < b.right);
   });
 });
 
@@ -173,6 +226,12 @@ describe('I1278 online: the site moves it in one step (HomePieceFloor)', { skip 
   it('down again it has a new number and the key-holder has it back; a Tower floor to the next too', () => {
     assert.deepEqual([r.down.status, r.down.id, r.takeDown], ['moved', 40, 'settled']);
     assert.deepEqual([r.tower.status, r.towerWas, r.towerStock], ['moved', 1000001, 5]);
+  });
+  it('I1672: several in one write, two floors away; a selling box stays, and asked again nothing more moves', () => {
+    assert.deepEqual(r.group, { http: 200, status: 'moved', from: 'house', to: 'house:2', pieces: [{ id: 41, now: 1, x: 100 }, { id: 42, now: 2, x: 200 }], stayed: [{ id: 6, why: 'selling', text: 'Stop selling what is in it first.' }], version: 1 });
+    assert.deepEqual(r.groupThere, [[1, 'furniture_sofa', 41], [2, 'furniture_sofa', 42]]);
+    assert.deepEqual([r.groupAgain.again, r.groupAgain.pieces.length, r.groupAgainVersion], [true, 2, 0]);
+    assert.deepEqual([r.groupNone, r.groupTwice, r.groupHeld], [why('selling'), why('invalid'), true]);
   });
   it('waits while anybody else holds the owner\'s save, and then goes', () => assert.deepEqual([r.waits, r.free], ['waited', 'moved']));
 });

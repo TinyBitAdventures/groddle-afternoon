@@ -103,23 +103,24 @@
  */
 
 import { noteCurrants } from '../currants-note.js?v=413baa0a';
-import { packPickupFull } from '../pickup-room.js?v=1acc430c';
+import { packPickupFull } from '../pickup-room.js?v=d72989e8';
 import { itemName as nameOfItem } from '../item-names.js?v=02574403';
 import { addItem, countItem, ensureItem, ITEM_CATALOG, removeItem } from '../inventory.js?v=f2b875a0';
-import { cleanStackBand, cleanStackRotation, likeStackAt, mergeDroppedStacks, liesFlat, nextStackRotation, pickupCountTitle, stackRotationLabel, stackTurnVerb } from '../world-items.js?v=db0b7e34';
+import { cleanStackBand, cleanStackRotation, likeStackAt, mergeDroppedStacks, liesFlat, nextStackRotation, pickupCountTitle, stackRotationLabel, stackTurnVerb } from '../world-items.js?v=e8a25446';
 import { censusShort, stackCensus, wholeStacks } from '../whole-stack.js?v=504c2e5e';
 import { groundKey, groundStacks, ownGroundRows, ownGroundState, pruneOwnGround, sharedGroundStacks } from '../ground-stacks.js?v=22792362';
 import { hasFloorLineAt, nearestSurfaceY, restingStackYAt, settleStackY, STACK_SINK_PX, underFloorRestY } from '../walk-surface.js?v=b3938bb1';
 import { floatsWhereDropped } from '../item-floats-data.js?v=9e0726de';
 import { keepsOwnStack } from '../tools.js?v=b7d8e78e';
-import { boxLoses, leavingStack, ownCopiesBack } from '../box-copies.js?v=0fc16926';
+import { boxLoses, leavingStack, ownCopiesBack } from '../box-copies.js?v=da9b34e6';
 import { PHONE_HOME_MIN_VIEW_W } from '../location-view.js?v=8ceb4714';
 import { createCountChooser } from '../ui/count-chooser.js?v=aa3089ab';
+import { clearPackAim, overBagTray, packAimAt, showPackAim } from '../ui/pack-aim.js?v=88cd6659';
 import { createTilePainter } from '../ui/style-tile-paint.js?v=d0e1312b';
-import { isBagClass } from '../pack-slots.js?v=faee49b7';
+import { isBagClass } from '../pack-slots.js?v=0b3145e8';
 import { registerDropTarget } from '../drop-targets.js?v=ccad6d32';
-import { showWorldDropTip } from './world-drop-feature.js?v=ff3ad646';
-import { DRAG_TAKE_SOON_MS, draggedCount, draggedStack, markDragged, takeDragged } from '../drag-stack.js?v=b537d097';
+import { showWorldDropTip } from './world-drop-feature.js?v=06596bcd';
+import { DRAG_TAKE_SOON_MS, draggedCount, draggedStack, markDragged, takeDragged } from '../drag-stack.js?v=d4f85ced';
 import { createCombobox } from '../combobox.js?v=b23026af';
 import {
   CULTIVATION_CLASSES,
@@ -228,17 +229,17 @@ import {
   toggleSnapFrameOrientation,
   unexpandInterior,
   UNEXPAND_TEXT,
-} from '../home-decor.js?v=204f5fe2';
+} from '../home-decor.js?v=715632c8';
 import { isTrophyDecor, placedTrophies, moveTrophiesToStorage, trophyHoldings } from '../home-trophies.js?v=32b2753f';
 import { CASE_DROP_RISE, CASE_DROP_TEXT, OLD_STORAGE_TEXT, PACKED_AS, caseDropBox, caseDropPlan, caseDropRise, casePut, caseTakes, caseTrophySpot, grantFurnishings, isTrophyCaseClass, trophyCaseAtDrop } from '../old-house-storage.js?v=220823ed';
-import { storedGoods, takeStored } from '../home-decor.js?v=204f5fe2';
+import { storedGoods, takeStored } from '../home-decor.js?v=715632c8';
 import { MADE_CASE, caseCapRefusal } from '../trophy-case-styles.js?v=e411193a';
 import { REFRIGERATOR_CLASS, REFRIGERATOR_ITEM } from '../refrigerator.js?v=80989f10';
 import { FALL_ARRIVE_ABOVE, FALL_CHAIN_MAX_MS, FALL_MAX_MS, cutFloorLines, FALL_THROUGH, chainFallCheck, fallCheck, fallCut, fallDone, floorHoles, holeUnder, landingX } from '../home-floor-holes.js?v=8091c12f';
-import { STYLE_GROUP_TEXT, applyGroupStyle, groupQuote, matchingPieces } from '../furniture-style-group.js?v=a37653e1';
+import { STYLE_GROUP_TEXT, applyGroupStyle, groupQuote, matchingPieces } from '../furniture-style-group.js?v=3e1891a9';
 import { applyBonusUpgrade, applyUpgrade, bonusUpgradeLine, currantsText, hasUpgrades, listUpgrades, pieceLabel, rollBonusUpgrade, upgradeRow, upgradeVerb, UPGRADE_TEXT } from '../furniture-upgrades.js?v=534a2de3';
-import { LONG_PRESS_MS, LONG_PRESS_SLOP, ECHO_MS, createContextMenu } from '../ui/context-menu.js?v=774eaf44';
-import { DOCK_GAP, DOCK_W, chooseUpgrade, closeUpgradePicker, openUpgradePicker, placeUpgradePicker, saveUpgrade, upgradePickerOpen, upgradePickerState } from '../furniture-upgrade-picker.js?v=e60f0c1a';
+import { LONG_PRESS_MS, LONG_PRESS_SLOP, ECHO_MS, createContextMenu } from '../ui/context-menu.js?v=9d937dd7';
+import { DOCK_GAP, DOCK_W, chooseUpgrade, closeUpgradePicker, openUpgradePicker, placeUpgradePicker, saveUpgrade, upgradePickerOpen, upgradePickerState } from '../furniture-upgrade-picker.js?v=851d57a2';
 import {
   BUILDER_TEXT,
   DRAG_DIST,
@@ -258,7 +259,7 @@ import {
   trayFilters,
 } from '../ui/home-builder.js?v=482d908e';
 import { RECIPE_CATALOG } from '../making.js?v=22d3c370';
-import { plotGivenBack } from '../garden.js?v=e14b05cc';
+import { plotGivenBack } from '../garden.js?v=f6fb6c8e';
 import {
   BALCONY_BED,
   BALCONY_TEXT,
@@ -325,7 +326,7 @@ import {
   removeCultivation,
   removeDropTable,
   towerItem,
-} from '../home-cultivation.js?v=e4f865dc';
+} from '../home-cultivation.js?v=ca7d6543';
 import { PROTO_DEPLETED_ART } from '../home-proto-art.js?v=aece4221';
 // Ours (Austin 2026-12-12, simplified Nudgery plan): undo, redo and the readout for everyone; the grid,
 // guides, nudging and swapping with Nudgery II (js/home-arrange.js, js/nudgery.js, js/home-arrange-ui.js).
@@ -360,7 +361,7 @@ import {
   swapFurniture,
   swapTargetAt,
   toggleGrid,
-} from '../home-arrange.js?v=ad2d839c';
+} from '../home-arrange.js?v=ab25bd85';
 import { exposeQA, qaHandlesAllowed } from '../qa-gate.js?v=49b01be4';
 // Make It Yours (ours: Austin 2026-12-19, Explainer dec-19-quests-for-finished-features call 3): its steps.
 import { MAKE_IT_YOURS_EVENTS, makeItYoursStep } from '../make-it-yours-quest.js?v=88ef7cd2';
@@ -386,11 +387,11 @@ import {
   tiltFurniture,
   togglePick,
   useLayout,
-} from '../home-steward.js?v=4f990fdc';
+} from '../home-steward.js?v=494169b4';
 import { ESTATE_CLOSET_TEXT, isEstateCloset } from '../estate-closet.js?v=9be9b798';
 import { drawArrangeGrid, drawArrangeGuides, nudgePad, isTouchUi } from '../home-arrange-ui.js?v=8d82e666';
 // #1538 (ours): Icons and Garden Gnomes arrange with Nudgery II and III as pieces do.
-import { THINGS_TEXT, dropThingsBy, fitThingsDelta, lineUpThings, slideThings, spaceThingsEvenly, thingGuideBox, thingsInBox } from '../home-things-arrange.js?v=52299fb5';
+import { THINGS_TEXT, dropThingsBy, fitThingsDelta, lineUpThings, slideThings, spaceThingsEvenly, thingGuideBox, thingsInBox } from '../home-things-arrange.js?v=b0bcd5e9';
 import { DISPATCHER_HALF, DISPATCHER_TEXT, MOVABLE_FIXTURES, MOVABLE_FIXTURE_IDS, dispatcherAway, fixtureFits, fixtureText, radioOut, savedFixtureRx, signpostX } from '../home-street-fixtures.js?v=db14c1f3';
 import { RADIO_TEXT, radioOwned } from '../vine-radio.js?v=73986513';
 import { SNAP_FRAME_CLASS, SNAP_FRAME_OFFER, SNAP_FRAME_TEXT, fitLayout, frameFit, frameOrientation, framedSnapId, nextFrameOrientation, refreshFramedHolder, snapFrameGeometry } from '../snap-frame.js?v=6b274150';
@@ -404,12 +405,12 @@ import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playP
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=c1e7c6b1';
 import { createMailboxSprite, homeMailboxClip } from '../mailbox-art.js?v=20d87296';
 import { fadeInNewNear } from '../poof-fade.js?v=e90a8ce9';
-import { projectApi } from './street-jobs-feature.js?v=83e513e5';
+import { projectApi } from './street-jobs-feature.js?v=5e462451';
 import { createRepairBubbles } from '../repair-bubbles.js?v=0bf2e5cb';
-import { TOWER_BOOK_TEXT, moveTowerBook, setTowerBook, towerBookClampX } from '../tower-guestbook.js?v=2e8eafd0';
-import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=435573f9';
+import { TOWER_BOOK_TEXT, moveTowerBook, setTowerBook, towerBookClampX } from '../tower-guestbook.js?v=3d07a268';
+import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, elevatorStops, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=435573f9';
 import { ROOF_FALL, ROOF_HATCH, ROOF_HATCH_TEXT, houseHasRoofWalk, houseHatchX, offUpperRoof, onInteriorRoof, roofHatchExit, roofHatchUrl, towerRoofEntryX, houseHatchLeadsInside, interiorRoofExit } from '../roof-hatch.js?v=dfce2f9c';
-import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=2fae14d4';
+import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=589d9ea6';
 import { WALL_PAINT_TEXT, pieceUrl, roomPieces, surfaceAt, swatchPiece, wallPaintCenter, wallTargetAt, HOUSE_ROOF_INSET } from '../home-wallpaper.js?v=95782d61';
 import { createGreenhouseViews } from '../greenhouse-wall-view.js?v=ca6224e6';
 import { renderHomeLocation, renderHomeShot, wholeStreetFrame } from '../home-shot-render.js?v=e8661072';
@@ -419,10 +420,10 @@ import { roofTopStyle } from '../house-roof-top.js?v=f4dee98d';
 import { ROOF_TOP_ART } from '../house-roof-top-art.js?v=b3646164';
 import { applyCarry, carryStacks, sameLine } from '../house-carry.js?v=ee85bac0';
 import { SHARP_DECOS } from '../deco-sharp-list.js?v=923d30c9';
-import { resourceNodeStill, resourceNodesFeature } from './resource-nodes-feature.js?v=b7ad92ad';
+import { resourceNodeStill, resourceNodesFeature } from './resource-nodes-feature.js?v=3cd1a9fd';
 import { patchesFeature, plotStill } from './patches-feature.js?v=ba2c9232';
 import { BAND_Z, depthZ, WORLD_LABEL_Z } from '../item-bands.js?v=ef8603a4';
-import { ATTIC_BAND } from '../drops-mp.js?v=08f86f56';
+import { ATTIC_BAND } from '../drops-mp.js?v=99f9a876';
 import { GROWN_TREE_LABELS, createPlot, growTree, normalizePlot, plotLabel } from '../patches.js?v=f28c55c6';
 import { WOTD_DEPLETE_MS, WOTD_TEXT, nearestPourTarget, pourButton, pourConditions, pourConfirmText } from '../wine-pour.js?v=6daa23a7';
 import { WOTD_TOOL, pourApproach, pourDropTip } from '../wine-pour-fx.js?v=364e22d2';
@@ -448,7 +449,7 @@ import { frameTexture, isLoaded, onLoaded, sourceFromUrl, textureFromUrl, verify
 import { rimSolidParts } from '../rim-hard.js?v=71380c5f';
 import { attachLitFrame, hasLitFrame, setLampLit } from '../lamp-lit.js?v=b942acda';
 import { markHomeLight } from '../home-night.js?v=9f1e9808';
-import { STREET_VISITS_SLOT } from '../exploration.js?v=c8a72fc5';
+import { STREET_VISITS_SLOT } from '../exploration.js?v=9cc05946';
 import { PIGGY_DEATH_DROPS } from '../animal-mood.js?v=c8cc8797';
 import { LIGHT_TEXT, bulbLevel, bulbSetting, canUnderLight, dimmedArtAlpha, hasUnderLight, isLampFurniture, lightPickerRows, lightStep, lightStepRows, mayTendLights, onlyThisLight, ownLightOf, pickedLevel, pieceLightLevel, setPieceLight, setRoomLights, setUnderLight, togglePieceLight } from '../home-lights.js?v=080f451a';
 import { crestGiant, crestLock } from '../giant-crests.js?v=1cfdc56a';
@@ -466,9 +467,9 @@ import { anyLampOn } from '../house-lamps.js?v=76ce2b1d';
 import { lightMoon } from '../moon-wallpaper.js?v=1cba6725';
 import { FURNITURE_ANIM } from '../furniture-anim-data.js?v=bdb23c9e';
 import { FALLBACK_MAX as WORLD_ART_FALLBACK_MAX, worldArtFor } from '../world-art.js?v=a1b0f089';
-import { oneArmSignpost } from '../street-render.js?v=6602d02a';
+import { oneArmSignpost } from '../street-render.js?v=2190874e';
 import { ROCK_CATALOG } from '../mining.js?v=18ef311d';
-import { itemBaseCost } from '../vendor.js?v=bbd0153d';
+import { itemBaseCost } from '../vendor.js?v=42de4a80';
 import {
   HOUSE_SIGN,
   IMG_BUBBLE_MS,
@@ -488,13 +489,13 @@ import {
 } from '../magic-rock-home.js?v=f1756e00';
 import { getGameDayKey } from '../game-day.js?v=fbd5cf0d';
 import { HOME_TICKET, HOME_TICKET_CLASS } from '../home-ticket.js?v=08d53f4f';
-import { nextBehind, pickFront, solidFrontFirst } from '../pick.js?v=a6de310b';
+import { nextBehind, pickFront, solidFrontFirst } from '../pick.js?v=458da753';
 import { MIN_GROUND_CLEARANCE, yCamOffsetAnchor, effectiveYCamOffset } from '../movement.js?v=701da055';
 import { LANDSCAPE_VIEW_W, landscapeWindow, rowRange, soilTiles } from '../landscape-reach.js?v=76e0c873';
-import { payDrop } from './drops-feature.js?v=091e853c';
+import { payDrop } from './drops-feature.js?v=bafde3ce';
 import { rollDropTable } from '../drop-tables.js?v=e2bd83de';
 import { takeFromHouse } from '../ledger-house.js?v=b34f5c89';
-import { SDB_SOLD_OUT_ALPHA, STORAGE_TEXT, sdbSoldOut, boxSiteUid, homeHeldCounts, isStorageClass, movesLoose, storagePickupLock } from '../home-storage.js?v=a4a269bf';
+import { SDB_SOLD_OUT_ALPHA, STORAGE_TEXT, sdbSoldOut, boxSiteUid, homeHeldCounts, isStorageClass, movesLoose, storagePickupLock } from '../home-storage.js?v=f7a77faa';
 import {
   DOOR_CLASS,
   DOOR_JOB_PHASES,
@@ -527,12 +528,12 @@ import {
   quoteHouseUnexpand,
   slideDoor,
   unexpandHouseFloors,
-} from '../home-floors.js?v=9be11229';
-import { FLOOR_MOVE_TEXT, pieceArrivalX, pieceFloorAsk, pieceFloorHold, pieceFloorName, pieceFloorWays, pieceHolds, sendPieceToFloor } from '../home-piece-floor.js?v=2c8d8a47';
+} from '../home-floors.js?v=438faf3e';
+import { FLOOR_BUTTONS_MOST, FLOOR_MOVE_TEXT, pieceArrivalX, pieceFloorHold, pieceFloorName, pieceFloorWays, pieceGroupAsk, pieceGroupLine, pieceHolds, pieceLandings, pieceMayGo, sendPieceToFloor } from '../home-piece-floor.js?v=64f6c0eb';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=c11b1587';
 import { drawnCopy } from '../drawn-copy.js?v=62b6da09';
-import { DOOR_ACCESS_VERB, doorAccessVerb } from '../door-access.js?v=ddbba70d';
+import { DOOR_ACCESS_VERB, doorAccessVerb } from '../door-access.js?v=a3ab64be';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
 import { LIFE_TAG, drawLifeTags, lifePercent, lifeTagText } from '../home-life-tags.js?v=d7f81a23';
 import { makeWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
@@ -544,13 +545,13 @@ import { HOME_PLAQUE_URL, homePlaqueAt, homePlaqueView, ownArchitectPlaque, ownS
 import { TESTER_LAB_FRAME_STYLES, testerLabUnlockedTier } from '../tester-lab.js?v=537e0ead';
 import { closeHousePicker, houseModeBanner, housePickerOpen, openHousePicker, refreshHousePicker } from '../ui/house-picker.js?v=252ab433';
 import { YARD_WALL_DX } from '../yard-wander.js?v=c94fdca7';
-import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=d90d86d9';
+import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=32857a34';
 import { MAGIC_STICKS, REMOTE_MACHINES } from '../animal-husbandry.js?v=09b1b4f7';
 import { CRAFTYBOT } from '../craftybot.js?v=b6c0ba8b';
-import { pickRanks } from '../copy-picks.js?v=1bbd017b';
+import { pickRanks } from '../copy-picks.js?v=11cea385';
 import { clockSkyView, farOrbLayer, multiplyColour } from '../sky-clock-view.js?v=d63a2d34';
 import { lookOwnOrb } from '../sky-orb.js?v=f8a85fad';
-import { GUESTS_TEXT } from '../guests-may-take.js?v=9249f7a2';
+import { GUESTS_TEXT } from '../guests-may-take.js?v=1d82f79a';
 import { drawStandMark } from '../home-stack-marks.js?v=34aa6132';
 import { pcLabel } from '../pc-label.js?v=d54da634';
 import { HOME_ROOM_MAX, cleanRoomNo, homeRoomKey, homeRoomNo, homeRoomOfKey, placeKey, placeName, readPlaceName, setHomeRoomNo } from '../home-rooms.js?v=6bb87bd6';
@@ -561,7 +562,7 @@ import { modelHome } from '../model-home.js?v=1c3fabc7';
 import { cleanModelLayout, modelHomeOf, modelNearestRoom, modelRoomAt } from '../model-home-rooms.js?v=417b734e';
 import { ROOF_BED_ART, ROOF_BED_LAYOUT, ROOF_BED_TEXT, ROOF_BEDS, ROOF_COVERS, ROOF_SOIL, setRoofBed } from '../roof-beds.js?v=001fd706';
 import { SNOW_HATCH } from '../snow-homes.js?v=2b7b128e';
-import { MODEL_DOOR_CLASS, MODEL_GATE_CLASS, MODEL_SCENE_TEXT, modelShotFrame, modelStand, MODEL_STAIRS_CLASS, loadModelHome, modelHomeFile, modelHomeScene, modelHomeVerbs, normalizeModelAt, takeModelStairs, visitorModelHomeScene } from '../model-home-scene.js?v=cf50dce6';
+import { MODEL_DOOR_CLASS, MODEL_GATE_CLASS, MODEL_SCENE_TEXT, modelShotFrame, modelStand, MODEL_STAIRS_CLASS, loadModelHome, modelHomeFile, modelHomeScene, modelHomeVerbs, normalizeModelAt, takeModelStairs, visitorModelHomeScene } from '../model-home-scene.js?v=c5c5245e';
 import { APARTMENT, APARTMENT_BULB_LIGHT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentCameraLeft, apartmentDecorSeed, apartmentInsidePoly, apartmentShotFrame, apartmentFloorLines, apartmentWalls, apartmentLedgeLines, apartmentOutside, isBogApartmentHere, normalizeApartmentAt, setBogApartment, skyBands } from '../apartment.js?v=4cc77e7a';
 import { isPhoneDevice } from '../touch-controls.js?v=cf6209e4';
 import { FROUGHTFUL_VILLA_TSID, isBogApartmentStreet } from '../bog-apartments.js?v=1f5b2a60';
@@ -591,12 +592,12 @@ import {
 } from '../bog-apartment.js?v=52076ce3';
 import { FIXTURE_EXITS, FIXTURE_TEXT, exitOf, fixtureBoxes, fixtureName } from '../apartment-fixtures.js?v=a7728a7d';
 import { APT_DOOR, APT_LEFT_WALL_CLIP, APT_ROOM, APT_STYLE, apartmentRoom, aptPieceUrl, aptSwatchUrl, isAptTexture } from '../apartment-style.js?v=01485fb3';
-import { TREEHOUSE, TREEHOUSE_FURNISHED_AT, TREEHOUSE_FURNISHINGS, TREEHOUSE_TEXT, TREEHOUSE_TSID, isGroundTreehouse, setTreehouseGround, treehouseCameraLeft, treehouseDecorSeed, treehouseEdgePieces, treehouseFloorLines, treehouseGroundHere, treehouseLedge, treehouseLedgeY, treehouseBackGate, treehouseNightInside, TREEHOUSE_GROUND_FOOT_DY, treehouseRoof, treehouseShotFrame, treehouseSteps, treehouseYard, treehouseYardWalls } from '../treehouse.js?v=45817143';
+import { TREEHOUSE, TREEHOUSE_FURNISHED_AT, TREEHOUSE_FURNISHINGS, TREEHOUSE_TEXT, TREEHOUSE_TSID, isGroundTreehouse, setTreehouseGround, treehouseCameraLeft, treehouseDecorSeed, treehouseEdgePieces, treehouseFloorLines, treehouseGroundHere, treehouseLedge, treehouseLedgeY, treehouseBackGate, treehouseNightInside, TREEHOUSE_GROUND_FOOT_DY, treehouseRoof, treehouseShotFrame, treehouseSteps, treehouseYard, treehouseYardWalls } from '../treehouse.js?v=9294dde3';
 import { TREEHOUSE_STORE, treehouseStoreBushDrop, treehouseStoreDrop, treehouseStoreLadder, treehouseStoreStep, treehouseStoreVerbs } from '../treehouse-store.js?v=f6203f08';
 import { registerTreehouseStore, treehouseStoreEarth, treehouseStoreLadderView, treehouseStoreSprites } from '../treehouse-store-view.js?v=624114f2';
-import { readVisitScene } from '../neighbours-mp.js?v=d745bceb';
+import { readVisitScene } from '../neighbours-mp.js?v=ac7c9f16';
 // #1123 part 2: a home bought back within a game day comes back as it was (js/home-buyback.js).
-import { buybackDue, buybackPut, buybackTake, homeBuybackSnapshot, normalizeBuyback, restoreBuybackRoom } from '../home-buyback.js?v=2eb164c0';
+import { buybackDue, buybackPut, buybackTake, homeBuybackSnapshot, normalizeBuyback, restoreBuybackRoom } from '../home-buyback.js?v=d5ebb615';
 import { copyIcon } from '../books.js?v=fba540f4';
 
 export const HOMES_FEATURE_ID = 'homes';
@@ -8630,7 +8631,9 @@ function paintChoiceChanged(engine) {
 
 /** The selected piece's actions, floating by it (the old panel's selection card). */
 function furniturePop(engine) {
-  if (selected?.kind !== 'furniture' || placing || floorAsk?.id !== selected.id) floorAsk = null;
+  const asked = floorAsk && (pickedNow().length ? pickedNow() : [selected?.id]).join() === floorAsk.ids.join();
+  if (selected?.kind !== 'furniture' || placing || floorAsk?.id !== selected.id || !asked) floorAsk = null;
+  if (selected?.kind !== 'furniture' || placing) floorList = false;
   if (selected?.kind !== 'furniture' || placing) return null;
   const item = placedItem(decor, selected.id);
   if (!item) return null;
@@ -8659,13 +8662,12 @@ function furniturePop(engine) {
       attrs: { 'data-home-action': 'foreground', 'data-home-fg': item.fg ? 'on' : 'off' },
       onClick: () => runFurnitureAction(engine, 'foreground'),
     }] : []),
-    ...floorButtons(engine, item),
     { label: 'Pick up', attrs: { 'data-home-action': 'pickup' }, onClick: () => runFurnitureAction(engine, 'pickup') },
   ];
   // I1278: before a box or a cabinet leaves the floor others reach it on, the card says so and asks.
-  if (floorAsk?.id === item.id) return floorAskPop(engine, item, def);
+  if (floorAsk?.id === item.id) return floorAskPop(engine, pieceLabel(item, def.label));
   const extra = [];
-  let key = `f:${item.id}:${item.upgradeId || ''}:${item.facingRight}:${cleanScreenAngle(item.angle)}:${item.classTsid === SNAP_FRAME_CLASS ? frameOrientation(item) : ''}:${pieceLightLevel(item)}:${hasUnderLight(item) ? 1 : 0}:${fireplaceLit(item) ? 1 : 0}:${steward(engine) ? Number(item.tilt) || 0 : ''}:${item.fg ? 1 : 0}:${floorKey(engine, item)}`;
+  let key = `f:${item.id}:${item.upgradeId || ''}:${item.facingRight}:${cleanScreenAngle(item.angle)}:${item.classTsid === SNAP_FRAME_CLASS ? frameOrientation(item) : ''}:${pieceLightLevel(item)}:${hasUnderLight(item) ? 1 : 0}:${fireplaceLit(item) ? 1 : 0}:${steward(engine) ? Number(item.tilt) || 0 : ''}:${item.fg ? 1 : 0}:${floorKey(engine, [item])}`;
   if (item.classTsid === 'bag_furniture_sdb') {
     if (item.display) {
       actions.push({ label: `Take out ${item.display.count}`, attrs: { 'data-home-action': 'withdraw' }, onClick: () => runFurnitureAction(engine, 'withdraw') });
@@ -8693,6 +8695,7 @@ function furniturePop(engine) {
   // ARRANGE: where it stands and how high it sits (everyone), and on touch the nudge pad (Nudgery II).
   key += `:${fineTouch(engine) ? 1 : 0}`;
   extra.push(...arrangePopParts(engine, { vertical: def.slot === 'wall' }));
+  extra.push(...floorRow(engine, [item]));
   // #1539: a Light Switch says what it works; while wiring, how to wire.
   if (isLightSwitch(item)) {
     const n = wiredLights(item, decor.placed).length;
@@ -8712,9 +8715,11 @@ function furniturePop(engine) {
 // Send upstairs / Send downstairs (I1278, js/home-piece-floor.js)
 // ---------------------------------------------------------------------------
 
-/** The piece whose card asks before it leaves the ground floor ({ id, way }), and the one on its way (its id). */
+/** The card that asks before its pieces leave the ground floor ({ id, ids, way, go }), and whether some are on their way. */
 let floorAsk = null;
 let floorSending = 0;
+/** I1672: whether the card lists every floor (a Tower of more than FLOOR_BUTTONS_MOST). */
+let floorList = false;
 
 /** The floor you decorate, as js/home-piece-floor.js reads it, or null where there is only one. */
 function pieceFloorHere() {
@@ -8729,40 +8734,101 @@ function floorHold(engine, item) {
   return pieceFloorHold(decor, item, { ...(shared ? engine.query?.('storageFloorHold', item.id) || {} : {}), sale: typeof sale === 'string' ? sale : '' });
 }
 
-function floorButtons(engine, item) {
+/** I1672: Go with it (one piece: on) and Go with them (several: off), each as last set on this device. */
+const GO_WITH_KEY = 'groddle.home.goWith';
+function goWith(many, next = null) {
+  const store = arrangeStorage();
+  let kept = {};
+  try { kept = JSON.parse(store?.getItem(GO_WITH_KEY) || '{}') || {}; } catch { /* as if never set */ }
+  const k = many ? 'many' : 'one';
+  if (next != null) {
+    kept[k] = next === true;
+    try { store?.setItem(GO_WITH_KEY, JSON.stringify(kept)); } catch { /* the choice just won't be remembered */ }
+  }
+  return typeof kept[k] === 'boolean' ? kept[k] : !many;
+}
+
+/** A floor's own name: a Tower's from its elevator, a house's "second floor". `cap`: as a button has it. */
+function pieceFloorLabel(here, floor, cap = false) {
+  const name = here.tower ? elevatorStops(towerApi.state()).find((s) => s.index === floor)?.label || `Floor ${floor}` : floorName(floor);
+  return cap ? name[0].toUpperCase() + name.slice(1) : name;
+}
+
+/** Each piece's hold: '' for one that can go now, null for one that never does, else why it stays. */
+const floorHolds = (engine, items) => items.map((item) => (pieceMayGo(item) ? floorHold(engine, item) : null));
+
+/**
+ * I1672: the card's row for the other floors: Send upstairs and Send downstairs where there are two floors, a button for
+ * each other floor where there are more (one that lists them in a tall Tower), and the Go with switch. Under it, what has
+ * to stay and why. [] where there is no other floor for any of them.
+ */
+function floorRow(engine, items) {
   const here = pieceFloorHere();
-  if (!here) return [];
-  const why = floorSending ? FLOOR_MOVE_TEXT.sending : floorHold(engine, item);
-  return pieceFloorWays(item, here).map((way) => ({
-    label: FLOOR_MOVE_TEXT[way.dir],
-    title: why || FLOOR_MOVE_TEXT.tip(way.dir, { inside: pieceHolds(item), tower: here.tower }),
-    disabled: Boolean(why),
-    attrs: { 'data-home-action': `send-${way.dir}`, 'data-reason': why || false },
-    onClick: () => {
-      if (pieceFloorAsk(item, { ...here, online: engine.mode === 'multiplayer' })) {
-        floorAsk = { id: item.id, way };
-        syncFloating(engine, true);
-        document.querySelector('[data-home-action="send-keep"]')?.focus({ preventScroll: true });
-      } else sendPiece(engine, item.id, way);
-    },
-  }));
+  const first = here && items.find(pieceMayGo);
+  const ways = first ? pieceFloorWays(first, here) : [];
+  if (!ways.length || typeof document === 'undefined') return [];
+  const T = FLOOR_MOVE_TEXT;
+  const many = items.length > 1;
+  const holds = floorHolds(engine, items);
+  const going = items.filter((_, i) => holds[i] === '');
+  const why = floorSending ? T.sending : going.length ? '' : many ? pieceGroupLine(holds) : holds[0];
+  const inside = going.some(pieceHolds);
+  const press = (way) => {
+    if (why) return;
+    const go = goWith(many);
+    floorList = false;
+    if (pieceGroupAsk(going, { ...here, online: engine.mode === 'multiplayer' })) {
+      floorAsk = { id: selected?.id, ids: items.map((i) => i.id), way, go };
+      syncFloating(engine, true);
+      document.querySelector('[data-home-action="send-keep"]')?.focus({ preventScroll: true });
+    } else sendPieces(engine, items.map((i) => i.id), way, go);
+  };
+  const two = here.count === 2;
+  const button = (way) => el('button', {
+    type: 'button', class: 'hb-bt', 'data-home-action': two ? `send-${way.dir}` : `send-floor-${way.floor}`,
+    title: why || (two && !many ? T.tip(way.dir, { inside, tower: here.tower }) : T.toTip(pieceFloorLabel(here, way.floor), { inside, many })),
+    ...(why ? { 'aria-disabled': 'true', 'data-reason': why } : {}),
+    text: two ? T[way.dir] : pieceFloorLabel(here, way.floor, true), onclick: () => press(way),
+  });
+  const pick = here.count > FLOOR_BUTTONS_MOST;
+  const on = goWith(many);
+  const toggle = el('button', {
+    type: 'button', class: 'hb-send-go', role: 'switch', 'aria-checked': String(on), 'data-home-action': 'send-go', title: T.goTip,
+    onclick: () => { goWith(many, !goWith(many)); syncFloating(engine, true); document.querySelector('#game-root .hb-send-go')?.focus({ preventScroll: true }); },
+  }, [el('span', { text: many ? T.goThem : T.goIt }), el('span', { class: 'hb-switch', 'aria-hidden': 'true' })]);
+  const note = why && !floorSending ? why : many ? pieceGroupLine(holds) : '';
+  const buttons = pick ? [el('button', {
+    type: 'button', class: 'hb-bt', 'data-home-action': 'send-choose', 'aria-expanded': String(floorList), text: T.choose,
+    ...(why ? { 'aria-disabled': 'true', 'data-reason': why, title: why } : {}),
+    onclick: () => { if (why) return; floorList = !floorList; syncFloating(engine, true); document.querySelector('#game-root [data-home-action="send-choose"]')?.focus({ preventScroll: true }); },
+  })] : ways.map(button);
+  return [el('div', { class: `hb-send${many ? ' is-group' : ''}`, role: 'group', 'aria-label': T.sendTo }, [
+    ...(two || pick ? [] : [el('strong', { class: 'hb-send-to', text: T.sendTo })]),
+    ...buttons, toggle,
+    ...(pick && floorList && !why ? [el('div', { class: 'hb-send-list', role: 'group', 'aria-label': T.choose }, ways.map(button))] : []),
+    ...(note ? [el('p', { class: 'hb-send-note', text: note })] : []),
+  ])];
 }
 
 /** What the card is drawn again for. */
-function floorKey(engine, item) {
+function floorKey(engine, items) {
   const here = pieceFloorHere();
-  return here ? `${here.floor}/${here.count}${floorSending ? 's' : ''}${floorHold(engine, item)}${pieceHolds(item) ? 'i' : ''}` : '';
+  return here ? `${here.floor}/${here.count}${floorSending ? 's' : ''}${floorList ? 'l' : ''}${goWith(items.length > 1) ? 'g' : ''}${floorHolds(engine, items).join('|')}${items.some(pieceHolds) ? 'i' : ''}` : '';
 }
 
-function floorAskPop(engine, item, def) {
-  const { way } = floorAsk;
+function floorAskPop(engine, title) {
+  const { way, ids, go } = floorAsk;
+  const here = pieceFloorHere();
+  const items = ids.map((id) => placedItem(decor, id)).filter((item) => pieceMayGo(item) && floorHold(engine, item) === '');
+  const T = FLOOR_MOVE_TEXT;
+  const two = here?.count === 2;
   return {
-    key: `f:${item.id}:ask:${way.dir}`,
-    title: pieceLabel(item, def.label),
-    sub: pieceFloorAsk(item, { ...pieceFloorHere(), online: true }),
+    key: `f:${ids.join('.')}:ask:${way.floor}`,
+    title,
+    sub: pieceGroupAsk(items, { ...here, online: true }),
     actions: [
-      { label: FLOOR_MOVE_TEXT.keep, attrs: { 'data-home-action': 'send-keep' }, onClick: () => { floorAsk = null; syncFloating(engine, true); } },
-      { label: FLOOR_MOVE_TEXT[way.dir], title: FLOOR_MOVE_TEXT.tip(way.dir, { inside: pieceHolds(item) }), attrs: { 'data-home-action': 'send-yes' }, onClick: () => { floorAsk = null; sendPiece(engine, item.id, way); } },
+      { label: ids.length > 1 ? T.keepMany : T.keep, attrs: { 'data-home-action': 'send-keep' }, onClick: () => { floorAsk = null; syncFloating(engine, true); } },
+      { label: two ? T[way.dir] : `${T.sendTo} ${pieceFloorLabel(here, way.floor)}`, attrs: { 'data-home-action': 'send-yes' }, onClick: () => { floorAsk = null; sendPieces(engine, ids, way, go); } },
     ],
   };
 }
@@ -8770,18 +8836,24 @@ function floorAskPop(engine, item, def) {
 /** Where the way in from the other floor stands on the floor a piece goes to: that end of the Door, or the elevator. */
 function floorWayIn(here, way) {
   if (here.tower) return TOWER_GEO.elevatorX;
-  const link = floors.links.find((l) => l.floor === Math.min(here.floor, way.floor));
+  // I1672: a floor two away is come into by its own Door nearest the floor you left.
+  const link = floors.links.find((l) => l.floor === (way.dir === 'up' ? way.floor - 1 : way.floor));
   return link ? (way.dir === 'up' ? link.downX : link.upX) : 0;
 }
 
 /**
- * The piece goes to the floor `way` names and you with it, still holding it. Online the site moves it first
- * (HomePieceFloor.php): nobody else's take or buy falls in between, and a refusal leaves it where it is.
+ * The pieces go to the floor `way` names, in one step: with you (`go`), a single one still in your hand and several
+ * picked again there; or without, and you stay in Decorate (I1672). Those that have to stay, stay. Online the site moves
+ * them first (HomePieceFloor.php): nobody else's take or buy falls in between, and a refusal leaves them where they are.
  */
-async function sendPiece(engine, id, way) {
+async function sendPieces(engine, ids, way, go) {
   const here = pieceFloorHere();
-  const item = placedItem(decor, id);
-  if (!here || !item || floorSending) return false;
+  if (!here || floorSending) return false;
+  const T = FLOOR_MOVE_TEXT;
+  const many = ids.length > 1;
+  const all = ids.map((id) => placedItem(decor, id)).filter(Boolean);
+  const holds = floorHolds(engine, all);
+  const items = all.filter((_, i) => holds[i] === '');
   const from = decor;
   const to = here.tower ? towerFloorDecor(way.floor) : houseFloorDecor(way.floor);
   const stop = (msg) => {
@@ -8790,37 +8862,72 @@ async function sendPiece(engine, id, way) {
     renderBar(engine);
     return false;
   };
-  if (!to || floorHold(engine, item)) return stop(floorHold(engine, item));
+  if (!to || !items.length) return stop(many ? pieceGroupLine(holds) : holds[0] || '');
   const wayX = floorWayIn(here, way);
-  const x = pieceArrivalX(to, item, wayX);
-  let site = null;
+  const held = go && !many;
+  const land = held ? [{ id: items[0].id, x: pieceArrivalX(to, items[0], wayX), y: null }] : pieceLandings(to, items);
+  let moved = land.map((l) => ({ ...l, now: 0 }));
+  let lost = 0;
   if (engine.mode === 'multiplayer') {
-    floorSending = id;
+    floorSending = items[0].id;
     syncFloating(engine, true);
     try {
-      const ask = { from: pieceFloorName(here), to: pieceFloorName({ ...here, floor: way.floor }), id, class: item.classTsid, x };
-      site = await engine.query?.('storageFloorSend', ask, engine);
-      if (!site) return stop(FLOOR_MOVE_TEXT.failed);
+      const place = { from: pieceFloorName(here), to: pieceFloorName({ ...here, floor: way.floor }) };
+      const rows = land.map((l) => ({ id: l.id, class: placedItem(from, l.id).classTsid, x: l.x }));
+      const site = await engine.query?.('storageFloorSend', many ? { ...place, pieces: rows } : { ...place, ...rows[0] }, engine);
+      if (!site) return stop(T.failed);
+      const now = new Map(many ? (site.pieces || []).map((p) => [p.id, p.now]) : [[rows[0].id, site.id]]);
+      moved = land.filter((l) => now.has(l.id)).map((l) => ({ ...l, now: now.get(l.id) }));
+      lost = land.length - moved.length;
+      if (lost) engine.toast?.(site.stayed?.[0]?.text || T.failed, 3200);
     } catch (err) {
-      return stop(err?.message || FLOOR_MOVE_TEXT.failed);
+      return stop(err?.message || T.failed);
     }
   }
-  const was = here.tower || here.floor === 0 ? boxSiteUid(id, here.tower ? here.floor : null) : 0;
-  const res = sendPieceToFloor(from, to, id, { x, newId: site?.id || 0, was });
+  const sent = [];
+  for (const l of moved) {
+    const was = here.tower || here.floor === 0 ? boxSiteUid(l.id, here.tower ? here.floor : null) : 0;
+    const res = sendPieceToFloor(from, to, l.id, { x: l.x, y: l.y, newId: l.now, was });
+    if (res.ok) sent.push(res.item);
+    else if (!many) return stop(res.msg);
+  }
   floorSending = 0;
-  if (!res.ok) return stop(res.msg);
+  if (!sent.length) return stop(T.failed);
   const stay = decor === from && Boolean(scene);
-  if (selected?.id === id) selected = null;
   engine.save();
-  engine.pushActivity?.(FLOOR_MOVE_TEXT.sent(pieceLabel(res.item, furnitureDef(res.item.classTsid).label), way.dir));
-  engine.setData?.('homeFloorSent', `${pieceFloorName(here)}>${pieceFloorName({ ...here, floor: way.floor })}:${res.item.id}`);
-  if (!stay) return true; // you left while it was on its way
+  const label = sent.length === 1 ? pieceLabel(sent[0], furnitureDef(sent[0].classTsid).label) : T.pieces(sent.length);
+  const name = pieceFloorLabel(here, way.floor);
+  const line = held && here.count === 2 ? T.sent(label, way.dir) : T.sentTo(sent.length === 1 ? `The ${label}` : label, name, sent.length);
+  engine.pushActivity?.(line);
+  engine.setData?.('homeFloorSent', `${pieceFloorName(here)}>${pieceFloorName({ ...here, floor: way.floor })}:${sent.map((r) => r.id).join(',')}${go ? '' : ':stay'}`);
+  const left = ids.filter((id) => placedItem(from, id));
+  if (!stay || !go) {
+    if (!stay) return true; // you left while it was on its way
+    if (!lost) engine.toast?.(line, 2600);
+    picked = left.length > 1 ? left : [];
+    selected = left.length ? { kind: 'furniture', id: left[left.length - 1] } : null;
+    drawStackSelection(engine);
+    settleRoomStacks(engine);
+    renderFurniture(engine);
+    if (sent.some(affectsRoofHatch)) refreshHouseRoofHatch(engine);
+    renderBar(engine);
+    syncFloating(engine, true);
+    publish(engine);
+    return true;
+  }
+  selected = null;
+  clearPicked();
   setMode(engine, null);
   const ok = here.tower ? await goToTowerFloor(engine, way.floor, wayX) : await goToHouseFloor(engine, way.floor, wayX);
   if (!ok || decor !== to) return stop('') || true;
   setMode(engine, 'decorate');
-  beginMove(engine, res.item.id);
-  carryWithKeys(engine, res.item);
+  if (many) {
+    const there = sent.map((r) => r.id).filter((id) => placedItem(decor, id));
+    if (there.length) setPicked(engine, there);
+    return true;
+  }
+  beginMove(engine, sent[0].id);
+  carryWithKeys(engine, sent[0]);
   return true;
 }
 
@@ -12891,6 +12998,8 @@ function tiltSelected(engine, dir) {
 
 /** The picked group's floating actions: Line up and Space evenly (and the nudge pad on touch). */
 function groupPop(engine, group) {
+  if (floorAsk) return floorAskPop(engine, STEWARD_TOOLS_TEXT.picked(group.length));
+  const pieces = group.map((id) => placedItem(decor, id)).filter(Boolean);
   const T = STEWARD_TOOLS_TEXT;
   const few = group.length < 3;
   // #1765: pieces hung on the wall line up and space both ways; the rest only along.
@@ -12913,7 +13022,8 @@ function groupPop(engine, group) {
       onNudge: (dir, fast) => nudgeSelected(engine, dir, fast).ok,
     }));
   }
-  return { key: `g:${group.join('.')}`, title: STEWARD_TOOLS_TEXT.picked(group.length), sub: '', actions, extra };
+  extra.push(...floorRow(engine, pieces));
+  return { key: `g:${group.join('.')}:${floorKey(engine, pieces)}`, title: STEWARD_TOOLS_TEXT.picked(group.length), sub: '', actions, extra };
 }
 
 /** Tilt left, Tilt right (and Straighten once tilted) for a small decoration, with Nudgery III. */
@@ -14465,7 +14575,8 @@ function moveThingDrag(engine, e) {
   const t = findThing(engine, drag.id);
   const toPack = Boolean(t?.pickUp) && overPack(e.clientX, e.clientY);
   drag.over = toPack ? 'tray' : overCanvas(e) ? 'room' : null;
-  document.getElementById('pack-bar')?.classList.toggle('is-drop-target', toPack);
+  const aimed = aimAtPack(engine, e, t ? { cls: t.classTsid, count: 1 } : null, toPack);
+  document.getElementById('pack-bar')?.classList.toggle('is-drop-target', toPack && !aimed);
   // #1538: with Nudgery II it takes the grid and the guides (not with Alt).
   const at = drag.over === 'room' && t ? arrangeThingPoint(engine, t, toRoom(worldPoint(engine, e))) : null;
   const target = at ? thingSpotAt(t, at.p) : null;
@@ -14480,6 +14591,7 @@ function endThingDrag(engine, e, cancelled) {
   drag = null;
   lastClient = null;
   edgeSince = 0;
+  clearPackAim();
   drawPackMarker(engine, null);
   document.getElementById('pack-bar')?.classList.remove('is-drop-target');
   engine.setData('homeDrag', '');
@@ -14487,7 +14599,12 @@ function endThingDrag(engine, e, cancelled) {
   if (cancelled || !was) return null;
   const t = findThing(engine, was.id);
   if (!t) return null;
-  if (t.pickUp && overPack(e.clientX, e.clientY)) return t.pickUp(engine);
+  if (t.pickUp && overPack(e.clientX, e.clientY)) {
+    const aim = packAimAt(engine, { cls: t.classTsid, count: 1 }, e.clientX, e.clientY);
+    if (packAimRefused(engine, aim)) return null;
+    if (aim?.ok) engine.query?.('packAim', t.classTsid, 1, aim.to, engine);
+    return t.pickUp(engine);
+  }
   if (!overCanvas(e)) return null;
   // #1538: in Decorate the move is one undo entry, and it lands on the grid or a guide as it showed.
   const start = mode === 'decorate' ? captureArrange(engine, 'furniture') : null;
@@ -14602,8 +14719,43 @@ function selectStack(engine, id) {
 /** Over the pack (the Pack tab) or the decorate tray: a stack dropped there goes back in the pack. */
 function overPack(clientX, clientY) {
   if (ui?.builder?.trayHit?.(clientX, clientY)) return true;
-  const r = typeof document !== 'undefined' ? document.getElementById('pack-bar')?.getBoundingClientRect?.() : null;
+  // I1670: the open bag's tray is the pack too; the band a phone's folded tray hides is not (it keeps its old height).
+  if (overBagTray(clientX, clientY)) return true;
+  const band = typeof document !== 'undefined' ? document.getElementById('pack-bar') : null;
+  const r = band && globalThis.getComputedStyle?.(band)?.visibility !== 'hidden' ? band.getBoundingClientRect?.() : null;
   return Boolean(r?.width) && clientX >= r.left && clientX <= r.right && clientY >= r.top && clientY <= r.bottom;
+}
+
+/** I1670: a carried stack or thing aims at the pack slot or bag under the pointer, and the tray behind it stays dark. */
+function aimAtPack(engine, e, stack, on) {
+  const aim = on && stack ? packAimAt(engine, stack, e.clientX, e.clientY) : null;
+  showPackAim(aim, { x: e.clientX, y: e.clientY, touch: e.pointerType === 'touch' });
+  engine.setData('homePackAim', aim ? `${aim.to.bag ? `bag:${aim.to.bag}` : `${aim.to.container}:${aim.to.index ?? ''}`}:${aim.ok ? 'ok' : aim.any ? 'any' : 'no'}` : '');
+  return Boolean(aim && (aim.ok || aim.reason));
+}
+
+/** I1670: a bag or slot that will not take it says why, and it stays where it is. */
+function packAimRefused(engine, aim) {
+  if (!aim?.reason || aim.ok || aim.any) return false;
+  engine.toast(aim.reason, 3000);
+  engine.playSound?.('CLICK_FAILURE', { volume: 0.45 });
+  engine.setData('homeStackLast', `refused:aim:${aim.reason}`);
+  return true;
+}
+
+/**
+ * I1670: let go over one slot or bag: as many as go there are picked up, into that place (bags-feature packAim), the rest
+ * stay down. A stack for everyone comes with the server's answer and takes the place then.
+ */
+const AIM_WAIT_MS = 15000;
+function pickUpStackAt(engine, id, aim) {
+  const row = stackRow(engine, id);
+  if (packAimRefused(engine, aim)) return false;
+  if (!row || !aim?.ok) return pickUpStack(engine, id);
+  engine.query?.('packAim', row.classTsid, aim.n, aim.to, engine, row.shared ? { wait: AIM_WAIT_MS } : {});
+  const ok = pickUpStack(engine, id, aim.n < row.count ? aim.n : Infinity);
+  if (!ok) engine.query?.('packAimOff', row.classTsid);
+  return ok;
 }
 
 /**
@@ -15018,15 +15170,17 @@ function moveStackDrag(engine, e) {
   const toPack = overPack(e.clientX, e.clientY);
   drag.over = toPack ? 'tray' : overCanvas(e) ? 'room' : null;
   const tray = ui?.builder?.tray;
-  if (tray && tray.classList.contains('is-drop-target') !== toPack) {
-    tray.classList.toggle('is-drop-target', toPack);
+  const aimed = aimAtPack(engine, e, row ? { cls: row.classTsid, count: row.count, contents: row.contents } : null, toPack);
+  if (tray && (tray.dataset.packDrop === '1') !== toPack) {
+    tray.dataset.packDrop = toPack ? '1' : '';
     const note = tray.querySelector('.hb-tray-note');
     if (note) {
       if (toPack) note.dataset.was = note.textContent;
       note.textContent = toPack ? BUILDER_TEXT.dropInPack : note.dataset.was || '';
     }
   }
-  document.getElementById('pack-bar')?.classList.toggle('is-drop-target', toPack);
+  tray?.classList.toggle('is-drop-target', toPack && !aimed);
+  document.getElementById('pack-bar')?.classList.toggle('is-drop-target', toPack && !aimed);
   const rawP = worldPoint(engine, e);
   const hit = drag.over === 'room' && row ? displayDropAt(engine, toRoom(rawP), row.classTsid) : null;
   drawDisplayTarget(engine, hit);
@@ -15049,11 +15203,16 @@ function endStackDrag(engine, e, cancelled) {
   edgeSince = 0;
   drawPackMarker(engine, null);
   clearDisplayTarget(engine);
+  clearPackAim();
+  if (ui?.builder?.tray) delete ui.builder.tray.dataset.packDrop;
   ui?.builder?.tray?.classList.remove('is-drop-target');
   document.getElementById('pack-bar')?.classList.remove('is-drop-target');
   engine.setData('homeDrag', '');
   if (cancelled || !was) return null;
-  if (overPack(e.clientX, e.clientY)) return pickUpStack(engine, was.id);
+  if (overPack(e.clientX, e.clientY)) {
+    const on = stackRow(engine, was.id);
+    return pickUpStackAt(engine, was.id, on ? packAimAt(engine, { cls: on.classTsid, count: on.count, contents: on.contents }, e.clientX, e.clientY) : null);
+  }
   if (!overCanvas(e)) return null;
   const rawP = worldPoint(engine, e);
   const row = stackRow(engine, was.id);

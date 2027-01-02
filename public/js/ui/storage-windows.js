@@ -25,11 +25,13 @@
  * original's dark blocker colour (CabinetDialog blocker 0x213036).
  */
 
+import { clearPackAim, showPackAim } from './pack-aim.js?v=88cd6659';
 import { bindCountField, countKeyValue, countStart, countStepMarkup, isJustOneKey, justOneButton, keepCountCaret, openCountField } from './count-chooser.js?v=aa3089ab';
-import { bindContextTrigger } from './context-menu.js?v=774eaf44';
+import { LOCK_ICON } from './verb-menu.js?v=97431108';
+import { bindContextTrigger } from './context-menu.js?v=9d937dd7';
 import { beginDrag, registerDropTarget, touchLift } from '../drop-targets.js?v=ccad6d32';
 import { openCaseSpare } from '../trophy-case-open.js?v=5fdec0e3';
-import { slipField, slipStrip } from '../box-slip.js?v=fa405e42';
+import { slipField, slipStrip } from '../box-slip.js?v=535608d5';
 
 const CSS = `
 .hst-win { position: fixed; z-index: calc(var(--z-panel) - 1); left: 50%; top: calc(max(64px, 9vh) + var(--safe-t, 0px)); transform: translateX(-50%);
@@ -175,6 +177,33 @@ const CSS = `
 .hst-read li { display: flex; align-items: center; gap: var(--sp-4); padding: 5px 10px; border-radius: var(--radius-md); background: var(--surface-parchment); font-weight: 700; min-width: 0; }
 .hst-read .hst-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hst-read .hst-who { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-muted); font-size: var(--fs-sm); }
+/* I1653: Put away, the list of what goes in its box. */
+.hst-putaway { width: min(27rem, calc(100vw - 24px)); }
+.hst-putaway header .hst-x { margin-left: auto; }
+.hst-away { list-style: none; margin: 0; padding: 0 var(--sp-2); min-height: 0; max-height: 27rem; overflow: auto; overscroll-behavior: contain; }
+.hst-away li { display: flex; align-items: center; gap: var(--sp-3); min-height: 48px; border-bottom: 1px solid color-mix(in srgb, currentColor 16%, transparent); }
+.hst-away li:last-child { border-bottom: 0; }
+.hst-away-pick { flex: 1 1 auto; min-width: 0; align-self: stretch; display: flex; align-items: center; gap: var(--sp-4); cursor: pointer; }
+.hst-away input[type="checkbox"] { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+.hst-away-lock { flex: none; display: grid; place-items: center; width: 20px; margin-right: var(--sp-1); color: var(--text-muted); }
+.hst-away-lock svg { width: 16px; height: 16px; }
+.hst-away img { flex: none; width: 32px; height: 32px; object-fit: contain; }
+.hst-away .hst-name { flex: 1 1 auto; min-width: 0; display: grid; line-height: var(--lh-snug); overflow-wrap: anywhere; }
+.hst-away .hst-who { color: var(--text-muted); font-size: var(--fs-sm); font-weight: 600; }
+.hst-away li.is-off img { opacity: .5; }
+.hst-away li.is-off b { color: var(--text-muted); }
+.hst-away input[type="text"] { flex: none; box-sizing: border-box; width: 3.6rem; min-height: 32px; padding: 2px 6px; text-align: center; font: inherit; font-weight: 800; border-radius: var(--radius-md); border: 1px solid var(--c-sand-86); background: var(--surface-bright); color: var(--text); }
+.hst-away li.is-off input[type="text"] { color: var(--text-muted); background: var(--surface-sunken); }
+.hst-away :is(.hst-away-of, .hst-away-n) { flex: none; min-width: 3.4rem; color: var(--text-muted); font-weight: 700; }
+.hst-away-n { text-align: center; margin-right: 3.4rem; }
+.hst-away-cancel { border-color: transparent; background: transparent; color: inherit; }
+@media (pointer: coarse) {
+  .hst-away li { min-height: 58px; }
+  .hst-away input[type="checkbox"], .hst-away-lock { width: 26px; }
+  .hst-away input[type="checkbox"] { height: 26px; }
+  .hst-away input[type="text"] { min-height: 44px; font-size: var(--fs-lg); }
+  .hst-putaway .hst-btn { min-height: 44px; }
+}
 /* A row's own button (I1381): the list's plain row buttons (.hst-list button) do not reach it. */
 .hst-read li.hst-acts { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; column-gap: var(--sp-4); row-gap: 0; }
 .hst-read li.hst-acts > img { grid-area: 1 / 1 / span 2; }
@@ -259,6 +288,9 @@ const CSS = `
 :root[data-ui="classic"] .hst-btn.btn-glitch-primary { background: var(--c-lime-80); color: var(--text-inverse); border-color: var(--c-lime-64); }
 :root[data-ui="classic"] .hst-list.hst-read li .hst-btn { background: var(--c-grey-94); color: var(--c-navy-30); border-color: var(--c-grey-87); }
 :root[data-ui="classic"] .hst-dialog .hst-price-row input, :root[data-ui="classic"] .hst-search { background: var(--c-grey-94); color: var(--c-navy-30); border-color: var(--c-grey-87); }
+:root[data-ui="classic"] .hst-away input[type="text"] { background: var(--c-grey-94); color: var(--c-navy-30); border-color: var(--c-grey-87); }
+:root[data-ui="classic"] .hst-away li.is-off input[type="text"] { background: color-mix(in srgb, var(--c-grey-94) 45%, var(--c-navy-30)); }
+:root[data-ui="classic"] .hst-away :is(.hst-who, .hst-away-of, .hst-away-n, .hst-away-lock, .is-off b) { color: var(--c-grey-87); }
 :root[data-ui="classic"] .hst-search-clear, :root[data-ui="classic"] .hst-list-empty { color: var(--c-grey-87); }
 `;
 
@@ -390,7 +422,8 @@ function keepClearOf(h, selector) {
  * callbacks answer what each gesture does (each may return a promise):
  *   accepts(cls) -> null | words why not      a pack stack may go in here
  *   put({ cls, count, copy, slot, stack })     a pack stack dropped on a slot (stack: the drag's own, js/drag-stack.js)
- *   take(slot, n)                              a slot's stack (n of it) to the pack
+ *   take(slot, n, to)                          a slot's stack (n of it) to the pack (to: I1670, the pack slot or bag it was let go over)
+ *   aim(slotStack, x, y)                       I1670: what letting it go at a point over the pack would do (js/ui/pack-aim.js packAimAt)
  *   move(from, to)                             a stack dragged to another slot
  *   item(cls, slot) -> { label, plural, icon, wear(points) } (slot: the stack it is for, when there is one: a script goes by its street)
  *   canLook(slot) -> bool, look(index)       #870: a bag's Take out row also has Look inside (lookLabel)
@@ -636,10 +669,22 @@ export function openCabinetWindow(opts) {
     id: 'cabinet-out',
     order: 16,
     scope: () => document.getElementById('pack-bar'),
-    over: (d) => (d.stack.from === 'cabinet' && d.stack.grid === grid ? { ok: true } : null),
-    drop(d) {
-      take(d.stack.index, slots[d.stack.index]?.count || 0);
+    // I1670: onto one slot or bag of the pack it goes there (`aim`: js/ui/pack-aim.js), lit and named as a drag inside the pack is.
+    over(d, at) {
+      if (d.stack.from !== 'cabinet' || d.stack.grid !== grid) return null;
+      const aim = opts.aim?.(slots[d.stack.index], at.x, at.y) || null;
+      if (opts.aim) showPackAim(aim, { x: at.x, y: at.y, touch: d.input === 'touch', word: opts.takeLabel || 'Take out' });
+      return { ok: !aim?.reason || aim.ok };
     },
+    drop(d, at) {
+      const s = slots[d.stack.index];
+      const aim = opts.aim?.(s, at.x, at.y) || null;
+      if (opts.aim) clearPackAim();
+      if (aim?.reason && !aim.ok) return note(aim.reason, true);
+      return take(d.stack.index, aim?.ok ? aim.n : s?.count || 0, aim?.ok ? aim.to : null);
+    },
+    leave: () => { if (opts.aim) clearPackAim(); },
+    end: () => { if (opts.aim) clearPackAim(); },
   }));
   const cabinetStack = (b) => {
     const i = Number(b?.dataset?.hstSlot);
@@ -1213,6 +1258,82 @@ export function openPickDialog({ title, items, onPick, onClose, searchable } = {
   body.append(ul);
   h.root.append(body);
   setTimeout(() => (searchInput || ul.querySelector('button'))?.focus({ preventScroll: true }), 0);
+  return h;
+}
+
+/**
+ * I1653: one list for a whole wall of Storage Display Boxes. Each kind you carry that has its box here: a tick, its
+ * picture, its name over how many its box holds, and how many of yours go (all, until you lower it). Unticked it stays,
+ * and a kind whose box can not take it now is shown with a lock and why.
+ * rows: [{ cls, label, icon, inBox, have, stays }]; onOk([{ cls, n }]). text: js/home-storage.js STORAGE_TEXT.
+ */
+export function openPutAwayDialog({ title, rows, text: t, onOk, onClose }) {
+  const h = frame('putaway', title, '', { onClose });
+  h.root.classList.add('hst-listwin', 'hst-putaway');
+  const body = el('div', { class: 'hst-body' });
+  const ul = el('ul', { class: 'hst-away', 'data-hst-rows': '', 'aria-label': title });
+  body.append(ul);
+  const foot = el('div', { class: 'hst-foot' });
+  const cancel = el('button', { type: 'button', class: 'hst-btn hst-away-cancel', 'data-hst-cancel': '' }, 'Cancel');
+  const ok = el('button', { type: 'button', class: 'hst-btn btn-glitch-primary', 'data-hst-ok': '' });
+  foot.append(cancel, ok);
+  h.root.append(body, foot);
+  const going = new Map();
+  const list = () => [...going].filter(([, n]) => n > 0).map(([cls, n]) => ({ cls, n }));
+  const total = () => list().reduce((sum, r) => sum + r.n, 0);
+  const sync = () => {
+    ok.textContent = t.putAwayGo(total());
+    ok.disabled = !total();
+  };
+  const go = () => {
+    const picked = list();
+    if (!picked.length) return;
+    h.close();
+    onOk(picked);
+  };
+  for (const r of rows) {
+    const li = el('li', { 'data-hst-row': r.cls });
+    const under = el('span', { class: 'hst-who' });
+    const words = el('span', { class: 'hst-name' });
+    words.append(el('b', {}, r.label), under);
+    const pic = el('img', { src: r.icon, alt: '', width: 32, height: 32 });
+    if (r.stays) {
+      li.classList.add('is-off', 'is-locked');
+      const lock = el('span', { class: 'hst-away-lock', 'aria-hidden': 'true' });
+      lock.innerHTML = LOCK_ICON;
+      under.textContent = r.stays === 'sale' ? t.staysForSale : t.staysSelling;
+      li.append(lock, pic, words, el('span', { class: 'hst-away-n' }, String(r.have)));
+      ul.append(li);
+      continue;
+    }
+    const tick = el('input', { type: 'checkbox', 'data-hst-tick': r.cls, 'aria-label': r.label });
+    const num = el('input', { type: 'text', inputmode: 'numeric', autocomplete: 'off', 'data-hst-num': r.cls, 'aria-label': `How many: ${r.label}` });
+    // The number goes back to what it was when the tick does.
+    let last = r.have;
+    const set = (n, typing = false) => {
+      const v = Math.max(0, Math.min(r.have, Math.floor(Number(n)) || 0));
+      if (v) last = v;
+      going.set(r.cls, v);
+      tick.checked = v > 0;
+      if (!typing) num.value = String(v);
+      li.classList.toggle('is-off', !v);
+      under.textContent = v ? t.inItsBox(r.inBox) : t.staysPack;
+      sync();
+    };
+    tick.addEventListener('change', () => set(tick.checked ? last : 0));
+    num.addEventListener('focus', () => num.select());
+    num.addEventListener('blur', () => set(going.get(r.cls)));
+    bindCountField(num, { max: () => r.have, set: (v) => set(v), preview: (v) => set(v, true), confirm: (v) => { set(v); go(); }, cancel: () => h.close() });
+    const label = el('label', { class: 'hst-away-pick' });
+    label.append(tick, pic, words);
+    li.append(label, num, el('span', { class: 'hst-away-of' }, t.ofHave(r.have)));
+    ul.append(li);
+    set(r.have);
+  }
+  cancel.addEventListener('click', () => h.close());
+  ok.addEventListener('click', go);
+  sync();
+  ok.focus({ preventScroll: true });
   return h;
 }
 

@@ -21,7 +21,7 @@ export default {
         ],
       },
       list: [
-        'A cabinet has to be empty before you can pick it up. It can go to another floor full: in Decorate, click it and choose **Send upstairs** or **Send downstairs**.',
+        'A cabinet has to be empty before you can pick it up. It can go to another floor full: in Decorate, click it and choose **Send upstairs** or **Send downstairs**, or pick the floor by name. Turn off **Go with it** to stay where you are.',
         'A **Refrigerator** opens the same way and takes only food and drinks.',
         'Making things? **Use for making** in the cabinet\'s window lets **Make** use what is inside. It starts off, so nothing you put away is used until you say so.',
         'Only you, and players you gave a key, can open your cabinets.',
@@ -32,6 +32,7 @@ export default {
       h: 'Show things off, or sell them',
       p: [
         'A Storage Display Box holds one kind of thing and shows it on the front. Click it for its menu: **Deposit** adds more, **Remove** takes some out, and **Set selling price** puts it up for sale to visitors. You can also drag a stack from your pack onto the box, and it asks how many to put in.',
+        'With two or more boxes in a room showing things you carry, **Put away** in a box\'s menu puts each kind into its own box in one go. Untick anything you want to keep with you.',
         '**Keep back** in the price window is for things you want to keep. That many stay in the box, and only the rest are for sale. When something sells, the currants wait in the box until you choose **Collect currants**.',
         'You can also write a **Slip for the buyer** in the price window: a few words, up to 140 letters, shown to buyers as your own. It goes when the box sells out or you stop selling.',
       ],

@@ -52,22 +52,22 @@ import { priceText } from '../price.js?v=35cd2331';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=f2b875a0';
-import { keptWhy } from '../kept-items.js?v=99d9e3d2';
-import { displayKeepsCopies, displayKeepsWords, displayQuestReward, displayRefusal, furnitureDef, furnitureSize, isFurniture, pieceArt } from '../home-decor.js?v=204f5fe2';
-import { copyNote } from '../copy-picks.js?v=1bbd017b';
-import { arrivedCopies, boxLoses, leavingStack, ownCopiesBack, soldCopiesLeaveLast } from '../box-copies.js?v=0fc16926';
+import { keptWhy } from '../kept-items.js?v=bbd9c621';
+import { displayKeepsCopies, displayKeepsWords, displayQuestReward, displayRefusal, furnitureDef, furnitureSize, isFurniture, pieceArt } from '../home-decor.js?v=715632c8';
+import { copyNote } from '../copy-picks.js?v=11cea385';
+import { arrivedCopies, boxLoses, leavingStack, ownCopiesBack, soldCopiesLeaveLast } from '../box-copies.js?v=da9b34e6';
 import { pieceLabel } from '../furniture-upgrades.js?v=534a2de3';
 import { animateStyleImg } from '../furniture-anim-img.js?v=119062cd';
 import { isLoaded, onArrives, textureFromUrl } from '../textures.js?v=11bd5173';
-import { BAG_SORTS, ownBagLabel, sortTakes, stackMaxOf, isBagClass } from '../pack-slots.js?v=faee49b7';
+import { BAG_SORTS, ownBagLabel, sortTakes, stackMaxOf, isBagClass } from '../pack-slots.js?v=0b3145e8';
 import { ELEMENT_CLASSES, NO_BAG_CLASSES, NO_SLOT_CLASSES } from '../pack-slots-data.js?v=f8e7a16b';
 import { TOOL_CONDITION_CATALOG, copyMeterNote, copyTag, copyTagKind, copyTags, keepsOnlyLook, pickToolCopies, plainCopies, plainCopiesLast, receiveToolCopy, setCopyTag, takeToolCopy } from '../tools.js?v=b7d8e78e';
-import { draggedStack, takeDragged } from '../drag-stack.js?v=b537d097';
+import { draggedStack, takeDragged } from '../drag-stack.js?v=d4f85ced';
 import { scriptFromTag, scriptLabel } from '../teleportation.js?v=f2b7d6a2';
 import { placeName } from '../home-rooms.js?v=6bb87bd6';
-import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=d745bceb';
-import { homesFeature } from './homes-feature.js?v=2ee66be3';
-import { pieceSentOn } from '../home-piece-floor.js?v=2c8d8a47';
+import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=ac7c9f16';
+import { homesFeature } from './homes-feature.js?v=8e0cbb5e';
+import { pieceSentOn } from '../home-piece-floor.js?v=64f6c0eb';
 import { saveStore, savedThrough } from '../save-store.js?v=26cb01ad';
 import {
   SDB_PRICE_MAX,
@@ -104,11 +104,12 @@ import {
   sdbSelling,
   sdbUntradeable,
   sdbStoreItem,
+  putAwayRows,
   sdbVerbs,
   setSdbPrice,
   slotsUsed,
   takeDisplayStack,
-} from '../home-storage.js?v=a4a269bf';
+} from '../home-storage.js?v=f7a77faa';
 import {
   CASE_ICON,
   OLD_STORAGE_TEXT,
@@ -128,12 +129,14 @@ import {
   openTrophyCaseWindow,
   openCountDialog,
   openListDialog,
+  openPutAwayDialog,
   openPickDialog,
   openPriceDialog,
   openStoreDialog,
   storageWindowKind,
-} from '../ui/storage-windows.js?v=b9714882';
-import { sdbHoverLabel } from '../enter-chooser.js?v=693d90ae';
+} from '../ui/storage-windows.js?v=e6a41bc3';
+import { packAimAt } from '../ui/pack-aim.js?v=88cd6659';
+import { sdbHoverLabel } from '../enter-chooser.js?v=2810e946';
 import { BAG_LOOK_TEXT, bagLookView, canLookInCabinetSlot } from '../bag-look.js?v=933fec04';
 import { anchorBottomCentre } from '../sprite-feet.js?v=c11b1587';
 import { TROPHY_CASE_OPEN } from '../trophy-case-open.js?v=5fdec0e3';
@@ -141,10 +144,10 @@ import { caseLookOf } from '../trophy-case-styles.js?v=e411193a';
 import { createShopSign } from '../shop-signs.js?v=1d269fc8';
 import { askHome } from '../home-route.js?v=c847a705';
 import { BAG_NOT_FOUND, noteBagAction } from '../bag-trail.js?v=fe9c0e14';
-import { GIFT_WRAPPED } from '../gifts.js?v=bdc64a34';
+import { GIFT_WRAPPED } from '../gifts.js?v=e44d6e30';
 import { copyIcon } from '../books.js?v=fba540f4';
-import { RARE_ICONS, ensureRareItems } from '../quest-rooms/penalty.js?v=5ff67f35';
-import { BOX_SLIP_MAX, boxSlip, reportBoxSlip } from '../box-slip.js?v=fa405e42';
+import { RARE_ICONS, ensureRareItems } from '../quest-rooms/penalty.js?v=dfa341af';
+import { BOX_SLIP_MAX, boxSlip, reportBoxSlip } from '../box-slip.js?v=535608d5';
 import { openReportView } from '../note-view.js?v=2c43f4c5';
 import { redrawnTarget } from '../redrawn-target.js?v=73ac5b9f';
 
@@ -740,7 +743,8 @@ function openCabinet(engine, uid, { owner = 0, lit = -1 } = {}) {
     accepts,
     moveHere: T.moveHere,
     put: ({ cls, count, copy, slot, bag, stack }) => cabinetPutFromPack(engine, cls, count, { slot, copy, bag, stack }),
-    take: (slot, n) => cabinetTakeToPack(engine, slot, n),
+    take: (slot, n, to) => cabinetTakeToPack(engine, slot, n, to),
+    aim: (s, x, y) => (s ? packAimAt(engine, { cls: s.classTsid, count: s.count, contents: (s.contents || []).map((c) => ({ cls: c.classTsid, count: c.count })) }, x, y) : null),
     move: (from, to) => cabinetMoveSlot(engine, from, to),
     // Your own only: a key-holder's view of the owner's moves one stack at a time through the site.
     tidy: owner ? null : { run: (how) => cabinetTidy(engine, how), canUndo: (now) => Boolean(win?.undo && win.undo.after === JSON.stringify(now)), text: T },
@@ -1037,8 +1041,18 @@ function cabinetPutFromPack(engine, cls, count, { slot = null, copy = null, bag 
   return put;
 }
 
+/** `to` (I1670): the pack slot or bag it was let go over; the units that come take that place (bags-feature packAim). */
+function cabinetTakeToPack(engine, slot, n, to = null) {
+  if (!win || win.kind !== 'cabinet') return 0;
+  const cls = to ? win.slots?.[slot]?.classTsid : '';
+  if (cls) engine.query?.('packAim', cls, n, to, engine, win.owner ? { wait: 15000 } : {});
+  const took = takeFromCabinet(engine, slot, n);
+  if (cls && !took) engine.query?.('packAimOff', cls);
+  return took;
+}
+
 /** A slot's stack (n of it) back into the pack, as much as the pack takes. */
-function cabinetTakeToPack(engine, slot, n) {
+function takeFromCabinet(engine, slot, n) {
   if (!win || win.kind !== 'cabinet') return 0;
   const s = win.slots?.[slot];
   if (!s) return 0;
@@ -1220,7 +1234,7 @@ function sdbOwnerVerbs(engine, row) {
   const online = mp(engine) && ownState().shared;
   const view = { ...row, selling: info.selling, price: info.price };
   const has = row.display ? countItem(engine.inv, row.display.classTsid) > 0 : true;
-  const verbs = sdbVerbs(view, { owner: true, forSale: forSale(engine, row), income: info.income, has, fits: depositChoices(engine, row).length > 0, online });
+  const verbs = sdbVerbs(view, { owner: true, forSale: forSale(engine, row), income: info.income, has, fits: depositChoices(engine, row).length > 0, online, putAway: putAwayHere(engine).filter((r) => !r.stays).length });
   return verbs.map((v) => (v.id === 'sdb_deposit' && v.reason?.startsWith("You don't have anymore") ? { ...v, reason: T.noneLeft(pluralOf(row.display.classTsid)) } : v));
 }
 
@@ -1328,6 +1342,44 @@ function openDeposit(engine, row) {
   return undefined;
 }
 
+/** I1653: what you carry that has its own box in this room (js/home-storage.js putAwayRows). Tools stay with you. */
+export function putAwayHere(engine) {
+  const boxes = rowsHere(engine).filter(({ row, owner }) => owner && isSdbClass(row.classTsid) && row.display?.count > 0);
+  return putAwayRows(
+    boxes.map(({ row }) => ({ id: row.id, cls: row.display.classTsid, count: row.display.count, selling: ownBoxInfo(engine, row).selling, forSale: forSale(engine, row) })),
+    (cls) => countItem(engine.inv, cls),
+    (cls, id) => displayKeepsCopies(cls) || Boolean(displayRefusal(ownRow(id), cls, boxMeta(engine, cls, countItem(engine.inv, cls)))),
+  );
+}
+
+function openPutAway(engine) {
+  const rows = putAwayHere(engine);
+  if (!rows.some((r) => !r.stays)) return notice(engine, T.nothingFits, 2600);
+  openPutAwayDialog({
+    title: T.putAwayTitle,
+    text: T,
+    rows: rows.map((r) => ({ ...r, label: labelOf(r.cls), icon: iconOf(r.cls) })),
+    onOk: (list) => putAway(engine, list),
+  });
+  return undefined;
+}
+
+/** Each kind into its box ([{ cls, n }]), as sdbDeposit puts one, and one save of the house for them all. Returns how many went. */
+export function putAway(engine, list) {
+  let total = 0;
+  let boxes = 0;
+  for (const r of putAwayHere(engine)) {
+    const n = r.stays ? 0 : Math.floor(Number(list.find((l) => l.cls === r.cls)?.n) || 0);
+    const k = n > 0 ? stow(engine, ownRow(r.id), r.cls, n) : 0;
+    total += k;
+    boxes += k ? 1 : 0;
+  }
+  if (!total) return 0;
+  boxesFilled(engine);
+  notice(engine, T.putAwayDone(total, boxes), 3000);
+  return total;
+}
+
 /** deposit 611-802: n of a class from the pack; the box takes that class from now on. */
 function sdbDeposit(engine, row, cls, n) {
   if (forSale(engine, row)) return notice(engine, T.forSale, 2600);
@@ -1335,6 +1387,15 @@ function sdbDeposit(engine, row, cls, n) {
   if (!k) return undefined;
   const refused = displayRefusal(row, cls, boxMeta(engine, cls, k));
   if (refused) return notice(engine, refused.msg, 2600);
+  stow(engine, row, cls, k);
+  boxesFilled(engine);
+  return k;
+}
+
+/** Up to n of a class out of the pack and into a box that takes it. Returns how many; boxesFilled shows and saves it. */
+function stow(engine, row, cls, n) {
+  const k = row ? Math.min(n, countItem(engine.inv, cls)) : 0;
+  if (!(k > 0)) return 0;
   // #922: a tool goes in with its own wear (the last ones held: the ones the count going down takes);
   // #1055: each copy with its own words.
   const { points, tags } = leavingStack(engine, cls, k);
@@ -1347,11 +1408,14 @@ function sdbDeposit(engine, row, cls, n) {
   row.display = { classTsid: cls, count: (had?.count || 0) + k, ...(had?.points ? { points: had.points } : {}), ...(had?.tags ? { tags: had.tags } : {}) };
   if (displayKeepsCopies(cls)) addDisplayCopies(row.display, k, points);
   if (displayKeepsWords(cls)) addDisplayTags(row.display, k, tags || []);
+  return k;
+}
+
+function boxesFilled(engine) {
   engine.refreshPack?.();
   engine.playSound?.('ITEM_DROP', { volume: 0.45 });
   if (mp(engine) && ownState().shared) flush(engine).then(() => client?.send?.('home_refresh', { what: 'boxes' }));
   changed(engine, { scene: true });
-  return k;
 }
 
 /** collect_currants 804-853: the box's income, once per collection (the same op asked again on a retry). */
@@ -1705,6 +1769,7 @@ function runVerb(target, verbId, engine) {
   if (verbId === 'sdb_stop') return setPrice(engine, row, 0).then((why) => why && notice(engine, why, 3200)), true;
   if (verbId === 'sdb_remove') return openRemove(engine, row), true;
   if (verbId === 'sdb_deposit') return openDeposit(engine, row), true;
+  if (verbId === 'sdb_put_away') return openPutAway(engine), true;
   if (verbId === 'sdb_collect') return sdbCollect(engine, row), true;
   return false;
 }
@@ -1753,6 +1818,9 @@ function qa(engine) {
       const row = ownRow(uid);
       return row ? setPrice(engine, row, p, null, slip) : Promise.resolve('no box');
     },
+    /** I1653 (QA): what would go and what stays, and put it away ([{ cls, n }]). */
+    putAwayRows: () => putAwayHere(engine),
+    putAway: (list) => putAway(engine, list),
     deposit: (uid, cls, n) => {
       const row = ownRow(uid);
       return row ? sdbDeposit(engine, row, cls, n) : 0;

@@ -75,7 +75,7 @@ describe('home stack marks: the wiring', () => {
     assert.match(game, /const hovered = hoverTarget\?\.sprite === spr;\s*pip\.visible = homePipShown\(spr\.homeMark, \{ decorating, hovered, menuOpen: menuTarget\?\.sprite === spr \}\)/);
     assert.match(game, /const decorating = features\.query\('homeEditMode', engine\) === 'decorate';/);
     assert.match(game, /run\('home lock pips', updateHomeStackPips\);/);
-    assert.match(game, /note\.textContent = level \? '' : target\.homeNote \|\| '';/);
+    assert.match(game, /note\.textContent = level \? level\.note \|\| '' : target\.homeNote \|\| '';/);
   });
 
   it('drops-mp-feature says when you stand at your own home online', () => {

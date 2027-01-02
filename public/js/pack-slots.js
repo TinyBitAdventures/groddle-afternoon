@@ -1697,9 +1697,10 @@ export function saleBags(inv, prefs, cls, opts = {}, chosen = '') {
  * added. name: the bag's own (takeBag gave it), which it keeps; keep: its sort
  * ({ sort, sortNamed }, takeBag gave it too). Returns { ok, key,
  * prefs } (the caller adds the counts), or { ok: false, reason: 'full' } when it
- * can't fit without anything going to the magic rock.
+ * can't fit without anything going to the magic rock. slot (I1670): the pack slot it was let go over,
+ * taken when that one is empty.
  */
-export function giveBag(inv, prefs, cls, contents = [], opts = {}, name = '', keep = {}) {
+export function giveBag(inv, prefs, cls, contents = [], opts = {}, name = '', keep = {}, slot = null) {
   if (!isBagClass(cls)) return { ok: false, reason: 'not_bag' };
   const def = BAG_DEFS[cls];
   const capacity = Math.max(1, Math.floor(opts.capacity ?? PACK_CAPACITY));
@@ -1715,7 +1716,8 @@ export function giveBag(inv, prefs, cls, contents = [], opts = {}, name = '', ke
   next.place[key] = list.map((c) => c.cls);
   next.n[key] = list.map((c) => c.count);
   if (layout.used < capacity) {
-    setPackEntry(next, firstEmptyEntry(next.place.pack), `@${key}`);
+    const aim = Number.isInteger(slot) && slot >= 0 && slot < capacity && isEmptySlot(layout.pack.slots[slot]) ? slot : -1;
+    setPackEntry(next, aim >= 0 ? aim : firstEmptyEntry(next.place.pack), `@${key}`);
   } else {
     const holds = list.length;
     const takes = (c) => holds < def.capacity && bagAccepts(def, c, opts) && !(def.onePerClass && list.some((x) => x.cls === c));
@@ -1785,6 +1787,65 @@ export function fillBag(inv, prefs, key, list = [], opts = {}) {
   const after = { ...inv };
   for (const { cls, count } of rows) after[cls] = (Number(after[cls]) || 0) + count;
   return { ok: true, prefs: layoutPack(after, next, opts).prefs, placed };
+}
+
+/**
+ * I1670: where `count` of a class dragged in from outside (a floor, a cabinet) go when they are let go over one slot or
+ * one bag, as Glitch put them (GSJS main.js doLocationMove 5148-5208 and doInventoryMove add to msg.to_path_tsid at
+ * msg.to_slot only, bag.js addItemStack 241-258, and what did not fit stayed where it was). PURE: it writes the place and
+ * the count into the arrangement, and the caller adds the units after, so they never top up another stack first.
+ * to: { container: 'pack'|bagKey, index } or { bag: bagKey }. An empty slot takes a stack of its own; a stack of its own
+ * class with room is topped up; a bag's picture tops up that bag's stacks, then takes its empty slots (fillBag).
+ * Returns { ok: true, prefs, seated, bag } (seated: how many go there), { ok: false, reason, bag } when that bag refuses,
+ * or { ok: false, any: true } for a place that settles nothing (the pack itself, a slot holding something else, a full
+ * stack, a key for the Key Ring): it is then taken up by the pack's own rule, as before. inv: before the units are added.
+ */
+export function seatStack(inv, prefs, to, cls, count = 1, opts = {}) {
+  const any = { ok: false, any: true, reason: '', bag: '' };
+  const n = Math.floor(Number(count) || 0);
+  const key = String(to?.bag || to?.container || 'pack');
+  if (!cls || !(n > 0) || takesNoSlot(cls) || opts.ring?.takes?.(cls)) return any;
+  const layout = layoutPack(inv, prefs, opts);
+  const dest = key === 'pack' ? layout.pack : layout.bags[key];
+  if (!dest) return any;
+  const cap = key === 'pack' ? layout.capacity : dest.capacity;
+  const want = to?.bag || to?.index == null ? -1 : Math.floor(Number(to.index));
+  const at = want >= 0 && want < cap ? want : -1;
+  const bag = key === 'pack' ? '' : dest.label;
+  const onto = at >= 0 ? dest.slots[at] : null;
+  if (isBagClass(cls)) {
+    // PackDisplayManager.as:675: a bag only ever sits in the root row.
+    if (key !== 'pack') return { ok: false, reason: PACK_COPY.bagInBag, bag };
+    if (at < 0 || !isEmptySlot(onto)) return any;
+    const res = giveBag(inv, prefs, cls, [], opts, '', {}, at);
+    return res.ok ? { ok: true, prefs: res.prefs, seated: 1, bag } : any;
+  }
+  if (key === 'pack') {
+    // An element goes in a pouch whatever pack slot it was let go over.
+    if (at < 0 || !packAccepts(cls)) return any;
+  } else if (!bagAccepts(BAG_DEFS[dest.cls], cls, opts)) return { ok: false, reason: PACK_COPY.wontHold(bag), bag };
+  const max = stackMaxOf(cls, opts.catalog);
+  let next = null;
+  let seated = 0;
+  if (at < 0) {
+    const res = fillBag(inv, layout.prefs, key, [{ cls, count: n }], opts);
+    seated = res.placed?.[cls] || 0;
+    if (!seated) return { ok: false, reason: PACK_COPY.noRoom(bag), bag };
+    next = seated === n ? res.prefs : fillBag(inv, layout.prefs, key, [{ cls, count: seated }], opts).prefs;
+  } else {
+    next = JSON.parse(JSON.stringify(layout.prefs));
+    if (onto && !isEmptySlot(onto)) {
+      if (onto.kind !== 'stack' || onto.cls !== cls || onto.count >= max) return any;
+      seated = Math.min(n, max - onto.count);
+      next.n[key][at] = onto.count + seated;
+    } else {
+      if (dest.onePerClass && dest.slots.some((x) => x.cls === cls)) return { ok: false, reason: PACK_COPY.wontHold(bag), bag };
+      seated = Math.min(n, max);
+      setEntry(next, key, at, cls, seated);
+    }
+  }
+  const after = layoutPack({ ...inv, [cls]: (Number(inv?.[cls]) || 0) + seated }, next, opts);
+  return overflowOf(after) > overflowOf(layout) ? any : { ok: true, prefs: after.prefs, seated, bag };
 }
 
 /**
