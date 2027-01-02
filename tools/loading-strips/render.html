@@ -35,6 +35,25 @@ const towerKey = /from '\.\.\/(apartment-tower-restore\.js(?:\?v=[0-9a-f]+)?)'/.
 if (!towerKey) throw new Error('features/apartment-tower-restore-feature.js does not import apartment-tower-restore.js');
 const { applyTowerStreetLook } = await import(`./js/${towerKey}`);
 const LOOKS = { restored: (street) => applyTowerStreetLook(street, true) === 'restored' };
+/**
+ * #2377: a room whose art is no street deco (the Hell Bar's tools/room-art set, Room 4's felt meadow)
+ * is drawn by its feature on the entity layer, from plain rows its data module exports. The street JSON
+ * holds one lantern or a few decos, so its strip was all but empty. Each room's rows come from the
+ * module under that feature's own key, as above. `bottom` is the world y the strip ends at, where the
+ * street's own bottom is only dark floor or earth.
+ */
+const featureModule = async (feature, name) => {
+  const src = await (await fetch(`js/features/${feature}-feature.js`)).text();
+  const key = new RegExp(`from '\\.\\./(${name}\\.js(?:\\?v=[0-9a-f]+)?)'`).exec(src)?.[1];
+  if (!key) throw new Error(`features/${feature}-feature.js does not import ${name}.js`);
+  return import(`./js/${key}`);
+};
+const { HELL_BAR_TSID, hellBarArt } = await featureModule('hell-bar', 'hell-bar');
+const { ALL_TOWER_ROOMS, ROOM_4_TSID } = await featureModule('tower-rooms', 'tower-challenge-rooms');
+const ROOM_ART = {
+  [HELL_BAR_TSID]: { rows: hellBarArt, bottom: -32 },
+  [ROOM_4_TSID]: { rows: () => ALL_TOWER_ROOMS.find((r) => r.tsid === ROOM_4_TSID).art, bottom: 40 },
+};
 
 const PIXI = globalThis.PIXI;
 /**
@@ -68,6 +87,29 @@ function sprites(node, out = []) {
   if (node instanceof PIXI.Sprite) out.push(node);
   for (const c of node.children || []) sprites(c, out);
   return out;
+}
+
+/** ROOM_ART's rows as hell-bar-feature.js and tower-rooms-feature.js drawArt place them (signs' words left out). */
+function addRoomArt(layer, street) {
+  const { l, t } = street.bounds;
+  for (const a of ROOM_ART[street.tsid]?.rows() || []) {
+    let v;
+    if (a.fill != null) {
+      v = new PIXI.Graphics();
+      v.rect(a.x1 - l, a.y1 - t, a.x2 - a.x1, a.y2 - a.y1).fill({ color: a.fill, alpha: a.alpha ?? 1 });
+    } else {
+      v = new PIXI.Sprite(textureUrls.textureFromUrl(a.src));
+      v.anchor.set(0.5, 1);
+      v.x = a.x - l;
+      v.y = a.y - t;
+      v.width = a.w;
+      v.height = a.h;
+      if (a.flip) v.scale.x = -Math.abs(v.scale.x);
+      if (a.r) v.angle = a.r;
+    }
+    v.zIndex = a.z;
+    layer.addChild(v);
+  }
 }
 
 async function settle(root, ms = 30000) {
@@ -111,6 +153,7 @@ window.renderStrip = async (file, look = '') => {
   // Rooms: idle machines, Notice Board and Group Hall Fuel Hopper), drawn as the game draws them,
   // between the view and its front layers.
   const entities = buildStreetEntities(PIXI, street, available);
+  addRoomArt(entities, street);
   const left = await settle(view) + await settle(entities) + (front ? await settle(front) : 0);
   // Blurred and recoloured layers bake once their textures arrive.
   await new Promise((r) => setTimeout(r, 400));
@@ -118,7 +161,8 @@ window.renderStrip = async (file, look = '') => {
   view.scale.set(s);
   view.x = 0;
   // A street all dark at its bottom says where its picture ends (stripBottom, px from its top: Room 15, I826).
-  view.y = (OUT_H * OVER) - (street.stripBottom ?? H) * s;
+  const room = ROOM_ART[street.tsid];
+  view.y = (OUT_H * OVER) - (street.stripBottom ?? (room ? room.bottom - street.bounds.t : H)) * s;
   app.stage.addChild(view);
   entities.position.copyFrom(view.position);
   entities.scale.copyFrom(view.scale);

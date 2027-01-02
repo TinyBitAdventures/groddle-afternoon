@@ -72,6 +72,19 @@ describe('loading-card strips for every street (#543)', () => {
     for (const n of ['textures', 'deco-hires', 'street-model']) assert.equal(ver(game, n), ver(render, n), `${n}: game.js and street-render.js load one copy`);
   });
 
+  it('#2377: a room its feature draws (the Hell Bar, Room 4) is in its strip with that art', () => {
+    const html = readFileSync(join(pub, '../tools/loading-strips/render.html'), 'utf8');
+    for (const [feature, name, room] of [['hell-bar', 'hell-bar', 'HELL_BAR_TSID'], ['tower-rooms', 'tower-challenge-rooms', 'ROOM_4_TSID']]) {
+      assert.ok(html.includes(`featureModule('${feature}', '${name}')`), feature);
+      assert.ok(html.includes(`[${room}]: { rows:`), room);
+      // The renderer finds the module by the key its feature names.
+      assert.match(readFileSync(join(pub, `js/features/${feature}-feature.js`), 'utf8'), new RegExp(`from '\\.\\./${name}\\.js\\?v=[0-9a-f]+'`), name);
+    }
+    assert.match(html, /addRoomArt\(entities, street\);/);
+    // With only the street JSON's one lantern the bar's picture was 7.5 KB of dark, Room 4's 1.6 KB of sky.
+    for (const t of ['GA5FPUNAI7P2NVF', 'GIF1Q6PMN7123NQ']) assert.ok(statSync(join(pub, `assets/loading-strips/${t}.webp`)).size > 12000, t);
+  });
+
   it('the card still loads one picture per trip, the street\'s own', () => {
     const game = readFileSync(join(pub, 'game.js'), 'utf8');
     // #749 on the card: its strip, painted with the sky at the hour or its own day sky.
