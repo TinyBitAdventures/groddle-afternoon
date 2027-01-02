@@ -56,7 +56,8 @@ describe('#767: game.js saves the trip at its start and puts it back when it fai
     assert.ok(save < body.indexOf('bgLayer = buildStreetView(data, PIXI'), 'before the view is built');
   });
   it('the location autosave waits while a street loads (the new id with the old spot)', () => {
-    assert.match(body, /currentStreet = data;\n  streetArriving = true;\n  currentStreetTsid = data\.tsid;/);
+// (#2216a: the new street's lines are read between the two. `ok`, not `match`: a miss would print all of game.js.)
+    assert.ok(/currentStreet = data;\n(?:  (?:\/\/|streetPlatforms = )[^\n]*\n)*  streetArriving = true;\n  currentStreetTsid = data\.tsid;/.test(body), 'the wait is set with the street');
     const placed = body.indexOf('streetArriving = false;');
     assert.ok(placed > body.indexOf('player.x = opts.spawnX ?? sourceSpawnX'), 'cleared once the avatar stands on the new street');
     assert.match(game, /const saveResumableLocation = \(\) => \{\n[^\n]*\n    if \(streetArriving\) return false;/);
