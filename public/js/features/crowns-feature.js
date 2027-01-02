@@ -1550,6 +1550,15 @@ async function mpApplyReward(engine, msg) {
       currants = r.currants;
     }
   }
+  // #2397: credit Game of Crowns badges durably on crown_reward too in case crown_end
+  // was missed around a reconnect/leave, deduplicated by match:round with mpFinish.
+  const roundKey = r.match ? `${r.match}:${r.round}` : '';
+  if (roundKey && !mpCounted.has(roundKey)) {
+    mpCounted.add(roundKey);
+    record.wins += 1;
+    engine.achievement?.('it_game:won', 1);
+    if (r.seconds > 0) engine.achievement?.('it_game:seconds_with_crown', r.seconds);
+  }
   mpAppliedIds = [...mpAppliedIds, r.id].slice(-MP_APPLIED_KEEP);
   const bits = [xp ? `+${xp} iMG` : '', r.currants ? `+${r.currants} currants` : ''].filter(Boolean).join(' · ');
   if (bits) engine.pushActivity(`You won the Game of Crowns! ${bits}.`);
@@ -1587,14 +1596,23 @@ export const crownsFeature = {
   },
 
   save() {
-    // Multiplayer: the crown_reward ids this save applied (solo saves never carry them).
-    return mpAppliedIds.length ? { ...record, applied: mpAppliedIds } : record;
+    // Multiplayer: the crown_reward ids and counted round keys this save applied (solo saves never carry them).
+    const counted = [...mpCounted].slice(-MP_APPLIED_KEEP);
+    return (mpAppliedIds.length || counted.length)
+      ? { ...record, ...(mpAppliedIds.length ? { applied: mpAppliedIds } : {}), ...(counted.length ? { counted } : {}) }
+      : record;
   },
 
   restore(slice, engine) {
     mpAppliedIds = engine?.mode === 'multiplayer' && Array.isArray(slice?.applied)
       ? slice.applied.filter((id) => typeof id === 'string' && /^crowns-[0-9a-f]{16}-[0-9]{1,3}-[0-9]{1,12}$/.test(id)).slice(-MP_APPLIED_KEEP)
       : [];
+    mpCounted.clear();
+    if (engine?.mode === 'multiplayer' && Array.isArray(slice?.counted)) {
+      for (const k of slice.counted.slice(-MP_APPLIED_KEEP)) {
+        if (typeof k === 'string' && /^[0-9a-f]{16}:[0-9]{1,3}$/.test(k)) mpCounted.add(k);
+      }
+    }
     const back = slice?.returnTo;
     record = {
       wins: Math.max(0, Math.floor(Number(slice?.wins) || 0)),

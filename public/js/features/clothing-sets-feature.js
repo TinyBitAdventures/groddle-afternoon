@@ -652,8 +652,14 @@ function wearAt(engine, i, { silent = false } = {}) {
   const baseLook = engine?.wornLook || activeVector(engine);
   const merged = applyOutfit(look ? applyFaceLook(baseLook, look.look) : baseLook, set);
   // #2074 / #2056: its Made for you piece goes on, or comes off (0), when the player still owns it; an outfit
-  // saved before pieces were kept leaves whatever is on.
-  if (set.made !== undefined) engine.query?.('madeForYouWear', set.made, engine);
+  // saved before pieces were kept leaves a non-conflicting piece on, but #2368 takes off a piece whose slot the outfit explicitly fills.
+  if (set.made !== undefined) {
+    engine.query?.('madeForYouWear', set.made, engine);
+  } else {
+    for (const [slot, val] of Object.entries(set.clothes?.outfit || {})) {
+      if (val && val !== 'none') engine.query?.('madeForYouPicked', slot, engine);
+    }
+  }
   engine.wearLook?.(merged);
   const label = outfitDisplayName(set, i);
   const lookIndex = look ? state.looks.indexOf(look) : -1;

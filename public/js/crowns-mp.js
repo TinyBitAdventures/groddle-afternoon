@@ -142,6 +142,7 @@ export function normalizeCrownsReward(msg) {
     round: Math.max(1, Math.floor(num(msg.round, 1))),
     xp: Math.max(0, Math.min(200, Math.floor(num(msg.xp)))),
     currants: Math.max(0, Math.min(50, Math.floor(num(msg.currants)))),
+    seconds: Math.max(0, Math.floor(num(msg.seconds))),
   };
 }
 

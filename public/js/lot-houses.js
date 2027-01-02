@@ -217,6 +217,9 @@ export const LOT_HOUSE_PITCHED_ROOFS = deepFreeze({
  */
 export const LOT_HOUSE_LOW_ROOFS = deepFreeze({
   k03_igloo_01: [[0.03, 0.66], [0.19, 0.588], [0.29, 0.58], [0.37, 0.61]],
+  // #2352: the Gingerbread House's visible front frosting cornice and iced right eave over the window,
+  // so jumping up from between the door and right window lands on the eave instead of falling through.
+  k03_gingerbreadhouse_01: [[0.08, 0.385], [0.55, 0.385], [0.64, 0.46], [0.9845, 0.385]],
 });
 
 /**

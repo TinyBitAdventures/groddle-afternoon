@@ -251,6 +251,10 @@ function wearAt(engine, i) {
   const entry = pastLooks(state, engine.wornLook || {}, keyOf)[i];
   if (!entry) return false;
   const look = cleanLook(entry.look);
+  // #2368: switching to a past look takes off any worn Made-for-you piece whose slot the look explicitly fills (e.g. safety glasses).
+  for (const [slot, val] of Object.entries(look.outfit || {})) {
+    if (val && val !== 'none') engine.query?.('madeForYouPicked', slot, engine);
+  }
   // The look you leave goes on file if you kept it five minutes (noteWear already did), else not.
   wearLook(state, look, Date.now(), rules(engine));
   engine.wearLook?.(look);

@@ -113,7 +113,7 @@ export function isCodeSeat(seat) {
   if (!seat) return false;
   // Another player's seat names its piece f (its id is the player's); yours names it id.
   const key = typeof seat.f === 'string' ? seat.f : seat.id;
-  return key === CODE_SEAT_ID && (seat.pose == null || seat.pose === GROUND_POSE);
+  return key === CODE_SEAT_ID && (seat.pose == null || seat.pose === GROUND_POSE || seat.pose === 'doze_ground');
 }
 
 /**

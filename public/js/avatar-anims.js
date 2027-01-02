@@ -77,13 +77,16 @@ export const DEMAND_SHEETS = Object.freeze([...IDLE_SHEETS, ...POSE_SHEETS]);
 const blinkLoop = (open, half, shut, hold) => [...Array(hold).fill(open), half, shut, shut, half];
 const SIT_ANIMS = Object.freeze({
   sit_chair: blinkLoop(9001, 9002, 9003, 110),
+  doze_chair: [9003],
   sit_sofa: blinkLoop(9004, 9005, 9006, 130),
+  doze_sofa: [9006],
   // #1638 / #1649: armchair sitting stays awake while active; nodding off is its own pose
   // (`doze_armchair`), played only while AFK and waking immediately on chat or input.
   sit_armchair: blinkLoop(9007, 9008, 9009, 130),
   doze_armchair: [9010],
   // Sitting on the ground (ours, Austin 2026-12-10): legs out in front, a blink now and then.
   sit_ground: blinkLoop(9011, 9012, 9013, 120),
+  doze_ground: [9013],
   lie_bed: blinkLoop(9101, 9102, 9103, 140),
   doze_lie_bed: [9103],
   lie_sofa: blinkLoop(9104, 9105, 9106, 140),
@@ -95,10 +98,13 @@ const SIT_ANIMS = Object.freeze({
 /** The pose states a Glitch can hold (the anim word other players see, js/realtime-client.js); 'dance' (I1332, js/dance.js) is the walk's own sheet. */
 export const POSE_STATES = Object.freeze([...Object.keys(SIT_ANIMS).filter((n) => n !== 'nap_wake'), 'dance']);
 
-/** #1638 / #1649 / #1942: active pose for a seat (armchairs and lying poses close their eyes while AFK). */
+/** #1638 / #1649 / #1942 / #2390: active pose for a seat (all sitting and lying poses close their eyes while AFK). */
 export function seatedPoseFor(pose, { afk = false } = {}) {
   if (!afk) return pose;
+  if (pose === 'sit_chair') return 'doze_chair';
+  if (pose === 'sit_sofa') return 'doze_sofa';
   if (pose === 'sit_armchair') return 'doze_armchair';
+  if (pose === 'sit_ground') return 'doze_ground';
   if (pose === 'lie_bed') return 'doze_lie_bed';
   if (pose === 'lie_sofa') return 'doze_lie_sofa';
   return pose;

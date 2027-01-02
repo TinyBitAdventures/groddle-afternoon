@@ -132,8 +132,15 @@ export function withSnowHome(file, house) {
   if (!isSnowFile(file)) return file;
   const { l, t } = file.bounds;
   const [name, roofs] = roofsOf(house);
-  const lines = [roofs.low, roofs.up, ...(roofs.more || [])].flatMap((pts) => pts.slice(1).map(([x2, y2], i) => [...pts[i], x2, y2]))
-    .map(([x1, y1, x2, y2], i) => ({ id: `${SNOW_ROOF_PREFIX}${name}_over_${i}`, x1: x1 + l, y1: y1 + t, x2: x2 + l, y2: y2 + t, pc_perm: -1, item_perm: 0 }));
+  const lines = [roofs.low, roofs.up, ...(roofs.more || [])].flatMap((pts, groupIdx) =>
+    pts.slice(1).map(([x2, y2], i) => {
+      const [x1, y1] = pts[i];
+      // #2349: over the loft (x >= 2380) the upper roof is solid from below too (pc_perm null), so a Triple Jump inside
+      // the loft cannot clear the loft's end walls onto the far right eave, while the balcony jump (x < 2380) stays open.
+      const ceiling = groupIdx === 1 && name !== 'castle' && x1 >= 2380;
+      return [x1, y1, x2, y2, ceiling ? null : -1];
+    })
+  ).map(([x1, y1, x2, y2, pcPerm], i) => ({ id: `${SNOW_ROOF_PREFIX}${name}_over_${i}`, x1: x1 + l, y1: y1 + t, x2: x2 + l, y2: y2 + t, pc_perm: pcPerm, item_perm: 0 }));
   const platforms = [...file.platforms, ...lines];
   // From the sky down to the far eave: no jump on the roof clears it.
   const eave = roofs.up.at(-1)[1];

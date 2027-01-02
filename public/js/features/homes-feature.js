@@ -12136,7 +12136,7 @@ function arrangeFurnitureSpot(engine, spot) {
   const out = { spot, lines: [], swap: null };
   if (!placing || placing.kind !== 'furniture' || !spot || !decor || freeHand || !fineTouch(engine) || placing.classTsid === DOOR_CLASS) return out;
   const moved = placing.moveId ? placedItem(decor, placing.moveId) : null;
-  if (moved) {
+  if (moved && mode === 'decorate') {
     const p = pointerRoom();
     const boxes = renderOrder(decor).reverse().filter((row) => row.id !== moved.id && !isYardPiece(row)).map((row) => ({ row, box: pieceBox(row) }));
     let target = p ? swapTargetAt(moved, p, boxes) : null;
@@ -12245,7 +12245,9 @@ function swapCarriedFurniture(engine, target) {
   if (res.ok) {
     for (const m of res.moves) carryRiders(engine, m.id, m.dx, m.dy);
     const a = placedItem(decor, id);
-    engine.pushActivity(ARRANGE_TEXT.swapped(pieceLabel(a, furnitureDef(a.classTsid).label), pieceLabel(target, furnitureDef(target.classTsid).label)));
+    const swapMsg = ARRANGE_TEXT.swapped(pieceLabel(a, furnitureDef(a.classTsid).label), pieceLabel(target, furnitureDef(target.classTsid).label));
+    engine.pushActivity(swapMsg);
+    engine.toast?.(swapMsg, 3200);
   }
   return res;
 }
@@ -21117,7 +21119,9 @@ function homeScene(room, engine) {
   const layout = homeStreetLayout(cult);
   // Lane roofkeep: what lay on the house before it changed lies on it now (before the street settles them).
   layHomeStacks(engine);
-  const streetSettled = settleHomeStreetSave(engine, background.platformsScreen);
+  const tower = towerItem(cult);
+  const towerLines = tower ? (towerApi.streetRoofLines?.({ item: tower, x: cultivationWorldX(tower), groundY: STREET_GROUND_Y }) || []) : [];
+  const streetSettled = settleHomeStreetSave(engine, [...background.platformsScreen, ...towerLines]);
   return {
     width: layout.width,
     // renderHomeScene sets the world's GROUND_Y (engine.groundY) from this.

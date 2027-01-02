@@ -1629,6 +1629,28 @@ function tendCardTravel(engine, now = Date.now()) {
   }, () => done(false));
 }
 
+function syncHolidayQuestLog(engine) {
+  const qs = engine?.questState;
+  if (!qs) return;
+  const qid = SEASON_DATA.holidayQuest?.id || 'glitchmas2010';
+  const vals = Object.values(state.holidayQuest || {});
+  const hasReward = countItem(engine.inv, 'glitchmas_present') > 0
+    || countItem(engine.inv, 'collectors_edition_2010_glitchmas_yeti') > 0;
+  const anyDone = vals.includes('done') || hasReward;
+  const curKey = seasonYearKey('glitchmas', nowForCalendar(engine));
+  const curOffered = state.holidayQuest?.[curKey] === 'offered';
+  if (anyDone) {
+    if (qs.active?.[qid]) delete qs.active[qid];
+    if (!Array.isArray(qs.completed)) qs.completed = [];
+    if (!qs.completed.includes(qid)) qs.completed.push(qid);
+  } else if (curOffered) {
+    if (!qs.active) qs.active = {};
+    if (!qs.active[qid]) {
+      qs.active[qid] = { startedAt: Date.now(), requirements: { typed_yay_in_chat: 0 } };
+    }
+  }
+}
+
 function offerHolidayQuest(engine) {
   const key = seasonYearKey('glitchmas', nowForCalendar(engine));
   if (state.holidayQuest[key]) return false;
@@ -1645,7 +1667,9 @@ function offerHolidayQuest(engine) {
     declinable: false,
     onAccept: () => {
       state.holidayQuest[key] = 'offered';
+      syncHolidayQuestLog(engine);
       say(engine, `${q.title}: ${q.desc}`);
+      engine.updateHud?.();
       engine.save?.();
     },
   });
@@ -1656,6 +1680,7 @@ function completeHolidayQuest(engine) {
   const key = seasonYearKey('glitchmas', nowForCalendar(engine));
   if (state.holidayQuest[key] !== 'offered') return false;
   state.holidayQuest[key] = 'done';
+  syncHolidayQuestLog(engine);
   const q = SEASON_DATA.holidayQuest;
   const mood = grant(engine, 'mood', q.rewards.mood);
   addItem(engine.inv, 'glitchmas_present', 1);
@@ -1663,6 +1688,7 @@ function completeHolidayQuest(engine) {
   // G294: a quest's completion text is not a prompt: it keeps the quest card (engine.prompt is the bottom-right stack).
   engine.scriptedDialogue?.({ title: q.title, kicker: 'Quest complete', beats: [{ text: q.completion, response: 'OK' }] });
   say(engine, `${q.title} complete`, true, { mood });
+  engine.updateHud?.();
   engine.save?.();
   return true;
 }
@@ -2060,7 +2086,10 @@ export const seasonsFeature = {
 
   onNewDay(now, engine) {
     dailyRow(state, dayKey());
-    if (engine) publish(engine);
+    if (engine) {
+      syncHolidayQuestLog(engine);
+      publish(engine);
+    }
   },
 
   onTick(dtMs, now, engine) {
@@ -2413,7 +2442,10 @@ export const seasonsFeature = {
     } else {
       state.notes = oldNotes;
     }
-    if (engine) publish(engine);
+    if (engine) {
+      syncHolidayQuestLog(engine);
+      publish(engine);
+    }
   },
 
   /** Tests (R63): the site's card routes, in place of groddle/v1/glitchmas-cards (null: the real one). */

@@ -888,13 +888,17 @@ export function watchPhoneKeyboard({ doc = globalThis.document, win = globalThis
     const up = keyboardUp({ typing: typing(), height: h, visualHeight: vv?.height, baseHeight: base });
     if (html.classList.contains('kbd-up') !== up) html.classList.toggle('kbd-up', up);
     pin(up);
+    if (!up && !typing() && (win.scrollY || win.pageYOffset)) win.scrollTo(0, 0);
   };
   const settle = () => {
-    // After the field lets go: the keyboard closes and iOS can leave the page scrolled up.
-    win.setTimeout(() => {
+    // After the field lets go: the keyboard closes and iOS/iPadOS can leave the page scrolled up
+    // (iPadOS keyboard dismissal takes ~250-350 ms, outlasting a single 120 ms reset).
+    const reset = () => {
       sync();
       if (!typing() && (win.scrollY || win.pageYOffset)) win.scrollTo(0, 0);
-    }, 120);
+    };
+    win.setTimeout(reset, 120);
+    win.setTimeout(reset, 360);
   };
   const onFocusIn = () => win.setTimeout(sync, 300);
   win.addEventListener('resize', sync);

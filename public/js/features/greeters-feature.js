@@ -384,6 +384,12 @@ function createSession(engine, client, { account = null } = {}) {
     const p = asks.get(uid);
     asks.delete(uid);
     if (p) engine.removePrompt?.(p);
+    // Tell the greeter why the call closed instead of letting the popup vanish silently.
+    const by = String(msg?.by || '').trim();
+    const newbie = String(msg?.newbie || '').trim();
+    const text = String(msg?.text || '').trim();
+    if (by && newbie) line(`${by} got ${newbie}!`, 3200);
+    else if (text) line(text, 3200);
   });
   client.on('msg:greeter_late', (msg) => line(String(msg?.text || GREETER_TEXT.beaten), 3200));
 

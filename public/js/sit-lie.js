@@ -428,7 +428,7 @@ export function seatFor(row, verbId, { x0 = 0, y0 = 0, fromX = 0, fromY = 0, fac
  */
 export function seatSpan(seat) {
   const x = Number(seat?.x);
-  if (!seat || seat.x == null || !Number.isFinite(x) || seat.pose === GROUND_POSE) return null;
+  if (!seat || seat.x == null || !Number.isFinite(x) || seat.pose === GROUND_POSE || seat.pose === 'doze_ground') return null;
   if (lyingPose(seat.pose)) {
     const f = Number(seat.side) < 0 ? 1 : -1;
     const a = x - f * HEAD_BACK;
@@ -638,7 +638,7 @@ export function sameSeatPiece(a, b) {
 export const SEATED_Z = Object.freeze({ mine: 48.95, theirs: 48.5, frontMine: 91, frontTheirs: 90.5 });
 export function seatedAvatarZ({ base = 50, mine = false, pose = '', front = false } = {}) {
   const b = Number(base) || 0;
-  if (!pose || pose === GROUND_POSE || !(sittingPose(pose) || lyingPose(pose) || /^doze_/.test(String(pose)))) return b;
+  if (!pose || pose === GROUND_POSE || pose === 'doze_ground' || !(sittingPose(pose) || lyingPose(pose) || /^doze_/.test(String(pose)))) return b;
   if (mine) return front ? SEATED_Z.frontMine : SEATED_Z.mine;
   // Theirs keep their arrival order among themselves (49 + n/10000: a tenth of it, under yours).
   const order = Math.max(0, Math.min(0.9, b - 49)) / 10;

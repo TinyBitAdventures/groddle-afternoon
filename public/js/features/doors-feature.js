@@ -178,9 +178,11 @@ function refuse(engine, target, code, msg) {
   return false;
 }
 
+let entering = false;
+
 function enterDoor(engine, target) {
   const door = target?.door;
-  if (!door || pending) return false;
+  if (!door || pending || entering) return false;
   const dest = doorDestination(door, { last: state.lastRandom });
   // Same-street doors only move the avatar, so they keep working inside a
   // feature instance (Mazza'la Gala's five rooms in a party space).
@@ -213,6 +215,7 @@ function enterDoor(engine, target) {
 async function finishEnter(engine) {
   const { door, dest, key, target } = pending;
   pending = null;
+  entering = true;
   const from = engine.streetTsid;
   const arrive = dest.arrive;
   if (dest.random) {
@@ -235,6 +238,7 @@ async function finishEnter(engine) {
       entered = await engine.enter(dest.street, arrive ? { spawnX: arrive.x, spawnY: arrive.y } : {});
     }
   } finally {
+    entering = false;
     // The warm light enterDoor put on the door goes once the move is over: a door to this same street (a house's stairs)
     // still stands here, and so does one whose street never loaded. A street left behind took its doors with it.
     const sprite = target?.sprite;

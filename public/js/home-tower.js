@@ -498,11 +498,10 @@ export const TOWER_ROOF_PREFIX = 'home-tower-roof-';
 
 /**
  * PURE: the lines a built Tower's top stands (TOWER_FLAT_TOPS), in world px with the Tower's foot at
- * (x, groundY): [{ id, x1, y1, x2, y2, pc_perm: -1, item_perm: 0, reachOpen: true, roof: true }, ...], or []
+ * (x, groundY): [{ id, x1, y1, x2, y2, pc_perm: -1, item_perm: -1, reachOpen: true, roof: true }, ...], or []
  * for a top with nothing level to stand on. They ride on the top article wherever composeTower lays it, so
- * they rise with every floor and turn with Flip. Like the apartment balcony's ledge (#854) each is a floor a
- * jump lands on from below, and walking off its end is a fall; players only, so a stack let go up there drops
- * to the street.
+ * they rise with every floor and turn with Flip. Like Alakol flat roofs (#1008, #2391), items such as Icons
+ * placed on a flat Tower roof stay on the roof instead of falling through to the street.
  */
 export function towerRoofLines(styleId, extra = 0, config = null, facingRight = true, x = 0, groundY = 0, { prefix = TOWER_ROOF_PREFIX } = {}) {
   const style = TOWER_ART[styleId] ? styleId : 'base';
@@ -517,7 +516,7 @@ export function towerRoofLines(styleId, extra = 0, config = null, facingRight = 
     const s1 = facingRight === false ? 1 - c : a;
     const s2 = facingRight === false ? 1 - a : c;
     const y = Math.round((Number(groundY) || 0) + b.t + fy * b.h);
-    return { id: `${prefix}${i}`, x1: Math.round(fx + b.l + s1 * b.w), y1: y, x2: Math.round(fx + b.l + s2 * b.w), y2: y, pc_perm: -1, item_perm: 0, reachOpen: true, roof: true };
+    return { id: `${prefix}${i}`, x1: Math.round(fx + b.l + s1 * b.w), y1: y, x2: Math.round(fx + b.l + s2 * b.w), y2: y, pc_perm: -1, item_perm: -1, reachOpen: true, roof: true };
   });
 }
 

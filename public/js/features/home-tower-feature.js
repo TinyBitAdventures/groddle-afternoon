@@ -1867,6 +1867,11 @@ export const towerApi = {
   isConstructionFloor,
   floorTitle,
   spawnStreet,
+  /** #2391: roof lines for a built Tower on the home street (used before settleHomeStreetSave so roof Icons stay put across reloads). */
+  streetRoofLines({ item, x, groundY } = {}) {
+    if (!item || !tower.built || item.endClass !== TOWER_CHASSIS || !Number.isFinite(x)) return [];
+    return towerRoofLines(tower.style, extraFloors(tower), tower.config, tower.facingRight, x, groundY);
+  },
   spawnFloor,
   /** homes-feature applySwatch: keep an active top-floor Tower hatch in step with ceiling swatch changes. */
   syncHatchTexture(engine, ceiling = '') {

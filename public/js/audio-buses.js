@@ -40,8 +40,11 @@ export function fadeGain(param, value, seconds, ctx) {
     if (typeof param.cancelAndHoldAtTime === 'function') {
       param.cancelAndHoldAtTime(t);
     } else {
+      // #2372: read live automated value BEFORE cancelling scheduled values, otherwise
+      // browsers without cancelAndHoldAtTime snap back to intrinsic value (0) and hard-cut.
+      const cur = param.value;
       param.cancelScheduledValues(t);
-      param.setValueAtTime(param.value, t);
+      param.setValueAtTime(cur, t);
     }
     param.linearRampToValueAtTime(v, t + seconds);
   } catch {

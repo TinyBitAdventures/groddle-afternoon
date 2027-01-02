@@ -256,7 +256,7 @@ export const ACHIEVEMENT_CONDITION_WORDS = Object.freeze({
   "in_inventory:white_gas": "White Gas",
   "in_inventory:whortleberry": "Whortleberry",
   "it_game:seconds_with_crown": "Seconds with the Crown",
-  "it_game:won": "Games Won",
+  "it_game:won": "Game of Crowns Wins",
   "items_drank:alcohol": "Drinks with Alcohol",
   "items_drank:bubble_tea": "Bubble Teas Drunk",
   "items_drank:earthshaker": "Earthshakers Drunk",

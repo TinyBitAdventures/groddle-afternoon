@@ -348,7 +348,7 @@ function placeFox(engine, entity) {
   if (want !== entity.clip && setClip(engine, sprite, FOX_SHEETS[entity.skin][want], { loop: LOOPING.has(want) || want === 'brushed', fps: want === 'brushed' ? 12 : 30 })) {
     entity.clip = want;
   }
-  if (fox.leaving) sprite.alpha = Math.max(0.35, sprite.alpha - 0.004);
+  // #2384: leaving foxes stay fully opaque as in original Glitch (npc_fox.js had no leaving fade; fading to 0.35 made leaving foxes look like ghosts across wide preserves).
 }
 
 function buildBaitView(engine, bait) {

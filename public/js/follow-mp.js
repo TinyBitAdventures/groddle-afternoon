@@ -87,6 +87,8 @@ export const FOLLOW_TEXT = Object.freeze({
   tooFar: (name) => `${name} is too far away to follow you.`,
   blocked: 'You are blocking or blocked by that player.',
   gone: 'That player is not here any more.',
+  expired: 'That follow request expired.',
+  reconnected: 'Connection reset, so following stopped.',
   stopped: (name) => `You stopped following ${name}.`,
   offline: (name) => `${name} went offline, so you stopped following.`,
   private: (name) => `${name} went somewhere you can't follow.`,
@@ -121,6 +123,7 @@ export function refusedText(why, name) {
     case 'blocked': return FOLLOW_TEXT.blocked;
     case 'declined': return FOLLOW_TEXT.declined(n);
     case 'far': return FOLLOW_TEXT.far(n);
+    case 'expired': return FOLLOW_TEXT.expired;
     default: return FOLLOW_TEXT.gone;
   }
 }

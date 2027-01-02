@@ -85,7 +85,7 @@ const STYLE = `
 }
 .rf-search-input:focus { outline: 2px solid var(--c-violet-55d); border-color: var(--c-violet-50c); }
 .rf-dropdown {
-  position: fixed; z-index: var(--z-dev); box-sizing: border-box;
+  position: fixed; z-index: var(--z-dev); box-sizing: border-box; pointer-events: auto;
   background: var(--surface-bright); border-radius: 14px; border: 1px solid color-mix(in srgb, var(--c-violet-44) 28%, transparent);
   box-shadow: 0 16px 40px color-mix(in srgb, var(--c-navy-16) 30%, transparent); overflow-y: auto; overflow-x: hidden;
   font-family: var(--font-ui, 'Nunito', sans-serif);

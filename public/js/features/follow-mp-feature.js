@@ -282,6 +282,8 @@ function createSession(engine, client) {
     clearTakeoffLog(takeoffs, String(engine.streetTsid || ''));
     offscreenSince = 0;
     // Chat #4: a sitting player starts following right away instead of staying pinned to their seat.
+    // Also cancel any active click-to-walk so the next animation frame doesn't immediately drop follow.
+    engine.endWalk?.('follow');
     engine.standPlayer?.('walk');
     line(FOLLOW_TEXT.started(following.name), 2800);
   });
@@ -293,7 +295,7 @@ function createSession(engine, client) {
     const added = Number(msg?.added) || 0;
     const removed = Number(msg?.removed) || 0;
     if (added) line(FOLLOW_TEXT.followedBy(followers.find((f) => f.id === added)?.name || UNNAMED_PLAYER), 2600);
-    else if (removed && before.has(removed)) line(msg?.why === 'evaded' ? FOLLOW_TEXT.evadedBy(before.get(removed)) : FOLLOW_TEXT.unfollowedBy(before.get(removed)), msg?.why === 'evaded' ? 2600 : 0);
+    else if (removed && before.has(removed)) line(msg?.why === 'evaded' ? FOLLOW_TEXT.evadedBy(before.get(removed)) : FOLLOW_TEXT.unfollowedBy(before.get(removed)), 2400);
     else publish();
   });
   // The leader's movement as it comes (realtime-client 'moved'): where they took off.
@@ -360,6 +362,7 @@ function createSession(engine, client) {
     // Off the server: the follow is gone (a new socket starts unfollowed).
     if (state === 'online') return;
     if (following || followers.length || asking) {
+      const hadActive = Boolean(following || followers.length);
       closeWaiting();
       for (const uid of asks.values()) if (uid) engine.removePrompt?.(uid);
       asks.clear();
@@ -367,7 +370,8 @@ function createSession(engine, client) {
       followers = [];
       travelling = null;
       queued = null;
-      publish();
+      if (hadActive) line(FOLLOW_TEXT.reconnected, 2800);
+      else publish();
     }
   });
 

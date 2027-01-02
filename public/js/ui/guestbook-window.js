@@ -149,7 +149,8 @@ function pageRow(engine, p) {
   const head = el('div', { class: 'hgb-by' });
   head.append(el('b', {}, p.by));
   if (p.fresh) head.append(el('span', { class: 'hgb-new' }, T.fresh));
-  head.append(el('time', { datetime: new Date(p.at).toISOString() }, guestDay(p.at)));
+  const dt = new Date(p.at);
+  head.append(el('time', { datetime: dt.toISOString(), title: dt.toLocaleString() }, guestDay(p.at)));
   const acts = el('div', { class: 'hgb-acts' });
   const act = (label, name, run) => {
     const b = el('button', { type: 'button', 'aria-label': `${label}: ${p.by}`, [name]: p.id }, label);

@@ -536,7 +536,7 @@ function createSession(engine) {
   }
 
   // —— Other players' Glitches ——
-  const CROWD_1X_THRESHOLD = 12;
+  const CROWD_1X_THRESHOLD = 8;
   const IDLE_STEP_EVERY_MS = 250;
   const HOLD_CHECK_MS = 1500;
   const HOLD_HYSTERESIS_PX = 120;
@@ -550,7 +550,8 @@ function createSession(engine) {
   const isCustomBakedPack = (pack) => Boolean(pack && !pack.pending && (pack.bakeScale || pack.lateLoader));
 
   function remotePackOpts(p, { allowBake = true } = {}) {
-    const crowd = (client.players?.length || remotes.size) >= CROWD_1X_THRESHOLD;
+    // Count self (+1) so an 8+ player gathering drops remote avatar bakes to 1x instead of stalling older GPUs.
+    const crowd = (client.players?.length || remotes.size) + 1 >= CROWD_1X_THRESHOLD;
     let priority = 1;
     if (crowd && engine.player) {
       const dist = Math.hypot((Number(p.x) || 0) - (Number(engine.player.x) || 0), (Number(p.y) || 0) - (Number(engine.player.y) || 0));

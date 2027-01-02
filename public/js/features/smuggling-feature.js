@@ -43,6 +43,10 @@ import { acceptOffer, ensureQuestOfferState, turnInQuest } from '../quest-offers
 import { parseQuestConversation } from '../quests.js?v=58d15107';
 import { getQuestCatalog } from '../content-catalogs.js?v=3a86ad8f';
 import { STREET_INDEX, resolveIndexTsid } from '../street-loader.js?v=59ab0eb2';
+import { hallStreetJob } from '../group-hall-street.js?v=e3313d1f';
+import { hallRoomJob as machineRoomJob } from '../group-hall-room.js?v=455924f5';
+import { hallRoomJob as hallClubJob } from '../group-hall-social.js?v=28f20fa4';
+import { libraryJob } from '../group-hall-library.js?v=f4c6260c';
 import { isStandable, worldToScreen } from '../street-model.js?v=f049b36b';
 import { landingY, walkSurfaceY } from '../walk-surface.js?v=b3938bb1';
 import { hellFeature } from './hell-feature.js?v=3562d870';
@@ -226,9 +230,12 @@ function carrying(engine) {
 }
 
 function streetBlocked(engine) {
+  const tsid = engine.streetTsid || engine.street?.tsid || '';
+  const inGroupHall = Boolean(hallStreetJob(tsid) || machineRoomJob(tsid) || hallClubJob(tsid) || libraryJob(tsid));
   return Boolean(
     engine.transientInstance?.() ||
       engine.homeContext?.().inHome ||
+      inGroupHall ||
       hellFeature.inHell?.(engine.streetTsid) ||
       hellFeature.isDead?.()
   );

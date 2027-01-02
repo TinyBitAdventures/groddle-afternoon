@@ -72,6 +72,10 @@ import { landingY, nearestSurfaceY } from '../walk-surface.js?v=b3938bb1';
 import { donationValueFor } from '../shrines.js?v=79ee825c';
 import { giantDisplayName } from '../giant-names.js?v=0e295891';
 import { TRANT_META, trantStatusLabel } from '../trants.js?v=b9577da7';
+import { hallStreetJob } from '../group-hall-street.js?v=e3313d1f';
+import { hallRoomJob as machineRoomJob } from '../group-hall-room.js?v=455924f5';
+import { hallRoomJob as hallClubJob } from '../group-hall-social.js?v=28f20fa4';
+import { libraryJob } from '../group-hall-library.js?v=f4c6260c';
 import {
   FOREHORSEMAN_LINES,
   ROOK_COLORS,
@@ -3893,7 +3897,9 @@ export const rookAttackFeature = {
       // A player's map (community-map-feature) holds the Rook; so may any feature that answers rookHold.
       if (!active() && !demoMode && !qaRoute(engine) && engine.query?.('rookHold', engine) !== true) {
         const due = t >= save.nextAttackAt;
-        const rookable = due && streetIsRookable({ hasShrine: hasShrine(engine), instance: engine.transientInstance(), home: engine.homeContext().inHome, hubId: engine.street?.hubId });
+        const tsid = engine.streetTsid || engine.street?.tsid || '';
+        const inGroupHall = Boolean(hallStreetJob(tsid) || machineRoomJob(tsid) || hallClubJob(tsid) || libraryJob(tsid));
+        const rookable = due && streetIsRookable({ hasShrine: hasShrine(engine), instance: engine.transientInstance(), home: engine.homeContext().inHome || inGroupHall, hubId: engine.street?.hubId });
         const waitMs = rookWaitMs(engine);
         armState = stepRookArm(arm, {
           now: t, nextAttackAt: save.nextAttackAt, rookable, enteredAt, busy: due && engine.busy(),

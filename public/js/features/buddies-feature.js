@@ -567,13 +567,44 @@ function createSession(engine, client) {
     return list;
   }
 
+  let retryTimer = null;
+  let retryAttempt = 0;
+  const WATCH_MARGIN_MS = 60_000;
+  const tokenGood = () => Boolean(list?.token) && Date.now() - tokenAt < (Number(list.tokenTtl) || 3600) * 1000 - WATCH_MARGIN_MS;
+
+  function retryDone() {
+    clearTimeout(retryTimer);
+    retryTimer = null;
+    retryAttempt = 0;
+  }
+
+  function retryLater() {
+    if (retryTimer) return;
+    const ms = Math.min(60_000, 5000 * (2 ** Math.min(retryAttempt, 4)));
+    retryAttempt += 1;
+    retryTimer = setTimeout(() => {
+      retryTimer = null;
+      if (client.state === 'online') rewatch();
+    }, ms);
+    retryTimer?.unref?.();
+  }
+
+  function rewatch() {
+    if (list?.token && Date.now() - tokenAt < WATCH_REFRESH_MS) return watch();
+    if (tokenGood()) watch();
+    return refresh();
+  }
+
   async function refresh() {
     if (loading) return loading;
     loading = (async () => {
       try {
-        return apply(await account.buddies());
+        const next = apply(await account.buddies());
+        retryDone();
+        return next;
       } catch (err) {
         console.warn('[buddies]', err?.message || err);
+        retryLater();
         return null;
       } finally {
         loading = null;
@@ -736,9 +767,8 @@ function createSession(engine, client) {
 
   // —— Messages ——
   client.on('hello', () => {
-    // A new socket: send the list again (a fresh one when it is getting old).
-    if (list?.token && Date.now() - tokenAt < WATCH_REFRESH_MS) watch();
-    else refresh();
+    // A new socket: send the list again immediately if the token is still valid, and refresh if stale.
+    rewatch();
   });
   client.on('msg:buddies_status', (msg) => {
     applyStatus(online, msg);
@@ -774,6 +804,15 @@ function createSession(engine, client) {
   });
   const timer = setInterval(() => { if (client.state === 'online') refresh(); }, WATCH_REFRESH_MS);
   timer?.unref?.();
+  const wake = () => {
+    if (client.state !== 'online') return;
+    if (!list?.token || retryTimer || Date.now() - tokenAt >= WATCH_REFRESH_MS) {
+      retryDone();
+      rewatch();
+    }
+  };
+  if (typeof document !== 'undefined') document.addEventListener?.('visibilitychange', () => { if (!document.hidden) wake(); });
+  if (typeof window !== 'undefined') window.addEventListener?.('online', wake);
 
   refresh();
 

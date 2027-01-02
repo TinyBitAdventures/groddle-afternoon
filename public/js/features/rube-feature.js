@@ -27,6 +27,10 @@ import { keptGives } from '../kept-items.js?v=bbd9c621';
 import { saveStore } from '../save-store.js?v=26cb01ad';
 import { getGameDayKey } from '../game-day.js?v=fbd5cf0d';
 import { hellFeature } from './hell-feature.js?v=3562d870';
+import { hallStreetJob } from '../group-hall-street.js?v=e3313d1f';
+import { hallRoomJob as machineRoomJob } from '../group-hall-room.js?v=455924f5';
+import { hallRoomJob as hallClubJob } from '../group-hall-social.js?v=28f20fa4';
+import { libraryJob } from '../group-hall-library.js?v=f4c6260c';
 import { RUBE_OFFER_RANGE_PX, RUBE_PACE, rubeBeside, rubeNav, rubePath, rubeSpawnSpot } from '../rube-path.js?v=24d0af4b';
 import { navStepMs, navStepPoint } from '../nav-graph.js?v=1b4ad0b8';
 import { wallsScreen } from '../street-model.js?v=f049b36b';
@@ -172,9 +176,12 @@ function publish(engine) {
 
 function streetCtx(engine) {
   const street = engine.street || {};
+  const tsid = engine.streetTsid || street.tsid || '';
+  // #2351 (Glitch inc_npcs.js can_spawn_rube): Group Hall streets, machine rooms, club rooms, and libraries are POLs (owner_type 2) where Rube cannot spawn.
+  const inGroupHall = Boolean(hallStreetJob(tsid) || machineRoomJob(tsid) || hallClubJob(tsid) || libraryJob(tsid));
   return {
     instance: Boolean(engine.transientInstance?.()),
-    home: Boolean(engine.homeContext?.().inHome),
+    home: Boolean(engine.homeContext?.().inHome || inGroupHall),
     hell: Boolean(hellFeature.inHell?.(engine.streetTsid) || hellFeature.isDead?.()),
     hubId: String(street.hubId || ''),
   };

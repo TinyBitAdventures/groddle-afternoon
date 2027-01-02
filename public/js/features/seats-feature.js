@@ -506,10 +506,10 @@ const lean = (sprite, angle) => {
 function syncLean(engine) {
   const s = engine.playerSeat?.();
   const want = new Map();
-  if (s?.pose === GROUND_POSE) want.set(engine.player, roofLean(engine.platforms, s.x, s.y));
+  if (s?.pose === GROUND_POSE || s?.pose === 'doze_ground') want.set(engine.player, roofLean(engine.platforms, s.x, s.y));
   if (mp(engine)) {
     for (const [id, r] of remoteSeats) {
-      const root = r.pose === GROUND_POSE ? engine.query?.('remoteAvatar', id) : null;
+      const root = (r.pose === GROUND_POSE || r.pose === 'doze_ground') ? engine.query?.('remoteAvatar', id) : null;
       if (root?._cullAnimSprite) want.set(root._cullAnimSprite, roofLean(engine.platforms, root.x, root.y));
     }
   }

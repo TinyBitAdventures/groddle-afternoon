@@ -894,7 +894,7 @@ import {
   signpostReachY,
   stuckWay,
 } from './js/street-model.js?v=f049b36b';
-import { climberAtLadderTop, ladderTopSignpostFor, walkUpSignpostStreet } from './js/ladder-top-signposts.js?v=b6ead779';
+import { climberAtLadderTop, isLadderTopSignpost, ladderTopSignpostFor, walkUpSignpostStreet } from './js/ladder-top-signposts.js?v=b6ead779';
 import { hiddenExitHint } from './js/hidden-exit-hint.js?v=753143dd';
 import { STUCK_ARRIVAL_WAYS, defaultArrival, groundAt, loadStreetArrivals, stuckArrivalSpot } from './js/street-arrival.js?v=0935e752';
 import { snapFollowArrival } from './js/follow-mp.js?v=d427181c';
@@ -3845,7 +3845,10 @@ function cameraTopSlack() {
   // #1949: on tablets/landscape/desktop, also lift above y = 0 on streets with a high signpost
   // whose arm board sits behind #hud-stats (e.g. Semsan Simile at y = 220).
   const hasHighSign = !phoneUpright && (signViewsHere() || []).some((v) => v && !v.destroyed && Number(v.y) < 300);
-  if (!phoneUpright && !hasHighSign) return 0;
+  // #2406: ladder-top signposts (e.g. Groddle Ladder's hidden teleporter post inside the sky crack)
+  // are climbed into rather than clicked, so don't lift the camera above y = 0 for them alone.
+  const hasWalkUpHighSign = hasHighSign && (signViewsHere() || []).some((v) => v && !v.destroyed && Number(v.y) < 300 && !isLadderTopSignpost(currentStreet, v.signpost));
+  if (!phoneUpright && !hasWalkUpHighSign) return 0;
   const now = performance.now();
   if (now - cameraTopHudAt > 500) {
     cameraTopHudAt = now;
@@ -6375,6 +6378,7 @@ function releaseOutgoingSceneGpu({ markGeneration = true } = {}) {
     }
     bgLayer = null;
     syncStreetFront();
+    PIXI.TexturePool?.clear?.(true);
     // #284: departed street/stage decos leave the GPU now, not 20 s into the next.
     textureUrls.unloadGpuCopies({ match: STREET_ART_URL, managed: app?.renderer?.texture?.managedTextures });
     // #1045 (R59e): sheets nothing has drawn since the departed street/stage began leave the GPU too.
@@ -10830,6 +10834,7 @@ function stopCrabHeadphoneBleed(fadeSec = CRAB_HEADPHONE_BLEED.stopFadeSec) {
 
 async function playCrabHeadphoneBleed(def, durationSec = CRAB_LISTEN_SEC) {
   if (!def?.audio) return;
+  const endAtMs = Date.now() + Math.max(0.5, Number(durationSec) || CRAB_LISTEN_SEC) * 1000;
   if (!audio.ctx) await loadAudio();
   if (!audio.ctx) return;
   if (audio.ctx.state === 'suspended') {
@@ -10846,7 +10851,9 @@ async function playCrabHeadphoneBleed(def, durationSec = CRAB_LISTEN_SEC) {
   if (token !== crabBleedPlayToken || state.muted || audioHushed()) return;
   const buf = audio.buffers[key];
   if (!buf) return;
-  const playSec = Math.max(0.5, Number(durationSec) || CRAB_LISTEN_SEC);
+  // #2372: align playback end to the listen window started on click so async fetch/decode
+  // doesn't push the smooth fade-out past onListen and get truncated mid-phrase.
+  const playSec = Math.max(0.25, (endAtMs - Date.now()) / 1000);
   const cfg = CRAB_HEADPHONE_BLEED;
   const t = audio.ctx.currentTime;
   const src = audio.ctx.createBufferSource();
@@ -10866,6 +10873,7 @@ async function playCrabHeadphoneBleed(def, durationSec = CRAB_LISTEN_SEC) {
     gain.gain.linearRampToValueAtTime(0, t + playSec);
   } catch { /* closed context */ }
   src.onended = () => {
+    try { gain.disconnect(); } catch { /* already disconnected */ }
     if (audio.crabBleed !== src) return;
     audio.crabBleed = null;
     audio.crabBleedGain = null;
@@ -17131,6 +17139,10 @@ function renderAvatarBuilder() {
         });
       } else {
         playerAppearance = normalizeAppearance(p.appearance);
+      }
+      // #2368: picking a preset/costume clears any conflicting Made-for-you piece on slots the preset fills.
+      for (const [slot, val] of Object.entries(p.appearance?.vector?.outfit || {})) {
+        if (val && val !== 'none') features.query('madeForYouPicked', slot, engine);
       }
       renderAvatarBuilder();
       paintAvatarPreview();
@@ -26594,6 +26606,7 @@ function installLegalizeScene(layer, { tsid, label, hubName, spawnX, spawnY = nu
   if (bgLayer && world) {
     world.removeChild(bgLayer);
     bgLayer.destroy({ children: true });
+    PIXI.TexturePool?.clear?.(true);
   }
   bgLayer = layer;
   world.addChildAt(bgLayer, 0);
@@ -28712,6 +28725,7 @@ function setupSummersDayAnnex() {
   if (bgLayer && world) {
     world.removeChild(bgLayer);
     bgLayer.destroy({ children: true });
+    PIXI.TexturePool?.clear?.(true);
   }
   bgLayer = drawSummersDayBonusBackground();
   world.addChildAt(bgLayer, 0);
@@ -29364,6 +29378,7 @@ function setupRookWoodsInstance() {
   if (bgLayer && world) {
     world.removeChild(bgLayer);
     bgLayer.destroy({ children: true });
+    PIXI.TexturePool?.clear?.(true);
   }
   bgLayer = drawRookWoodsBackground();
   world.addChildAt(bgLayer, 0);
@@ -30216,6 +30231,7 @@ function setupRookMuseumInstance() {
   if (bgLayer && world) {
     world.removeChild(bgLayer);
     bgLayer.destroy({ children: true });
+    PIXI.TexturePool?.clear?.(true);
   }
   bgLayer = drawRookMuseumBackground();
   world.addChildAt(bgLayer, 0);
@@ -31938,6 +31954,7 @@ function setupParadiseCourse(course, sourcePoints, geometry = null) {
   if (bgLayer && world) {
     world.removeChild(bgLayer);
     bgLayer.destroy({ children: true });
+    PIXI.TexturePool?.clear?.(true);
   }
   const backdropPoints =
     course.id === 'starlit_night' && sourcePoints.length
@@ -34421,6 +34438,7 @@ async function renderHomeScene(room = homeState.room || 'street', opts = {}) {
   if (bgLayer && world) {
     world.removeChild(bgLayer);
     bgLayer.destroy({ children: true });
+    PIXI.TexturePool?.clear?.(true);
   }
   // The homes feature (js/features/homes-feature.js) builds the scene.
   const homeScene = features.query('homeScene', room, engine);
@@ -35254,6 +35272,7 @@ async function enterStreet(tsid, opts = {}) {
   if (bgLayer && world) {
     world.removeChild(bgLayer);
     bgLayer.destroy({ children: true });
+    PIXI.TexturePool?.clear?.(true);
     // #284: the street left behind leaves the GPU now, not 20 s into the next (js/textures.js).
     textureUrls.unloadGpuCopies({ match: STREET_ART_URL, managed: app?.renderer?.texture?.managedTextures });
     // #1045 (R59e): sheets nothing has drawn since the street left behind began leave the GPU too.
@@ -47335,7 +47354,11 @@ async function main() {
   document.getElementById('avatar-random')?.addEventListener('click', () => {
     // A random look from the wardrobe (once the catalog is in).
     if (!avatarCatalog) return;
-    playerAppearance = normalizeAppearance({ ...playerAppearance, vector: randomVectorFields(avatarCatalog, Math.random, { glasses: true, bracelet: true }) });
+    const nextVec = randomVectorFields(avatarCatalog, Math.random, { glasses: true, bracelet: true });
+    for (const [slot, val] of Object.entries(nextVec.outfit || {})) {
+      if (val && val !== 'none') features.query('madeForYouPicked', slot, engine);
+    }
+    playerAppearance = normalizeAppearance({ ...playerAppearance, vector: nextVec });
     renderAvatarBuilder();
     paintAvatarPreview();
   });

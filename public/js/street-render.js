@@ -2127,6 +2127,7 @@ function bakeLayerColour(PIXI, renderer, lc, colour, cache) {
     }
     lc.filters = null;
     lc.recoloured = { colour, key };
+    PIXI.TexturePool?.clear?.(true);
   };
   const pending = new Set(sprites.filter((spr) => !spr.decoVector?.ready).map((spr) => spr.texture.source).filter((base) => !isLoaded(base)));
   if (!pending.size) {
@@ -5081,6 +5082,8 @@ export function buildStreetView(street, PIXI, opts = {}) {
       const localLayer = parallax || /^T_/.test(String(layer.id || ''));
       // #602: spare art parked wholly over the street's top, which Glitch never showed.
       if (!localLayer && street.bounds && decoWhollyAboveTop(deco, street.bounds.t)) return;
+      // #2396: spare art parked over y = 0 on authored local layers (e.g. Appam Almost T_* / middleplus, including straddling y <= 5).
+      if (localLayer && layer.name !== 'sky' && decoWhollyAboveTop(deco, 5)) return;
       const pos = localLayer
         ? { x: deco.x, y: deco.y }
         : worldToScreen(street, deco.x, deco.y);
