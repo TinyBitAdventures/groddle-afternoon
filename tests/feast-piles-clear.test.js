@@ -68,10 +68,10 @@ describe('the feast piles on Groddle Forest Junction', () => {
     assert.ok(Math.abs(shrine.x + left - 28) < 2, `shrine at ${shrine.x + left}`);
     const names = fixtures().map((f) => f[0]);
     assert.ok(names.includes('tree 422'), names.join(','));
-    // The street's spice tree is the plan's sixth (an odd index: drawn mirrored).
-    const spice = (plan.groups.trees || []).findIndex((t) => Math.round(t.x + left) === 422);
-    assert.equal(population.treeClasses[spice], 'trant_spice');
-    assert.equal(spice % 2, 1);
+    // #2404: the tree at 422 is the plan's third (an even index: drawn unmirrored), a Fruit Tree.
+    const tree = (plan.groups.trees || []).findIndex((t) => Math.round(t.x + left) === 422);
+    assert.equal(population.treeClasses[tree], 'trant_fruit');
+    assert.equal(tree % 2, 0);
     assert.ok(names.some((n) => n.startsWith('door:')), names.join(','));
   });
 

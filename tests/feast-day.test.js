@@ -68,12 +68,12 @@ describe('the day (Ur clock)', () => {
     assert.equal(feastDayKey(at(2026, 11, 27, 0)), '');
   });
 
-  it('lays its spots where feast_day.go does: 230 to 344 and 515 to 678, off the spice tree\'s trunk, clear of the shrine (G1015a)', () => {
+  it('lays its spots where feast_day.go does: 230 to 328 and 500 to 678, off the tree\'s trunk, clear of the shrine (G1015a)', () => {
     assert.equal(FEAST_SPOTS.length, FEAST_DAY_RULES.piles);
     assert.equal(FEAST_SPOTS.length, 16);
-    assert.deepEqual(FEAST_SPOTS, [230, 249, 268, 287, 306, 325, 344, 515, 535, 556, 576, 597, 617, 637, 658, 678]); // feast_day.go's rounding
-    // The spice tree at x 422: its trunk (396-464) and the widest pile's half either side stay bare.
-    assert.equal(FEAST_SPOTS.filter((x) => x > 344 && x < 515).length, 0);
+    assert.deepEqual(FEAST_SPOTS, [230, 250, 269, 289, 308, 328, 500, 520, 540, 559, 579, 599, 619, 638, 658, 678]); // feast_day.go's rounding
+    // The tree at x 422: its trunk (380-448) and the widest pile's half either side stay bare.
+    assert.equal(FEAST_SPOTS.filter((x) => x > 328 && x < 500).length, 0);
     FEAST_SPOTS.forEach((x, i) => assert.ok(i === 0 || x >= FEAST_SPOTS[i - 1] + 19, `spot ${i} apart`));
   });
 });

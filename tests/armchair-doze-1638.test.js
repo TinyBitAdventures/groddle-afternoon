@@ -54,16 +54,17 @@ describe('#1638 / #1649 armchair sit stays awake while active and dozes only whe
     );
   });
 
-  it('seatedPoseFor switches sit_armchair <-> doze_armchair based on AFK without affecting other seats', () => {
+  it('seatedPoseFor closes the eyes of whoever sits or lies while AFK, in every seat (#2390)', () => {
     assert.equal(seatedPoseFor('sit_armchair', { afk: false }), 'sit_armchair');
     assert.equal(seatedPoseFor('sit_armchair', { afk: true }), 'doze_armchair');
     // #1942: lying poses close their eyes (doze_lie_*) when AFK.
     assert.equal(seatedPoseFor('lie_bed', { afk: true }), 'doze_lie_bed');
     assert.equal(seatedPoseFor('lie_sofa', { afk: true }), 'doze_lie_sofa');
-    for (const pose of ['sit_chair', 'sit_sofa', 'sit_ground', 'nap_bed']) {
-      assert.equal(seatedPoseFor(pose, { afk: false }), pose, pose);
-      assert.equal(seatedPoseFor(pose, { afk: true }), pose, pose);
+    for (const seat of ['chair', 'sofa', 'ground']) {
+      assert.equal(seatedPoseFor(`sit_${seat}`, { afk: false }), `sit_${seat}`);
+      assert.equal(seatedPoseFor(`sit_${seat}`, { afk: true }), `doze_${seat}`);
     }
+    for (const afk of [false, true]) assert.equal(seatedPoseFor('nap_bed', { afk }), 'nap_bed');
     assert.equal(AFK_TIMEOUT_MS, 120000);
   });
 
