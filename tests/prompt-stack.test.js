@@ -20,7 +20,7 @@ import {
   promptChoices,
   promptStackHasRoom,
   usesIconButtons,
-} from '../public/js/prompt-stack.js?v=f3793495';
+} from '../public/js/prompt-stack.js?v=b2a90a64';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const pub = join(here, '../public');
@@ -237,6 +237,17 @@ describe('the stack', () => {
     assert.deepEqual(t.sounds, ['CLICK_SUCCESS', 'CLICK_FAILURE']);
     t.clock.advance(PROMPT_REMOVE_MS);
     assert.equal(t.root().children.length, 0);
+  });
+
+  it('W591: only a prompt with a time limit has the bar that runs out with it, and a finger has 44 px buttons', () => {
+    const t = setup();
+    t.stack.add({ text: 'Can you help?', timeout: 20, iconButtons: true });
+    t.stack.add({ text: 'No hurry' });
+    const bars = t.root().children.map((el) => [el.classList.contains('is-timed'), el.children.filter((c) => c.className === 'game-prompt-time').length]);
+    assert.deepEqual(bars, [[false, 0], [true, 1]], 'the newest is on top');
+    assert.match(PROMPT_STACK_CSS, /animation: prompt-time var\(--prompt-ms\) linear forwards/);
+    assert.match(PROMPT_STACK_CSS, /prefers-reduced-motion: reduce\) \{ \.prompt-stack \.game-prompt-time::before \{ animation-timing-function: steps\(4, end\)/);
+    assert.match(PROMPT_STACK_CSS, /pointer: coarse\) \{[^}]*\.is-icons button \{ min-width: 44px; height: 44px; \}/);
   });
 
   it('times out on its own: the timeout_value, or nothing', () => {

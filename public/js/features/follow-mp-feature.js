@@ -16,8 +16,11 @@
  *   trailing gap, and when the server says the leader went somewhere
  *   (follow_go), it goes there too, landing the gap behind them. Any input
  *   (the arrow keys, WASD, Space) stops it (AvatarController.as
- *   _endFollowing). The dock shows "Following <name>" with Stop; a leader
+ *   _endFollowing). Social shows "Following <name>" with Stop; a leader
  *   sees "Followed by <names>" and a line for each who starts or stops.
+ *   While Social is folded away the same pill stands in the HUD's right
+ *   column, under the minimap and the route card (W589); on a phone it takes
+ *   the top of the notices' room, and they start under it (style.css).
  * - I1288: a player who follows you has Evade <name> in their menu
  *   (main.js:3649-3658 break_follow); the server ends that one follow.
  * - Ticket 71, keeping pace as Glitch's server-driven follow did: game.js
@@ -77,10 +80,10 @@ import {
   teleportCounters,
   teleportKindOf,
   trailingX,
-} from '../follow-mp.js?v=d427181c';
+} from '../follow-mp.js?v=f6eb2ef3';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { sharedStreet } from '../shared-street.js?v=db8ffbbe';
-import { isHallClubOrLibStreet, readAnyHomeStreet } from '../neighbours-mp.js?v=ac7c9f16';
+import { isHallClubOrLibStreet, readAnyHomeStreet } from '../neighbours-mp.js?v=e6fce431';
 
 export const FOLLOW_MP_FEATURE_ID = 'follow-mp';
 
@@ -94,6 +97,12 @@ function isMp(engine) {
 const PILL_CSS = `
 .mp-follow { display: inline-flex; align-items: center; gap: var(--sp-3); padding: 0.2rem 0.55rem; border-radius: var(--radius-pill); color: var(--c-violet-31); background: color-mix(in srgb, var(--surface-lilac) 95%, transparent); box-shadow: var(--shadow-1); }
 .mp-follow[hidden] { display: none; }
+.mp-follow > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mp-follow > button { position: relative; flex: none; min-height: 22px; padding: 0 var(--sp-4); border: 0; border-radius: var(--radius-pill); color: var(--accent); background: var(--surface-parchment); font: inherit; font-weight: 700; cursor: pointer; }
+.mp-follow > button:hover { background: var(--surface-hover); }
+.mp-follow > button:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+@media (pointer: coarse) { .mp-follow > button::before { content: ''; position: absolute; inset: -11px -6px; } }
+.mp-follow.is-hud { position: absolute; z-index: var(--z-hud); top: var(--follow-top, calc(var(--hud-h, 44px) + 12px)); right: max(var(--hud-inset, 8px), var(--inset-r, 0px)); box-sizing: border-box; max-width: min(300px, calc(100% - 32px)); min-height: 28px; padding: var(--sp-1) var(--sp-1) var(--sp-1) var(--sp-5); border: 1px solid var(--border); color: var(--text); background: var(--surface-card); font: 700 var(--fs-sm)/var(--lh-tight) var(--font-ui); }
 .mp-bar .mp-follow button { padding: 0.05rem var(--sp-4); background: var(--surface-bright); box-shadow: inset 0 0 0 1px var(--c-violet-80); }
 `;
 
@@ -127,12 +136,34 @@ function createSession(engine, client) {
     publish();
   }
 
+  /** W589: Social holds the pill; while it is folded away nothing of it shows, so the pill stands in the HUD. */
+  const inHud = () => engine.social?.isOpen?.() === false;
+  let placedPill = -Infinity;
+
+  /** In the HUD's right column: under the lowest of what stands there (a phone has its own place, style.css). */
+  function placePill() {
+    const root = pill.parentElement;
+    const top = root.getBoundingClientRect().top;
+    let at = 0;
+    for (const sel of ['.street-minimap', '.smm-show', '.route-gps']) {
+      const r = root.querySelector(sel)?.getBoundingClientRect();
+      if (r?.width && r.height) at = Math.max(at, r.bottom - top + 6);
+    }
+    const was = pill.style.getPropertyValue('--follow-top');
+    const now = at ? `${Math.round(at)}px` : '';
+    if (was !== now) pill.style.setProperty('--follow-top', now);
+  }
+
   function ensurePill() {
-    if (pill?.isConnected) return pill;
-    const bar = typeof document !== 'undefined'
-      ? (document.querySelector('[data-realtime-bar]') || engine.social?.statusSlot || null)
-      : null;
+    if (typeof document === 'undefined') return null;
+    const hud = inHud() && (following || followers.length) ? document.getElementById('game-root') : null;
+    const bar = document.querySelector('[data-realtime-bar]') || hud || engine.social?.statusSlot || null;
     if (!bar) return null;
+    if (pill) {
+      if (pill.parentElement !== bar) bar.append(pill);
+      pill.classList?.toggle('is-hud', bar === hud);
+      return pill;
+    }
     if (!document.getElementById('follow-mp-css')) {
       const style = document.createElement('style');
       style.id = 'follow-mp-css';
@@ -156,6 +187,7 @@ function createSession(engine, client) {
     });
     pill.append(text, stop);
     bar.append(pill);
+    pill.classList?.toggle('is-hud', bar === hud);
     return pill;
   }
 
@@ -179,7 +211,8 @@ function createSession(engine, client) {
       stop.hidden = false;
       p.hidden = false;
     } else if (followers.length) {
-      text.textContent = FOLLOW_TEXT.pillLed(followers.map((f) => f.name));
+      const names = followers.map((f) => f.name);
+      text.textContent = FOLLOW_TEXT.pillLed(names.length > 1 && p.classList?.contains('is-hud') ? [`${names.length} players`] : names);
       stop.textContent = FOLLOW_TEXT.pillStopLeading;
       stop.title = FOLLOW_TEXT.stopLeadingTip;
       stop.hidden = false;
@@ -187,6 +220,8 @@ function createSession(engine, client) {
     } else {
       p.hidden = true;
     }
+    text.title = following ? text.textContent : FOLLOW_TEXT.pillLed(followers.map((f) => f.name));
+    placedPill = -Infinity;
   }
 
   function closeWaiting() {
@@ -473,7 +508,12 @@ function createSession(engine, client) {
       client.send('follow_teleport', { street, kind });
     },
     tick() {
-      if (!pill?.isConnected) publish();
+      const hud = Boolean(pill?.classList?.contains('is-hud'));
+      if (!pill?.isConnected || ((following || followers.length) && hud !== inHud())) publish();
+      if (hud && !pill.hidden && clock() - placedPill > 500) {
+        placedPill = clock();
+        placePill();
+      }
     },
     /** game.js handleInput: the follow walks the avatar now (also under a card). */
     get active() {

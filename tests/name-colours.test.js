@@ -12,7 +12,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { NAME_PALETTE, YOU_CLASSIC, YOU_MODERN, nameColourKey, nameColourSlot, playerNameColour, playerNameSlot } from '../public/js/name-colours.js?v=c625f294';
-import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=a59cc906';
+import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=a4146f47';
 import { createNotifier } from '../public/js/notify.js?v=ad1a1b27';
 import { memoryStore, page } from './social-fake-dom.js';
 import { readTokens } from '../tools/tokens/css-sources.mjs';
@@ -141,7 +141,7 @@ describe('#709 name colours: speech bubbles', () => {
   });
 
   it('another player\'s bubble online carries their id', () => {
-    assert.match(read('public/js/features/realtime-feature.js'), /engine\.say\?\.\(r\.target, chatBubbleText\(text\), BUBBLE_MS, \{ speaker: name, speakerId: Number\(id\) \|\| 0 \}\)/);
+    assert.match(read('public/js/features/realtime-feature.js'), /engine\.say\?\.\(r\.target, line\.text, BUBBLE_MS, \{ speaker: name, speakerId: Number\(id\) \|\| 0, runs: line\.runs \}\)/);
     assert.match(read('public/js/features/party-feature.js'), /classId: 'pc_remote', label: p\.name, playerId: p\.id/);
   });
 });

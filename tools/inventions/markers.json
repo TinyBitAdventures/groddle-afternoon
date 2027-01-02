@@ -3030,6 +3030,9 @@
   "public/js/projects-tracker.js": {
     "remake-own: * open, so the remake's own: the regions none of whose streets the roads as": "roads-to-region"
   },
+  "public/js/prompt-stack.js": {
+    "ours: up, as the timeout does (js/prompt-timeout.js). Ours too: on a touch screen every button is 44": "prompt-time-bar"
+  },
   "public/js/purple-journey.js": {
     "invented: there through a crack under the floor. I have invented them myself. After all, there was nothing else I": "not-an-invention"
   },
@@ -3645,6 +3648,10 @@
   },
   "public/js/speech-slugs.js": {
     "ours: fill except mood and energy); text colours are ours.": "remake-copy"
+  },
+  "public/js/speech-styles.js": {
+    "ours: * (ChatBubble.as); marks are ours, so this": "chat-stars-bold-italic",
+    "ours: its words wear: its runs are written as tags of our own": "chat-stars-bold-italic"
   },
   "public/js/spice-stacks.js": {
     "invented: * the game day is ours (inventions spice-stack-spots), and so are the spots:": "spice-stack-spots",

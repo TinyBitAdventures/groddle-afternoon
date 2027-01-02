@@ -58,34 +58,34 @@
  * administrator sent you to, once there); window.groddleRealtime in multiplayer.
  */
 
-import { chatBubbleText, putSlash } from '../ui/chat-input.js?v=230c3a36';
+import { chatBubble, putSlash } from '../ui/chat-input.js?v=f9d7e0d3';
 import { createMinnAccount } from '../minn-account.js?v=d29d2312';
-import { EMOTES, bindPageLifecycle, createRealtimeClient, createTrack, pushSample, sampleTrack } from '../realtime-client.js?v=53adae5d';
+import { EMOTES, bindPageLifecycle, createRealtimeClient, createTrack, pushSample, sampleTrack } from '../realtime-client.js?v=87628294';
 import { DANCE_POSE, danceStep, danceStill } from '../dance.js?v=3984a4c4';
-import { ANIM_FPS, EMOTION_MS, animForState, crowdScaleX, poseSheetFor } from '../avatar-anims.js?v=6f84ecbc';
-import { redrawFrame } from '../avatar-pack.js?v=94cc2eaf';
+import { ANIM_FPS, EMOTION_MS, animForState, crowdScaleX, poseSheetFor } from '../avatar-anims.js?v=67a1e88f';
+import { redrawFrame } from '../avatar-pack.js?v=33f84057';
 import { movedLine } from '../admin-teleport.js?v=c4d28509';
 import { ADMIN_TEXT, applyAdminGive, applyAdminRefill, showAdminMessage, showBooted } from '../admin-console-mp.js?v=8d6c6e44';
 import { savedThrough, saveStore } from '../save-store.js?v=26cb01ad';
 import { createOwedBook } from '../owed-book.js?v=fbbefb52';
-import { STREET_INDEX } from '../street-loader.js?v=59ab0eb2';
-import { HOME_APARTMENT_TSID, HOME_INTERIOR_TSID, HOME_STREET_TSID, HOME_TREEHOUSE_TSID, isHomePlaceTsid } from '../homes.js?v=4984e897';
+import { STREET_INDEX } from '../street-loader.js?v=cb1145ad';
+import { HOME_APARTMENT_TSID, HOME_INTERIOR_TSID, HOME_STREET_TSID, HOME_TREEHOUSE_TSID, isHomePlaceTsid } from '../homes.js?v=25fc3f8b';
 import { homeRoomKey, readRoomStreet } from '../home-rooms.js?v=6bb87bd6';
 import { HALL_STREET_JOBS } from '../group-hall-street.js?v=e3313d1f';
-import { hallRoomJob } from '../group-hall-social.js?v=28f20fa4';
+import { hallRoomJob } from '../group-hall-social.js?v=1ee5b5b8';
 import { appendLinkedText } from '../chat-links.js?v=b227b1a5';
 import { lineKey } from '../chat-reactions.js?v=e2534d9c';
-import { isPhoneDevice, isTabletDevice } from '../touch-controls.js?v=cf6209e4';
+import { isPhoneDevice, isTabletDevice } from '../touch-controls.js?v=d0066540';
 import { playOverlay } from '../overlays.js?v=fdf747d6';
 import { sharedStreet } from '../shared-street.js?v=db8ffbbe';
-import { anchorBottomCentre } from '../sprite-feet.js?v=c11b1587';
+import { anchorBottomCentre } from '../sprite-feet.js?v=d14cf546';
 import { NAMEPLATE_STYLE } from '../world-text.js?v=965e337a';
 import { createCrowdNames, NAME_RANK } from '../crowd-names.js?v=7050029d';
 import { PUBLIC_HIDE } from '../public-picture.js?v=1a0b03fa';
 import { PLAY_HERE_STATES } from '../online-request.js?v=5fa7a635';
 import { createPlayHerePrompt } from '../play-here-prompt.js?v=9f330d0d';
-import { createRemoteIdles, remoteIdleCap } from '../remote-idles.js?v=b86df010';
-import { madeId, madeVersion, ownMade } from '../made-for-you.js?v=dbbbd7b4';
+import { createRemoteIdles, remoteIdleCap } from '../remote-idles.js?v=6b4eb708';
+import { madeId, madeVersion, ownMade } from '../made-for-you.js?v=e835cd16';
 
 /** The street the server knows you on (js/shared-street.js, R31); kept here for its callers. */
 export { sharedStreet };
@@ -1014,9 +1014,12 @@ function createSession(engine) {
     if (r?.typingUntil) {
       r.typingUntil = 0;
     }
-    // The bubble shows a long line's start; Local keeps every word (chatBubbleText).
+    // The bubble shows a long line's start; Local keeps every word (chatBubble).
     // NAMES (#709): the bubble's name wears the colour their id gives it in chat.
-    if (r) engine.say?.(r.target, chatBubbleText(text), BUBBLE_MS, { speaker: name, speakerId: Number(id) || 0 });
+    if (r) {
+      const line = chatBubble(text);
+      engine.say?.(r.target, line.text, BUBBLE_MS, { speaker: name, speakerId: Number(id) || 0, runs: line.runs });
+    }
     // RIGHTCLICK: who said it, so their name in Local opens their menu (js/ui/player-menu.js).
     // REACTIONS: the line's key (features/chat-reactions-feature.js claims your own lines' keys).
     (engine.hearLocal || engine.chatLine)?.(name, text, { playerId: Number(id) || 0, rk: lineKey(lid) });

@@ -31,7 +31,8 @@
 
 import { plainGameLinks } from '../chat-game-links.js?v=f6935cd8';
 import { plainEmojis } from '../chat-emojis.js?v=f26b0728';
-import { withoutBoldMarks } from '../chat-style.js?v=6bae024a';
+import { OPAQUE, chatBlocks, coverSpoilers, styleRanges, withoutBoldMarks, withoutQuotes } from '../chat-style.js?v=6bae024a';
+import { linkSegments } from '../chat-links.js?v=b227b1a5';
 import { CHAT_MAX_LINES, chatLines, firstLines, lineCount } from '../chat-lines.js?v=1b7abda1';
 
 /** The box grows to a whole message's lines (it was five before a message could have eight). */
@@ -51,16 +52,53 @@ export const CHAT_MAX_CHARS = 1000;
  */
 export const CHAT_BUBBLE_CHARS = 240;
 
-/** PURE: a chat line as its bubble shows it: whole when short, else its first lines, cut at a word with "…". */
-export function chatBubbleText(text, max = CHAT_BUBBLE_CHARS) {
-  // A link to an item or a place shows its name (AvaChatBubbleManager.as 120 parseClientLink; js/chat-game-links.js).
-  // I1291: a bubble has one plain style, so bold words lose their stars there and *waves* keeps its own.
-  const { text: line, more } = firstLines(plainEmojis(withoutBoldMarks(plainGameLinks(String(text || '')))).trim());
+/** PURE: the start of a line that fits a bubble: whole when short, else its first lines, cut at a word with "…". */
+function bubbleStart(text, max) {
+  const { text: line, more } = firstLines(text);
   if (line.length <= max) return more ? `${line.replace(/[\s,;:.!?-]+$/, '')}…` : line;
   const head = line.slice(0, max);
   const cut = Math.max(head.lastIndexOf(' '), head.lastIndexOf('\n'));
   // A word break in the last third keeps whole words; one long word is cut where it stands.
   return `${(cut > max * 0.66 ? head.slice(0, cut) : head).replace(/[\s,;:.!?-]+$/, '')}…`;
+}
+
+/** PURE: a chat line in one plain style (a notice, a list): whole when short, else its start. */
+export function chatBubbleText(text, max = CHAT_BUBBLE_CHARS) {
+  // A link to an item or a place shows its name (AvaChatBubbleManager.as 120 parseClientLink; js/chat-game-links.js).
+  // I1291: one plain style, so bold words lose their stars there and *waves* keeps its own.
+  return bubbleStart(plainEmojis(withoutBoldMarks(plainGameLinks(String(text || '')))).trim(), max);
+}
+
+/** The marks that can style words (js/chat-style.js); a line without one is drawn plain. */
+const STYLE_MARK = /[*_~`]/;
+
+/**
+ * PURE (#2379): a chat line as the bubble over its speaker shows it: { text, runs? }. `text` is the words, the marks that
+ * style them gone as in the chat (the same styleRanges), and `runs` says which are styled: { from, to, bold, italic,
+ * struck, code } over `text`, in order (js/speech-styles.js draws them). No runs for a plain line. An address, and
+ * what stands between ``` lines, keeps its own stars and underscores.
+ */
+export function chatBubble(text, max = CHAT_BUBBLE_CHARS) {
+  const raw = String(text || '');
+  if (!STYLE_MARK.test(raw)) return { text: chatBubbleText(raw, max) };
+  // As chatBubbleText has it, its empty lines left out first (firstLines), so the runs stand over what is shown.
+  const said = coverSpoilers(withoutQuotes(plainGameLinks(raw))).split('\n').filter((l) => l.trim()).join('\n').trim();
+  let read = linkSegments(said).map((seg) => (seg.href ? OPAQUE.repeat(seg.text.length) : seg.text)).join('');
+  for (const b of chatBlocks(said) || []) {
+    if (b.kind === 'code') for (const { from, to } of b.lines) read = read.slice(0, from) + OPAQUE.repeat(to - from) + read.slice(to);
+  }
+  const runs = [];
+  let words = '';
+  for (const r of styleRanges(read) || [{ from: 0, to: said.length }]) {
+    const piece = said.slice(r.from, r.to);
+    const from = words.length;
+    words += r.code ? piece : plainEmojis(piece);
+    if (r.bold || r.italic || r.struck || r.code) runs.push({ from, to: words.length, bold: Boolean(r.bold), italic: Boolean(r.italic), struck: Boolean(r.struck), code: Boolean(r.code) });
+  }
+  const shown = bubbleStart(words, max);
+  const kept = words.startsWith(shown) ? shown.length : shown.length - 1; // the "…" is nobody's word
+  const on = runs.filter((r) => r.from < kept).map((r) => ({ ...r, to: Math.min(r.to, kept) }));
+  return on.length ? { text: shown, runs: on } : { text: shown };
 }
 
 /**

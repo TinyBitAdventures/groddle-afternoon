@@ -253,6 +253,20 @@
       "rows": []
     },
     {
+      "id": "prompt-time-bar",
+      "title": "A thin bar on a prompt that runs out, and 44 px buttons on a touch screen",
+      "kind": "UI",
+      "status": "kept",
+      "where": [
+        {
+          "file": "public/js/prompt-stack.js"
+        }
+      ],
+      "why": "A Greeter's call waits 20 seconds and then goes; nothing said so, and players took it for a fault. Glitch's prompts ran out without showing the time.",
+      "ruling": "Austin 2027-01-02 (the Jan 2 morning check: a countdown bar on the call)",
+      "rows": []
+    },
+    {
       "id": "chat-names-and-pictures",
       "title": "@name in chat, and little pictures by :word: with a list over the box",
       "kind": "UI",
@@ -20880,6 +20894,10 @@
         {
           "file": "public/js/chat-links.js",
           "symbol": "appendLinkedText"
+        },
+        {
+          "file": "public/js/speech-styles.js",
+          "symbol": "taggedSpeech"
         }
       ],
       "why": "Glitch let players type the web's b and i tags in chat and turned every other tag into plain words. Stars are what players here already type. A line that is all one starred action keeps its stars, and a speech bubble, which has one plain style, only drops the double ones.",

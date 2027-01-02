@@ -8,9 +8,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CHAT_BUBBLE_CHARS, CHAT_MAX_CHARS, MAX_ROWS, bindChatInput, chatBubbleText, fitHeight, heldAtFocus, historyKey, keyWatch, sendKey, strayRepeat } from '../public/js/ui/chat-input.js?v=230c3a36';
+import { CHAT_BUBBLE_CHARS, CHAT_MAX_CHARS, MAX_ROWS, bindChatInput, chatBubbleText, fitHeight, heldAtFocus, historyKey, keyWatch, sendKey, strayRepeat } from '../public/js/ui/chat-input.js?v=f9d7e0d3';
 import { FakeEl } from './social-fake-dom.js';
-import { MAX_CHAT } from '../public/js/realtime-client.js?v=53adae5d';
+import { MAX_CHAT } from '../public/js/realtime-client.js?v=87628294';
 import { SERVER_DIR, SITE_DIR, skipWithoutServer, skipWithoutSite } from '../tools/repos.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -221,17 +221,17 @@ describe('the chat box: wired', () => {
     assert.ok(long.startsWith(shown.slice(0, -1)) && long[shown.length - 1] === ' ', 'cut between words');
     assert.equal(chatBubbleText('y'.repeat(400)), `${'y'.repeat(240)}…`, 'one long word is cut where it stands');
     const game = read('public/game.js');
-    assert.match(game, /text: chatBubbleText\(text\),\n      durationMs: result\.matched/);
-    assert.match(game, /showLocalCompanionSpeech\(participant, chatBubbleText\(text\), \{/);
+    assert.match(game, /\.\.\.chatBubble\(text\),\n      durationMs: result\.matched/);
+    assert.match(game, /const line = chatBubble\(text\);\n    showLocalCompanionSpeech\(participant, line\.text, \{/);
     assert.match(game, /showLocalChatBubble\(shown, text, \{/, 'the chat gets the whole line');
     const rt = read('public/js/features/realtime-feature.js');
-    assert.match(rt, /engine\.say\?\.\(r\.target, chatBubbleText\(text\), BUBBLE_MS, \{ speaker: name, speakerId: Number\(id\) \|\| 0 \}\);/);
+    assert.match(rt, /engine\.say\?\.\(r\.target, line\.text, BUBBLE_MS, \{ speaker: name, speakerId: Number\(id\) \|\| 0, runs: line\.runs \}\);/);
     assert.match(rt, /\(engine\.hearLocal \|\| engine\.chatLine\)\?\.\(name, text, \{/, 'Local gets the whole line');
   });
 
   it('#639: a line comes back as long as it went out, in every chat: channels, IM, party, Local', async () => {
-    const { chatLine } = await import('../public/js/groups.js?v=6e197b84');
-    const { normalLine } = await import('../public/js/player-im.js?v=66db5790');
+    const { chatLine } = await import('../public/js/groups.js?v=0ecc5e9d');
+    const { normalLine } = await import('../public/js/player-im.js?v=594fe9d6');
     const long = 'a'.repeat(CHAT_MAX_CHARS);
     assert.equal(chatLine({ id: 1, name: 'n', text: long }).text, long, 'Global, Help, Trade and group channels');
     assert.equal(normalLine({ id: 1, from: 2, text: long }).text, long, 'IM');

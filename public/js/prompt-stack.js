@@ -37,6 +37,10 @@
  *   - sendChoice 168-189: an expired prompt sends its timeout_value, or
  *     nothing when it has none.
  *
+ * W591 (Austin 2027-01-02, his pick): a prompt with a time limit has a thin bar along its foot that runs out with it
+ * (a greeter's call went after 20 s with no warning; Glitch showed no time). It reads the same clock: it waits while a
+ * loading card is up, as the timeout does (js/prompt-timeout.js). Ours too: on a touch screen every button is 44 px.
+ *
  * G1143 (Austin 2026-11-22, #613): the check and X buttons have a light cream face (cream 99b to
  * 91) so the art reads: Glitch's olive check measured 1.1-1.6:1 on the lime face, now 3.4-4.2:1, and
  * the dark X 8.8-11:1. Glitch's own face colour is not in the held client source; the icon art
@@ -49,7 +53,7 @@
  * the remake's centre card (game.js engine.prompt with modal: true).
  */
 
-import { armPromptTimeout, promptTimeoutMs } from './prompt-timeout.js?v=4b9c7c73';
+import { armPromptTimeout, promptTimeoutMs } from './prompt-timeout.js?v=3cc6794d';
 
 export const PROMPT_WIDTH = 300; // PromptView.as 39 overall_w
 export const PROMPT_PAD = 7; // PromptView.as 38 padd
@@ -143,6 +147,12 @@ html[data-street-cards] .prompt-stack { visibility: hidden; }
 .prompt-stack .game-prompt p { flex: 1 1 auto; min-width: 0; margin: 0; padding: 0 0 var(--sp-1) var(--sp-1); white-space: pre-line; overflow-wrap: anywhere;
   text-shadow: -1px -1px 0 var(--c-grey-35); }
 .prompt-stack .game-prompt p b { font-weight: 900; }
+.prompt-stack .game-prompt.is-timed { position: relative; overflow: hidden; padding-bottom: ${PROMPT_PAD + 4}px; }
+.prompt-stack .game-prompt-time { position: absolute; inset: auto 0 0; height: 4px; background: color-mix(in srgb, var(--c-white) 16%, transparent); }
+.prompt-stack .game-prompt-time::before { content: ''; display: block; height: 100%; background: var(--c-lime-68); transform-origin: left; animation: prompt-time var(--prompt-ms) linear forwards; }
+html[data-street-cards] .prompt-stack .game-prompt-time::before { animation-play-state: paused; }
+@keyframes prompt-time { to { transform: scaleX(0); } }
+@media (prefers-reduced-motion: reduce) { .prompt-stack .game-prompt-time::before { animation-timing-function: steps(4, end); } }
 .prompt-stack .game-prompt-choices { flex: none; display: flex; align-self: flex-end; }
 .prompt-stack .game-prompt-choices button { min-width: 34px; height: 25px; padding: 0 var(--sp-6); white-space: nowrap; border: 1px solid color-mix(in srgb, var(--c-white) 28%, transparent); border-radius: 0;
   font: 800 var(--fs-md)/var(--lh-none) var(--font-round); color: var(--text-inverse); cursor: pointer; background: linear-gradient(var(--c-lime-68), var(--c-lime-54)); }
@@ -154,7 +164,7 @@ html[data-street-cards] .prompt-stack { visibility: hidden; }
   border-color: var(--c-sand-75); background: linear-gradient(var(--c-cream-99b), var(--c-cream-91)); }
 .prompt-stack .game-prompt-choices.is-icons img { display: block; image-rendering: auto; }
 .prompt-stack .game-prompt.is-below .game-prompt-choices:not(.is-icons) button:nth-child(n + 3), .prompt-stack .game-prompt.is-below .game-prompt-choices:not(.is-icons) button:has(~ :nth-child(3)) { padding-inline: var(--sp-4); }
-@media (pointer: coarse) { .prompt-stack .game-prompt-choices:not(.is-icons) button { height: 40px; } }
+@media (pointer: coarse) { .prompt-stack .game-prompt-choices button, .prompt-stack .game-prompt-choices.is-icons button { min-width: 44px; height: 44px; } }
 @media (max-width: 620px) { .prompt-stack { right: max(16px, var(--inset-r, 0px)); } }
 `;
 
@@ -259,6 +269,14 @@ export function createPromptStack(opts = {}) {
       row.appendChild(bt);
     });
     box.appendChild(row);
+    if (p.timeoutMs) {
+      const time = doc.createElement('div');
+      time.className = 'game-prompt-time';
+      time.setAttribute('aria-hidden', 'true');
+      box.classList.add('is-timed');
+      box.style.setProperty?.('--prompt-ms', `${p.timeoutMs}ms`);
+      box.appendChild(time);
+    }
     // 324-335: buttons wider than 100 px in all sit under the text.
     const widths = icons
       ? p.choices.map(() => 24)

@@ -119,14 +119,14 @@
  */
 import { colorizeAmounts } from '../notify-view.js?v=8c23c09e';
 import { bindContextTrigger, MORE_KEYS_LABEL } from './context-menu.js?v=9d937dd7';
-import { IM_VERB_ID } from '../player-im.js?v=66db5790';
+import { IM_VERB_ID } from '../player-im.js?v=594fe9d6';
 import { selectionCovers } from './context-guard.js?v=0f71ac17';
 import { expandChatLinks, gameLinkWords, plainGameLinks, rememberChatLink } from '../chat-game-links.js?v=f6935cd8';
 import { appendLinkedText, linkifyTextNodes, quoteOf, spoilerCommand, withoutBoldMarks } from '../chat-links.js?v=b227b1a5';
 import { EXTRAS_TEXT } from '../chat-extras.js?v=7918266b';
 import { isTeam, onNameMarks, statusControl, statusNode, teamMark, webMark } from '../name-marks.js?v=67512463';
 import { NAME_COLOUR_TEXT, nameColourOfRow, nameColourRows, onNamePicks, playerNameSlot } from '../name-colours.js?v=c625f294';
-import { bindChatInput, newLineButton, putSlash } from './chat-input.js?v=230c3a36';
+import { bindChatInput, newLineButton, putSlash } from './chat-input.js?v=f9d7e0d3';
 import { bindCommandList } from './command-list.js?v=d3ab68ba';
 import { bindChatPicker } from './chat-picker.js?v=3d4b04e5';
 import { callsMe, knownNames, myName, noteName, setMyName } from '../chat-mentions.js?v=3adc784d';
@@ -139,12 +139,12 @@ import { buddyFaceUrl } from '../buddy-list.js?v=cf1b1f9d';
 import { avatarOf, createBuddyFaces } from './buddy-face.js?v=21ab86ac';
 import { WHOS_HERE_TEXT, streetOthers, whosHereView } from '../whos-here.js?v=82e3aca7';
 import { DELETE_CONFIRM_FOCUS, DELETE_TEXT, deleteConfirmRows } from '../chat-delete.js?v=c13de035';
-import { EDIT_TEXT, cleanEditText, formatRevisionTime } from '../chat-edit.js?v=95eaef73';
+import { EDIT_TEXT, cleanEditText, formatRevisionTime } from '../chat-edit.js?v=ce8451ec';
 import { htmlToText } from '../html-text.js?v=4835aba1';
 import { BUDDY_SORTS, BUDDY_SORT_TEXT } from '../buddies.js?v=b2348885';
 import { APPEAR_OFFLINE_TEXT, appearOfflineSwitch } from '../appear-offline.js?v=0da37e0c';
 import { PLACE_TEXT } from '../chat-places.js?v=529a564d';
-import { NEW_PLAYERS_TEXT } from '../greeters.js?v=23f2c97a';
+import { NEW_PLAYERS_TEXT } from '../greeters.js?v=4c58034f';
 import { isBuddyChat } from '../buddy-chats.js?v=74ceb18c';
 import { SNAP_PICK_ICON, SNAP_PICK_TEXT, backToBox, openSnapPick, putInBox } from '../chat-snap-pick.js?v=fb406842';
 import { PUBLIC_CHATS, TRANSLATE_TEXT, createChatTranslator } from '../chat-translate.js?v=4d6e5c91';
@@ -315,6 +315,11 @@ export function clockLabel(ms) {
   return `${((h + 11) % 12) + 1}:${String(d.getMinutes()).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`;
 }
 
+/** W590: a line that reaches you this long after it was written says when that was. */
+export const LATE_MS = 5 * 60 * 1000;
+const CAME_LATE = 1;
+const SAYS_LATE = 2;
+
 const dayKeyOf = (ms) => {
   const d = new Date(ms);
   return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
@@ -327,6 +332,19 @@ export function dayLabel(ms, now = Date.now()) {
   const o = { weekday: 'long', month: 'short', day: 'numeric' };
   if (new Date(ms).getFullYear() !== new Date(now).getFullYear()) o.year = 'numeric';
   return new Date(ms).toLocaleDateString([], o);
+}
+
+/** W590: "Saturday, January 2, 2027 at 9:31 AM": a line's own time, in its tooltip. '' for none. */
+export function fullTime(ms) {
+  if (!(ms > 0)) return '';
+  const day = new Date(ms).toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+  return `${day} at ${clockLabel(ms)}`;
+}
+
+/** W590: "sent 9:31 AM" (with the day when it was another one), on a line that came late. */
+export function sentLabel(ms, now = Date.now()) {
+  const day = dayLabel(ms, now);
+  return `sent ${day === 'Today' ? '' : `${day === 'Yesterday' ? 'yesterday' : day}, `}${clockLabel(ms)}`;
 }
 
 /**
@@ -865,7 +883,7 @@ export function mountSocialDrawer({
     if (!chatTranslator) return;
     const yes = chatTranslator.foreign(line.text);
     if (yes?.then) {
-      yes.then((ok) => { if (ok && !translateParts.has(row)) { decorateTranslate(row, line, chatId); gatherTools(row); } });
+      yes.then((ok) => { if (ok && !translateParts.has(row)) { decorateTranslate(row, line, chatId); gatherTools(row, line); } });
       return;
     }
     if (!yes) return;
@@ -1278,7 +1296,7 @@ export function mountSocialDrawer({
     if (modChat || editParts.has(node) || revParts.has(node)) decorateEdit(node, line, modChat);
     if (modChat || deleteParts.has(node)) decorateDelete(node, line, modChat);
     if (modChat) decorateTranslate(node, line, modChat);
-    gatherTools(node);
+    gatherTools(node, line);
     for (const st of translations.values()) if (st.open && st.rows.has(node)) paintTranslation(st);
     return node;
   };
@@ -1289,6 +1307,14 @@ export function mountSocialDrawer({
    */
   const TOOL_ORDER = ['data-react-add', 'data-thread-reply', 'data-line-quote', 'data-line-translate', 'data-line-edit', 'data-line-pin', 'data-line-delete'];
   const toolBars = new WeakMap();
+  /** W590: no tooltip on a touch screen, so the line's time stands before its buttons there ('' elsewhere). */
+  const touchTimes = new WeakMap();
+  function touchTime(row, line) {
+    if (!(line?.at > 0) || line.note || line.sep || line.late === SAYS_LATE || !globalThis.matchMedia?.('(hover: none)')?.matches) return null;
+    let t = touchTimes.get(row);
+    if (!t) touchTimes.set(row, (t = el('time', { class: 'line-when', 'data-line-when': '' }, clockLabel(line.at))));
+    return t;
+  }
   let toolsRow = null;
   function showTools(row) {
     if (toolsRow === row) return;
@@ -1296,8 +1322,8 @@ export function mountSocialDrawer({
     toolsRow = row;
     row?.classList.toggle('shows-tools', true);
   }
-  function gatherTools(row) {
-    const want = TOOL_ORDER.map((a) => row.querySelector?.(`[${a}]`)).filter(Boolean);
+  function gatherTools(row, line = null) {
+    const want = [touchTime(row, line), ...TOOL_ORDER.map((a) => row.querySelector?.(`[${a}]`))].filter(Boolean);
     let bar = toolBars.get(row);
     if (!want.length) return;
     const before = row.querySelector?.('[data-line-translation], [data-snap-cards], [data-chat-poll], [data-poll], [data-react-strip], [data-thread-open]') || null;
@@ -1589,7 +1615,7 @@ export function mountSocialDrawer({
 
   const isFirstNew = (l, f) => Boolean(f) && !l.note && (f.rk ? l.rk === f.rk : l.at === f.at && l.playerId === f.playerId);
 
-  const newLine = el('div', { class: 'social-fresh', 'data-social-new': '', role: 'separator', 'aria-label': PLACE_TEXT.line }, PLACE_TEXT.line);
+  const newLine = el('div', { class: 'social-new', 'data-social-new': '', role: 'separator', 'aria-label': PLACE_TEXT.line }, PLACE_TEXT.line);
 
   // —— Rendering ——
   function iconButton(attrs, icon, n, quiet = 0) {
@@ -1917,7 +1943,8 @@ export function mountSocialDrawer({
       return note;
     }
     const yours = line.mine || line.own;
-    const p = el('p', { class: `social-msg${yours ? ' is-mine' : ''}${line.feat ? ' is-feat' : ''}`, 'data-by': String(line.playerId || 0) });
+    // W590: the time lines stand over a run of lines; the line's own time is its tooltip (a touch screen: in its buttons, gatherTools).
+    const p = el('p', { class: `social-msg${yours ? ' is-mine' : ''}${line.feat ? ' is-feat' : ''}`, 'data-by': String(line.playerId || 0), title: fullTime(line.at) || null });
     // NAMES (#709, js/name-colours.js): another player's name wears their own colour, the one their bubble uses.
     // Yours wears the colour you picked, else your own (#2240).
     const ownPick = yours && !line.feat && online ? nameColours?.pick ?? null : null;
@@ -1932,6 +1959,7 @@ export function mountSocialDrawer({
     const card = extras?.lineCard(line.rk);
     if (card) p.append(card);
     else appendLinkedText(p, String(line.text ?? ''), { doc: document });
+    if (line.late === SAYS_LATE) p.append(document.createTextNode(' '), el('time', { class: 'line-late', 'data-line-late': '' }, sentLabel(line.at)));
     if (line.edited > 0 && line.rk) {
       const ed = el('button', {
         type: 'button',
@@ -1954,7 +1982,7 @@ export function mountSocialDrawer({
     if (!c) caches.set(name, (c = createNodeCache()));
     return c;
   }
-  const lineKey = (id, l) => JSON.stringify(['l', id, l.at, l.playerId, l.mine, l.feat, l.note, l.name, l.text, l.edited || 0, l.mine || l.own ? [Boolean(nameColours), nameColours?.pick ?? null] : playerNameSlot(l.playerId, l.name || 'Someone'), online && isTeam(l.playerId), Boolean(extras?.isPoll(l.rk))]);
+  const lineKey = (id, l) => JSON.stringify(['l', id, l.at, l.playerId, l.mine, l.feat, l.note, l.name, l.text, l.edited || 0, l.late || 0, l.mine || l.own ? [Boolean(nameColours), nameColours?.pick ?? null] : playerNameSlot(l.playerId, l.name || 'Someone'), online && isTeam(l.playerId), Boolean(extras?.isPoll(l.rk))]);
   const entryKey = (e) => JSON.stringify(['a', e.id ?? 0, e.kind, e.text, e.html || '', e.more || '', e.count || 1, e.at]);
 
   /**
@@ -1992,7 +2020,7 @@ export function mountSocialDrawer({
     if (e.kind === 'chat') {
       const said = splitChat(e.text);
       // #709: your own line keeps your name and your colour (violet), not a palette one.
-      if (said) return lineNode({ name: said.name, text: said.text, own: Boolean(e.mine) });
+      if (said) return lineNode({ name: said.name, text: said.text, own: Boolean(e.mine), at: e.at });
       return el('p', { class: 'social-msg' }, e.text);
     }
     const row = el('div', { class: 'social-act', 'data-kind': e.kind });
@@ -2244,17 +2272,22 @@ export function mountSocialDrawer({
     const parent = t.lines.find((l) => l.rk === th.tk) || st.parent;
     const cache = cacheFor('thread');
     const nodes = [];
-    if (parent) {
-      const node = cache.get(`parent|${lineKey(t.id, parent)}`, () => {
-        const n = lineNode(parent);
-        n.classList.add('is-thread-parent');
-        return n;
-      });
-      nodes.push(decorateRow(node, parent, '', t.id));
-    }
     const count = st.replies.length;
-    nodes.push(cache.get(`count|${count}|${st.loading}`, () => el('div', { class: 'social-time social-thread-count', 'data-social-thread-count': String(count) }, count ? THREAD_TEXT.count(count) : st.loading ? THREAD_TEXT.loading : THREAD_TEXT.empty)));
-    for (const r of st.replies) nodes.push(decorateRow(cache.get(`reply|${lineKey(t.id, r)}|${r.rk}`, () => lineNode(r)), r, '', t.id));
+    const counted = () => nodes.push(cache.get(`count|${count}|${st.loading}`, () => el('div', { class: 'social-time social-thread-count', 'data-social-thread-count': String(count) }, count ? THREAD_TEXT.count(count) : st.loading ? THREAD_TEXT.loading : THREAD_TEXT.empty)));
+    if (!parent) counted();
+    // W590: the time lines a chat has, from the line it answers on: a reply may be days newer.
+    for (const x of withTimeLines([...(parent ? [parent] : []), ...st.replies])) {
+      if (x.sep !== undefined) nodes.push(cache.get(`sep|${nodes.length}|${x.sep}`, () => lineNode({ sep: x.sep })));
+      else if (x === parent) {
+        const node = cache.get(`parent|${lineKey(t.id, parent)}`, () => {
+          const n = lineNode(parent);
+          n.classList.add('is-thread-parent');
+          return n;
+        });
+        nodes.push(decorateRow(node, parent, '', t.id));
+        counted();
+      } else nodes.push(decorateRow(cache.get(`reply|${lineKey(t.id, x)}|${x.rk}`, () => lineNode(x)), x, '', t.id));
+    }
     if (st.note && st.offer) nodes.push(cache.get(`offer|${th.tk}|${st.note}|${st.offer}`, () => offerNode(th.tk, st.note)));
     else if (st.note) nodes.push(cache.get(`note|${st.note}`, () => lineNode({ note: true, text: st.note })));
     cache.sweep();
@@ -2669,6 +2702,7 @@ export function mountSocialDrawer({
       feat: Boolean(line.feat),
       web: line.web === true,
       at: Number(line.at) || Date.now(),
+      late: line.late || 0,
       // RIGHTCLICK: who said it (their name opens their menu); 0 for a line no player said.
       playerId: Number.isFinite(playerId) && playerId > 0 ? Math.floor(playerId) : 0,
       // THREADS: a reply in a thread (it takes reactions, never a thread of its own).
@@ -2679,6 +2713,32 @@ export function mountSocialDrawer({
       edited: Math.max(0, Math.floor(Number(line.edited)) || 0),
       revisions: Array.isArray(line.revisions) ? line.revisions : null,
     };
+  }
+
+  /**
+   * W590: an IM written an hour ago and brought by a connection that had dropped looked just sent. A line that comes
+   * LATE_MS or more after it was written is `late`; the first of a run of them says when (SAYS_LATE), the time lines
+   * tell the rest. A computer whose clock is wrong calls every line late: the smallest of the last waits is its error.
+   */
+  let waits = [];
+  function noteLate(l, before) {
+    if (l.mine || l.own || l.note) return;
+    const error = waits.length > 2 ? Math.min(...waits) : 0;
+    if (Date.now() - l.at - error < LATE_MS) return;
+    l.late = before?.late ? CAME_LATE : SAYS_LATE;
+  }
+  /** A chat's lines given again (a new connection): the ones it did not hold, newer than those it did, came now. */
+  function keepLate(held, lines) {
+    const had = new Map(held.filter((l) => l.rk).map((l) => [l.rk, l]));
+    const newest = held.reduce((at, l) => (l.note ? at : Math.max(at, l.at)), 0);
+    let before = null;
+    for (const l of lines) {
+      if (l.note) continue;
+      const was = had.get(l.rk);
+      if (was) l.late = was.late;
+      else if (newest && l.at > newest) noteLate(l, before);
+      before = l;
+    }
   }
 
   /**
@@ -3526,6 +3586,10 @@ export function mountSocialDrawer({
       const t = tabs.get(id);
       if (!t || t.kind !== 'chat') return false;
       const l = normal(line);
+      if (Number(line.at) > 0) {
+        waits = [...waits.slice(-9), Date.now() - l.at];
+        noteLate(l, t.lines.findLast((x) => !x.note));
+      }
       t.lines.push(l);
       if (t.lines.length > LINE_LIMIT && !readingBack(id)) t.all = false;
       if (!t.all) trim(t.lines);
@@ -3670,7 +3734,9 @@ export function mountSocialDrawer({
       const t = tabs.get(id);
       if (!t || t.kind !== 'chat') return false;
       if (all !== undefined) t.all = all;
+      const held = t.lines;
       t.lines = lines.map(normal);
+      keepLate(held, t.lines);
       if (!t.all) trim(t.lines);
       render();
       return true;
