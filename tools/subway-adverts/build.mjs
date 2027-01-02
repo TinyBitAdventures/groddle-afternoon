@@ -172,8 +172,9 @@ const ADS = {
 
 /* ------------------------------------------------------------- the frame */
 
-/** subway_ad_1's own frame (two paths), panel (its outline) and the grime over it (the last path and its
- * gradient; of the panel and the grime only the outline: the rest are the holes where that advert's own letters sit). */
+/** subway_ad_1's own frame (two paths), panel (its outline only: the rest are the holes where that advert's own
+ * letters sit) and the gradient of the grime over it. #2342: the grime's own path is the panel's shape a hair to
+ * the left, which left a light line along the frame, so the gradient fills the panel itself. */
 function frame() {
   const swf = join(WORK, 'subway_ad_1.swf');
   if (!existsSync(swf)) {
@@ -186,7 +187,7 @@ function frame() {
   const svg = readFileSync(join(dir, '1.svg'), 'utf8');
   const paths = svg.match(/<path [^>]*\/>/g);
   const grime = svg.match(/<linearGradient[^>]*id="gradient3"[\s\S]*?<\/linearGradient>/)[0];
-  return { under: paths[0] + paths[3], panel: paths[1].match(/ d="(M[^M"]+)/)[1], over: paths[paths.length - 1].replace(/ d="(M[^M]+)[^"]*"/, ' d="$1"'), grime };
+  return { under: paths[0] + paths[3], panel: paths[1].match(/ d="(M[^M"]+)/)[1], grime };
 }
 
 writeFileSync(join(WORK, 'fonts.conf'), `<?xml version="1.0"?><!DOCTYPE fontconfig SYSTEM "fonts.dtd"><fontconfig><dir>${FONTS}</dir><cachedir>${join(WORK, 'fontcache')}</cachedir></fontconfig>`);
@@ -194,7 +195,7 @@ const f = frame();
 const made = [];
 for (const [id, draw] of Object.entries(ADS)) {
   if (ONLY.length && !ONLY.includes(id)) continue;
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:ffdec="https://www.free-decompiler.com/flash" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs>${f.grime}<clipPath id="panel"><path d="${f.panel}"/></clipPath></defs>${f.under}<g clip-path="url(#panel)">${draw()}</g>${f.over}</svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:ffdec="https://www.free-decompiler.com/flash" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs>${f.grime}<clipPath id="panel"><path d="${f.panel}"/></clipPath></defs><path d="${f.panel}" fill="#494939" stroke="#494939" stroke-width="1"/>${f.under}<g clip-path="url(#panel)">${draw()}<rect width="${W}" height="${H}" fill="url(#gradient3)"/></g></svg>`;
   const at = join(WORK, `ad_${id}`);
   writeFileSync(`${at}.svg`, svg);
   run('rsvg-convert', ['--unlimited', '-w', '1161', '-h', '323', `${at}.svg`, '-o', `${at}.png`]);

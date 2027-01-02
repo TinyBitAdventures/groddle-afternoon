@@ -4,21 +4,22 @@
 // Each making tool's own tool_animation for the Make panel, in a grid of full rows: frame k sits at
 // column k % cols, row floor(k / cols), cells fw x fh in CSS pixels. The client loops it
 // (glitch-client SSCollection.as:123) at 30 fps (TSEngineConstants.as:6). scale fits the cell in the
-// panel's tool box; density is texels per CSS pixel (1 unless noted: the sharp FFDec renders, G191).
+// panel's tool box; density is texels per CSS pixel (1 unless noted: the sharp FFDec renders, G191);
+// gutter is how much of each side of the cell is clear, so no neighbour shows at its edge (#2343).
 
 export const MAKE_TOOL_SHEETS = Object.freeze({
   // OGA alchemical_tongs__x1_tool_animation_png_1354832647.png (12 cols); glitch-items alchemical_tongs.swf tool_animation; GSJS items/alchemical_tongs.js:653; SWF frames 3-50 at 2x (score 0.9714)
-  alchemical_tongs: Object.freeze({ url: 'assets/sprites/making/alchemical_tongs-work@2x.webp', fw: 70, fh: 102, cols: 8, frames: 48, fps: 30, scale: 0.91, density: 2 }),
+  alchemical_tongs: Object.freeze({ url: 'assets/sprites/making/alchemical_tongs-work@2x.webp', fw: 72, fh: 104, cols: 8, frames: 48, fps: 30, scale: 0.91, density: 2, gutter: 1 }),
   // OGA awesome_pot__x1_tool_animation_png_1354830341.png (13 cols); glitch-items awesome_pot.swf tool_animation; GSJS items/awesome_pot.js:663; SWF frames 2-91 at 2x (score 0.9814)
-  awesome_pot: Object.freeze({ url: 'assets/sprites/making/awesome_pot-work@2x.webp', fw: 68, fh: 96, cols: 10, frames: 90, fps: 30, scale: 0.97, density: 2 }),
+  awesome_pot: Object.freeze({ url: 'assets/sprites/making/awesome_pot-work@2x.webp', fw: 70, fh: 98, cols: 10, frames: 90, fps: 30, scale: 0.97, density: 2, gutter: 1 }),
   // OGA beaker__x1_tool_animation_png_1354832125.png (30 cols); glitch-items beaker.swf tool_animation; GSJS items/beaker.js:664; SWF frames 1-90 at 3x (score 0.9422)
-  beaker: Object.freeze({ url: 'assets/sprites/making/beaker-work@3x.webp', fw: 31, fh: 63, cols: 15, frames: 90, fps: 30, scale: 1.48, density: 3 }),
+  beaker: Object.freeze({ url: 'assets/sprites/making/beaker-work@3x.webp', fw: 33, fh: 65, cols: 15, frames: 90, fps: 30, scale: 1.48, density: 3, gutter: 1 }),
   // OGA bean_seasoner__x1_tool_animation_png_1354830309.png (45 cols); glitch-items bean_seasoner.swf tool_animation; GSJS items/bean_seasoner.js:662; SWF frames 2-91 at 3x (score 0.9736)
   bean_seasoner: Object.freeze({ url: 'assets/sprites/making/bean_seasoner-work@3x.webp', fw: 22, fh: 52, cols: 15, frames: 90, fps: 30, scale: 1.6, density: 3 }),
   // OGA blender__x1_tool_animation_png_1354829408.png (16 cols); glitch-items blender.swf tool_animation; GSJS items/blender.js:662; SWF frames 3-63 at 2x (score 0.966)
-  blender: Object.freeze({ url: 'assets/sprites/making/blender-work@2x.webp', fw: 58, fh: 104, cols: 61, frames: 61, fps: 30, scale: 0.89, density: 2 }),
+  blender: Object.freeze({ url: 'assets/sprites/making/blender-work@2x.webp', fw: 60, fh: 106, cols: 61, frames: 61, fps: 30, scale: 0.89, density: 2, gutter: 1 }),
   // OGA bubble_tuner__x1_tool_animation_png_1354830317.png (15 cols); glitch-items bubble_tuner.swf tool_animation; GSJS items/bubble_tuner.js:654; SWF frames 2-91 at 3x (score 0.952)
-  bubble_tuner: Object.freeze({ url: 'assets/sprites/making/bubble_tuner-work@3x.webp', fw: 57, fh: 48, cols: 9, frames: 90, fps: 30, scale: 1.6, density: 3 }),
+  bubble_tuner: Object.freeze({ url: 'assets/sprites/making/bubble_tuner-work@3x.webp', fw: 59, fh: 50, cols: 9, frames: 90, fps: 30, scale: 1.6, density: 3, gutter: 1 }),
   // OGA cauldron__x1_tool_animation_png_1354836768.png (10 cols); glitch-items cauldron.swf tool_animation; GSJS items/cauldron.js:664; SWF frames 2-76 at 2x (score 0.9763)
   cauldron: Object.freeze({ url: 'assets/sprites/making/cauldron-work@2x.webp', fw: 98, fh: 130, cols: 15, frames: 75, fps: 30, scale: 0.72, density: 2 }),
   // OGA cocktail_shaker__x1_tool_animation_png_1354830094.png (8 cols); glitch-items cocktail_shaker.swf tool_animation; GSJS items/cocktail_shaker.js:663; SWF frames 1-90 at 2x (score 0.9848)
@@ -30,7 +31,7 @@ export const MAKE_TOOL_SHEETS = Object.freeze({
   // OGA egg_seasoner__x1_tool_animation_png_1354830313.png (30 cols); glitch-items egg_seasoner.swf tool_animation; GSJS items/egg_seasoner.js:641; SWF frames 2-91 at 3x (score 0.972)
   egg_seasoner: Object.freeze({ url: 'assets/sprites/making/egg_seasoner-work@3x.webp', fw: 23, fh: 52, cols: 15, frames: 90, fps: 30, scale: 1.6, density: 3 }),
   // OGA fruit_changing_machine__x1_tool_animation_png_1354830329.png (18 cols); glitch-items fruit_changing_machine.swf tool_animation; GSJS items/fruit_changing_machine.js:654; SWF frames 3-92 at 3x (score 0.9826)
-  fruit_changing_machine: Object.freeze({ url: 'assets/sprites/making/fruit_changing_machine-work@3x.webp', fw: 44, fh: 66, cols: 10, frames: 90, fps: 30, scale: 1.41, density: 3 }),
+  fruit_changing_machine: Object.freeze({ url: 'assets/sprites/making/fruit_changing_machine-work@3x.webp', fw: 46, fh: 68, cols: 10, frames: 90, fps: 30, scale: 1.41, density: 3, gutter: 1 }),
   // OGA frying_pan__x1_tool_animation_png_1354830080.png (6 cols); glitch-items frying_pan.swf tool_animation; GSJS items/frying_pan.js:662; SWF frames 2-91 at 2x (score 0.9863)
   frying_pan: Object.freeze({ url: 'assets/sprites/making/frying_pan-work@2x.webp', fw: 160, fh: 96, cols: 6, frames: 90, fps: 30, scale: 0.69, density: 2 }),
   // OGA gassifier__x1_tool_animation_png_1354830621.png (23 cols); glitch-items gassifier.swf tool_animation; GSJS items/gassifier.js:654; SWF frames 1-90 at 3x (score 0.9742)
@@ -40,7 +41,7 @@ export const MAKE_TOOL_SHEETS = Object.freeze({
   // OGA knife_and_board__x1_tool_animation_png_1354830074.png (12 cols); glitch-items knife_and_board.swf tool_animation; GSJS items/knife_and_board.js:666; SWF frames 1-36 at 3x (score 0.9913)
   knife_and_board: Object.freeze({ url: 'assets/sprites/making/knife_and_board-work@3x.webp', fw: 79, fh: 64, cols: 6, frames: 36, fps: 30, scale: 1.39, density: 3 }),
   // OGA loomer__x1_tool_animation_png_1354839642.png (12 cols); glitch-items loomer.swf tool_animation; GSJS items/loomer.js:652; SWF frames 2-61 at 3x (score 0.9512)
-  loomer: Object.freeze({ url: 'assets/sprites/making/loomer-work@3x.webp', fw: 67, fh: 45, cols: 6, frames: 60, fps: 30, scale: 1.6, density: 3 }),
+  loomer: Object.freeze({ url: 'assets/sprites/making/loomer-work@3x.webp', fw: 69, fh: 47, cols: 6, frames: 60, fps: 30, scale: 1.6, density: 3, gutter: 1 }),
   // OGA mike_tyson_grill__x1_tool_animation_png_1354830323.png (8 cols); glitch-items mike_tyson_grill.swf tool_animation; GSJS items/mike_tyson_grill.js:662; SWF frames 76-150 at 2x (score 0.981)
   mike_tyson_grill: Object.freeze({ url: 'assets/sprites/making/mike_tyson_grill-work@2x.webp', fw: 115, fh: 73, cols: 5, frames: 75, fps: 30, scale: 0.96, density: 2 }),
   // OGA ore_grinder__x1_tool_animation_png_1354831497.png (17 cols); glitch-items ore_grinder.swf tool_animation; GSJS items/ore_grinder.js:995; SWF frames 1-83 at 3x (score 0.9821)
@@ -48,9 +49,9 @@ export const MAKE_TOOL_SHEETS = Object.freeze({
   // OGA saucepan__x1_tool_animation_png_1354830344.png (15 cols); glitch-items saucepan.swf tool_animation; GSJS items/saucepan.js:663; SWF frames 1-90 at 3x (score 0.981)
   saucepan: Object.freeze({ url: 'assets/sprites/making/saucepan-work@3x.webp', fw: 65, fh: 59, cols: 9, frames: 90, fps: 30, scale: 1.58, density: 3 }),
   // OGA smelter__x1_tool_animation_png_1354832633.png (13 cols); glitch-items smelter.swf tool_animation; GSJS items/smelter.js:933; SWF frames 2-101 at 3x (score 0.9827)
-  smelter: Object.freeze({ url: 'assets/sprites/making/smelter-work@3x.webp', fw: 74, fh: 70, cols: 10, frames: 100, fps: 30, scale: 1.33, density: 3 }),
+  smelter: Object.freeze({ url: 'assets/sprites/making/smelter-work@3x.webp', fw: 76, fh: 72, cols: 10, frames: 100, fps: 30, scale: 1.33, density: 3, gutter: 1 }),
   // OGA spice_mill__x1_tool_animation_png_1354830432.png (23 cols); glitch-items spice_mill.swf tool_animation; GSJS items/spice_mill.js:655; SWF frames 2-91 at 2x (score 0.9843)
-  spice_mill: Object.freeze({ url: 'assets/sprites/making/spice_mill-work@2x.webp', fw: 43, fh: 112, cols: 15, frames: 90, fps: 30, scale: 0.83, density: 2 }),
+  spice_mill: Object.freeze({ url: 'assets/sprites/making/spice_mill-work@2x.webp', fw: 45, fh: 114, cols: 15, frames: 90, fps: 30, scale: 0.83, density: 2, gutter: 1 }),
   // OGA spindle__x1_tool_animation_png_1354839668.png (15 cols); glitch-items spindle.swf tool_animation; GSJS items/spindle.js:797; SWF frames 2-46 at 3x (score 0.9343)
   spindle: Object.freeze({ url: 'assets/sprites/making/spindle-work@3x.webp', fw: 57, fh: 50, cols: 5, frames: 45, fps: 30, scale: 1.6, density: 3 }),
   // OGA splendid_spindle__x1_tool_animation_png_1354839809.png (15 cols); glitch-items splendid_spindle.swf tool_animation; GSJS items/splendid_spindle.js:798; SWF frames 2-46 at 3x (score 0.9389)

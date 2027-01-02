@@ -31,7 +31,7 @@ fps, display scale, density).
 
 Usage (python3.11 has Pillow and numpy):
   python3.11 -I tools/build-make-tool-sheets.py --render   render, place, write the sharp sheets and the table
-  python3.11 -I tools/build-make-tool-sheets.py            rewrite the 1x rows and the table from the plan
+  python3.11 -I tools/build-make-tool-sheets.py            rewrite the 1x rows, a changed gutter and the table from the plan
   python3.11 -I tools/build-make-tool-sheets.py --check    exit 1 if a sheet or the table is stale
 --render needs glitch-items, Java 21 + FFDec and node (work files in research/make-tool-hires).
 --check always checks the table and each sheet's size; with the OGA dump present (GLITCH_AUDIT, default
@@ -94,6 +94,16 @@ PLAN = {
     'tinkertool': ('extracted_g188/glitch-assets/tinkertool/tinkertool__x1_tool_animation_png_1354832368.png', 13, 51, 46, 26, 'tools/tool_base/tinkertool/tinkertool.swf', 'items/tinkertool.js:849'),
 }
 
+# #2343: clear pixels (1x units) round every cell of the sheets in GUTTERED. The panel draws a cell scaled,
+# and Firefox rounds the sheet's place to whole screen pixels, so up to a pixel of the next cell showed at the
+# edge: the Alchemical Tongs' pouch came up as a brown sliver on the right. The table's cell grows by the
+# gutter on each side and the scale stays the art's own, so a tool keeps its size and place.
+# These are the sheets whose neighbours showed in Firefox (all 27 measured at six pixel ratios and four
+# offsets); the others' art stays clear of the shared edges, or touches them for a frame or two unseen.
+GUTTER = 1
+GUTTERED = frozenset(('alchemical_tongs', 'awesome_pot', 'beaker', 'blender', 'bubble_tuner',
+                      'fruit_changing_machine', 'loomer', 'smelter', 'spice_mill'))
+
 MAX_SIDE = 16383  # WebP's largest side
 SHEET_MIN, FRAME_MIN = 0.88, 0.8  # tools/vector-sprites/build.mjs SHEET_MIN, FRAME_MIN
 
@@ -119,6 +129,15 @@ def grid_cols(frames, fw, fh, density):
         if best is None or max(W, H) < best[0]:
             best = (max(W, H), c)
     return best and best[1]
+
+
+def gutter(tool):
+    return GUTTER if tool in GUTTERED else 0
+
+
+def cell_at(k, gc, fw, fh, g, density):
+    """Where frame k's art starts in a sheet (texels), past its cell's gutter g."""
+    return ((k % gc) * (fw + 2 * g) + g) * density, ((k // gc) * (fh + 2 * g) + g) * density
 
 
 def load_hires():
@@ -212,8 +231,9 @@ def table():
         h = hires.get(tool)
         if h:
             a, b = h['swfFrames']
-            rows[tool] = {'url': f'assets/sprites/making/{out_name(tool, h["density"])}', 'fw': fw, 'fh': fh,
-                          'cols': h['cols'], 'frames': frames, 'fps': FPS, 'scale': scale, 'density': h['density'],
+            g = gutter(tool)
+            rows[tool] = {'url': f'assets/sprites/making/{out_name(tool, h["density"])}', 'fw': fw + 2 * g, 'fh': fh + 2 * g,
+                          'cols': h['cols'], 'frames': frames, 'fps': FPS, 'scale': scale, 'density': h['density'], 'gutter': g,
                           'source': f'{source}; SWF frames {a}-{b} at {h["density"]}x (score {h["score"]})'}
         else:
             rows[tool] = {'url': f'assets/sprites/making/{out_name(tool)}', 'fw': fw, 'fh': fh, 'cols': frames,
@@ -229,7 +249,8 @@ def write_js(rows):
         "// Each making tool's own tool_animation for the Make panel, in a grid of full rows: frame k sits at",
         '// column k % cols, row floor(k / cols), cells fw x fh in CSS pixels. The client loops it',
         '// (glitch-client SSCollection.as:123) at 30 fps (TSEngineConstants.as:6). scale fits the cell in the',
-        "// panel's tool box; density is texels per CSS pixel (1 unless noted: the sharp FFDec renders, G191).",
+        "// panel's tool box; density is texels per CSS pixel (1 unless noted: the sharp FFDec renders, G191);",
+        '// gutter is how much of each side of the cell is clear, so no neighbour shows at its edge (#2343).',
         '',
         'export const MAKE_TOOL_SHEETS = Object.freeze({',
     ]
@@ -239,6 +260,8 @@ def write_js(rows):
                   f"frames: {r['frames']}", f"fps: {r['fps']}", f"scale: {r['scale']}"]
         if r.get('density', 1) != 1:
             fields.append(f"density: {r['density']}")
+        if r.get('gutter'):
+            fields.append(f"gutter: {r['gutter']}")
         lines.append(f'  {tool}: Object.freeze({{ {", ".join(fields)} }}),')
     lines += ['});', '']
     return '\n'.join(lines)
@@ -280,7 +303,38 @@ def write_table_and_rows():
 def cmd_build():
     if not AUDIT:
         raise SystemExit('the OGA dump is missing (set GLITCH_AUDIT)')
+    regrid()
     write_table_and_rows()
+
+
+def write_hires(hires):
+    with open(HIRES_JSON, 'w') as f:
+        rows = [f'  {json.dumps(t)}: {json.dumps(h, separators=(", ", ": "))}' for t, h in sorted(hires.items())]
+        f.write('{\n' + ',\n'.join(rows) + '\n}\n')
+
+
+def regrid():
+    """Sharp sheets whose gutter (GUTTERED) changed since they were written, cut and laid out again: the art's
+    own pixels are copied as they are, so no render is needed."""
+    from PIL import Image
+    hires = load_hires()
+    for tool, h in hires.items():
+        _src, _cols, fw, fh, frames, *_ = PLAN[tool]
+        d, was, now = h['density'], h.get('gutter', 0), gutter(tool)
+        if was == now:
+            continue
+        path = os.path.join(OUT, out_name(tool, d))
+        old = Image.open(path).convert('RGBA')
+        gc = grid_cols(frames, fw + 2 * now, fh + 2 * now, d)
+        sheet = Image.new('RGBA', (gc * (fw + 2 * now) * d, frames // gc * (fh + 2 * now) * d), (0, 0, 0, 0))
+        for k in range(frames):
+            x, y = cell_at(k, h['cols'], fw, fh, was, d)
+            sheet.paste(old.crop((x, y, x + fw * d, y + fh * d)), cell_at(k, gc, fw, fh, now, d))
+        os.remove(path)
+        sheet.save(path, 'WEBP', lossless=True, quality=100, method=6)
+        h.update(cols=gc, gutter=now)
+        print(f'{tool:22} gutter {was} -> {now}: {sheet.size[0]}x{sheet.size[1]} ({gc} cols)  {os.path.getsize(path):>8} bytes')
+    write_hires(hires)
 
 
 # ---- sharp renders (G191) -----------------------------------------------------------------------------
@@ -322,31 +376,33 @@ def cmd_render(work, only):
             hires.pop(tool, None)
             continue
         density = density_for(scale_for(fw, fh))
-        gc = grid_cols(frames, fw, fh, density)
+        g = gutter(tool)
+        cw, ch = fw + 2 * g, fh + 2 * g
+        gc = grid_cols(frames, cw, ch, density)
         if not gc:
             print(f'{tool}: no full-row grid fits {MAX_SIDE} px at {density}x; kept at 1x')
             hires.pop(tool, None)
             continue
         dx, dy = r['offset3x']
         a, b = r['swfFrames']
-        frame_dir = os.path.join(work, f'{tool}_0', 'root')
-        sheet = Image.new('RGBA', (gc * fw * density, frames // gc * fh * density), (0, 0, 0, 0))
+        # build.mjs exportSprite: the SWF's name (a copy with its bitmaps rescaled has .bm-<hash>), then the setting's tag.
+        frame_dir = max(glob.glob(os.path.join(work, f'{tool}_0*', 'root')) + glob.glob(os.path.join(work, f'{tool}.bm-*_0*', 'root')),
+                        key=os.path.getmtime)
+        sheet = Image.new('RGBA', (gc * cw * density, frames // gc * ch * density), (0, 0, 0, 0))
         for k in range(frames):
             img = Image.open(os.path.join(frame_dir, f'{a + k}.png')).convert('RGBA')
             cell = Image.new('RGBA', (fw * 3, fh * 3), (0, 0, 0, 0))
             cell.paste(img, (dx, dy))  # render pixel (X, Y) at cell 3x pixel (X + dx, Y + dy), clipped
             if density != 3:
                 cell = cell.convert('RGBa').resize((fw * density, fh * density), Image.LANCZOS).convert('RGBA')
-            sheet.paste(cell, ((k % gc) * fw * density, (k // gc) * fh * density))
+            sheet.paste(cell, cell_at(k, gc, fw, fh, g, density))
         path = os.path.join(OUT, out_name(tool, density))
         clear_transparent(sheet).save(path, 'WEBP', lossless=True, quality=100, method=6)
         mean, low = hires_score(tool, path, density, gc)
-        hires[tool] = {'density': density, 'cols': gc, 'swfFrames': [a, b], 'offset3x': [dx, dy],
+        hires[tool] = {'density': density, 'cols': gc, 'gutter': g, 'swfFrames': [a, b], 'offset3x': [dx, dy],
                        'score': round(mean, 4), 'minFrame': round(low, 4), 'placementScore': r['score']}
         print(f'{tool:22} {density}x {sheet.size[0]}x{sheet.size[1]} ({gc} cols) score {mean:.3f} min {low:.3f}  {os.path.getsize(path):>8} bytes')
-    with open(HIRES_JSON, 'w') as f:
-        rows = [f'  {json.dumps(t)}: {json.dumps(h, separators=(", ", ": "))}' for t, h in sorted(hires.items())]
-        f.write('{\n' + ',\n'.join(rows) + '\n}\n')
+    write_hires(hires)
     write_table_and_rows()
 
 
@@ -376,9 +432,10 @@ def hires_score(tool, path, density, gc):
     _src, _cols, fw, fh, frames, *_ = PLAN[tool]
     ref = np.asarray(repack(tool))
     hi = np.asarray(Image.open(path).convert('RGBA'))
+    g = gutter(tool)
     scores = []
     for k in range(frames):
-        x, y = (k % gc) * fw * density, (k // gc) * fh * density
+        x, y = cell_at(k, gc, fw, fh, g, density)
         cell = _premul(hi[y:y + fh * density, x:x + fw * density])
         down = cell.reshape(fh, density, fw, density, 4).mean(axis=(1, 3))
         scores.append(frame_score(_premul(ref[:, k * fw:(k + 1) * fw]), down))
@@ -415,7 +472,7 @@ def cmd_check():
         path = os.path.join(PUBLIC, r['url'])
         if not os.path.exists(path):
             print(f'{tool}: {name} missing'); bad += 1; continue
-        want = (gc * fw * d, frames // gc * fh * d)
+        want = (gc * r['fw'] * d, frames // gc * r['fh'] * d)
         if frames % gc or webp_size(path) != want:
             print(f'{tool}: {name} is {webp_size(path)}, want {want} ({gc} cols)'); bad += 1; continue
         if items and os.path.exists(os.path.join(items, swf)):

@@ -11,19 +11,20 @@ tinyspeck/glitch-items: the Subway Map post (misc/subway_map) and A Red Button (
 
 Same pipeline as tools/room-art/build.py (which only reads street bundles): FFDec renders each SWF
 once (tools/deco-pipeline render_batch), its stage is resampled (Lanczos) to the output size and
-encoded as WebP. `scale` is world px per SWF stage px, read off the footage against the avatar
+encoded as WebP (three of the ads first get their shade carried out to the frame, #2342). `scale` is
+world px per SWF stage px, read off the footage against the avatar
 (about 1.45 world px per video px in Lily Linguistic's clips VVyjuuRxDUw and bvOH7rsQ6qo, where the
 ads, windows and benches come out at their stage size); `density` is texels per world px.
 
 Writes public/assets/sprites/subway/*.webp, tools/subway-art.json (plan) and public/js/subway-art.js
 (name -> [file, world w, world h]).
 
-Usage (python3.11 has numpy + Pillow; FFDec needs Java 21; cwebp):
+Usage (python3.11 has numpy + Pillow; FFDec needs Java 21; cwebp; rsvg-convert):
   python3.11 -I tools/build-subway-art.py --work <scratch dir> [--force]
   python3.11 -I tools/build-subway-art.py --check     (no rendering; exit 1 on a problem)
 The SWFs are data: FFDec reads them, nothing runs them.
 """
-import argparse, json, math, os, shutil, sys
+import argparse, json, math, os, re, shutil, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SPIKE = os.path.dirname(HERE)
@@ -86,6 +87,13 @@ PIECES = {
 # 159.35 to 159 (160 at 2x).
 KEEP_WORLD = {'subway_ad_1': [291, 81], 'subway_ad_5': [291, 81], 'subway_map': [95, 160]}
 
+# #2342: the shade over a wide ad (its last path, a dark gradient) is the panel's own shape drawn up to 0.3
+# stage px to one side and 0.45 px up, so a hair of the picture stayed unshaded along the frame: a light
+# line on the ad's left and foot. shade_edges() lays the same gradient over just that hair. Ad 4's is too thin
+# to show, and ad 3's frame is drawn over its shade and hides it.
+SHADE_TO_FRAME = ('subway_ad_1', 'subway_ad_2', 'subway_ad_5')
+FRAME_FILL = '#494939'  # the frame's ring; the hole in it is the panel
+
 
 def file_name(name, density):
     return f'{name}@{density:g}x.webp'
@@ -112,6 +120,36 @@ def write_js(rows):
     return '\n'.join(lines) + '\n'
 
 
+def shade_edges(img, name, swf, stage, work):
+    """`img` (RGBA) with an ad's shade carried out to its frame (SHADE_TO_FRAME); the rest is untouched."""
+    from PIL import Image
+    out = os.path.join(work, 'shade', name)
+    shutil.rmtree(out, ignore_errors=True)
+    os.makedirs(out)
+    deco.ffdec('-zoom', 1, '-format', 'frame:svg', '-select', 1, '-export', 'frame', out, swf)
+    svg = open(os.path.join(out, '1.svg')).read()
+    paths = re.findall(r'<path [^>]*/>', svg)
+    outline = lambda p: re.search(r'\bd="([^"]+)"', p)[1]
+    ring = [outline(p) for p in paths if f'fill="{FRAME_FILL}"' in p][0]
+    def width(d):
+        xs = [float(n) for n in re.findall(r'-?\d+(?:\.\d+)?', d)][0::2]
+        return max(xs) - min(xs)
+    hole = min(('M' + d for d in ring.split('M')[1:]), key=width)
+    shade, grad = outline(paths[-1]), re.search(r'fill="url\(#(\w+)\)"', paths[-1])[1]
+    gradient = re.search(r'<linearGradient[^>]*id="%s".*?</linearGradient>' % grad, svg, re.S)[0]
+    w, h = stage
+    hair = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}"><defs>{gradient}'
+            f'<clipPath id="panel"><path d="{hole}"/></clipPath>'
+            f'<mask id="bare" maskUnits="userSpaceOnUse" x="0" y="0" width="{w}" height="{h}">'
+            f'<rect width="{w}" height="{h}" fill="#fff"/><path d="{shade}" fill="#000"/></mask></defs>'
+            f'<g clip-path="url(#panel)"><rect width="{w}" height="{h}" fill="url(#{grad})" mask="url(#bare)"/></g></svg>')
+    at = os.path.join(out, 'hair')
+    with open(at + '.svg', 'w') as f:
+        f.write(hair)
+    subprocess.run(['rsvg-convert', '-w', str(img.size[0]), '-h', str(img.size[1]), at + '.svg', '-o', at + '.png'], check=True)
+    return Image.alpha_composite(img, Image.open(at + '.png').convert('RGBA'))
+
+
 def cmd_build(args):
     index = audit.bundle_index()
     os.makedirs(args.work, exist_ok=True)
@@ -129,6 +167,8 @@ def cmd_build(args):
                'key': f'{swf_sha}:{scale}:{density}:{json.dumps(deco.SETTINGS, sort_keys=True)}'}
         if name in KEEP_WORLD:
             row['key'] += ':world={}x{}'.format(*KEEP_WORLD[name])
+        if name in SHADE_TO_FRAME:
+            row['key'] += ':shade-to-frame'
         old = rows.get(name) or {}
         if not args.force and old.get('key') == row['key'] and os.path.exists(os.path.join(OUT, row['file'])):
             continue
@@ -145,6 +185,8 @@ def cmd_build(args):
             if name not in found:
                 raise SystemExit(f'{name}: FFDec produced no frame')
             img = deco.stage_resample(deco.load(found[name]), row['stage'], zoom, row['px'])
+            if name in SHADE_TO_FRAME:
+                img = shade_edges(img, name, row['_swf'], row['stage'], args.work)
             row['out_px'] = list(img.size)
             row['world'] = KEEP_WORLD.get(name) or [math.floor(img.size[0] / row['density'] + 0.5), math.floor(img.size[1] / row['density'] + 0.5)]
             dst = os.path.join(OUT, row['file'])

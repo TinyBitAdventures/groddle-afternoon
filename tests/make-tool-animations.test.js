@@ -17,7 +17,7 @@ import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { inflateSync } from 'node:zlib';
-import { MAKE_TOOL_SHEETS } from '../public/js/make-tool-sheets.js?v=6f758e09';
+import { MAKE_TOOL_SHEETS } from '../public/js/make-tool-sheets.js?v=bfc87175';
 import { TOOL_STAND_INS, listMakingTools, loadRecipeCatalogFromFile } from '../public/js/making.js?v=22d3c370';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -120,6 +120,20 @@ describe('G188 Make panel tool animations', () => {
     });
     // The plain Grinder's own sheet (850 x 435, 17 x 5 cells of 50 x 87, 83 frames).
     assert.deepEqual([MAKE_TOOL_SHEETS.ore_grinder.fw, MAKE_TOOL_SHEETS.ore_grinder.fh, MAKE_TOOL_SHEETS.ore_grinder.frames], [50, 87, 83]);
+  });
+
+  it('#2343: a sheet whose neighbours showed at a cell\'s edge has a clear gutter round every cell', () => {
+    const builder = readFileSync(join(spike, 'tools/build-make-tool-sheets.py'), 'utf8');
+    const named = [.../GUTTERED = frozenset\(\(([\s\S]*?)\)\)/.exec(builder)[1].matchAll(/'([a-z_]+)'/g)].map((m) => m[1]).sort();
+    assert.deepEqual(Object.keys(MAKE_TOOL_SHEETS).filter((id) => MAKE_TOOL_SHEETS[id].gutter).sort(), named);
+    assert.ok(named.includes('alchemical_tongs'));
+    const plan = Object.fromEntries([...builder.matchAll(/^ {4}'([a-z_]+)': \('[^']+', \d+, (\d+), (\d+), \d+,/gm)].map((m) => [m[1], [Number(m[2]), Number(m[3])]]));
+    for (const [id, s] of Object.entries(MAKE_TOOL_SHEETS)) {
+      const g = s.gutter || 0;
+      assert.deepEqual([s.fw - 2 * g, s.fh - 2 * g], plan[id], `${id}: the cell is the art and its gutter`);
+      // The art keeps its size: the fit is the art's own (110 x 93, never past 1.6), not the cell's.
+      assert.equal(s.scale, Math.round(Math.min(1.6, 110 / plan[id][0], 93 / plan[id][1]) * 100) / 100, `${id} scale`);
+    }
   });
 
   it('ships no orphan sheets: every -work file is in the table, and the old grids are gone', () => {
