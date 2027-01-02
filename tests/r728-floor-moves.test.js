@@ -213,7 +213,7 @@ describe('R57: the game settles on load and draws through the one rule', () => {
 
   it('entering a room settles the save\'s stacks there; building the home street settles its stacks and piles', () => {
     assert.match(fn(homesSrc, 'settleRoomStacks'), /settleStacks\(decor, rows, roomX0\(\), y0\) \+ settleStacksOntoFloor\(rows, scene\.background\?\.platformsScreen, decor, roomX0\(\), y0\)/);
-    assert.match(homesSrc, /const streetSettled = settleHomeStreetSave\(engine, background\.platformsScreen\);/);
+    assert.match(homesSrc, /const streetSettled = settleHomeStreetSave\(engine, \[\.\.\.background\.platformsScreen, \.\.\.towerLines\]\);/);
     assert.match(homesSrc, /if \(streetSettled\) engine\.droppedItemsChanged\?\.\(\);/);
   });
 

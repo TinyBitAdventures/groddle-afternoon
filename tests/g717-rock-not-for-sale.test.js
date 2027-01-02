@@ -96,7 +96,7 @@ describe('#317: the magic rock is not for sale', () => {
     // Furniture takes no slot (pack-slots.js takesNoSlot): no limit.
     assert.equal(bagsFeature.packSlotted('furniture_chair', { inv: { furniture_chair: 1 } }), null);
     const game = readFileSync(join(root, 'public/game.js'), 'utf8');
-    assert.match(game, /slotted: \(classTsid\) => \{\s*const n = features\.query\('packSlotted', classTsid, engine\) \?\? Infinity;[\s\S]{0,160}Math\.min\(n, free\) : null;/);
+    assert.match(game, /slotted: \(classTsid\) => \{\s*const n = features\.query\('packSlotted', classTsid, engine\) \?\? Infinity;[\s\S]{0,400}Math\.min\(n, free\) : null;/);
   });
 
   it('the rock chip stays in the pack row while a search has text', () => {

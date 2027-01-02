@@ -122,7 +122,7 @@
       "assets/content/badge-icons-generated.json": "bca66570",
       "assets/content/buffs.json": "def7badc",
       "assets/content/craftybot-specs.json": "fee02d6c",
-      "assets/content/deco-catalog.json": "d644f485",
+      "assets/content/deco-catalog.json": "6bb2a173",
       "assets/content/finder.json": "fcd17eb8",
       "assets/content/item-info.json": "9eccf3ba",
       "assets/content/loading-images.json": "f50ffaa6",

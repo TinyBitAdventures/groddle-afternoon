@@ -2484,8 +2484,8 @@ function renderHud(engine, now = Date.now()) {
         onclick: () => togglePrepEditing(engine),
       }, prepEditing ? words('Hide decor UI', 'Hide') : 'Decorate'),
       ...(prepEditing ? [
-        el('button', { type: 'button', title: 'Undo', 'aria-label': 'Undo', disabled: !undoStack.length, onclick: () => undoDecor(engine) }, words('Undo', '↶')),
-        el('button', { type: 'button', title: 'Redo', 'aria-label': 'Redo', disabled: !redoStack.length, onclick: () => redoDecor(engine) }, words('Redo', '↷')),
+        el('button', { type: 'button', 'aria-label': 'Undo', disabled: !undoStack.length, onclick: () => undoDecor(engine) }, words('Undo', '↶')),
+        el('button', { type: 'button', 'aria-label': 'Redo', disabled: !redoStack.length, onclick: () => redoDecor(engine) }, words('Redo', '↷')),
       ] : []),
       el('button', { type: 'button', class: 'danger', title: 'Cancel event', onclick: () => triggerCancelEvent(engine) }, words('Cancel event', 'Cancel')),
       el('button', { type: 'button', class: 'primary', text: 'Send invites', onclick: () => triggerSendInvites(engine) }),

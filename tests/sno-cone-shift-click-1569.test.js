@@ -18,7 +18,7 @@ import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=f
 import { SNO_CONES, SNO_CONE_TEXT } from '../public/js/sno-cones.js?v=926481c9';
 import { snoConesFeature } from '../public/js/features/sno-cones-feature.js?v=f33db250';
 import { getItemUseInfo } from '../public/js/inventory.js?v=f2b875a0';
-import { FEATURES } from '../public/js/features/index.js?v=3b89bbee';
+import { FEATURES } from '../public/js/features/index.js?v=69346304';
 import { createFeatureHost } from '../public/js/feature-host.js?v=658580e9';
 import { packRows } from './pack-rows-harness.js';
 

@@ -133,8 +133,8 @@ import { encumberedFeature } from './encumbered-feature.js?v=d0e7a228'; FEATURES
 import { placesSignpostFeature } from './places-signpost-feature.js?v=fa2a08c1'; FEATURES.push(placesSignpostFeature);
 // I1328 (ours, Austin 2026-12-30): two players swap homes; a Lab opt-in.
 import { homeSwapFeature } from './home-swap-feature.js?v=5dcdf9c3'; FEATURES.push(homeSwapFeature);
-import { testerLabFeature } from './tester-lab-feature.js?v=7869003f'; FEATURES.push(testerLabFeature);
-import { hostEventFeature } from './host-event-feature.js?v=b38345a3'; FEATURES.push(hostEventFeature);
+import { testerLabFeature } from './tester-lab-feature.js?v=1e96e08f'; FEATURES.push(testerLabFeature);
+import { hostEventFeature } from './host-event-feature.js?v=e0c7c1b8'; FEATURES.push(hostEventFeature);
 import { finderFeature } from './finder-feature.js?v=6f10613b'; FEATURES.push(finderFeature);
 import { towerFloorsFeature } from './tower-floors-feature.js?v=4cac6bca'; FEATURES.push(towerFloorsFeature);
 import { subwayFeature } from './subway-feature.js?v=c62e26be'; FEATURES.push(subwayFeature);

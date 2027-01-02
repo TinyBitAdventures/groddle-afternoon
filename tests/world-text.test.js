@@ -107,8 +107,9 @@ describe('the world font (R17)', () => {
     assert.deepEqual(hits(/\.font\s*=\s*['"`]/), []);
     // A family-first `font:` option (the quest rooms' kit.label took `font: 'Georgia, serif'`).
     assert.deepEqual(hits(/\bfont\s*:\s*['"`](?!inherit|var\()[A-Za-z"']/), []);
+    // (CODE_FONT is the fixed-width face a code word has in chat and in its bubble, #2379.)
     // A literal stack held in a constant for styles (paradise-course-runtime.js FONT, job-indicator.js font).
-    assert.deepEqual(hits(/\b(?:const|let)\s+\w*(?:FONT|[Ff]ont)\w*\s*=\s*['"`].*(?:sans-serif|serif|monospace)/), []);
+    assert.deepEqual(hits(/\b(?:const|let)\s+(?!CODE_FONT\b)\w*(?:FONT|[Ff]ont)\w*\s*=\s*['"`].*(?:sans-serif|serif|monospace)/), []);
   });
 
   it('draws the bubble amount\'s flight to the HUD in the pill\'s own font', () => {

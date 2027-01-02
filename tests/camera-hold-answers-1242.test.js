@@ -24,7 +24,7 @@ globalThis.window ||= { addEventListener: (t, fn) => { (listeners[t] ||= []).pus
 
 const holds = await import('../public/js/instance-holds.js?v=42271e32');
 const { cameraModeFeature: F } = await import('../public/js/features/camera-mode-feature.js?fresh=1242');
-const { FEATURES } = await import('../public/js/features/index.js?v=3b89bbee');
+const { FEATURES } = await import('../public/js/features/index.js?v=69346304');
 const { createFeatureHost } = await import('../public/js/feature-host.js?v=658580e9');
 const { PARTY_SPACES, startParty } = await import('../public/js/party-spaces.js?v=d3bbc51d');
 const { partySpacesFeature } = await import('../public/js/features/party-spaces-feature.js?v=1aa96a55');

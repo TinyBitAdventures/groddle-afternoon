@@ -53,7 +53,7 @@ describe('races and Grab \'Em Good (races-feature)', () => {
 
   it('Leave the Game still goes back the same way', () => {
     const leave = slice(src, 'async function leaveRace(', '\n}\n');
-    assert.match(leave, /const \{ back, outcome \} = endRaceHere\(engine\);\s*const tsid = back\?\.tsid \|\| null;\s*if \(tsid\) await engine\.enter/);
+    assert.match(leave, /const \{ back, outcome \} = endRaceHere\(engine\);\s*const tsid = back\?\.tsid \|\| null;(?:\s*\/\/[^\n]*\n)*\s*if \(tsid && wasInScene && !dead\) await engine\.enter/);
   });
 
   it('online the server hears race_leave once; a start counting down never starts and the ticket comes back', () => {

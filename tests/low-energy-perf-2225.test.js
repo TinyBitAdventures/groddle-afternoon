@@ -174,13 +174,12 @@ describe('#2225 low energy GPU/CPU perf & reflow thrash', () => {
       const writesOnSameLayout = ops.filter((o) => o.startsWith('write:'));
       assert.deepEqual(writesOnSameLayout, [], `unchanged layout must write 0 styles, wrote ${JSON.stringify(writesOnSameLayout)}`);
 
-      // Opening pack-bag changes pill bottom; ResizeObserver triggers one update (still read-then-write).
+      // Opening pack-bag leaves the pill where it is (W532), so the ResizeObserver's update writes nothing.
       bagHidden = false;
       ops.length = 0;
       for (const cb of resizeCallbacks) cb();
       const bagWrites = ops.filter((o) => o.startsWith('write:'));
-      assert.equal(bagWrites.length, 1, `only bottom changed when bag opened: ${JSON.stringify(bagWrites)}`);
-      assert.match(bagWrites[0], /pill\.bottom=208px/);
+      assert.deepEqual(bagWrites, [], 'the pill stays put when a bag opens');
 
       // Returning to ok energy disconnects observers and removes resize listener.
       api.sync(500, 1000);

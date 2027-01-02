@@ -30,7 +30,7 @@ import {
   homeHostsFor,
   readEventLink,
 } from '../public/js/chat-links.js?v=b227b1a5';
-import { hostEventFeature } from '../public/js/features/host-event-feature.js?v=b38345a3';
+import { hostEventFeature } from '../public/js/features/host-event-feature.js?v=e0c7c1b8';
 import { radioFeature } from '../public/js/features/vine-radio-feature.js?v=2d3bdecf';
 import { setAmbientMusicConfig } from '../public/js/ambient-music.js?v=e3e11f77';
 import { snapsFeature } from '../public/js/features/snaps-feature.js?v=1ca6081a';

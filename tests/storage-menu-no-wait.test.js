@@ -42,6 +42,6 @@ describe('a storage box answers at once', () => {
   });
 
   it('a second press finds no menu: it closes before the verb runs', () => {
-    assert.match(read('game.js'), /\} else \{\n\s+closeVerbMenu\(\);\n\s+requestVerb\(target, v\);/);
+    assert.match(read('game.js'), /\} else \{\n\s+closeVerbMenu\(\);\n(?:\s*\/\/[^\n]*\n)?(?:\s+if \(typeof v\.on === 'boolean'\) beginVerbAction\(target, v\);\n)?\s+(?:else )?requestVerb\(target, v\);/);
   });
 });

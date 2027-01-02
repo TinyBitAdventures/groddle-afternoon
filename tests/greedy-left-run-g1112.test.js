@@ -72,7 +72,7 @@ describe('G1112 a Greedy Street Spirit run left with no storyland open', () => {
     assert.match(settle, /if \(greedyStreetState \|\| greedyStreetStartPromise \|\| greedyStreetTransitionBusy\) return null;/);
     assert.match(settle, /failInterruptedGreedyStreetSpirit\(questState, Date\.now\(\)\)/);
     assert.match(settle, /res\.finishRepeat && finishGreedyRepeat\(\)/);
-    assert.match(game, /failInterruptedWinterWalk\(questState, Date\.now\(\)\);\n[^\n]*\n\s+settleLeftGreedyStreetSpirit\(\{ boot: true \}\);/);
+    assert.match(game, /failInterruptedWinterWalk\(questState, Date\.now\(\)\);\n(?:[^\n]*\n){1,2}\s+settleLeftGreedyStreetSpirit\(\{ boot: true \}\);/);
     assert.match(game, /function handleGreedyStreetPiggy\(target\) \{\s+settleLeftGreedyStreetSpirit\(\);\s+if \(completeGreedyStreetSpiritWithPiggy\(target\)\) return true;/);
     assert.match(game, /if \(isEmotionalBear\) settleLeftGreedyStreetSpirit\(\);\s+const bearReminisceQuote = /);
     // A repeat handed in with no storyland open reads its saved act flags.

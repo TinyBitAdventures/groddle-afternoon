@@ -136,7 +136,7 @@ describe('I461: who can join a group, on a throwaway database', { skip: skipDb }
   it('accepted, they are in and hear it; a second answer finds nothing; blocks and public groups', () => {
     const q = r.requests;
     assert.deepEqual([q.accepted.status, q.accepted.who, q.isMember, q.acceptAgain], [200, 'Zz Cy', true, 404]);
-    assert.deepEqual(q.acceptCalls, [{ call: 'group_request', body: { what: 'accepted', players: [922], group: r.group, name: 'Sunday Zebras', by: 'Zz Ada' } }]);
+    assert.deepEqual(q.acceptCalls, [{ call: 'group_request', body: { what: 'accepted', players: [922], group: r.group, name: 'Sunday Zebras', by: 'Zz Ada' } }, { call: 'group_member', body: { what: 'joined', group: r.group, player: 922, name: 'Zz Cy' } }]);
     assert.deepEqual([q.blocked, q.privateAsk], [403, 404], 'a private group is still missing');
     assert.deepEqual([q.web.yes, q.webMember], [`/chat/groups/${r.group}/?said=accepted-923`, true]);
   });

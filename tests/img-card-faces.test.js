@@ -15,10 +15,12 @@ const src = readFileSync(join(root, 'public/js/features/imagination-feature.js')
 
 describe('the upgrade cards\' faces', () => {
   it('the face turned away is hidden, switching at the half turn', () => {
-    assert.match(src, /\.img-card:not\(\.flipped\) \.img-back,\.img-card\.flipped \.img-front\{visibility:hidden\}/);
-    const flip = Number(src.match(/\.img-card\{[^}]*transition:transform \.(\d+)s/)[1]) / 10;
-    const at = Number(src.match(/\.img-face\{transition:visibility 0s linear \.(\d+)s\}/)[1]) / 100;
-    assert.equal(at, flip / 2);
+    assert.match(src, /\.img-card:not\(\.flipped\) \.img-back,\.img-card\.flipped \.img-front\{visibility:hidden;transition:transform \.2s [^;}]*,visibility 0s linear \.2s\}/);
+    // #2333: each face turns by itself, never past edge on, so neither can show from behind, mirrored.
+    assert.match(src, /\.img-face\{transition:transform \.28s [^;}]* \.2s,visibility 0s linear \.2s\}/);
+    assert.match(src, /\.img-card:not\(\.flipped\) \.img-back\{transform:rotateY\(-90deg\)\}/);
+    assert.match(src, /\.img-card\.flipped \.img-front\{transform:rotateY\(90deg\)\}/);
+    assert.doesNotMatch(src, /rotateY\(-?180deg\)/);
   });
 });
 

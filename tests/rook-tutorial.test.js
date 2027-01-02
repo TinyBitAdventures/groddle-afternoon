@@ -52,7 +52,7 @@ describe('report #9: no Rook on new-player and practice streets', () => {
 
   it('solo passes the street hub to the rule; the server data builder applies it', () => {
     const feature = fs.readFileSync(path.join(pub, 'js/features/rook-attack-feature.js'), 'utf8');
-    assert.match(feature, /streetIsRookable\(\{ hasShrine: hasShrine\(engine\), instance: engine\.transientInstance\(\), home: engine\.homeContext\(\)\.inHome, hubId: engine\.street\?\.hubId \}\)/);
+    assert.match(feature, /streetIsRookable\(\{ hasShrine: hasShrine\(engine\), instance: engine\.transientInstance\(\), home: engine\.homeContext\(\)\.inHome \|\| inGroupHall, hubId: engine\.street\?\.hubId \}\)/);
     const tool = fs.readFileSync(path.join(here, '../tools/build-realtime-rook.mjs'), 'utf8');
     assert.match(tool, /if \(!streetIsRookable\(\{ hasShrine: true, hubId \}\)\) continue;/);
     // The rooms the game keeps empty (rebuilt rooms, Winter Walk) get the game's own ecology there: no shrine, no Rook.

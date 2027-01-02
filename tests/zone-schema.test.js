@@ -143,7 +143,8 @@ describe('the deco catalog (tools/builder/deco-catalog.mjs, assets/content/deco-
     // + the group hall clubhouse and mansion: placed by js/group-hall-upgrades.js hallStreetAt as the hall grows, not by a street file; + the shack, the same.
     // + the apartment tower's three: a restored tower is drawn by js/apartment-tower-restore.js, not by a street file.
     // + the 60 pieces of 2026-12-29 and the 87 of 2026-12-30: the measured rooms and races place them (js/measured-room.js), not a street file.
-    assert.equal(cat.decos.length - placed.length, 333 + homes.filter((d) => d.neverPlaced).length, 'spec 2.4: 333 library decos never placed (and the model homes\' doors, which stand as doors) (the treehouse\'s eleven are drawn by js/treehouse.js\'s scene and door) (the five Alakol houses are the quarter feature\'s lots) (the Enchanted Forest door is a door sprite)');
+    // - door_asset_interior1, the party rooms' way out since 2027-01-02 (333 before).
+    assert.equal(cat.decos.length - placed.length, 332 + homes.filter((d) => d.neverPlaced).length, 'spec 2.4: 332 library decos never placed (and the model homes\' doors, which stand as doors) (the treehouse\'s eleven are drawn by js/treehouse.js\'s scene and door) (the five Alakol houses are the quarter feature\'s lots) (the Enchanted Forest door is a door sprite)');
     assert.ok(placed.every((d) => Object.keys(d.layers).length > 0 && d.drawn && d.streets > 0));
     assert.ok(cat.decos.every((d) => Object.keys(d.layers).every((r) => LAYER_ROLES.includes(r))));
     assert.ok(cat.decos.every((d) => Array.isArray(d.size2) && d.size2.length === 2));

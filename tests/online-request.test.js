@@ -180,6 +180,8 @@ const NOT_YET_MOVED = Object.freeze([
   'public/js/features/door-keys-feature.js PICK_WAIT_MS',
   'public/js/features/drops-mp-feature.js WAIT_MS',
   'public/js/features/home-crew-mp-feature.js LAND_WAIT_MS',
+  // I1670: how long a chosen slot is kept for a stack the server hands over, not a request's own wait.
+  'public/js/features/homes-feature.js AIM_WAIT_MS',
   'public/js/features/home-machines-feature.js ASK_MS',
   'public/js/features/meditation-feature.js START_WAIT_MS',
   'public/js/features/street-jobs-feature.js GIVE_WAIT_MS',

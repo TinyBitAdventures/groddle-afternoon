@@ -120,9 +120,10 @@ describe('panels redraw when the pack changes', () => {
     assert.match(fn, /const stamp = packStamp\(inv, pc, toolState\);/);
   });
   it('each panel keeps the stamp it was drawn with', () => {
-    for (const [name, key] of [['renderVendorList', 'vendor'], ['renderShrinePanel', 'shrine']]) {
+    // The shop's stamp is the pack's and what else its shelf shows (vendorStamp).
+    for (const [name, key, stamp] of [['renderVendorList', 'vendor', 'vendorStamp\\(packStamp\\(inv, pc, toolState\\)\\)'], ['renderShrinePanel', 'shrine', 'packStamp\\(inv, pc, toolState\\)']]) {
       const body = game.slice(game.indexOf(`function ${name}()`), game.indexOf(`function ${name}()`) + 1200);
-      assert.match(body, new RegExp(`packPanelStamps\\.${key} = packStamp\\(inv, pc, toolState\\)`), name);
+      assert.match(body, new RegExp(`packPanelStamps\\.${key} = ${stamp}`), name);
     }
     // Make's stamp is the pack's and the free-unit buffs running (tests/make-buff-redraw.test.js).
     const make = game.slice(game.indexOf('function renderMakePanel()'), game.indexOf('function renderMakePanel()') + 1200);

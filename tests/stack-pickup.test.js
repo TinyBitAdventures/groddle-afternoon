@@ -150,7 +150,7 @@ describe('Decoration Mode', () => {
   });
 
   it('dragging onto the pack and onto a Storage Display Box still takes the whole stack', () => {
-    assert.match(homes, /if \(overPack\(e\.clientX, e\.clientY\)\) return pickUpStack\(engine, was\.id\);/);
+    assert.match(homes, /if \(overPack\(e\.clientX, e\.clientY\)\) \{[\s\S]{0,120}return pickUpStackAt\(engine, was\.id, on \? packAimAt\(/);
     const box = homes.slice(homes.indexOf('function stackIntoBox('), homes.indexOf('let stackCount = null;'));
     // #473: the player's own stack goes from the floor whole (takeDroppedStack), a shared one by its Pick up.
     assert.match(box, /const taken = engine\.takeDroppedStack\(id\);/);

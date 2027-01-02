@@ -25,7 +25,7 @@ import {
 } from '../public/js/finder.js?v=6bd8fa75';
 import { GAME_DAY_MS } from '../public/js/game-day.js?v=fbd5cf0d';
 import { currentStartTsid, finderFeature, openFindMode } from '../public/js/features/finder-feature.js?v=6f10613b';
-import { testerLabFeature } from '../public/js/features/tester-lab-feature.js?v=7869003f';
+import { testerLabFeature } from '../public/js/features/tester-lab-feature.js?v=1e96e08f';
 import { TESTER_LAB_TSID, TESTER_LAB_MP_STREET } from '../public/js/tester-lab.js?v=eeb6b6ee';
 import { INTERROGATION_FALLBACK } from '../public/js/interrogation-room.js?v=f621c3b9';
 

@@ -2401,13 +2401,13 @@
  "sounds": {
   "keys": 664,
   "deadKeys": 3,
-  "withFile": 521,
-  "playable": 608,
+  "withFile": 524,
+  "playable": 611,
   "soundsZip": 238,
   "archiveorgSfx": 213,
   "recoveredWayback": 38,
   "downloadsBestFit": 27,
-  "otherFiles": 5,
+  "otherFiles": 8,
   "aliases": 87,
   "ambientTracks": 34,
   "musicTracks": 202
@@ -2883,131 +2883,131 @@
   "deployed": "2027-01-01"
  },
  "git": {
-  "commits": 8325,
+  "commits": 8389,
   "since": "2026-10-19",
   "recent": [
    {
-    "date": "2027-01-01",
+    "date": "2027-01-02",
+    "kind": "fix",
+    "text": "The release's generated lists are current, and the New Year's poppers can go on a Book's cover"
+   },
+   {
+    "date": "2027-01-02",
     "kind": "new",
-    "text": "A YouTube link alone on a line in chat is a card that plays over the game"
+    "text": "Styled words in speech bubbles, the time a line was written, and who you follow with Social closed"
+   },
+   {
+    "date": "2027-01-02",
+    "kind": "fix",
+    "text": "Report pictures, Group Hall boxes and turning Upgrade cards look right"
+   },
+   {
+    "date": "2027-01-02",
+    "kind": "improve",
+    "text": "Decorating a party room leaves the room in view, and its way out is drawn"
+   },
+   {
+    "date": "2027-01-02",
+    "kind": "fix",
+    "text": "The Magic Rock holds still at every browser zoom"
+   },
+   {
+    "date": "2027-01-02",
+    "kind": "fix",
+    "text": "The Hell Bar's loading picture shows the bar"
+   },
+   {
+    "date": "2027-01-02",
+    "kind": "fix",
+    "text": "No stray sliver beside a tool while it works, and no light line on the Subway's ads"
+   },
+   {
+    "date": "2027-01-02",
+    "kind": "fix",
+    "text": "The ice cave's far wall stands at the end of its floor again"
+   },
+   {
+    "date": "2027-01-02",
+    "kind": "fix",
+    "text": "fix: Jan 2 Explainer calls (#2239 fertilize >0% wet, #2404 GFJ 5f/2b/1w seed, #2375 firefly speed, 20s greeter ask)"
+   },
+   {
+    "date": "2027-01-02",
+    "kind": "fix",
+    "text": "fix: Jan 2 morning bug batch (#2346 #2349 #2351 #2352 #2359 #2368 #2372 #2384 #2390 #2391 #2395 #2396 #2397 #2406 + chat traces)"
    },
    {
     "date": "2027-01-01",
     "kind": "new",
-    "text": "Fifteen restored touches, sharper stars and full-width fireworks"
+    "text": "Translate a line in Local, Global, Live Help and the Trade Channel"
    },
    {
     "date": "2027-01-01",
     "kind": "fix",
-    "text": "Street art that was cut off at its edge is whole again"
+    "text": "Verdant Green's right edge is kept by hand, so a rebuild can't bring the hole back (W585)"
+   },
+   {
+    "date": "2027-01-01",
+    "kind": "new",
+    "text": "Things land where you let go of them, furniture goes to any floor, and Put away fills your display boxes"
+   },
+   {
+    "date": "2027-01-01",
+    "kind": "new",
+    "text": "Machines show what is ready, Fuel Cells drag onto them, and stacks drag onto a project"
+   },
+   {
+    "date": "2027-01-01",
+    "kind": "new",
+    "text": "Giants introduce themselves at your first gift, and Street Spirits call you to A Summer's Day"
+   },
+   {
+    "date": "2027-01-01",
+    "kind": "improve",
+    "text": "Pasha's 3100 treehouse block is open to visit, its homes not for sale yet (W584)"
+   },
+   {
+    "date": "2027-01-01",
+    "kind": "improve",
+    "text": "Drinks say what their buff does, far garden plots are in reach, a friend's loading card lists their yard"
+   },
+   {
+    "date": "2027-01-01",
+    "kind": "improve",
+    "text": "Every quarter and treehouse block has the big quarter sign, its menu to every other block (W579)"
+   },
+   {
+    "date": "2027-01-01",
+    "kind": "improve",
+    "text": "The Homes page needs no whole-street picture now"
+   },
+   {
+    "date": "2027-01-01",
+    "kind": "new",
+    "text": "A whole-street picture of the tall treehouse block for the Homes page"
+   },
+   {
+    "date": "2027-01-01",
+    "kind": "new",
+    "text": "A tall treehouse block at Pasha's Place, twelve homes up three climbing trees (I1649, W576)"
    },
    {
     "date": "2027-01-01",
     "kind": "fix",
-    "text": "No thin white lines round an Upgrade card's text while it moves, and a clear ladder in the gingerbread cave"
+    "text": "A friend's repairs reach the server before the bubbles over them are drawn"
    },
    {
     "date": "2027-01-01",
     "kind": "improve",
-    "text": "Sit on, climb and slide down the four winter model houses, and candy cane ladders"
-   },
-   {
-    "date": "2027-01-01",
-    "kind": "fix",
-    "text": "Messages no longer overlap in the large Social view"
-   },
-   {
-    "date": "2027-01-01",
-    "kind": "fix",
-    "text": "Tier-1 release gate fixes (neighbours hasBuff guard, R58 hold, generated builders)"
-   },
-   {
-    "date": "2027-01-01",
-    "kind": "fix",
-    "text": "Morning bug fixes (17 reports) and Testers' Lab travel-gate blocker"
-   },
-   {
-    "date": "2027-01-01",
-    "kind": "new",
-    "text": "Admin /fireworks chat command and hold Feat popups during New Ur shows"
+    "text": "Everything you gather flies to your pack, and a phone's camera stands low again (W574, #2341)"
    },
    {
     "date": "2027-01-01",
     "kind": "improve",
-    "text": "Testers who had the sign for their places on are told once that it changed (#2261)"
-   },
-   {
-    "date": "2026-12-31",
-    "kind": "improve",
-    "text": "The sign for your places is smaller, hangs under a treehouse's name and is a row of pictures over an apartment's door (#2261)"
-   },
-   {
-    "date": "2026-12-31",
-    "kind": "new",
-    "text": "See the whole street in a style before you buy it (I1405)"
-   },
-   {
-    "date": "2026-12-31",
-    "kind": "improve",
-    "text": "Cultivate shows a name and lifespan tag over everything in the yard (I1404)"
-   },
-   {
-    "date": "2026-12-31",
-    "kind": "new",
-    "text": "Classic: unread counts pulse every five seconds (I1422)"
-   },
-   {
-    "date": "2026-12-31",
-    "kind": "improve",
-    "text": "The places map keeps its list beside it on a phone held sideways (#2261)"
-   },
-   {
-    "date": "2026-12-31",
-    "kind": "improve",
-    "text": "A stack dropped on a display box asks how many to put in (I1415)"
-   },
-   {
-    "date": "2026-12-31",
-    "kind": "new",
-    "text": "A link opens the game at a player's home street (I1426)"
-   },
-   {
-    "date": "2026-12-31",
-    "kind": "fix",
-    "text": "A tap that opens the places map no longer picks a home under the finger (#2261)"
-   },
-   {
-    "date": "2026-12-31",
-    "kind": "improve",
-    "text": "The winter model houses' sign stands farther right on Snullin Ballin, clear of the street's own signpost"
-   },
-   {
-    "date": "2026-12-31",
-    "kind": "fix",
-    "text": "Put back the Classic styles the last commit dropped (I1423)"
-   },
-   {
-    "date": "2026-12-31",
-    "kind": "new",
-    "text": "Classic: a friend who comes online lights up three times in the contact list (I1423)"
-   },
-   {
-    "date": "2026-12-31",
-    "kind": "new",
-    "text": "A project's window thanks you for what you put in (I1421)"
-   },
-   {
-    "date": "2026-12-31",
-    "kind": "new",
-    "text": "A Chicken that has finished an egg walks over and hands you the baby (I1408)"
-   },
-   {
-    "date": "2026-12-31",
-    "kind": "new",
-    "text": "The sign by your front doors shows each home as an outline, and opens them on the map (#2261)"
+    "text": "Camera Mode and Quoins today say how to unlock Snaps and Quoin Focus (#2339, W575)"
    }
   ]
  },
- "tests": 3289,
- "generatedAt": "2027-01-01"
+ "tests": 3317,
+ "generatedAt": "2027-01-02"
 }
