@@ -215,7 +215,7 @@ describe('landing: a map play stays in the map, and the map maker checks a map a
   afterEach(() => setCommunityMap(null));
 
   it('a map play (or a level builder play-test) never offers the tutorial, which leaves the map for the clouds', async () => {
-    const { wantsStartCard } = await import('../public/js/features/newxp-feature.js?v=fc26dda8');
+    const { wantsStartCard } = await import('../public/js/features/newxp-feature.js?v=dbc2f8db');
     const at = (params, more = {}) => wantsStartCard({ started: false, hadSave: false, param: (k) => params[k] ?? null, ...more });
     assert.equal(at({}), true, 'a brand-new solo save still gets the tutorial choice');
     assert.equal(at({ mapdraft: MAP_DRAFT_ID, street: 'lane' }), false);

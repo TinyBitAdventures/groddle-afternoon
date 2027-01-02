@@ -23,7 +23,7 @@
  */
 
 import { FLOOR_DEPTH_BANDS, INTERIOR, furnitureDef, furnitureSize, moveFurniture, placedItem, placementRoom, renderOrder, standingSets } from './home-decor.js?v=a0946168';
-import { balconySpotAt, cultivationDef, footprint, isBalcony, isModelYard, modelSpotAt, placementCheck } from './home-cultivation.js?v=4db3a3ac';
+import { balconySpotAt, cultivationDef, footprint, isBalcony, isModelYard, modelSpotAt, placementCheck } from './home-cultivation.js?v=4209c752';
 import { isYardPiece } from './home-campfire.js?v=70227af3';
 import { isSdbClass } from './home-storage.js?v=a4a269bf';
 import { NUDGERY_1, NUDGERY_2, hasFineTouch } from './nudgery.js?v=a3bb1e8a';

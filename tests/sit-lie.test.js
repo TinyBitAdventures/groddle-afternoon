@@ -261,7 +261,7 @@ describe('getting up (game.js)', () => {
 });
 
 describe('the seats feature (features/seats-feature.js)', async () => {
-  const { seatsFeature } = await import('../public/js/features/seats-feature.js?v=46951dc4');
+  const { seatsFeature } = await import('../public/js/features/seats-feature.js?v=87a5890d');
   const index = src('public/js/features/index.js');
 
   function fakeEngine() {

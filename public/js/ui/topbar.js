@@ -34,9 +34,9 @@ import { NIGHT_TINT_HINT, NIGHT_TINT_LABEL } from '../night-tint.js?v=f9f7e5f2';
 import { STREET_MAP_HINT, STREET_MAP_LABEL } from './street-minimap.js?v=98065056';
 import { focusBack } from './focus-return.js?v=da190597';
 import { applyStatColors, paintStatIcons } from '../stat-icons.js?v=bda12122';
-import { VENDOR_FINDER_TEXT } from '../vendor-finder.js?v=943d949d';
+import { VENDOR_FINDER_TEXT } from '../vendor-finder.js?v=193d8059';
 import { QUOIN_PANEL_TEXT, drawQuoinPanel, quoinPanelView } from './quoin-panel.js?v=0726c63d';
-import { createSettingsWindow } from './settings-window.js?v=d7ae7282';
+import { createSettingsWindow } from './settings-window.js?v=1a823a8e';
 
 /** The Menu's groups, in the mock's order; Social shows only when something is in it. */
 export const MENU_GROUPS = Object.freeze([

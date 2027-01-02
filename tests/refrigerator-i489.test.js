@@ -216,15 +216,15 @@ describe('Refrigerator (I489 / #1329)', () => {
       REFRIGERATOR_QUEST_ID,
       REFRIGERATOR_QUEST,
     } = await import('../public/js/refrigerator.js?v=80989f10');
-    const { loadContentCatalogsFromDir, resetContentCatalogs, getQuestCatalog } = await import('../public/js/content-catalogs.js?v=75bca173');
-    const { createQuestState } = await import('../public/js/quests.js?v=da7c6d4b');
+    const { loadContentCatalogsFromDir, resetContentCatalogs, getQuestCatalog } = await import('../public/js/content-catalogs.js?v=bb1f539b');
+    const { createQuestState } = await import('../public/js/quests.js?v=32415842');
     const {
       acceptOffer,
       pendingQuestOffers,
       routeQuestEvent,
       syncItemRequirements,
       turnInQuest,
-    } = await import('../public/js/quest-offers.js?v=d30f7df7');
+    } = await import('../public/js/quest-offers.js?v=5abb469b');
 
     resetContentCatalogs();
     await loadContentCatalogsFromDir(join(PUB, 'assets/content'));

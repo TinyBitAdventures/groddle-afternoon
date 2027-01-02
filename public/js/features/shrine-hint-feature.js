@@ -30,10 +30,10 @@
  * - I928 (ours): an administrator speaks as a Giant to everyone online (the server's giant_says): the same
  *   screen, once what the player is doing is over. Canvas: giantSays (waiting:<why> | showing | '').
  */
-import { questStatus } from '../quest-offers.js?v=d30f7df7';
+import { questStatus } from '../quest-offers.js?v=5abb469b';
 import { GIANT_LAYOUT, GIANT_SCREEN_FADE_MS, GIANT_SCREEN_TIMES, GIANT_SAYS_CLICK_MS, GIANT_SAYS_KEEP_MS, giantCutArt, giantLoveResponse, giantSaysScreen, giantScreenLayout, giantScreenScale } from '../giant-love.js?v=550457af';
 import { pcLabel } from '../pc-label.js?v=d54da634';
-import { GIANTS, inEmblemHitbox } from '../shrines.js?v=0d9eff14';
+import { GIANTS, inEmblemHitbox } from '../shrines.js?v=586dbf20';
 import { vogPages } from '../newxp.js?v=b19ee811';
 import { screenInput, typingElsewhere } from '../screen-fx.js?v=62170dc4';
 import { communityMap } from '../community-map.js?v=d452f4a4';

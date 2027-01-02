@@ -28,7 +28,7 @@ import {
   leaveTesterLab,
   returnFromWeirdRoom,
   testerLabFeature,
-} from '../public/js/features/tester-lab-feature.js?v=8b8346f1';
+} from '../public/js/features/tester-lab-feature.js?v=94da46fa';
 import { deadEndActive } from '../public/js/features/dead-ends-feature.js?v=05b5af29';
 import { createFeatureHost } from '../public/js/feature-host.js?v=658580e9';
 import { barriersScreen, blockBarrierCrossing, worldToScreen } from '../public/js/street-model.js?v=f049b36b';

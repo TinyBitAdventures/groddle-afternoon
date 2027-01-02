@@ -21,9 +21,9 @@ import {
   heartsShown,
   layoutStreetHearts,
   toggleHeart,
-} from '../public/js/map-hearts.js?v=6ab6caf8';
-import { mapHeartsFeature } from '../public/js/features/map-hearts-feature.js?v=1cff8e2a';
-import { boxQuad, buildHubMapView, layoutHubMapMarks, listHubsFromIndex, quadsOverlap } from '../public/js/map-graph.js?v=d4f15408';
+} from '../public/js/map-hearts.js?v=fe6fced5';
+import { mapHeartsFeature } from '../public/js/features/map-hearts-feature.js?v=87204e0d';
+import { boxQuad, buildHubMapView, layoutHubMapMarks, listHubsFromIndex, quadsOverlap } from '../public/js/map-graph.js?v=2a4067b2';
 import { applyStreetIndex } from '../public/js/street-loader.js?v=59ab0eb2';
 import { WORLD_MAP } from '../public/js/map-views-data.js?v=07734585';
 

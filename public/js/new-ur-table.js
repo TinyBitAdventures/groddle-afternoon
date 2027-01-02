@@ -11,7 +11,7 @@
  */
 
 import { dishClasses } from './pot-luck-feast.js?v=971888be';
-import { FEAST_DAY_RULES } from './feast-day.js?v=4afff4d1';
+import { FEAST_DAY_RULES } from './feast-day.js?v=48571611';
 import { NEW_UR_SEASON, PARTY_STREET } from './new-ur.js?v=7b0d2987';
 import { BUBBLY } from './new-ur-party.js?v=fe83c9fc';
 

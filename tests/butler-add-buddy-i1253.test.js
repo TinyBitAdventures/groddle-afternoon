@@ -6,9 +6,9 @@
  */
 import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
-import { neighboursMpFeature } from '../public/js/features/neighbours-mp-feature.js?v=880ece96';
-import { buddiesFeature } from '../public/js/features/buddies-feature.js?v=457f79d9';
-import { locationLinkLabel } from '../public/js/ui/topbar.js?v=6e0d0b16';
+import { neighboursMpFeature } from '../public/js/features/neighbours-mp-feature.js?v=6e7a3769';
+import { buddiesFeature } from '../public/js/features/buddies-feature.js?v=c0035d7e';
+import { locationLinkLabel } from '../public/js/ui/topbar.js?v=1ea3b19f';
 import { LOCATION_NAME_EVENT } from '../public/js/location-name.js?v=6c24fd9d';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 import { page } from './social-fake-dom.js';

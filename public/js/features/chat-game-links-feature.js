@@ -21,7 +21,7 @@
  */
 
 import { ITEM_CATALOG } from '../inventory.js?v=f2b875a0';
-import { namedPlace } from '../named-place.js?v=2e3da796';
+import { namedPlace } from '../named-place.js?v=d7a81e5d';
 import { STREET_INDEX } from '../street-loader.js?v=59ab0eb2';
 import {
   GAME_LINK_TEXT,

@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { before, describe, it } from 'node:test';
 
-import { applyHallSide, hallDiff, hallSnapshot } from '../public/js/hall-arrange.js?v=f9f118b5';
+import { applyHallSide, hallDiff, hallSnapshot } from '../public/js/hall-arrange.js?v=7f975e1b';
 import { DOOR_KEEP_CLEAR, HALL_TEXT, decorForSite, flipHallFixture, hallFixtureDy, hallFixtureHalf, hallFixtureSpots, hallFixtureZ, hallRoomDecor, hallRoomDoors, moveHallFixture } from '../public/js/group-hall-social.js?v=e257952f';
 import { GUEST_MAX, GUEST_STAND, guestDay, hallBookSpot, normalizeGuestbook } from '../public/js/hall-guestbook.js?v=fcf48c84';
 import { furnitureSize, interiorWidth } from '../public/js/home-decor.js?v=a0946168';

@@ -7,7 +7,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { before, describe, it } from 'node:test';
 import * as D from '../public/js/home-decor.js?v=a0946168';
-import * as C from '../public/js/home-cultivation.js?v=4db3a3ac';
+import * as C from '../public/js/home-cultivation.js?v=4209c752';
 import { keepModelHome, modelHomeOf, modelHomePods, modelNearestRoom, modelRoomAt } from '../public/js/model-home-rooms.js?v=417b734e';
 import { roomPodsFor } from '../public/js/room-pods.js?v=92dc7897';
 import { FURNITURE_CATALOG } from '../public/js/homes-catalog.js?v=b0793a8f';

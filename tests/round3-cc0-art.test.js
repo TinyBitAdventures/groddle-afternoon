@@ -18,11 +18,11 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { FLOORS, radiantLayout, rainbowY, room as glareRoom } from '../public/js/quest-rooms/radiant-glare.js?v=fd07336d';
+import { FLOORS, radiantLayout, rainbowY, room as glareRoom } from '../public/js/quest-rooms/radiant-glare.js?v=2732bd02';
 import { LAYOUT as glareLayout } from '../public/js/quest-rooms/radiant-glare-layout.js?v=a87e978f';
-import { room as lightRoom } from '../public/js/quest-rooms/light-perspective.js?v=36904e38';
+import { room as lightRoom } from '../public/js/quest-rooms/light-perspective.js?v=c2c7b498';
 import { glitchLayerMatrix } from '../public/js/street-render.js?v=f76bbc4e';
-import { FLOOR_WASH, MOON, VOYAGE_DECOS, VOYAGE_FLOOR, VOYAGE_OWL, VOYAGE_STONE, VOYAGE_STUMP, VOYAGE_W, WASHING, WASHING_LINE, violetMatrix, voyageGroundPlan } from '../public/js/purple-journey-scene.js?v=26004da0';
+import { FLOOR_WASH, MOON, VOYAGE_DECOS, VOYAGE_FLOOR, VOYAGE_OWL, VOYAGE_STONE, VOYAGE_STUMP, VOYAGE_W, WASHING, WASHING_LINE, violetMatrix, voyageGroundPlan } from '../public/js/purple-journey-scene.js?v=ef024cbd';
 import * as esq from '../public/js/quest-rooms/esquibeth.js?v=fe9704a8';
 import { ESQUIBETH_ART, ESQUIBETH_GLYPHS, ESQUIBETH_STAFFS } from '../public/js/quest-rooms/esquibeth-art.js?v=69de54da';
 

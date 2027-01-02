@@ -42,7 +42,7 @@ import {
   layDish,
   partyClasses,
   setBites,
-} from '../new-ur-table.js?v=16940fde';
+} from '../new-ur-table.js?v=3e3313ff';
 
 export const NEW_UR_TABLE_ID = 'new-ur-table';
 /** The server has this long to answer before another lay or bite may be asked for. */

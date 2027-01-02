@@ -10,7 +10,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { homedir } from 'node:os';
 
-import * as kit from '../public/js/quest-rooms/kit.js?v=0d14570e';
+import * as kit from '../public/js/quest-rooms/kit.js?v=3009de7a';
 import {
   DRINK_TEXT,
   FLAGS,

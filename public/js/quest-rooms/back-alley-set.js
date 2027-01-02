@@ -20,7 +20,7 @@
  * shows beside the drawer.
  */
 
-import * as kit from './kit.js?v=0d14570e';
+import * as kit from './kit.js?v=3009de7a';
 import { measuredStreet } from '../measured-room.js?v=7f9b2b6e';
 import { buildStreetView } from '../street-render.js?v=f76bbc4e';
 import { BACK_ALLEY } from './back-alley-room-art.js?v=e2640fa3';

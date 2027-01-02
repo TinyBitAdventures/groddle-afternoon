@@ -15,7 +15,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { fakeRoomCtx, testPixi } from './room-autoplay-harness.js';
 import { Display } from './fake-scene.js';
-import { MAP_STOP_DIM, MAP_STOP_LIT, STEP, columnTop, dropOnto, landingY, levelGeometry, room } from '../public/js/quest-rooms/mental-block.js?v=4ffc0b45';
+import { MAP_STOP_DIM, MAP_STOP_LIT, STEP, columnTop, dropOnto, landingY, levelGeometry, room } from '../public/js/quest-rooms/mental-block.js?v=0724daba';
 
 class RecGraphics extends Display {
   constructor() { super(); this.ops = []; this.pending = []; }

@@ -21,9 +21,9 @@ import {
   CLOTH_BOXES, crestHex, crestSvg, crestSymbolLabel, crestSymbolUrl, crestToSend, crestUrls, drawCrest, dyeCloth, extrasOp, hallExtrasOn, hopperCanMake, hopperClasses, hopperRecipes, machineLabel, mayWithdraw,
   normalizeCrest, parseAmount, setHallExtras, cleanWhy,
 } from '../hall-extras.js?v=559d8f7f';
-import { HALL_DEMO_GROUP, hallDemo, hallDemoClient, hallDemoSite, hallLive } from '../hall-demo.js?v=9a08f29e';
+import { HALL_DEMO_GROUP, hallDemo, hallDemoClient, hallDemoSite, hallLive } from '../hall-demo.js?v=a06354d1';
 import { hallOwnerOf } from '../group-hall-street.js?v=e3313d1f';
-import { hallExtrasDemoSite } from '../hall-extras-demo.js?v=9bb7d6df';
+import { hallExtrasDemoSite } from '../hall-extras-demo.js?v=f491212d';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=f2b875a0';

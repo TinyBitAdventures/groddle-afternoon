@@ -91,7 +91,7 @@ import {
 } from './home-street-fixtures.js?v=db14c1f3';
 import { RADIO_HALF, RADIO_OUT_KEY, RADIO_STATE_KEY, normalizeRadioState } from './vine-radio.js?v=73986513';
 import { gardenHalfWidth } from './garden-view.js?v=3b210982';
-import { TREEHOUSE, treehouseBackGate, treehouseGroundHere } from './treehouse.js?v=1df61030';
+import { TREEHOUSE, treehouseBackGate, treehouseGroundHere } from './treehouse.js?v=da61bcbe';
 import { BOG_APARTMENT, bogCellarLadderX } from './bog-apartment.js?v=d14db16c';
 import { cleanModelLayout, modelHomeOf } from './model-home-rooms.js?v=417b734e';
 import { isRoomOf } from './home-kinds.js?v=c82a73fb';

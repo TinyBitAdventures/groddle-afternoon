@@ -27,7 +27,7 @@ import { CROP_GARDEN_STREETS_2012, gardenBedWidth, isCropGardenStreet, measuredG
 import { BED_KEY_RE, SEED_CATALOG, bedKind, createGarden, harvestLostBeds, streetGardenBeds } from '../public/js/garden.js?v=e14b05cc';
 import { bedKey, parsePlotId, plotId } from '../public/js/shared-gardens.js?v=966505cb';
 import { VENDOR_PLACEMENT_KEY, vendorNpcPlacementGroups, vendorNpcsFor } from '../public/js/vendor-npcs.js?v=90b0c123';
-import { normalizeWorldSnapshot } from '../public/js/player-save.js?v=bae10de3';
+import { normalizeWorldSnapshot } from '../public/js/player-save.js?v=c1b64e59';
 import { placementRequests } from '../tools/build-realtime-objects.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

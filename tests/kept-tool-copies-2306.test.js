@@ -291,7 +291,7 @@ describe('#2306 Auctions end-to-end with kept Toolbox + unkept pack Hoe', () => 
       }
       return new Response(JSON.stringify(out), { status: 200, headers: { 'content-type': 'application/json' } });
     };
-    ({ auctionsFeature } = await import('../public/js/features/auctions-feature.js?v=9bffeaa8'));
+    ({ auctionsFeature } = await import('../public/js/features/auctions-feature.js?v=802cc7ab'));
   });
 
   async function mountAuctions(engine) {

@@ -41,7 +41,7 @@
  * ladder rungs reaching a little under the art on the second floor.
  */
 
-import { BODY_H, pushOutOfSolids, spawnQuoins, takeQuoins } from './puzzle-kit.js?v=2dcc5387';
+import { BODY_H, pushOutOfSolids, spawnQuoins, takeQuoins } from './puzzle-kit.js?v=cc0a9b63';
 import { runOutcome } from '../autoplay-log.js?v=55bb4823';
 import { measuredView } from '../measured-room.js?v=7f9b2b6e';
 import { textureFromUrl } from '../textures.js?v=11bd5173';

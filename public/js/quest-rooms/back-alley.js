@@ -50,7 +50,7 @@ import { autoplayLog, runOutcome } from '../autoplay-log.js?v=55bb4823';
 import { onLoaded, textureFromUrl } from '../textures.js?v=11bd5173';
 import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=41a46319';
 import { STATION_FLOOR, stationArrival, stationByTsid, stationScreen, surfaceStation } from '../subway.js?v=0e5cd8a5';
-import { ALLEY, SHADY, alleyPlatforms, drawAlley, inEnteredBox } from './back-alley-set.js?v=fada77ae';
+import { ALLEY, SHADY, alleyPlatforms, drawAlley, inEnteredBox } from './back-alley-set.js?v=712d9f03';
 import { standOnFeet } from '../sprite-feet.js?v=c11b1587';
 
 export { ALLEY, alleyPlatforms };

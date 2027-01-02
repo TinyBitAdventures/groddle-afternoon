@@ -30,10 +30,10 @@
  */
 
 import { noteCurrants } from '../currants-note.js?v=413baa0a';
-import { acceptOffer, declineOffer, npcQuestOffers } from '../quest-offers.js?v=d30f7df7';
+import { acceptOffer, declineOffer, npcQuestOffers } from '../quest-offers.js?v=5abb469b';
 import { XP_FOR_LEVEL } from '../progression.js?v=03407362';
 import { textureFromUrl } from '../textures.js?v=11bd5173';
-import * as kit from '../quest-rooms/kit.js?v=0d14570e';
+import * as kit from '../quest-rooms/kit.js?v=3009de7a';
 import { GREETERBOT } from '../tower-mid-rooms.js?v=739c78c8';
 import { ROOM_23_FILES } from '../gwendolyn-room-23-art.js?v=1de55db7';
 import {

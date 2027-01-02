@@ -16,7 +16,7 @@ import {
 } from '../public/js/quarter.js?v=4de23e97';
 import { isBogApartmentStreet } from '../public/js/bog-apartments.js?v=1f5b2a60';
 import { defaultBogStyleForLot, resolveBogStyle } from '../public/js/bog-apartment.js?v=d14db16c';
-import { homeShape } from '../public/js/home-move.js?v=06f463f7';
+import { homeShape } from '../public/js/home-move.js?v=3b3d9c65';
 import { arrivalInside, arrivalLine } from '../public/js/arrival-line.js?v=fafa6c37';
 import { indoorReason } from '../public/js/indoors.js?v=ef78615b';
 import { buildingShotState } from '../public/js/home-shot.js?v=d093837b';

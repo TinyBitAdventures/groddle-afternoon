@@ -19,11 +19,11 @@ import {
   abodeSlotSummary, blockChoice, blockLots, blockOf, blockOfLot, blockOrder, composeBlockBase, endPostXs, homeArm, homeKind, homeSlot, isModelStreet, judgeClaim, lotHouseOf, lotName, lotPrice,
   modelLayoutOf, modelSizeOf, normalizeHoldings, normalizeQuarterSlice, quarterById, quarterEnds, quarterSliceSave, quarterStreet, quarterTextFor, refusalText, sellBack, sellBackWords,
 } from '../public/js/quarter.js?v=4de23e97';
-import { MOVE_TEXT, canMove, homeShape, moveKind, moveWhy } from '../public/js/home-move.js?v=06f463f7';
+import { MOVE_TEXT, canMove, homeShape, moveKind, moveWhy } from '../public/js/home-move.js?v=3b3d9c65';
 import { homeSaleDialog, homeSaleLines, homeSaleLost, homeSaleText } from '../public/js/home-sale.js?v=6590b348';
 import { ABODE_TEXT, abodeDeedModel, abodeRows, abodeSlotsHtml } from '../public/js/ui/abode-slots.js?v=6583e136';
 import { buybackKey, buybackLine, buybackPut, buybackTake, homeBuybackSnapshot, normalizeBuyback } from '../public/js/home-buyback.js?v=174b7ed3';
-import { lookInsideHome } from '../public/js/housing-showroom.js?v=7af63503';
+import { lookInsideHome } from '../public/js/housing-showroom.js?v=7b9f77c3';
 import { HOME_KINDS } from '../public/js/home-kinds.js?v=c82a73fb';
 import { MODEL_HOMES, homeRow, modelHomeCard, modelHomeRows, nextHome } from '../public/js/model-home.js?v=f39b7ab5';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=68e6d462';

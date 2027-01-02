@@ -15,7 +15,7 @@ import { join } from 'node:path';
 import { describe, it } from 'node:test';
 
 import { ROOF_HATCH_TEXT, houseHatchX, onInteriorRoof } from '../public/js/roof-hatch.js?v=dfce2f9c';
-import { modelSpotAt, createModelYardState } from '../public/js/home-cultivation.js?v=4db3a3ac';
+import { modelSpotAt, createModelYardState } from '../public/js/home-cultivation.js?v=4209c752';
 import { keepModelHome } from '../public/js/model-home-rooms.js?v=417b734e';
 import { stuckPromptDue } from '../public/js/quest-instance.js?v=93e005e8';
 import { isShopBoxPowder, shopStockMax } from '../public/js/group-hall-social.js?v=e257952f';

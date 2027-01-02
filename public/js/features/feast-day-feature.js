@@ -45,7 +45,7 @@ import {
   refillDue,
   servingsLeft,
   settleFeastDay,
-} from '../feast-day.js?v=4afff4d1';
+} from '../feast-day.js?v=48571611';
 
 export const FEAST_DAY_FEATURE_ID = 'feast-day';
 

@@ -125,7 +125,7 @@ import { INTERIOR, interiorBounds } from './home-decor.js?v=a0946168';
 import { machineRoomLayout } from './machine-rooms.js?v=8ce4b309';
 import { housePlace, isHousePlace } from './home-floors.js?v=3edd37af';
 import { readPlaceName } from './home-rooms.js?v=6bb87bd6';
-import { BACK_YARD_OPENING, createBackYardState, homeStreetLayout } from './home-cultivation.js?v=4db3a3ac';
+import { BACK_YARD_OPENING, createBackYardState, homeStreetLayout } from './home-cultivation.js?v=4209c752';
 
 export const HOME_MACHINES_ID = 'home-machines';
 

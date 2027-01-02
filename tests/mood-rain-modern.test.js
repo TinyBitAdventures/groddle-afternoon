@@ -16,7 +16,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { moodGauge } from '../public/js/vitals.js?v=5f95ff2b';
 import { cleanSvg } from '../tools/classic-art/build.mjs';
-import { moodState } from '../public/js/classic/classic-topbar.js?v=6feec2b1';
+import { moodState } from '../public/js/classic/classic-topbar.js?v=4b83509f';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const css = readFileSync(join(root, 'public/style.css'), 'utf8');

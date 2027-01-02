@@ -13,11 +13,11 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import * as D from '../public/js/home-decor.js?v=a0946168';
-import * as C from '../public/js/home-cultivation.js?v=4db3a3ac';
+import * as C from '../public/js/home-cultivation.js?v=4209c752';
 import { FURNITURE_CATALOG } from '../public/js/homes-catalog.js?v=b0793a8f';
 import { classUpgrades } from '../public/js/furniture-upgrades.js?v=6753f223';
 import { apartmentDecorSeed } from '../public/js/apartment.js?v=07f8cccc';
-import { treehouseDecorSeed } from '../public/js/treehouse.js?v=1df61030';
+import { treehouseDecorSeed } from '../public/js/treehouse.js?v=da61bcbe';
 
 const FILE = join(import.meta.dirname, 'fixtures', 'homes-before-models.json');
 const got = {};

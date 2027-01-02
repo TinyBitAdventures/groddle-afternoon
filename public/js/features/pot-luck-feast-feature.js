@@ -42,7 +42,7 @@ import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
 import { SEED_CATALOG } from '../garden.js?v=e14b05cc';
 import { openListDialog } from '../ui/storage-windows.js?v=b9714882';
-import { feastDayKey, servingsText } from '../feast-day.js?v=4afff4d1';
+import { feastDayKey, servingsText } from '../feast-day.js?v=48571611';
 import {
   DISHES_NEEDED,
   DISH_BOX,

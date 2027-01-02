@@ -5,9 +5,9 @@ import { readFileSync } from 'node:fs';
 import { ROUTE_LINK_NAME_MAX, ROUTE_LINK_STOPS, gameLinkSegments, plainGameLinks, readGameLink, routeChatLink } from '../public/js/chat-game-links.js?v=f6935cd8';
 import { appendLinkedText, bindChatLinks, setRouteStreetNames } from '../public/js/chat-links.js?v=b227b1a5';
 import { ROUTE_MAX_STOPS, ROUTE_NAME_MAX_LEN, decodeRouteShare, encodeRouteShare } from '../public/js/map-routes.js?v=e17118ab';
-import { chatGameLinksFeature, followChatLink, onPaste } from '../public/js/features/chat-game-links-feature.js?v=8fbd9ef1';
+import { chatGameLinksFeature, followChatLink, onPaste } from '../public/js/features/chat-game-links-feature.js?v=fe70ca46';
 import { pendingChatLinks } from '../public/js/chat-game-links.js?v=f6935cd8';
-import { namedPlace } from '../public/js/named-place.js?v=2e3da796';
+import { namedPlace } from '../public/js/named-place.js?v=d7a81e5d';
 import { ROUTE_CARD_TEXT, closeRouteCard, openRouteCard } from '../public/js/ui/route-card.js?v=17630c46';
 import { ARCADE_COTTAGES } from '../public/js/model-home.js?v=f39b7ab5';
 

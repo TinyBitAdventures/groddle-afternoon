@@ -2,8 +2,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
-import * as C from '../public/js/home-cultivation.js?v=4db3a3ac';
-import { swapCultivations } from '../public/js/home-arrange.js?v=30fea058';
+import * as C from '../public/js/home-cultivation.js?v=4209c752';
+import { swapCultivations } from '../public/js/home-arrange.js?v=2f2bec96';
 import { keepModelHome } from '../public/js/model-home-rooms.js?v=417b734e';
 
 const file = JSON.parse(readFileSync(new URL('../public/assets/home-interiors/alakol-large.json', import.meta.url), 'utf8'));

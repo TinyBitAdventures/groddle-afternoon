@@ -18,7 +18,7 @@ import {
   fallPlatforms, numberAt, numberMarks, pieceBox, sx, sy, tonguePoint,
 } from '../public/js/quest-rooms/falling-room-scene.js?v=587d52eb';
 import { room as fireflyRoom } from '../public/js/quest-rooms/firefly-whistle.js?v=ca94528c';
-import * as kit from '../public/js/quest-rooms/kit.js?v=0d14570e';
+import * as kit from '../public/js/quest-rooms/kit.js?v=3009de7a';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const publicDir = join(root, 'public');

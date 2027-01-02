@@ -10,8 +10,8 @@ import { before, describe, it } from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { loadContentCatalogsFromDir, getQuestCatalog } from '../public/js/content-catalogs.js?v=75bca173';
-import { createQuestState, listQuestLog } from '../public/js/quests.js?v=da7c6d4b';
+import { loadContentCatalogsFromDir, getQuestCatalog } from '../public/js/content-catalogs.js?v=bb1f539b';
+import { createQuestState, listQuestLog } from '../public/js/quests.js?v=32415842';
 import {
   acceptOffer,
   ensureQuestOfferState,
@@ -20,8 +20,8 @@ import {
   releaseFailedQuest,
   routeQuestEvent,
   turnInQuest,
-} from '../public/js/quest-offers.js?v=d30f7df7';
-import { questOffersFeature } from '../public/js/features/quest-offers-feature.js?v=bffaa71d';
+} from '../public/js/quest-offers.js?v=5abb469b';
+import { questOffersFeature } from '../public/js/features/quest-offers-feature.js?v=77a90f72';
 import { SUBWAY_LINE } from '../public/js/subway-line.js?v=d74b3ee0';
 import {
   listHubsFromIndex,
@@ -29,8 +29,8 @@ import {
   offMapStreet,
   pickMapSpot,
   subwayStationMapStreet,
-} from '../public/js/map-graph.js?v=d4f15408';
-import { searchFinder } from '../public/js/finder.js?v=bc799bdf';
+} from '../public/js/map-graph.js?v=2a4067b2';
+import { searchFinder } from '../public/js/finder.js?v=920f91fb';
 
 const ROOT = join(import.meta.dirname, '..');
 const PUB = join(ROOT, 'public');

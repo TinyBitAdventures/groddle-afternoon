@@ -131,7 +131,7 @@ import {
 } from '../quest-instance.js?v=93e005e8';
 import { loadStreetGraph, worldRoads } from '../street-graph.js?v=f8e1e050';
 import { FAMILIAR_GATES, HELD_ITEM_ROOMS, QUEST_ROOMS, REMINISCE_ITEMS, ROOM_ITEMS, isBuiltRoom, questGiver, roomForStreet, roomHub, roomModulePath } from '../quest-rooms/catalog.js?v=c1d5dc9c';
-import * as kit from '../quest-rooms/kit.js?v=0d14570e';
+import * as kit from '../quest-rooms/kit.js?v=3009de7a';
 import { locationEventsApi } from './location-events-feature.js?v=83799802';
 import {
   acceptOffer,
@@ -143,10 +143,10 @@ import {
   questMoveNote,
   releaseFailedQuest,
   turnInQuest,
-} from '../quest-offers.js?v=d30f7df7';
-import { holdChainOffer } from '../chain-offers.js?v=13dd4ac2';
-import { parseQuestConversation } from '../quests.js?v=da7c6d4b';
-import { getQuestCatalog } from '../content-catalogs.js?v=75bca173';
+} from '../quest-offers.js?v=5abb469b';
+import { holdChainOffer } from '../chain-offers.js?v=3b23be21';
+import { parseQuestConversation } from '../quests.js?v=32415842';
+import { getQuestCatalog } from '../content-catalogs.js?v=bb1f539b';
 import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=f2b875a0';
 import { runStreetTransition } from '../screen-fx.js?v=62170dc4';
 import { pokeScreenQueue } from '../screen-queue.js?v=14576d36';
@@ -224,26 +224,26 @@ let urLoading = null;
  * BUILT_ROOMS: a new room gets a line here.
  */
 const ROOM_MODULES = {
-  rainbow_run: () => import('../quest-rooms/rainbow-run.js?v=2123275f'),
+  rainbow_run: () => import('../quest-rooms/rainbow-run.js?v=cbe6cbe0'),
   top_of_tree: () => import('../quest-rooms/top-of-tree.js?v=6392c69d'),
-  color_unblocking: () => import('../quest-rooms/color-unblocking.js?v=be67067b'),
+  color_unblocking: () => import('../quest-rooms/color-unblocking.js?v=d495d387'),
   vision_quest: () => import('../quest-rooms/vision-quest.js?v=b9d3955b'),
-  kids_room: () => import('../quest-rooms/kids-room.js?v=dbb00378'),
+  kids_room: () => import('../quest-rooms/kids-room.js?v=ecce8b26'),
   rube_yard: () => import('../quest-rooms/rube-yard.js?v=11ae562c'),
   le_miserable: () => import('../quest-rooms/le-miserable.js?v=05529a0d'),
   juju_camp: () => import('../quest-rooms/juju-camp.js?v=72a95912'),
-  picto_pattern: () => import('../quest-rooms/picto-pattern.js?v=849c4fd0'),
-  radiant_glare: () => import('../quest-rooms/radiant-glare.js?v=fd07336d'),
+  picto_pattern: () => import('../quest-rooms/picto-pattern.js?v=7e2481ab'),
+  radiant_glare: () => import('../quest-rooms/radiant-glare.js?v=2732bd02'),
   an_autumn_day: () => import('../quest-rooms/an-autumn-day.js?v=822076e5'),
   being_watched: () => import('../quest-rooms/being-watched.js?v=d0be041a'),
-  back_alley: () => import('../quest-rooms/back-alley.js?v=7a458d14'),
-  clubhouse: () => import('../quest-rooms/clubhouse.js?v=eb5be23c'),
-  light_perspective: () => import('../quest-rooms/light-perspective.js?v=36904e38'),
-  tile_puzzle: () => import('../quest-rooms/tile-puzzle.js?v=439ce621'),
+  back_alley: () => import('../quest-rooms/back-alley.js?v=97092fa3'),
+  clubhouse: () => import('../quest-rooms/clubhouse.js?v=b8d9e10f'),
+  light_perspective: () => import('../quest-rooms/light-perspective.js?v=c2c7b498'),
+  tile_puzzle: () => import('../quest-rooms/tile-puzzle.js?v=1010ee9f'),
   operation_grow: () => import('../quest-rooms/operation-grow.js?v=f0910797'),
-  gwendolyn: () => import('../quest-rooms/gwendolyn.js?v=22b4061d'),
-  mental_block: () => import('../quest-rooms/mental-block.js?v=4ffc0b45'),
-  penalty: () => import('../quest-rooms/penalty.js?v=258a5215'),
+  gwendolyn: () => import('../quest-rooms/gwendolyn.js?v=4c110019'),
+  mental_block: () => import('../quest-rooms/mental-block.js?v=0724daba'),
+  penalty: () => import('../quest-rooms/penalty.js?v=cdd2c899'),
   esquibeth: () => import('../quest-rooms/esquibeth.js?v=fe9704a8'),
   ez_cookin: () => import('../quest-rooms/ez-cookin.js?v=a673a8bc'),
   soil_appreciation: () => import('../quest-rooms/soil-appreciation.js?v=5c5d3443'),

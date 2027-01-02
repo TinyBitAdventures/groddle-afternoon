@@ -32,7 +32,7 @@
  * event, and dispatches `resize` so the stage and the pack pagers measure again
  * (game.js syncLocationViewHeight, refreshPackPagers).
  */
-import { classicAllowed } from './classic-layout.js?v=3272ae1f';
+import { classicAllowed } from './classic-layout.js?v=9cc54dbd';
 
 export const MODERN = 'modern';
 export const CLASSIC = 'classic';

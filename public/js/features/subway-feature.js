@@ -47,7 +47,7 @@ import { REPORT_WINDOW_SELECTOR, SCREEN_SELECTOR, START_CARD_SELECTOR, WINDOW_SE
 import { OVERLAY_USES, playOverlay } from '../overlays.js?v=fdf747d6';
 import { doorsFeature } from './doors-feature.js?v=6f2d764c';
 import { createMapZoom } from '../map-zoom.js?v=6c8f6b2f';
-import { bindSubwayMap, renderSubwayMapSvg, subwayPaper } from '../map-views.js?v=6f9271f0';
+import { bindSubwayMap, renderSubwayMapSvg, subwayPaper } from '../map-views.js?v=68960d90';
 import { frameTexture, textureFromUrl } from '../textures.js?v=11bd5173';
 import {
   CAR_FLOOR,

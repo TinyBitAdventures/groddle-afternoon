@@ -14,7 +14,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { levelGeometry, levelLadders, lineYAt, staticPlatforms } from '../public/js/quest-rooms/mental-block.js?v=4ffc0b45';
+import { levelGeometry, levelLadders, lineYAt, staticPlatforms } from '../public/js/quest-rooms/mental-block.js?v=0724daba';
 import { LAYOUT as MB1_LAYOUT } from '../public/js/quest-rooms/mental-block-art.js?v=fe54a92d';
 import { LAYOUT as MB2_LAYOUT } from '../public/js/quest-rooms/mental-block-2-art.js?v=3db30074';
 
