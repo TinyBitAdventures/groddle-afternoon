@@ -18,7 +18,7 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { TREEHOUSE, setTreehouseGround, treehouseFloorLines } from '../public/js/treehouse.js?v=45817143';
+import { TREEHOUSE, setTreehouseGround, treehouseFloorLines } from '../public/js/treehouse.js?v=9294dde3';
 import { landingSurface, restingStackYAt, settleStackY, underFloorRestY } from '../public/js/walk-surface.js?v=b3938bb1';
 import { isItemSolid, isStandable } from '../public/js/street-model.js?v=f049b36b';
 

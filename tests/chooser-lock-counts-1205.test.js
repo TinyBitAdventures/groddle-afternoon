@@ -18,7 +18,7 @@ import {
   lockPillText,
   nothingOpen,
   verbLockCounts,
-} from '../public/js/enter-chooser.js?v=693d90ae';
+} from '../public/js/enter-chooser.js?v=2810e946';
 
 const root = join(import.meta.dirname, '..');
 const piggy = { kind: 'item', classId: 'npc_piggy', label: 'Piggy Hammurabi' };

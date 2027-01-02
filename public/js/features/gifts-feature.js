@@ -49,16 +49,16 @@
 import { itemName } from '../item-names.js?v=02574403';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, listPackSlots, removeItem } from '../inventory.js?v=f2b875a0';
-import { keptCopies, keptLeaves, keptWhy } from '../kept-items.js?v=99d9e3d2';
+import { keptCopies, keptLeaves, keptWhy } from '../kept-items.js?v=bbd9c621';
 import { TOOL_CONDITION_CATALOG, copyTag, copyTagKind, copyTags, leavingCopyTag, leavingToolWear, receiveToolCopy, setCopyTag, takeToolCopy } from '../tools.js?v=b7d8e78e';
 import { scriptFromTag, scriptLabel } from '../teleportation.js?v=f2b7d6a2';
-import { copyPicks, copyWire, filterUnkeptPicks, markLeaving, packPicks, takeCopies } from '../copy-picks.js?v=1bbd017b';
-import { isBagClass, unitPlaces, unitRankAt } from '../pack-slots.js?v=faee49b7';
+import { copyPicks, copyWire, filterUnkeptPicks, markLeaving, packPicks, takeCopies } from '../copy-picks.js?v=11cea385';
+import { isBagClass, unitPlaces, unitRankAt } from '../pack-slots.js?v=0b3145e8';
 import { createMinnAccount } from '../minn-account.js?v=d29d2312';
 import { createItemPicker } from '../ui/item-picker.js?v=a142da40';
 import { countStart } from '../ui/count-chooser.js?v=aa3089ab';
 // The same key as features/index.js: one module instance holds the carried notes.
-import { carriedNoteList, giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=324d8152';
+import { carriedNoteList, giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=a1c45949';
 import { noteDropWire } from '../ground-notes.js?v=ecf380c9';
 import {
   BOX_KEEP,
@@ -88,13 +88,13 @@ import {
   unwrapPack,
   withGiftBox,
   wrapBox,
-} from '../gifts.js?v=bdc64a34';
+} from '../gifts.js?v=e44d6e30';
 import { saveStore, savedThrough } from '../save-store.js?v=26cb01ad';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { registerDropTarget } from '../drop-targets.js?v=ccad6d32';
-import { hideDragTip, showDragTip } from '../ui/drag-tip.js?v=37c768b0';
+import { hideDragTip, showDragTip } from '../ui/drag-tip.js?v=ba687b24';
 import { keptLine } from '../kept-with-you.js?v=62cbfd95';
-import { draggedHere, draggedStack } from '../drag-stack.js?v=b537d097';
+import { draggedHere, draggedStack } from '../drag-stack.js?v=d4f85ced';
 import { ownGroundPlaces } from '../ground-stacks.js?v=22792362';
 import { copyIcon } from '../books.js?v=fba540f4';
 

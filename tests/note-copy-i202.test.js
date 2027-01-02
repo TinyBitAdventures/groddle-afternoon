@@ -16,10 +16,10 @@ import assert from 'node:assert/strict';
 
 import { ITEM_CATALOG, addItem, countItem, isToolItem } from '../public/js/inventory.js?v=f2b875a0';
 import { bindToolInventory, createToolConditionState } from '../public/js/tools.js?v=b7d8e78e';
-import { PACK_CAPACITY, roomFor } from '../public/js/pack-slots.js?v=faee49b7';
-import { createDroppedItemState, dropInventoryStack } from '../public/js/world-items.js?v=db0b7e34';
+import { PACK_CAPACITY, roomFor } from '../public/js/pack-slots.js?v=0b3145e8';
+import { createDroppedItemState, dropInventoryStack } from '../public/js/world-items.js?v=e8a25446';
 import * as furniture from '../public/js/street-furniture.js?v=5276c1a4';
-import { carriedNoteList, giveCarriedNote, streetFurnitureFeature as feature } from '../public/js/features/street-furniture-feature.js?v=324d8152';
+import { carriedNoteList, giveCarriedNote, streetFurnitureFeature as feature } from '../public/js/features/street-furniture-feature.js?v=a1c45949';
 
 const { NOTE_TEXT, editNote, noteView, noteWriteVerb } = furniture;
 const ADA = { lastEditor: 'player:7', authorName: 'Ada' };

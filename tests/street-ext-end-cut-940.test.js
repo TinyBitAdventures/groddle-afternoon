@@ -15,7 +15,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { buildExtension, cutJoinLift, decoBox, decoKind, extensionFile, hiddenOverhang, layerJoinLift, readRepair } from '../tools/street-ext/build.mjs';
 import { extCutsLayer } from '../public/js/street-ext.js?v=476c74c3';
-import { decoWhollyAboveTop, edgeMirrorGroundY } from '../public/js/street-render.js?v=6602d02a';
+import { decoWhollyAboveTop, edgeMirrorGroundY } from '../public/js/street-render.js?v=2190874e';
 import { platformsScreen } from '../public/js/street-model.js?v=f049b36b';
 
 const root = join(import.meta.dirname, '..');
@@ -125,7 +125,7 @@ const layer = (view, id) => view.layerContainers.find((lc) => lc.label === id);
 
 async function buildFake(tsid, withExt, cuts = new Set([MARYLPOLE])) {
   globalThis.PIXI = fakePixi();
-  const { buildStreetView } = await import('../public/js/street-render.js?v=6602d02a');
+  const { buildStreetView } = await import('../public/js/street-render.js?v=2190874e');
   const raw = json(`public/assets/streets/${tsid}.json`);
   const s = { ...raw, gradient: null, signposts: [], layers: raw.layers.map(({ filters, ...l }) => l) };
   const streetExt = withExt ? JSON.parse(extensionFile(tsid, manifest, readRepair(), cuts)) : null;

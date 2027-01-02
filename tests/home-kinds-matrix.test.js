@@ -14,11 +14,11 @@ import { describe, it } from 'node:test';
 
 import { HOME_KINDS, HOME_KIND_NAMES, ROOM_KINDS, isRoomOf, placeOf } from '../public/js/home-kinds.js?v=c82a73fb';
 import * as R from '../public/js/home-rooms.js?v=6bb87bd6';
-import * as K from '../public/js/home-keys.js?v=bee72e54';
-import * as N from '../public/js/neighbours-mp.js?v=d745bceb';
-import * as Y from '../public/js/yard-verbs-mp.js?v=5ce695ee';
+import * as K from '../public/js/home-keys.js?v=2881eaf5';
+import * as N from '../public/js/neighbours-mp.js?v=ac7c9f16';
+import * as Y from '../public/js/yard-verbs-mp.js?v=6b699ac8';
 import * as L from '../public/js/home-live.js?v=40923b85';
-import * as S from '../public/js/home-storage.js?v=a4a269bf';
+import * as S from '../public/js/home-storage.js?v=f7a77faa';
 import * as H from '../public/js/homes.js?v=4984e897';
 import { joinableStreet, publicStreet } from '../public/js/shared-street.js?v=db8ffbbe';
 import { indoorReason } from '../public/js/indoors.js?v=048b142e';
@@ -28,7 +28,7 @@ import { FINDER_ZONES, finderGoLabel, finderWhere } from '../public/js/item-find
 import { homeShotState } from '../public/js/home-shot.js?v=d093837b';
 import { visitHouseRadio } from '../public/js/house-radio.js?v=38b3635f';
 import { HOUSE_RADIO_CLASS } from '../public/js/house-radio-rule.js?v=94bae63a';
-import { polCardTitle } from '../public/js/screen-fx.js?v=16dd8154';
+import { polCardTitle } from '../public/js/screen-fx.js?v=a5518bd8';
 import { HOME_INTERIOR_PLACES } from '../public/js/snap-subjects.js?v=4cfc3d46';
 
 const ME = 7;

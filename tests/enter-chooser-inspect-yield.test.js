@@ -7,7 +7,7 @@ import {
   shouldYieldRecentToChooser,
   chooserStartIndex,
   verbLockCounts,
-} from '../public/js/enter-chooser.js?v=693d90ae';
+} from '../public/js/enter-chooser.js?v=2810e946';
 
 describe('enter-chooser inspect-only yield (Barnacles & Ice Nubbins)', () => {
   const depletedNubbinVerbs = [

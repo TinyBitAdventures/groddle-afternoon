@@ -23,10 +23,10 @@
 import { itemName } from '../item-names.js?v=02574403';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { ITEM_CATALOG, ensureItem } from '../inventory.js?v=f2b875a0';
-import { keptGives } from '../kept-items.js?v=99d9e3d2';
+import { keptGives } from '../kept-items.js?v=bbd9c621';
 import { saveStore } from '../save-store.js?v=26cb01ad';
 import { getGameDayKey } from '../game-day.js?v=fbd5cf0d';
-import { hellFeature } from './hell-feature.js?v=307fc683';
+import { hellFeature } from './hell-feature.js?v=3562d870';
 import { RUBE_OFFER_RANGE_PX, RUBE_PACE, rubeBeside, rubeNav, rubePath, rubeSpawnSpot } from '../rube-path.js?v=24d0af4b';
 import { navStepMs, navStepPoint } from '../nav-graph.js?v=1b4ad0b8';
 import { wallsScreen } from '../street-model.js?v=f049b36b';

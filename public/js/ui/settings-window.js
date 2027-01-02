@@ -23,7 +23,7 @@ import { SIDE_PANELS_HINT, SIDE_PANELS_LABEL, sidePanels } from '../side-panels.
 import { KEEP_AWAKE_LABEL, KEEP_AWAKE_UNSUPPORTED, screenWake } from '../screen-wake.js?v=3fc6397e';
 import { SKY_ORB_LABEL, skyOrbSetting } from '../sky-orb-setting.js?v=85bf37d6';
 import { NOTICE_TIME_CHOICES, NOTICE_TIME_LABEL, noticeTime } from '../notice-time.js?v=1bc80271';
-import { STREET_MAP_LABEL } from './street-minimap.js?v=98065056';
+import { STREET_MAP_LABEL } from './street-minimap.js?v=0bb1fa2b';
 import { LITE_GRAPHICS_CHOICES, LITE_GRAPHICS_LABEL, LITE_GRAPHICS_SHORT_HINT, liteGraphics } from '../lite-memory.js?v=f8e688e4';
 import {
   SAFE_GRAPHICS_LABEL,
@@ -51,7 +51,7 @@ import { TABLET_CONTROLS_LABEL } from '../touch-controls.js?v=cf6209e4';
 import { focusBack } from './focus-return.js?v=da190597';
 import { BUTLER_VISITOR_SETTING } from '../butler-im.js?v=10b453f2';
 import { APPEAR_OFFLINE_TEXT, appearOfflineSwitch } from '../appear-offline.js?v=0da37e0c';
-import { FOCUS_FOLLOWS_MOUSE_LABEL, FOCUS_FOLLOWS_MOUSE_SHORT_HINT, focusFollowsMouse } from './social-drawer.js?v=d99c94cc';
+import { FOCUS_FOLLOWS_MOUSE_LABEL, FOCUS_FOLLOWS_MOUSE_SHORT_HINT, focusFollowsMouse } from './social-drawer.js?v=b7eeae0c';
 import { CLICK_WALK_HINT, CLICK_WALK_LABEL, clickWalk } from '../click-walk.js?v=51f8f102';
 
 export const SETTINGS_TITLE = 'Settings';

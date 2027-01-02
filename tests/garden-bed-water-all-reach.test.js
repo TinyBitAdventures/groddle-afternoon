@@ -13,12 +13,12 @@
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { createGarden } from '../public/js/garden.js?v=e14b05cc';
-import { getVerbsFor } from '../public/content.js?v=7998862b';
+import { createGarden } from '../public/js/garden.js?v=f6fb6c8e';
+import { getVerbsFor } from '../public/content.js?v=50e2d35a';
 import { createInventory } from '../public/js/inventory.js?v=f2b875a0';
 import { gardenHitBoxes, gardenLayout, gardenStyle, nearestPlotIndex } from '../public/js/garden-view.js?v=3b210982';
-import { pickByRectangle, pickTarget } from '../public/js/pick.js?v=a6de310b';
-import { BALCONY_BED, TREE_YARD_BED, cultivationDef } from '../public/js/home-cultivation.js?v=e4f865dc';
+import { pickByRectangle, pickTarget } from '../public/js/pick.js?v=458da753';
+import { BALCONY_BED, TREE_YARD_BED, cultivationDef } from '../public/js/home-cultivation.js?v=ca7d6543';
 import { PICTURE_GARDEN_SPOTS } from '../public/js/garden-beds.js?v=04d74264';
 import { GARDEN_SPOTS } from '../public/js/garden-spots-data.js?v=3c5d4164';
 import { HALL_GARDEN_BED } from '../public/js/group-hall-template.js?v=b27cd498';

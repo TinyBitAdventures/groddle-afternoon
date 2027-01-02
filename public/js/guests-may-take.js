@@ -12,9 +12,9 @@
  * Only what can go through the pack and come out the same gets the switch: not furniture or bags, a wrapped
  * present, a rare thing (only its owner can pick one up), a tool (its wear) or a thing with words of its own.
  */
-import { GIFT_WRAPPED } from './gifts.js?v=bdc64a34';
-import { isRareItem } from './ground-rules.js?v=f19cd2c8';
-import { isBagClass } from './pack-slots.js?v=faee49b7';
+import { GIFT_WRAPPED } from './gifts.js?v=e44d6e30';
+import { isRareItem } from './ground-rules.js?v=bc823614';
+import { isBagClass } from './pack-slots.js?v=0b3145e8';
 import { TOOL_CONDITION_CATALOG } from './tools.js?v=b7d8e78e';
 
 export const GUESTS_VERB = 'guests_take';

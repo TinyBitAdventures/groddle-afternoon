@@ -28,7 +28,7 @@
  */
 
 import { countItem, removeItem } from '../inventory.js?v=f2b875a0';
-import { keptLeaves, keptWhy } from '../kept-items.js?v=99d9e3d2';
+import { keptLeaves, keptWhy } from '../kept-items.js?v=bbd9c621';
 import { gainMetabolic } from '../metabolics.js?v=48f784bf';
 import { textureFromUrl } from '../textures.js?v=11bd5173';
 import { makeWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
@@ -41,7 +41,7 @@ import { greyWaitingVerbs } from '../street-objects.js?v=18b25817';
 import { answerWaitMs } from '../online-request.js?v=5fa7a635';
 import { saveStore, savedThrough } from '../save-store.js?v=26cb01ad';
 import { HALL_STREET_JOBS, hallOwnerOf, hallStreetJob } from '../group-hall-street.js?v=e3313d1f';
-import { HALL_DEMO_GROUP, HALL_DEMO_JOB, hallDemo, hallDemoLevel } from '../hall-demo.js?v=16fc4ea5';
+import { HALL_DEMO_GROUP, HALL_DEMO_JOB, hallDemo, hallDemoLevel } from '../hall-demo.js?v=4f334ead';
 import {
   GOAL_PLACES_BY_HAND,
   HALL_BOARD_NOTES_MAX,

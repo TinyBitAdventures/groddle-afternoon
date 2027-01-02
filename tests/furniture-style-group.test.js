@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
-import { STYLE_GROUP_TEXT as T, applyGroupStyle, groupButtonText, groupQuote, matchingPieces } from '../public/js/furniture-style-group.js?v=a37653e1';
+import { STYLE_GROUP_TEXT as T, applyGroupStyle, groupButtonText, groupQuote, matchingPieces } from '../public/js/furniture-style-group.js?v=3e1891a9';
 import { listUpgrades } from '../public/js/furniture-upgrades.js?v=534a2de3';
 
 const SDB = 'bag_furniture_sdb';

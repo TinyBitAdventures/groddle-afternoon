@@ -18,8 +18,8 @@ import {
   overlayPlacement,
   sheetCell,
 } from '../public/js/overlay-art.js?v=41a46319';
-import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=d68f2301';
-import { DRINK_TICKS, applyBuff, createBuffState, tickBuffs } from '../public/js/buffs.js?v=d3197e7b';
+import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=3a86ad8f';
+import { DRINK_TICKS, applyBuff, createBuffState, tickBuffs } from '../public/js/buffs.js?v=fb2640f6';
 import { MOOD_XP_SOURCES } from '../public/js/mood-xp.js?v=ef83f02b';
 import { LONELY_RULES } from '../public/js/spirit-loneliness.js?v=9259917d';
 import { frameCount, loadFla, parseEdges } from '../tools/overlay-art/xfl-svg.mjs';

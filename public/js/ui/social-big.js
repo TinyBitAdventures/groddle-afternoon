@@ -36,7 +36,7 @@ import { bindChatPicker } from './chat-picker.js?v=3d4b04e5';
 import { pressLeavesKeys, reconcileChildren } from './keyed-nodes.js?v=9ab4de5c';
 import { followEnd } from './follow-end.js?v=eab8cf24';
 import { WORLD_SELECTOR } from './focus-return.js?v=da190597';
-import { handleChatHoverFocus } from './social-drawer.js?v=d99c94cc';
+import { handleChatHoverFocus } from './social-drawer.js?v=b7eeae0c';
 
 export const BIG_KEY = 'j';
 export const STREET_SIZE_KEY = 'bigSocialStreet';

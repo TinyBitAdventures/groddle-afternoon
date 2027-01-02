@@ -1,7 +1,7 @@
 /** #2249: seeds and the same crops harvested stood in one row of tiles; that shelf has labels now, and no other. */
 import assert from 'node:assert/strict';
 import { it } from 'node:test';
-import { VENDOR_PROFILES, listBuyOffers, vendorShelfLabels } from '../public/js/vendor.js?v=bbd0153d';
+import { VENDOR_PROFILES, listBuyOffers, vendorShelfLabels } from '../public/js/vendor.js?v=42de4a80';
 
 it('the Gardening Tools Vendor: tools, seeds, crops, in the order they stood', () => {
   const offers = VENDOR_PROFILES.gardening_tools.offers;

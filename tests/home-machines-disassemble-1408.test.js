@@ -23,9 +23,9 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
-import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=20eb1db4';
+import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=a8573515';
 import { createToolConditionState } from '../public/js/tools.js?v=b7d8e78e';
-import { createQuestState } from '../public/js/quests.js?v=4b0f28cf';
+import { createQuestState } from '../public/js/quests.js?v=58d15107';
 import { countItem } from '../public/js/inventory.js?v=f2b875a0';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 

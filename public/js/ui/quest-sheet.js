@@ -32,8 +32,8 @@
  * #quest-tools, #quest-search, #quest-sort, #quest-styled-out.
  */
 
-import { escapeText, CHEVRON_ICON } from './verb-menu.js?v=87d91eac';
-import { bindContextTrigger, MORE_KEYS_LABEL } from './context-menu.js?v=774eaf44';
+import { escapeText, CHEVRON_ICON } from './verb-menu.js?v=97431108';
+import { bindContextTrigger, MORE_KEYS_LABEL } from './context-menu.js?v=9d937dd7';
 import { focusWorld } from './focus-return.js?v=da190597';
 
 export const QUEST_TABS = Object.freeze(['active', 'offered', 'done']);

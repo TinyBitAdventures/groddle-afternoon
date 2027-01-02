@@ -20,11 +20,11 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { INTERIOR, createHomeDecorState, dropSurfaceAt, placeFurniture, stackSurfaceAt, surfaceHeight } from '../public/js/home-decor.js?v=204f5fe2';
+import { INTERIOR, createHomeDecorState, dropSurfaceAt, placeFurniture, stackSurfaceAt, surfaceHeight } from '../public/js/home-decor.js?v=715632c8';
 import { OLD_CABINETS, OLD_STORAGE_DECOR } from '../public/js/old-house-storage.js?v=220823ed';
-import { TREEHOUSE, treehouseDecorSeed } from '../public/js/treehouse.js?v=45817143';
+import { TREEHOUSE, treehouseDecorSeed } from '../public/js/treehouse.js?v=9294dde3';
 import { APARTMENT, apartmentDecorSeed } from '../public/js/apartment.js?v=4cc77e7a';
-import { settleStacksOntoFloor } from '../public/js/features/homes-feature.js?v=2ee66be3';
+import { settleStacksOntoFloor } from '../public/js/features/homes-feature.js?v=8e0cbb5e';
 
 const ROOT = join(import.meta.dirname, '..');
 const CABINETS = Object.keys(OLD_CABINETS);

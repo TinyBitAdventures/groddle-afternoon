@@ -17,7 +17,7 @@
 
 import { gameNow } from './game-day.js?v=fbd5cf0d';
 import { HALL_ART, HALL_ART_ROOT } from './hall-concepts-art.js?v=399eb84f';
-import { activeSeasons, parseSeasonDate, urDate } from './seasons.js?v=69e99682';
+import { activeSeasons, parseSeasonDate, urDate } from './seasons.js?v=05dd1fae';
 
 export const APRIL_FIRST = Object.freeze({ month: 4, day: 1, override: 'april_first' });
 

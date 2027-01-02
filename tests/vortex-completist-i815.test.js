@@ -9,9 +9,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { achievementConditionParts, achievementPartsNote, applyAchievementProgress, completistHubOf, createAchievementState, getAchievementProgress, unlockAchievement } from '../public/js/achievements.js?v=1de7e184';
-import { getAchievementCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=d68f2301';
-import { applyStreetVisit, availableHubStreets, topUpCompletists } from '../public/js/exploration.js?v=c8a72fc5';
+import { achievementConditionParts, achievementPartsNote, applyAchievementProgress, completistHubOf, createAchievementState, getAchievementProgress, unlockAchievement } from '../public/js/achievements.js?v=7bfae258';
+import { getAchievementCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=3a86ad8f';
+import { applyStreetVisit, availableHubStreets, topUpCompletists } from '../public/js/exploration.js?v=9cc05946';
 import { imageSize } from '../tools/image-size.mjs';
 import { VORTEX_BADGES, VORTEX_COMPLETIST, VORTEX_HUB } from '../public/js/vortex-completist.js?v=af6dfa3b';
 

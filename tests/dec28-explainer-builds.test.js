@@ -13,11 +13,11 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { inWallShroomContact } from '../public/js/location-events.js?v=51d98b1c';
-import { FINDER_KIND_ORDER, searchFinder } from '../public/js/finder.js?v=dc46d1c2';
+import { FINDER_KIND_ORDER, searchFinder } from '../public/js/finder.js?v=5a4d8169';
 import { COMMAND_HELP, REMAKE_COMMANDS, slashPlan } from '../public/js/slash-commands.js?v=7aa8f0ad';
 import { gameLinkSegments, raceAcceptChatLink } from '../public/js/chat-game-links.js?v=f6935cd8';
 import { GAME_LINK_TIPS } from '../public/js/chat-links.js?v=b227b1a5';
-import { dotLook } from '../public/js/ui/street-minimap.js?v=98065056';
+import { dotLook } from '../public/js/ui/street-minimap.js?v=0bb1fa2b';
 
 const ROOT = join(import.meta.dirname, '..');
 

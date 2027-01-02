@@ -57,7 +57,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { requireServer, serverPath } from './repos.mjs';
 import { TOWER_JOBS, towerFloorClass } from '../public/js/home-tower.js?v=435573f9';
-import { cultivationDef } from '../public/js/home-cultivation.js?v=e4f865dc';
+import { cultivationDef } from '../public/js/home-cultivation.js?v=ca7d6543';
 import { SOLO_DIVISOR, STREET_JOB_COOLDOWN_MS, WORK_UNIT_MS, jobDivisor, soloNeed } from '../public/js/street-jobs.js?v=a45bfb57';
 import { exemptForEveryone, freeWays } from '../public/js/open-roads.js?v=47e24943';
 import { routeGraph } from '../public/js/street-graph.js?v=f8e1e050';
@@ -66,7 +66,7 @@ import { WINTRY_PORTAL_TELEPORTERS } from '../public/js/wintry-portal.js?v=1437d
 import { hallUpgradeJobs } from '../public/js/group-hall-upgrades.js?v=cbf0c053';
 import { TOWER_RESTORES, TOWER_RESTORE_CLASSES, towerRestoreJob, towerRestoreUpgrade } from '../public/js/apartment-tower-restore.js?v=a0b3924b';
 import { UPKEEP_CLASSES, UPKEEP_IDS, UPKEEP_JOBS, upkeepJob, upkeepOffer } from '../public/js/upkeep.js?v=d8d718f8';
-import { TREE_CLASSES, TREE_STREET, treeJob } from '../public/js/glitchmas-tree.js?v=0ede5ba2';
+import { TREE_CLASSES, TREE_STREET, treeJob } from '../public/js/glitchmas-tree.js?v=12964138';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const CATALOG = join(root, 'public/assets/content/street-jobs.json');

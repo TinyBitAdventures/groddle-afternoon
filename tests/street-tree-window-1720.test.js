@@ -8,10 +8,10 @@ import { readFileSync } from 'node:fs';
 import { TRANT_TEND_MINUTES, openTrantTend, performTrantCare, quoteTrantCare, tendAgainLine, trantTendMs } from '../public/js/trant-care.js?v=ec1bff1f';
 import { createTrantState, resetTrantDay, trantStatusLabel } from '../public/js/trants.js?v=b9577da7';
 import { applyTreeState } from '../public/js/street-objects.js?v=18b25817';
-import { pickTendBubble, tendVerbStates } from '../public/js/tend-status.js?v=7d5653b7';
+import { pickTendBubble, tendVerbStates } from '../public/js/tend-status.js?v=5adb0533';
 import { brokenToolIcon, createToolConditionState, setToolRemaining } from '../public/js/tools.js?v=b7d8e78e';
-import { verbRowInner } from '../public/js/ui/verb-menu.js?v=87d91eac';
-import { getVerbsFor } from '../public/content.js?v=7998862b';
+import { verbRowInner } from '../public/js/ui/verb-menu.js?v=97431108';
+import { getVerbsFor } from '../public/content.js?v=50e2d35a';
 
 const T0 = 1_700_000_000_000;
 const tree = (over = {}) => ({ ...createTrantState('trant_fruit', { maturity: 10, health: 7 }), ...over });

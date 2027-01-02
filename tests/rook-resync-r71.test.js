@@ -7,10 +7,10 @@
 import { describe, it, mock } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { rookAttackFeature } from '../public/js/features/rook-attack-feature.js?v=9798209c';
+import { rookAttackFeature } from '../public/js/features/rook-attack-feature.js?v=1d370d8c';
 import { MP_RESYNC, attackDeadline, attackFromServer, missedEvents, resyncDue } from '../public/js/rook-mp.js?v=309976ae';
 import { ROOK_TEXT } from '../public/js/rook-attack.js?v=ece35313';
-import { lockedReasonLine } from '../public/js/ui/verb-menu.js?v=87d91eac';
+import { lockedReasonLine } from '../public/js/ui/verb-menu.js?v=97431108';
 
 const TSID = 'LIF12PMQ5121D68';
 const attack = (phase, clock, extra = {}) => ({ phase, health: 200, maxHealth: 200, stun: phase === 'stunned' ? 125 : 0, maxStun: 125, crowd: 2, clock, orbs: [], ...extra });

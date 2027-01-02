@@ -24,7 +24,7 @@
 
 import { TOOL_CONDITION_CATALOG, cleanCopyTag, copyTagKind, copyTags, lastCopyPoints, pickToolCopies, receiveToolCopies, setCopyTag } from './tools.js?v=b7d8e78e';
 import { countItem } from './inventory.js?v=f2b875a0';
-import { DISPLAY_LOSES, displayKeepsCopies, displayKeepsWords } from './home-decor.js?v=204f5fe2';
+import { DISPLAY_LOSES, displayKeepsCopies, displayKeepsWords } from './home-decor.js?v=715632c8';
 
 /**
  * #1055: what the `n` copies of a class about to go in a box keep of their own that a box cannot

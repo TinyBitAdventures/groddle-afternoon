@@ -18,7 +18,7 @@
 
 import { LOT_HOUSE_DOORS } from './lot-houses.js?v=27435189';
 import { placeName } from './home-rooms.js?v=6bb87bd6';
-import { isEstatePlace } from './garden-gnome.js?v=7c49c536';
+import { isEstatePlace } from './garden-gnome.js?v=5a545d62';
 
 /** place conditions 129: distanceFromPlayerXY <= 300. */
 export const DOOR_REACH = 300;

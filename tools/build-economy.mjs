@@ -103,10 +103,10 @@ import { REFRIGERATOR_CLASS, REFRIGERATOR_ITEM, withRefrigeratorQuest } from '..
 import { NEW_UR_ITEMS, NEW_UR_RECIPES } from '../public/js/new-ur-party.js?v=fe83c9fc';
 import { POCKET_SIZE, POCKET_SIZE_ITEM } from '../public/js/small-potion.js?v=c918e6d0';
 import { BOG_SAC_POWDER, BOG_SAC_ITEM } from '../public/js/powders.js?v=904aa10e';
-import { BIG_TOOLBOX, BIG_TOOLBOX_ITEM, EVERY_TOOL_QUEST, withEveryToolQuest } from '../public/js/big-toolbox.js?v=699978a8';
+import { BIG_TOOLBOX, BIG_TOOLBOX_ITEM, EVERY_TOOL_QUEST, withEveryToolQuest } from '../public/js/big-toolbox.js?v=d76df08c';
 import { withDaysWorkQuest } from '../public/js/days-work-quest.js?v=81795a51';
 import { ITEM_BASE_COSTS, NO_VENDOR_ITEMS } from '../public/js/store-catalog.js?v=45414817';
-import { takesNoSlot } from '../public/js/pack-slots.js?v=faee49b7';
+import { takesNoSlot } from '../public/js/pack-slots.js?v=0b3145e8';
 import { STUFFING, STUFFING_ITEM } from '../public/js/pot-luck-feast.js?v=971888be';
 import { obtainableItems } from './job-obtainable.mjs';
 import { DROP_TABLES } from '../public/js/drop-tables-data.js?v=c696dc0a';
@@ -116,17 +116,17 @@ import { XP_FOR_LEVEL, currantRewardForLevel } from '../public/js/progression.js
 import { IMAGINATION_UPGRADES } from '../public/js/imagination-data.js?v=97e742bd';
 import { SPINDLE_TOOLS } from '../public/js/making.js?v=22d3c370';
 import { MACHINE_IDS } from '../public/js/machines.js?v=ad21af71';
-import { GARDEN_SKILL_PACKAGES, SEED_CATALOG } from '../public/js/garden.js?v=e14b05cc';
+import { GARDEN_SKILL_PACKAGES, SEED_CATALOG } from '../public/js/garden.js?v=f6fb6c8e';
 import { HERB_SEEDS, ITEM_TRANSFORMS } from '../public/js/item-transforms.js?v=70f9f909';
 import { SKILL_PACKAGES } from '../public/js/skill-packages-data.js?v=cb4e9ab3';
 import { creditedMultiplayerQuests } from '../public/js/quests-mp.js?v=8b71bb8c';
 import { FURNITURE_STARTER_KIT } from '../public/js/homes-catalog.js?v=b0793a8f';
-import { GIANTS } from '../public/js/shrines.js?v=fb75fd2b';
+import { GIANTS } from '../public/js/shrines.js?v=79ee825c';
 import { FOUR_LETTER_QUEST_ID } from '../public/js/four-letter-quest.js?v=1f99ccdd';
-import { LEGALIZE_QUEST_ID } from '../public/js/legalize-it.js?v=73c277c6';
+import { LEGALIZE_QUEST_ID } from '../public/js/legalize-it.js?v=494f2a29';
 import { GREEDY_STREET_SPIRIT_QUEST_ID, GREEDY_STREET_SPIRIT_REPEAT_ID } from '../public/js/greedy-street-spirit.js?v=b0ce2437';
-import { WINTER_WALK_QUEST_ID, WINTER_WALK_REPEAT_QUEST_ID } from '../public/js/winter-walk.js?v=42d94f39';
-import { SUMMERS_DAY_QUEST_ID, SUMMERS_DAY_REPEAT_QUEST_ID } from '../public/js/summers-day.js?v=25cfadf3';
+import { WINTER_WALK_QUEST_ID, WINTER_WALK_REPEAT_QUEST_ID } from '../public/js/winter-walk.js?v=825030e3';
+import { SUMMERS_DAY_QUEST_ID, SUMMERS_DAY_REPEAT_QUEST_ID } from '../public/js/summers-day.js?v=4c76cff7';
 import { ROOK_QUEST_ID } from '../public/js/rook-woods.js?v=99868541';
 import { ROOK_HALL_QUEST_ID, ROOK_HALL_START_QUEST_ID } from '../public/js/rook-museum.js?v=cc091e1c';
 import { DE_EMBIGGENIFY_QUEST_ID, DE_EMBIGGENIFY_PART2_QUEST_ID } from '../public/js/de-embiggenify.js?v=e4e87b16';
@@ -134,13 +134,13 @@ import { PHANTOM_QUEST_ID, REMEMBER_QUEST_ID } from '../public/js/ghost-quest.js
 import { HOG_HAUL_QUEST_ID } from '../public/js/hog-haul.js?v=50d2e072';
 import { ILMENSKIE_QUEST_ID } from '../public/js/ilmenskie-quest.js?v=e7220e60';
 // G979: Buy a Bag starts with the first skill learned, without its prerequisites (learn_first_skill.js 74-76).
-import { FIRST_SKILL_QUEST_ID } from '../public/js/quest-offers.js?v=f9f3bebd';
+import { FIRST_SKILL_QUEST_ID } from '../public/js/quest-offers.js?v=1178b682';
 import { CAMERA_OFFER } from '../public/js/snaps.js?v=5b533962';
-import { GIFT_BOX_OFFER } from '../public/js/gifts.js?v=bdc64a34';
+import { GIFT_BOX_OFFER } from '../public/js/gifts.js?v=e44d6e30';
 // #670: the classes a player keeps their own on shared ground (a note, a Still), which the site's house-floor move reads.
 // #927: the trades street scripts make with the player (Unnu Slight's dragon).
 import { streetRewardTransforms } from '../public/js/street-rewards.js?v=7fed7a86';
-import { KEPT_OWN } from '../public/js/drops-mp.js?v=08f86f56';
+import { KEPT_OWN } from '../public/js/drops-mp.js?v=99f9a876';
 import { BOOK_CLASS, BOOK_LIMITS } from '../public/js/books.js?v=fba540f4';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

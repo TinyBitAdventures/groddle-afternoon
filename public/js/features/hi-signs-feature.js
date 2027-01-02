@@ -67,7 +67,7 @@
  */
 
 import { isPhoneDevice, isTabletDevice } from '../touch-controls.js?v=cf6209e4';
-import { butlerApi } from './butler-feature.js?v=dfcced16';
+import { butlerApi } from './butler-feature.js?v=231c7679';
 import { gainMetabolic, metabolicGain, moodMax } from '../metabolics.js?v=48f784bf';
 import { frameTexture, sourceFromUrl } from '../textures.js?v=11bd5173';
 import { offlineLine } from '../online-request.js?v=5fa7a635';
@@ -126,7 +126,7 @@ import { pcLabel } from '../pc-label.js?v=d54da634';
 import { dailyLimitRowsFor, mountDailyLimits } from '../daily-limits.js?v=257665b5';
 import { clockDayLinesFor, mountClockDay } from '../clock-day-lines.js?v=8be0f79e';
 import { gameNow } from '../game-day.js?v=fbd5cf0d';
-import { UR_CALENDAR_TEXT, urDateLine } from '../ur-calendar.js?v=8371e319';
+import { UR_CALENDAR_TEXT, urDateLine } from '../ur-calendar.js?v=94b316c9';
 
 /** An art URL with its content key (js/data-urls.js groddleDataUrl); as it is in Node and on a page without the map. */
 const keyedArt = (url) => (typeof globalThis.groddleDataUrl === 'function' ? globalThis.groddleDataUrl(url) : url);

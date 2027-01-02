@@ -24,13 +24,13 @@ globalThis.Image ??= class { set src(_) {} };
 const docBefore = globalThis.document;
 globalThis.document = { baseURI: 'https://groddle.localhost/', createElement: (t) => new FakeEl(t), createTextNode: (t) => ({ text: t }), head: new FakeEl('head'), body: new FakeEl('body'), getElementById: () => null, querySelector: () => null };
 
-const { BALCONY_BED, cultivate } = await import('../public/js/home-cultivation.js?v=e4f865dc');
+const { BALCONY_BED, cultivate } = await import('../public/js/home-cultivation.js?v=ca7d6543');
 const { APARTMENT, APARTMENT_TSID } = await import('../public/js/apartment.js?v=4cc77e7a');
-const { apartmentGiveBack, homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=2ee66be3');
+const { apartmentGiveBack, homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=8e0cbb5e');
 const { BALCONY_MAX_PIECES, YARD_PIECE_TEXT, isYardPiece, yardRefusal, yardRefusalText, yardSpan, yardX } = await import('../public/js/home-campfire.js?v=70227af3');
-const { furnitureSize, moveFurniture, normalizeHomeDecorState, placeFurniture, snapPlacement } = await import('../public/js/home-decor.js?v=204f5fe2');
-const { furnitureReadout } = await import('../public/js/home-arrange.js?v=ad2d839c');
-const { createGarden } = await import('../public/js/garden.js?v=e14b05cc');
+const { furnitureSize, moveFurniture, normalizeHomeDecorState, placeFurniture, snapPlacement } = await import('../public/js/home-decor.js?v=715632c8');
+const { furnitureReadout } = await import('../public/js/home-arrange.js?v=ab25bd85');
+const { createGarden } = await import('../public/js/garden.js?v=f6fb6c8e');
 
 after(() => {
   if (docBefore === undefined) delete globalThis.document;

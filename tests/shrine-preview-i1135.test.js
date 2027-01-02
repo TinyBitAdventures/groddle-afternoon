@@ -8,7 +8,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { favorPreview } from '../public/js/shrine-preview.js?v=47b071a8';
-import { createShrineState, emblemCostFor, quoteShrineDonation } from '../public/js/shrines.js?v=fb75fd2b';
+import { createShrineState, emblemCostFor, quoteShrineDonation } from '../public/js/shrines.js?v=79ee825c';
 
 const game = readFileSync(new URL('../public/game.js', import.meta.url), 'utf8');
 

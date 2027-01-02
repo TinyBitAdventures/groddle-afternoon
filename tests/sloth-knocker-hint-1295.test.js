@@ -18,8 +18,8 @@ import {
 import {
   resourceNodesFeature,
   slothRefusedFeedback,
-} from '../public/js/features/resource-nodes-feature.js?v=b7ad92ad';
-import { bindVerbMenu } from '../public/js/ui/verb-menu.js?v=87d91eac';
+} from '../public/js/features/resource-nodes-feature.js?v=3cd1a9fd';
+import { bindVerbMenu } from '../public/js/ui/verb-menu.js?v=97431108';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 
 const NOW = 1_700_000_000_000;

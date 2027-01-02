@@ -35,8 +35,8 @@
  */
 
 import { HALL_SHRINE_DAIS_ART, HALL_SHRINE_GIANTS, HALL_SHRINE_PERKS, HALL_SHRINE_SPOTS, HALL_SHRINE_TEXT, cleanVoteNoticeOff, daisPlacement, emblemIcon, giantName, hasPerk, plinthVerbs, shrineRows, shrineSub, shrineView, voteNoticeDue, voteNoticeKey, voteNoticeOff } from '../group-hall-shrine.js?v=67b64d35';
-import { hallShrineDemo, hallShrineDemoFrom, hallShrineDemoView } from '../hall-shrine-demo.js?v=eae9d5dd';
-import { hallDemo, hallDemoGroups } from '../hall-demo.js?v=16fc4ea5';
+import { hallShrineDemo, hallShrineDemoFrom, hallShrineDemoView } from '../hall-shrine-demo.js?v=2ca2592b';
+import { hallDemo, hallDemoGroups } from '../hall-demo.js?v=4f334ead';
 import { HALL_STREET_JOBS, hallOwnerOf, hallStreetJob } from '../group-hall-street.js?v=e3313d1f';
 import { hallRoomJob as machineRoomJob } from '../group-hall-room.js?v=455924f5';
 import { LOT_NAME_SIGN, floorYAt, hallFeatures } from '../group-hall-lot.js?v=12bd1d08';
@@ -47,7 +47,7 @@ import { announceCharacterChanged, characterHeaders, characterOf, isCharacterCha
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
-import { openListDialog, openPickDialog, closeStorageWindow } from '../ui/storage-windows.js?v=b9714882';
+import { openListDialog, openPickDialog, closeStorageWindow } from '../ui/storage-windows.js?v=bfd4a6a1';
 
 export const GROUP_HALL_SHRINE_FEATURE_ID = 'group-hall-shrine';
 

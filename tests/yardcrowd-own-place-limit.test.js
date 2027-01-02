@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { isCrowdSad, streetWidth } from '../public/js/animal-crowding.js?v=e19b67ed';
 import { createAnimalState } from '../public/js/animals.js?v=d5298338';
-import { animalCrowdChanged, animalMoodFeature, crowdLimit } from '../public/js/features/animal-mood-feature.js?v=dd89c76c';
+import { animalCrowdChanged, animalMoodFeature, crowdLimit } from '../public/js/features/animal-mood-feature.js?v=f92086d3';
 
 const HOUR = 60 * 60 * 1000;
 /** Widths that give the brief's numbers: a starter back yard holds 8 Chickens, an expanded one 16. */

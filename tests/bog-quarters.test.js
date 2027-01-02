@@ -16,11 +16,11 @@ import {
 } from '../public/js/quarter.js?v=ad7593a3';
 import { isBogApartmentStreet } from '../public/js/bog-apartments.js?v=1f5b2a60';
 import { defaultBogStyleForLot, resolveBogStyle } from '../public/js/bog-apartment.js?v=52076ce3';
-import { homeShape } from '../public/js/home-move.js?v=99c01190';
+import { homeShape } from '../public/js/home-move.js?v=ca34e76b';
 import { arrivalInside, arrivalLine } from '../public/js/arrival-line.js?v=df3ae000';
 import { indoorReason } from '../public/js/indoors.js?v=048b142e';
 import { buildingShotState } from '../public/js/home-shot.js?v=d093837b';
-import { doorGnomeSpot } from '../public/js/door-gnome.js?v=421edc7b';
+import { doorGnomeSpot } from '../public/js/door-gnome.js?v=d1734410';
 import { isStandable, ladderTopDeck, platformYAt, platformsScreen, signpostReachY, wallsScreen } from '../public/js/street-model.js?v=f049b36b';
 import { buildBogQuarter } from '../tools/bog-quarter.mjs';
 import { buildWaiting, openLocally, realtimeWaiting, versionsWith } from '../tools/waiting-streets.mjs';

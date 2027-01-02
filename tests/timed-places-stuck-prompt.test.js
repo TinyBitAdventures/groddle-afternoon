@@ -28,9 +28,9 @@ import { fileURLToPath } from 'node:url';
 
 import { createStuckAsker } from '../public/js/stuck-prompt.js?v=621ace20';
 import * as paradise from '../public/js/paradise-flight.js?v=9914c8c6';
-import * as summers from '../public/js/summers-day.js?v=25cfadf3';
+import * as summers from '../public/js/summers-day.js?v=4c76cff7';
 import * as greedy from '../public/js/greedy-street-spirit.js?v=b0ce2437';
-import * as winter from '../public/js/winter-walk.js?v=42d94f39';
+import * as winter from '../public/js/winter-walk.js?v=825030e3';
 import * as eesti from '../public/js/de-embiggenify.js?v=e4e87b16';
 import * as rook from '../public/js/rook-woods.js?v=99868541';
 

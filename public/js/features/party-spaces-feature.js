@@ -53,7 +53,7 @@
  */
 
 import { noteCurrants } from '../currants-note.js?v=413baa0a';
-import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=1acc430c';
+import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=d72989e8';
 import { itemName } from '../item-names.js?v=02574403';
 import { priceText } from '../price.js?v=35cd2331';
 import { addItem, countItem, ensureItem, removeItem, ITEM_CATALOG, itemIcon } from '../inventory.js?v=f2b875a0';
@@ -92,7 +92,7 @@ import {
   teleporterPhase,
 } from '../party-spaces.js?v=d3bbc51d';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=11bd5173';
-import { readVisitScene } from '../neighbours-mp.js?v=d745bceb';
+import { readVisitScene } from '../neighbours-mp.js?v=ac7c9f16';
 import { STREET_INDEX } from '../street-loader.js?v=59ab0eb2';
 import { isNeighbourSceneTsid } from '../neighbours.js?v=78497bbd';
 import { energyMax as tankEnergyMax, loseEnergy } from '../metabolics.js?v=48f784bf';

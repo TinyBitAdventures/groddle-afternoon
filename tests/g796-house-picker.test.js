@@ -12,7 +12,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defaultHouseConfig } from '../public/js/home-house.js?v=836c4cca';
 import { createHomeState, setHomeHouse } from '../public/js/homes.js?v=4984e897';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=2ee66be3';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=8e0cbb5e';
 import { HOUSE_PICKER_TEXT } from '../public/js/ui/house-picker.js?v=252ab433';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

@@ -5,7 +5,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { rockLinesLessHeld } from '../public/js/features/bags-feature.js?v=d3d169e7';
+import { rockLinesLessHeld } from '../public/js/features/bags-feature.js?v=4d9f4c75';
 
 describe('rock line less a waiting drop (#1566)', () => {
   it('takes held units off the rock line, class by class', () => {

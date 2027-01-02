@@ -10,7 +10,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { meditationFeature } from '../public/js/features/meditation-feature.js?v=3f90c001';
+import { meditationFeature } from '../public/js/features/meditation-feature.js?v=d70190c5';
 import { createFeatureHost } from '../public/js/feature-host.js?v=658580e9';
 import { AIR_FRICTION, airFriction, avatarFall, streetPhysicsExtras } from '../public/js/avatar-step.js?v=69c3b8bb';
 import { createInventory } from '../public/js/inventory.js?v=f2b875a0';

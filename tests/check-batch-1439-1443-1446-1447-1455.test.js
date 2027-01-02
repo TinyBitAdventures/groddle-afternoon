@@ -70,18 +70,18 @@ globalThis.PIXI ??= new Proxy(
 globalThis.Image ??= class { set src(_) {} };
 
 const { TESTER_LAB_TSID, TESTER_LAB_WEIRD_ROOMS } = await import('../public/js/tester-lab.js?v=537e0ead');
-const { enterTesterLab, enterWeirdRoom, leaveTesterLab, returnFromWeirdRoom, testerLabFeature } = await import('../public/js/features/tester-lab-feature.js?v=70dafe83');
+const { enterTesterLab, enterWeirdRoom, leaveTesterLab, returnFromWeirdRoom, testerLabFeature } = await import('../public/js/features/tester-lab-feature.js?v=c0f9a99a');
 const { HALL_STREET_JOBS } = await import('../public/js/group-hall-street.js?v=e3313d1f');
-const { hallRoomTsid } = await import('../public/js/group-hall-social.js?v=6e35a121');
-const { libraryTsid } = await import('../public/js/group-hall-library.js?v=e2c6f224');
+const { hallRoomTsid } = await import('../public/js/group-hall-social.js?v=28f20fa4');
+const { libraryTsid } = await import('../public/js/group-hall-library.js?v=f4c6260c');
 const { hallRoomTsid: machineRoomTsid } = await import('../public/js/group-hall-room.js?v=455924f5');
 const { HOME_STREET_TSID, HOME_INTERIOR_TSID, HOME_APARTMENT_TSID, HOME_TREEHOUSE_TSID } = await import('../public/js/homes.js?v=4984e897');
 const { openSitePage } = await import('../public/js/site-pages.js?v=639cc988');
-const { vendorKinds } = await import('../public/js/vendor-finder.js?v=650bc56a');
-const { PUBLIC_HUBS, unlistedStreet } = await import('../public/js/map-graph.js?v=7f2bc442');
+const { vendorKinds } = await import('../public/js/vendor-finder.js?v=45a03e4c');
+const { PUBLIC_HUBS, unlistedStreet } = await import('../public/js/map-graph.js?v=0461e44d');
 const { PRIVATE_STREETS, isPrivateStreet } = await import('../public/js/private-streets.js?v=e0a38930');
 const { populationForStreet, setStreetEcologyCatalog } = await import('../public/js/street-ecology.js?v=70b96171');
-const { FINDER_TEXT } = await import('../public/js/finder.js?v=dc46d1c2');
+const { FINDER_TEXT } = await import('../public/js/finder.js?v=5a4d8169');
 
 const ORIGIN = { tsid: 'GLI2V0UN7RD1T2J', label: 'Groddle Meadow', hubName: 'Groddle Forest', x: 420, y: 710 };
 const DOON_JOB = '697';

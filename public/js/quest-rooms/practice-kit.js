@@ -6,7 +6,7 @@
  * Used by js/quest-rooms/ez-cookin.js and soil-appreciation.js.
  */
 
-import { packPickupRefused, packPickupRoom, packPickupVerb } from '../pickup-room.js?v=1acc430c';
+import { packPickupRefused, packPickupRoom, packPickupVerb } from '../pickup-room.js?v=d72989e8';
 import { itemName as nameOfItem } from '../item-names.js?v=02574403';
 import { inPracticeBox, practiceScreen } from '../practice-streets.js?v=35465121';
 import { standOnFeet } from '../sprite-feet.js?v=c11b1587';

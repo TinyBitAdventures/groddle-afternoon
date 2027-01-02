@@ -55,9 +55,9 @@
         <p>Energy slips away slowly too, but not while the chat fills the screen (<kbd>J</kbd>) and you stay put.</p>
         
         
-        <div class="gd-demo" data-demo="giants-and-buffs-energy-and-mood" data-key="6f7f0050">
+        <div class="gd-demo" data-demo="giants-and-buffs-energy-and-mood" data-key="5f35b890">
           <div class="gd-stage">
-            <img src="../../guide/pics/giants-and-buffs-energy-and-mood.webp?v=f32362e1" alt="The list of things to eat, open under the energy ring in the top bar." width="960" height="561" loading="lazy" decoding="async" />
+            <img src="../../guide/pics/giants-and-buffs-energy-and-mood.webp?v=145264b7" alt="The list of things to eat, open under the energy ring in the top bar." width="960" height="560" loading="lazy" decoding="async" />
           </div>
           <ol class="gd-steps"><li>This list opens when you click the energy ring. The best thing in your pack is on top. Click Meat to eat one, and watch the ring.</li><li>Now click the mood ring. It works the same way, but nothing in this pack would help. A drink from a vendor would.</li></ol>
           <script type="application/json">[{"point":"[data-vital-use=\"meat\"]"},{"point":".meta-pill.mood"}]</script>
@@ -74,9 +74,9 @@
         <p>Some food, drinks and herbs put an effect on you for a while. Each one gets a little picture with the time it has left.</p>
         
         <ul><li><strong>In</strong> before the time means the effect has not started yet.</li><li>Rest the pointer on a picture to read about it without opening anything.</li><li>The lower half of the Buffs window lists things in your pack that would give you an effect.</li></ul>
-        <div class="gd-demo" data-demo="giants-and-buffs-buffs" data-key="8dbc6b69">
+        <div class="gd-demo" data-demo="giants-and-buffs-buffs" data-key="db698824">
           <div class="gd-stage">
-            <img src="../../guide/pics/giants-and-buffs-buffs.webp?v=23bbf58c" alt="Two effects at the top of the screen, each a small picture with its time." width="960" height="561" loading="lazy" decoding="async" />
+            <img src="../../guide/pics/giants-and-buffs-buffs.webp?v=c773f4a4" alt="Two effects at the top of the screen, each a small picture with its time." width="960" height="560" loading="lazy" decoding="async" />
           </div>
           <ol class="gd-steps"><li>Click an effect to read what it does. Y opens the same window.</li><li>Some effects can be stopped early. Click End effect.</li></ol>
           <script type="application/json">[{"point":"#buff-strip .buff-chip","key":"y"},{"point":"#buffs-panel .buff-card .content-action-btn"}]</script>
@@ -90,12 +90,12 @@
         <p>A shrine is a stone bowl, and each one belongs to a Giant. Give it something from your pack and you get iMG, mood and favor with that Giant.</p>
         
         
-        <div class="gd-demo" data-demo="giants-and-buffs-give-to-a-shrine" data-key="ba471bec">
+        <div class="gd-demo" data-demo="giants-and-buffs-give-to-a-shrine" data-key="045be950">
           <div class="gd-stage">
-            <img src="../../guide/pics/giants-and-buffs-give-to-a-shrine.webp?v=372fffd0" alt="The player beside a shrine, a stone bowl on a grassy path." width="960" height="561" loading="lazy" decoding="async" />
+            <img src="../../guide/pics/giants-and-buffs-give-to-a-shrine.webp?v=b2f08348" alt="The player beside a shrine, a stone bowl on a grassy path." width="960" height="560" loading="lazy" decoding="async" />
           </div>
-          <ol class="gd-steps"><li>You are standing by a shrine. Press Enter.</li><li>Click Donate.</li><li>Each thing says how much favor one of it is worth. Click Butterfly Lotion.</li><li>Click Donate. The Giant thanks you, and the favor is yours.</li></ol>
-          <script type="application/json">[{"key":"Enter"},{"point":"#verb-menu [data-verb=\"donate_to\"]"},{"point":"#shrine-list .shrine-tile:nth-child(3)"},{"point":"[data-shrine-donate]"}]</script>
+          <ol class="gd-steps"><li>You are standing by a shrine. Press Enter.</li><li>Click Donate.</li><li>Each thing says how much favor one of it is worth. Click Butterfly Lotion.</li><li>Click Donate. The favor is yours.</li><li>After your first gift to a Giant, it introduces itself. Read its tip, then click Pleased to meet you.</li></ol>
+          <script type="application/json">[{"key":"Enter"},{"point":"#verb-menu [data-verb=\"donate_to\"]"},{"point":"#shrine-list .shrine-tile:nth-child(3)"},{"point":"[data-shrine-donate]"},{"point":"#giant-meets-panel button"}]</script>
         </div>
         
         
@@ -106,9 +106,9 @@
         <p>Once you have favor with any Giant, a small symbol with a number joins the top bar. It shows the Giant of the street you are on. Click it to see all eleven.</p>
         
         <ul><li>When a bar is full, that Giant has an <strong>emblem</strong> for you. Walk past one of their shrines with room in your pack and it is yours.</li><li>Some skills can only be learned after you spend an emblem. See <a href="../../guide/skills-and-imagination/#reach-a-locked-skill">Find the way to a locked skill</a>.</li></ul>
-        <div class="gd-demo" data-demo="giants-and-buffs-favor" data-key="8ce2d649">
+        <div class="gd-demo" data-demo="giants-and-buffs-favor" data-key="f14a5773">
           <div class="gd-stage">
-            <img src="../../guide/pics/giants-and-buffs-favor.webp?v=5552dc2f" alt="The favor list under the top bar: eleven Giants, each with a bar and a count." width="960" height="561" loading="lazy" decoding="async" />
+            <img src="../../guide/pics/giants-and-buffs-favor.webp?v=0f31c81f" alt="The favor list under the top bar: eleven Giants, each with a bar and a count." width="960" height="560" loading="lazy" decoding="async" />
           </div>
           <ol class="gd-steps"><li>This list opens when you click the favor symbol. Each bar fills up toward an emblem. Click Zille, and the game finds the closest shrine.</li><li>The card at the side shows the way there.</li></ol>
           <script type="application/json">[{"point":"#favor-pop .favor-row[data-giant=\"zille\"]"},{}]</script>
@@ -122,9 +122,9 @@
         <p>While you are learning a skill, favor can take time off it. Any Giant helps, and the skill's own Giant helps the most. The Skills window names that Giant under the skill you are learning.</p>
         
         
-        <div class="gd-demo" data-demo="giants-and-buffs-learn-faster" data-key="e5eb6279">
+        <div class="gd-demo" data-demo="giants-and-buffs-learn-faster" data-key="a51af6e8">
           <div class="gd-stage">
-            <img src="../../guide/pics/giants-and-buffs-learn-faster.webp?v=a219de2c" alt="The player beside a shrine, with a skill counting down in the top bar." width="960" height="561" loading="lazy" decoding="async" />
+            <img src="../../guide/pics/giants-and-buffs-learn-faster.webp?v=f878116d" alt="The player beside a shrine, with a skill counting down in the top bar." width="960" height="560" loading="lazy" decoding="async" />
           </div>
           <ol class="gd-steps"><li>You are learning a Mining skill, and you have a little favor. Press Enter by the shrine.</li><li>Click Check favor.</li><li>The window says how much time your favor would save. Click Spend.</li><li>Click Yes, Spend! and look at the clock in the top bar.</li></ol>
           <script type="application/json">[{"key":"Enter"},{"point":"#verb-menu [data-verb=\"check_favor\"]"},{"point":"#shrine-panel [data-shrine-learn-spend]"},{"point":"#quest-dialogue-next"}]</script>

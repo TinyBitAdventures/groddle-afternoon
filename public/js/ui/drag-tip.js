@@ -5,7 +5,7 @@
  * tag for the page, since there is one drag. On touch it stands above the finger and the lifted picture (ours).
  * style.css .drag-tip draws it.
  */
-import { PACK_COPY } from '../pack-slots.js?v=faee49b7';
+import { PACK_COPY } from '../pack-slots.js?v=0b3145e8';
 
 /** From the pointer to the tag: past half a pack slot's picture (Cursor.as: half its width and 10). */
 export const TIP_BESIDE = 36;

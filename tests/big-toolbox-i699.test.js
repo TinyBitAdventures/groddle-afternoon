@@ -14,20 +14,20 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath, sitePath } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
-import { BAG_DEFS, BIGGEST_BAG, bagCapacity, giveBag, layoutPack, moveStack, normalizePrefs, stackMaxOf, takeBag } from '../public/js/pack-slots.js?v=faee49b7';
+import { BAG_DEFS, BIGGEST_BAG, bagCapacity, giveBag, layoutPack, moveStack, normalizePrefs, stackMaxOf, takeBag } from '../public/js/pack-slots.js?v=0b3145e8';
 import { TOOL_CLASSES } from '../public/js/pack-slots-data.js?v=f8e7a16b';
 import { ensureItem } from '../public/js/inventory.js?v=f2b875a0';
 import { canRenameBag } from '../public/js/bag-names.js?v=7b298e6d';
-import { GIFT_HOLDS, bagGiveReason, cleanBagContents } from '../public/js/gifts.js?v=bdc64a34';
+import { GIFT_HOLDS, bagGiveReason, cleanBagContents } from '../public/js/gifts.js?v=e44d6e30';
 import { ITEM_BASE_COSTS, STORE_CATALOG } from '../public/js/store-catalog.js?v=45414817';
 import { QUEST_SCHEDULE, questOpensAt } from '../public/js/quest-schedule.js?v=91b002a5';
-import { getQuestCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=d68f2301';
-import { createQuestState } from '../public/js/quests.js?v=4b0f28cf';
-import { acceptOffer, normalizeQuestOfferState, routeQuestEvent } from '../public/js/quest-offers.js?v=f9f3bebd';
+import { getQuestCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=3a86ad8f';
+import { createQuestState } from '../public/js/quests.js?v=58d15107';
+import { acceptOffer, normalizeQuestOfferState, routeQuestEvent } from '../public/js/quest-offers.js?v=1178b682';
 import { MAKING_TOOL_SKILLS } from '../public/js/making.js?v=22d3c370';
 import { bindToolInventory, createToolConditionState, setToolRemaining, useToolCondition } from '../public/js/tools.js?v=b7d8e78e';
-import { parseDroppedItemState, serializeDroppedItemState, takeDroppedRecord } from '../public/js/world-items.js?v=db0b7e34';
-import { joinBigBags, splitBigBags } from '../public/js/big-bag-save.js?v=c9aaaddb';
+import { parseDroppedItemState, serializeDroppedItemState, takeDroppedRecord } from '../public/js/world-items.js?v=e8a25446';
+import { joinBigBags, splitBigBags } from '../public/js/big-bag-save.js?v=8023f079';
 import { GAME_DAY_MS, GAME_EPOCH_MS } from '../public/js/game-day.js?v=fbd5cf0d';
 import { bigTraySlot, trayColumns } from '../public/js/ui/pack-row.js?v=7ce7477c';
 import {
@@ -52,8 +52,8 @@ import {
   toolsCounted,
   withBigToolbox,
   withEveryToolQuest,
-} from '../public/js/big-toolbox.js?v=699978a8';
-import { bigToolboxFeature as feature, resetBigToolbox } from '../public/js/features/big-toolbox-feature.js?v=9f5e553b';
+} from '../public/js/big-toolbox.js?v=d76df08c';
+import { bigToolboxFeature as feature, resetBigToolbox } from '../public/js/features/big-toolbox-feature.js?v=d7aca6f8';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const TOOLS = [...TOOL_CLASSES].filter((c) => countsAsTool(c));

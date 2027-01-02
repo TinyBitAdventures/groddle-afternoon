@@ -24,7 +24,7 @@ import { PACKED_SHEETS } from '../public/js/packed-sheets-data.js?v=192c6f15';
 import { packedCell, packedDurationMs, packedFrameAt } from '../public/js/packed-sheets.js?v=5c8b0d1a';
 import { KEEP_SHEETS, itemOverlayPlacement, pcOverlayPoint } from '../public/js/item-overlay.js?v=45bdf732';
 import { POTIONS } from '../public/js/potions.js?v=ddd367ee';
-import { GARDEN_POTIONS } from '../public/js/master-garden.js?v=6dd41df5';
+import { GARDEN_POTIONS } from '../public/js/master-garden.js?v=4bf88bed';
 import { TREE_ANTIDOTE, TREE_POISON } from '../public/js/tree-poison.js?v=62aa3f8d';
 import { imageSize } from '../tools/image-size.mjs';
 

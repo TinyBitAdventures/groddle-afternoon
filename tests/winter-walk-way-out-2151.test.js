@@ -12,7 +12,7 @@ import { join } from 'node:path';
 import { jumpArc, runArc, streetWorld } from '../public/js/builder/reach-graph.js?v=506831c4';
 import { NORMAL_BUFF } from '../public/js/avatar-step.js?v=69c3b8bb';
 import { WINTER_HOME_FADE_PX, WINTER_WALK_BOUNDS, WINTER_WALK_LEDGES, WINTER_WALK_PILLARS, WINTER_WALK_TSID, WINTER_WAY_HOME_X, inWinterBlizzard, winterWalkFloorAt, winterWayOut } from '../public/js/winter-walk-streets.js?v=b00dd0c7';
-import { WINTER_BLIZZARD_EARLY_NOTICE, createWinterWalkState, enterWinterHaven, returnToWinterWalk, winterBlizzardEarlyNotice, winterWalkObjective } from '../public/js/winter-walk.js?v=42d94f39';
+import { WINTER_BLIZZARD_EARLY_NOTICE, createWinterWalkState, enterWinterHaven, returnToWinterWalk, winterBlizzardEarlyNotice, winterWalkObjective } from '../public/js/winter-walk.js?v=825030e3';
 
 const pub = join(import.meta.dirname, '..', 'public');
 const game = readFileSync(join(pub, 'game.js'), 'utf8');

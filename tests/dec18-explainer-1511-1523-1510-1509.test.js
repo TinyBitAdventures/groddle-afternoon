@@ -20,14 +20,14 @@ import {
 import {
   closeUpgradePicker,
   openUpgradePicker,
-} from '../public/js/furniture-upgrade-picker.js?v=e60f0c1a';
+} from '../public/js/furniture-upgrade-picker.js?v=851d57a2';
 import { stylesSection } from '../tools/catalog/styles.mjs';
 import { GUIDES } from '../tools/encyclopedia/guides.mjs';
 
 import { TESTER_LAB_KEEPSAKE_META } from '../public/js/tester-lab.js?v=537e0ead';
-import '../public/js/features/tester-lab-feature.js?v=70dafe83';
+import '../public/js/features/tester-lab-feature.js?v=c0f9a99a';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=f2b875a0';
-import { itemInfoCard } from '../public/js/item-info.js?v=fad3f874';
+import { itemInfoCard } from '../public/js/item-info.js?v=071114a1';
 
 import {
   HAIR_AGE_ROWS,

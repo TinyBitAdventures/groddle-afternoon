@@ -13,7 +13,7 @@ import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=50e2d35a';
 import { itemCount, itemGain, itemName, setItemNameMissHook } from './js/item-names.js?v=02574403';
 import { createErrorOnce, createFeatureHost, createFrameStages, reportPageError } from './js/feature-host.js?v=658580e9';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=052cb13d';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=599c29c6';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=4f233f1d';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt, onlyInspectOpen, nextRecentInspectAttempts, shouldYieldRecentToChooser } from './js/enter-chooser.js?v=2810e946';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -197,7 +197,7 @@ import {
   winterWalkObjective,
   winterWalkProgress,
   winterWalkRun,
-} from './js/winter-walk.js?v=42d94f39';
+} from './js/winter-walk.js?v=825030e3';
 import {
   SUMMERS_DAY_ANNEX_BOWL,
   SUMMERS_DAY_BONUS_EXIT_PROMPT_MS,
@@ -644,7 +644,7 @@ import {
   inspectPlayerSave,
   stringifyCreatedSave,
   restorePlayerSave,
-} from './js/player-save.js?v=8cb378c4';
+} from './js/player-save.js?v=5cdc92c6';
 import {
   HOME_INTERIOR_TSID,
   HOME_STREET_TSID,

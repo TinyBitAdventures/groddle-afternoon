@@ -18,7 +18,7 @@ import { besideStandX,
   walkOverEnd,
   walkOverGoalX,
   walkOverGoals,
-} from '../public/js/walk-over.js?v=b560d9bb';
+} from '../public/js/walk-over.js?v=bd424f33';
 import { VERB_RANGES } from '../public/js/verb-ranges-data.js?v=4d0a4515';
 import { OUT_OF_REACH_LINE, avatarHitBox, behindFloor } from '../public/js/reach.js?v=1cb48301';
 import { createUserPath, stepUserPath } from '../public/js/user-path.js?v=fd8d03b8';

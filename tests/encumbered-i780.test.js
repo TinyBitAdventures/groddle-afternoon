@@ -8,12 +8,12 @@ import { join } from 'node:path';
 import { after, before, describe, it, test } from 'node:test';
 import {
   DROP_AT_ONCE, ENCUMBERED_TEXT, dropPlan, encumberedEnabled, encumberedPhysics, rockRows, setEncumberedChoice, weighsDown,
-} from '../public/js/encumbered.js?v=79861887';
-import { encumberedFeature } from '../public/js/features/encumbered-feature.js?v=b6a4594a';
-import { bagsFeature, rockDropped } from '../public/js/features/bags-feature.js?v=d3d169e7';
+} from '../public/js/encumbered.js?v=c09c4c51';
+import { encumberedFeature } from '../public/js/features/encumbered-feature.js?v=41bfcb95';
+import { bagsFeature, rockDropped } from '../public/js/features/bags-feature.js?v=4d9f4c75';
 import { addItem } from '../public/js/inventory.js?v=f2b875a0';
-import { DROP_QUEUE_MAX } from '../public/js/drops-mp.js?v=08f86f56';
-import { ROCK_PLACE, layoutHeld, layoutPack } from '../public/js/pack-slots.js?v=faee49b7';
+import { DROP_QUEUE_MAX } from '../public/js/drops-mp.js?v=99f9a876';
+import { ROCK_PLACE, layoutHeld, layoutPack } from '../public/js/pack-slots.js?v=0b3145e8';
 
 const FILL = ['apple', 'cherry', 'grain', 'meat', 'orange', 'lemon', 'spinach', 'plain_bubble', 'general_vapour', 'all_spice', 'seed_spinach', 'seed_onion', 'seed_carrot', 'fuel_cell', 'pinch_of_salt', 'plum'];
 /** A pack with every slot taken, then more: { class: n } on top. */

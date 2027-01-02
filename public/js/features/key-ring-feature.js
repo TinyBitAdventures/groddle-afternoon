@@ -20,9 +20,9 @@ import { itemName } from '../item-names.js?v=02574403';
 import {
   KEY_RING_FEATURE_ID, KEY_RING_TEXT as T, badgeRow, cleanKeyRingSave, doorKeyRows, friendKeyLook, heldLine, keyDoorRows,
   keyRingChoice, keyRingEnabled, paperRows, setKeyRingChoice, ticketRows,
-} from '../key-ring.js?v=83353557';
-import { placeDoorControl } from '../neighbours-mp.js?v=d745bceb';
-import { byHome, holdsHome, homeKind, homeName, keyPlace, namedHome, receivedName, yourHome } from '../home-keys.js?v=bee72e54';
+} from '../key-ring.js?v=9c97994b';
+import { placeDoorControl } from '../neighbours-mp.js?v=ac7c9f16';
+import { byHome, holdsHome, homeKind, homeName, keyPlace, namedHome, receivedName, yourHome } from '../home-keys.js?v=2881eaf5';
 import { HOME_NAMES_TEXT } from '../home-names.js?v=71835cad';
 import { PENCIL_SVG } from './home-names-feature.js?v=f3d83a79';
 import { PARADISE_TICKET_EAT, isParadiseTicket } from '../paradise-flight.js?v=9914c8c6';

@@ -10,7 +10,7 @@
  * - The bags feature keeps the marks in the save (features/bags-feature.js) and answers here for everything that
  *   takes things out of the pack. The site and the server know nothing of it: it guards your own hand, no one else's.
  */
-import { isBagClass, unitPlaces } from './pack-slots.js?v=faee49b7';
+import { isBagClass, unitPlaces } from './pack-slots.js?v=0b3145e8';
 
 export const KEPT_TEXT = Object.freeze({
   keep: 'Keep this',

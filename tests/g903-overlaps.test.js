@@ -10,7 +10,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promptSideStep } from '../public/js/prompt-settle.js?v=cb790f3a';
-import { clearSpeechOfBox } from '../public/js/speech-placement.js?v=0371ea0c';
+import { clearSpeechOfBox } from '../public/js/speech-placement.js?v=8f66f47b';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');

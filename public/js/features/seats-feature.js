@@ -93,16 +93,16 @@
  * 'deco_stool_wooden_ghtest') and groddleSeats.command('sit').
  */
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
-import { furnitureDef, furnitureDepthFront, furnitureDrawsInFront, furnitureSize, hasDynamicFurnitureDepth, pieceArt, placeFurniture, placedItem, pickUpFurniture, setHomeTexture } from '../home-decor.js?v=204f5fe2';
+import { furnitureDef, furnitureDepthFront, furnitureDrawsInFront, furnitureSize, hasDynamicFurnitureDepth, pieceArt, placeFurniture, placedItem, pickUpFurniture, setHomeTexture } from '../home-decor.js?v=715632c8';
 import { pieceLabel } from '../furniture-upgrades.js?v=534a2de3';
-import { possessive, readVisitScene } from '../neighbours-mp.js?v=d745bceb';
+import { possessive, readVisitScene } from '../neighbours-mp.js?v=ac7c9f16';
 import { energyMax, gainMetabolic } from '../metabolics.js?v=48f784bf';
 import { getGameDayKey } from '../game-day.js?v=fbd5cf0d';
 import { roofLean } from '../roof-slide.js?v=120b6918';
-import { GROUND_LIE_POSE, GROUND_POSE, REST_ENERGY_TEXT, SEATED_Z, SEAT_VERBS, SIT_LIE_TEXT, groundLie, groundSeat, groundSitBlock, hasSeat, lyingOnGround, lyingPose, napStep, normalizeNapState, pillowFor, poseFor, restEnergyStep, sameSeatPiece, seatCommand, seatFor, seatMoved, seatTaken, seatVerbs, seatedAvatarZ, sittingPose, tablesInFrontOfSeat, turnedGroundLie, turnedLie, verbForPose } from '../sit-lie.js?v=ac12e636';
+import { GROUND_LIE_POSE, GROUND_POSE, REST_ENERGY_TEXT, SEATED_Z, SEAT_VERBS, SIT_LIE_TEXT, groundLie, groundSeat, groundSitBlock, hasSeat, lyingOnGround, lyingPose, napStep, normalizeNapState, pillowFor, poseFor, restEnergyStep, sameSeatPiece, seatCommand, seatFor, seatMoved, seatTaken, seatVerbs, seatedAvatarZ, sittingPose, tablesInFrontOfSeat, turnedGroundLie, turnedLie, verbForPose } from '../sit-lie.js?v=728ec68b';
 import { DANCE_POSE, DANCE_TEXT, danceSeat } from '../dance.js?v=3984a4c4';
 import { ANIM_FPS, animForState, poseSheetFor } from '../avatar-anims.js?v=6f84ecbc';
-import { homesFeature } from './homes-feature.js?v=2ee66be3';
+import { homesFeature } from './homes-feature.js?v=8e0cbb5e';
 import { STAT_PAINTS } from '../stat-icons.js?v=bda12122';
 import { CAR_BOUNDS, CAR_FLOOR, SUBWAY_LINE, carBenches, isCarTsid } from '../subway.js?v=0e5cd8a5';
 import { decoSeatIcon, decoSeatLabel, mapSeat, seatClassIcon, streetDecoSeats } from '../deco-seats.js?v=d0717f8a';

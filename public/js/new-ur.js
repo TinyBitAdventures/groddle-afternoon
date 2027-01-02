@@ -28,7 +28,7 @@
  */
 
 import { GAME_DAY_MS, GAME_EPOCH_MS, GAME_HOUR_MS, dametimeParts } from './game-day.js?v=fbd5cf0d';
-import { SEASON_TIME_ZONE, urDate } from './seasons.js?v=69e99682';
+import { SEASON_TIME_ZONE, urDate } from './seasons.js?v=05dd1fae';
 
 export const NEW_UR_SEASON = 'new_ur';
 /** Unnu Slight (Bortola), the street with the stone dragon's head: Glitch's 2011 party street. */

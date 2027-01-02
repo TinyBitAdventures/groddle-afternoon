@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { patchChildren } from '../public/js/skills-panel.js?v=a73ce6bd';
+import { patchChildren } from '../public/js/skills-panel.js?v=ec3c62c9';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 

@@ -42,7 +42,7 @@ import { REFRIGERATOR_CLASS, REFRIGERATOR_ITEM } from '../public/js/refrigerator
 import { NEW_UR_ITEMS } from '../public/js/new-ur-party.js?v=fe83c9fc';
 import { POCKET_SIZE, POCKET_SIZE_ITEM } from '../public/js/small-potion.js?v=c918e6d0';
 import { BOG_SAC_POWDER, BOG_SAC_ITEM } from '../public/js/powders.js?v=904aa10e';
-import { BIG_TOOLBOX, BIG_TOOLBOX_ITEM } from '../public/js/big-toolbox.js?v=699978a8';
+import { BIG_TOOLBOX, BIG_TOOLBOX_ITEM } from '../public/js/big-toolbox.js?v=d76df08c';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const GSJS = join(root, '..', 'glitch-GameServerJS');

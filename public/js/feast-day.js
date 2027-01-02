@@ -21,7 +21,7 @@
  *  - At midnight the leftovers are packed away; the table stays until Pot Luck Day ends.
  */
 
-import { potLuckWindow, urDate } from './seasons.js?v=69e99682';
+import { potLuckWindow, urDate } from './seasons.js?v=05dd1fae';
 import { HARVEST_DISHES } from './pot-luck-feast.js?v=971888be';
 
 export const FEAST_DAY_ID = 'feast_day';

@@ -41,13 +41,13 @@ import {
   shownRows,
   tableCountLabel,
 } from '../public/js/pot-luck-feast.js?v=971888be';
-import { SEED_CATALOG } from '../public/js/garden.js?v=e14b05cc';
+import { SEED_CATALOG } from '../public/js/garden.js?v=f6fb6c8e';
 import { canCraft, setSeasonalRecipeCheck } from '../public/js/making.js?v=22d3c370';
 import { TROPHY_DECOR, isTrophyDecor, trophyOfBadge } from '../public/js/home-trophies.js?v=32b2753f';
-import { takesNoSlot } from '../public/js/pack-slots.js?v=faee49b7';
-import { dropFor } from '../public/js/world-drop.js?v=f186a2e3';
-import { createAchievementState, applyAchievementProgress } from '../public/js/achievements.js?v=1de7e184';
-import { setContentCatalogs } from '../public/js/content-catalogs.js?v=d68f2301';
+import { takesNoSlot } from '../public/js/pack-slots.js?v=0b3145e8';
+import { dropFor } from '../public/js/world-drop.js?v=ae394e4e';
+import { createAchievementState, applyAchievementProgress } from '../public/js/achievements.js?v=7bfae258';
+import { setContentCatalogs } from '../public/js/content-catalogs.js?v=3a86ad8f';
 import { harvestTableData } from '../tools/build-realtime-harvest-table.mjs';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
 

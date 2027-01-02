@@ -13,11 +13,11 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=f2b875a0';
-import { layoutPack, ringCanTakeOut, ringPutOn, ringTakeOut, moveStack } from '../public/js/pack-slots.js?v=faee49b7';
-import { isRingClass, isRingTicket, cleanKeyRingSave, setKeyRingChoice } from '../public/js/key-ring.js?v=83353557';
+import { layoutPack, ringCanTakeOut, ringPutOn, ringTakeOut, moveStack } from '../public/js/pack-slots.js?v=0b3145e8';
+import { isRingClass, isRingTicket, cleanKeyRingSave, setKeyRingChoice } from '../public/js/key-ring.js?v=9c97994b';
 import { PARADISE_COURSES } from '../public/js/paradise-flight.js?v=9914c8c6';
-import { bagsFeature, KEEP_VERB } from '../public/js/features/bags-feature.js?v=d3d169e7';
-import { keyRingFeature } from '../public/js/features/key-ring-feature.js?v=52cdd206';
+import { bagsFeature, KEEP_VERB } from '../public/js/features/bags-feature.js?v=4d9f4c75';
+import { keyRingFeature } from '../public/js/features/key-ring-feature.js?v=04dd01c8';
 import { createWindowStack } from '../public/js/window-stack.js?v=d4d0aa12';
 
 const ring = (auto = true) => ({ takes: isRingClass, auto });

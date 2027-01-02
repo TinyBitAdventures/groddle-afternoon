@@ -42,8 +42,8 @@ import { withRefrigeratorQuest } from '../../public/js/refrigerator.js?v=80989f1
 import { withCraftyBotQuests } from '../../public/js/crafty-bot-quests.js?v=b3122661';
 import { withMakeItYoursQuest } from '../../public/js/make-it-yours-quest.js?v=88ef7cd2';
 import { withHallTourQuest } from '../../public/js/hall-tour-quest.js?v=23f35141';
-import { withFindingYourWayQuest } from '../../public/js/finding-your-way-quest.js?v=61645626';
-import { withEveryToolQuest } from '../../public/js/big-toolbox.js?v=699978a8';
+import { withFindingYourWayQuest } from '../../public/js/finding-your-way-quest.js?v=31cbc4c1';
+import { withEveryToolQuest } from '../../public/js/big-toolbox.js?v=d76df08c';
 import { withAbodeDeedQuests } from '../../public/js/abode-deed-quests.js?v=0d391900';
 import { withDaysWorkQuest } from '../../public/js/days-work-quest.js?v=81795a51';
 

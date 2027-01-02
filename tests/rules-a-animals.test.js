@@ -15,7 +15,7 @@ import {
   resolveAnimalKinshipPackage,
 } from '../public/js/animal-kinship.js?v=29956fb9';
 import { createAnimalState } from '../public/js/animals.js?v=d5298338';
-import { getVerbsFor, runVerb } from '../public/content.js?v=7998862b';
+import { getVerbsFor, runVerb } from '../public/content.js?v=50e2d35a';
 import { applyKinshipDrop, capturePiggy, HERDKEEPING, husbandryPack, normalizeHusbandryPack, releaseHogtied } from '../public/js/animal-husbandry.js?v=09b1b4f7';
 
 const pc = (seed = {}) => ({ energy: 100, mood: 40, imagination: 0, xp: 0, ...seed });

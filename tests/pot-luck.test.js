@@ -14,7 +14,7 @@ import { imageSize } from '../tools/image-size.mjs';
 import { HIRES_SPRITES } from '../public/js/sprite-hires.js?v=8e0d2c0c';
 import { HIRES_ICONS } from '../public/js/icon-hires.js?v=06107dec';
 import { PACKED_SHEETS } from '../public/js/packed-sheets-data.js?v=192c6f15';
-import { SEASONS, SEASONAL_STOCK, SEASONAL_ITEMS, activeSeasons, calendarSeasons, daysLeft, parseSeasonDate, potLuckWindow, seasonalConversions, seasonalSources } from '../public/js/seasons.js?v=69e99682';
+import { SEASONS, SEASONAL_STOCK, SEASONAL_ITEMS, activeSeasons, calendarSeasons, daysLeft, parseSeasonDate, potLuckWindow, seasonalConversions, seasonalSources } from '../public/js/seasons.js?v=05dd1fae';
 import {
   CHICKEN_SHEETS,
   COSTUME_CLASSES,
@@ -29,7 +29,7 @@ import {
   featherDrop,
 } from '../public/js/pot-luck.js?v=e704c060';
 import { applyCreatureState } from '../public/js/street-creatures.js?v=e5e32d32';
-import { dropFor } from '../public/js/world-drop.js?v=f186a2e3';
+import { dropFor } from '../public/js/world-drop.js?v=ae394e4e';
 import { potLuckFeature } from '../public/js/features/pot-luck-feature.js?v=52fd48ed';
 import { problems } from '../tools/pot-luck-art/build.mjs';
 

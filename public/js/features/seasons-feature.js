@@ -36,11 +36,11 @@
  *     pack), seasonTrophy, seasonPlaced.
  */
 
-import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=1acc430c';
+import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=d72989e8';
 import { addItem, countItem, ensureItem, removeItem, registerItemUse, ITEM_CATALOG } from '../inventory.js?v=f2b875a0';
 import { gameNow, getGameDayKey } from '../game-day.js?v=fbd5cf0d';
-import { SEASONAL_SEEDS, seedInSeason, seedSeasonLine, seedSeasons, setSeasonalSeedCheck as setGardenSeasonGate } from '../garden.js?v=e14b05cc';
-import { setSeasonalSeedCheck as setMasterGardenSeasonGate } from '../garden.js?v=e14b05cc';
+import { SEASONAL_SEEDS, seedInSeason, seedSeasonLine, seedSeasons, setSeasonalSeedCheck as setGardenSeasonGate } from '../garden.js?v=f6fb6c8e';
+import { setSeasonalSeedCheck as setMasterGardenSeasonGate } from '../garden.js?v=f6fb6c8e';
 import { setSeasonalRecipeCheck } from '../making.js?v=22d3c370';
 import { getToolCondition, copyForVerb, copyTag, copyTags, migrateClassTag, setCopyTag, takeToolCopy } from '../tools.js?v=b7d8e78e';
 import { cardAwaitsWords } from '../copy-tags.js?v=4883dc8f';
@@ -113,11 +113,11 @@ import { SNOW_BANDS, SNOW_REDUCED_SPEED, cameraStep, shiftAgainstCamera, snowBan
 import { GENTLE, snowsAllYear } from '../snow-places.js?v=f7655913';
 import { snowDensity, snowFlag, snowLevelWith, snowSpellAt } from '../snow-spells.js?v=ba234d24';
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
-import { emblemCostFor } from '../shrines.js?v=fb75fd2b';
+import { emblemCostFor } from '../shrines.js?v=79ee825c';
 import { createDropResult, rollDropTable } from '../drop-tables.js?v=e2bd83de';
 import { openNoteView, noteViewOpen } from '../note-view.js?v=2c43f4c5';
-import { payDrop } from './drops-feature.js?v=091e853c';
-import { fireflyJarCounts, setFireflyJar } from './resource-nodes-feature.js?v=b7ad92ad';
+import { payDrop } from './drops-feature.js?v=bafde3ce';
+import { fireflyJarCounts, setFireflyJar } from './resource-nodes-feature.js?v=3cd1a9fd';
 import { SEASON_DATA } from '../seasons-data.js?v=b5174bc9';
 import { partySpaceForStreet } from '../party-spaces.js?v=d3bbc51d';
 import { forceMetabolic, shiftMetabolic, topUpMetabolic } from '../metabolics.js?v=48f784bf';
@@ -174,7 +174,7 @@ import {
   teachPhrase,
   yetiMailDue,
   yetiQuote,
-} from '../seasons.js?v=69e99682';
+} from '../seasons.js?v=05dd1fae';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=11bd5173';
 import { playOverlay } from '../overlays.js?v=fdf747d6';
 import { itemZ } from '../item-bands.js?v=ef8603a4';

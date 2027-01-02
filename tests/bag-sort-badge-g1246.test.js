@@ -26,11 +26,11 @@ import {
   layoutPack,
   sortTakes,
   sortWords,
-} from '../public/js/pack-slots.js?v=faee49b7';
+} from '../public/js/pack-slots.js?v=0b3145e8';
 import { ITEM_CATALOG, isToolItem } from '../public/js/inventory.js?v=f2b875a0';
-import { bagsFeature } from '../public/js/features/bags-feature.js?v=d3d169e7';
+import { bagsFeature } from '../public/js/features/bags-feature.js?v=4d9f4c75';
 import { packSlotTip } from '../public/js/ui/pack-row.js?v=7ce7477c';
-import { CHECK_ICON, verbRowInner } from '../public/js/ui/verb-menu.js?v=87d91eac';
+import { CHECK_ICON, verbRowInner } from '../public/js/ui/verb-menu.js?v=97431108';
 
 const ROOT = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');

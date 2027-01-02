@@ -21,7 +21,7 @@
  * you), gazetteDay (the day you last picked one up), gazetteCopies (the days of the copies in the pack).
  */
 
-import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=1acc430c';
+import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=d72989e8';
 import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=f2b875a0';
 import { copyForVerb, copyTags, setCopyTag, takeToolCopy } from '../tools.js?v=b7d8e78e';
 import { openNoteView } from '../note-view.js?v=2c43f4c5';
@@ -29,9 +29,9 @@ import { textureFromUrl } from '../textures.js?v=11bd5173';
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
 import { loadStreetData } from '../street-loader.js?v=59ab0eb2';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
-import { LISTING_SEEDS, treehouseListing } from '../treehouse-listing.js?v=1add12db';
-import { treehouseBlockOf, treehouseQuarterFrom } from '../treehouse.js?v=45817143';
-import { GAZETTE_ART, GAZETTE_CLASS, GAZETTE_ITEM, GAZETTE_TEXT, gazetteDay, gazettePage, gazetteSpot, gazetteTagDay, hasTodaysGazette } from '../gazette.js?v=9fb0647b';
+import { LISTING_SEEDS, treehouseListing } from '../treehouse-listing.js?v=34ac8358';
+import { treehouseBlockOf, treehouseQuarterFrom } from '../treehouse.js?v=9294dde3';
+import { GAZETTE_ART, GAZETTE_CLASS, GAZETTE_ITEM, GAZETTE_TEXT, gazetteDay, gazettePage, gazetteSpot, gazetteTagDay, hasTodaysGazette } from '../gazette.js?v=0491cadf';
 
 export const GAZETTE_FEATURE_ID = 'gazette';
 export const GAZETTE_SPOT_CLASS = 'groddle_gazette_spot';

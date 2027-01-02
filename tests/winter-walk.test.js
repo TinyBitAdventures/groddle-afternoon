@@ -18,7 +18,7 @@ import {
   returnToWinterWalk,
   winterWalkObjective,
   winterWalkProgress,
-} from '../public/js/winter-walk.js?v=42d94f39';
+} from '../public/js/winter-walk.js?v=825030e3';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const publicDir = path.join(here, '..', 'public');

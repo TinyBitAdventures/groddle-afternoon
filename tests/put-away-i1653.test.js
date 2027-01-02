@@ -12,7 +12,7 @@ import { beforeEach, describe, it } from 'node:test';
 const here = new URL('../public/js/features/home-storage-feature.js', import.meta.url);
 const src = readFileSync(here, 'utf8');
 const from = (name) => import(new URL(src.match(new RegExp(`from '(\\.[\\w./-]*/${name}\\.js[^']*)'`))[1], here));
-const { putAway, putAwayHere } = await import('../public/js/features/home-storage-feature.js?v=5ddec189');
+const { putAway, putAwayHere } = await import('../public/js/features/home-storage-feature.js?v=173458a1');
 const { homesFeature } = await from('homes-feature');
 const { putAwayRows, sdbVerbs, STORAGE_TEXT: T } = await from('home-storage');
 

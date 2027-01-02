@@ -10,8 +10,8 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import { actionDurationFor } from '../public/js/action-timing.js?v=1168ef77';
-import { cabinetVerbs, sdbVerbs } from '../public/js/home-storage.js?v=a4a269bf';
-import { saleVerbs } from '../public/js/home-street-mp.js?v=7742e481';
+import { cabinetVerbs, sdbVerbs } from '../public/js/home-storage.js?v=f7a77faa';
+import { saleVerbs } from '../public/js/home-street-mp.js?v=19eb1aca';
 
 const read = (p) => readFileSync(join(import.meta.dirname, '../public', p), 'utf8');
 

@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { beforeEach, describe, it, mock, afterEach } from 'node:test';
 import { createQuestState } from '../public/js/quests.js?v=58d15107';
-import { normalizeQuestSnapshot } from '../public/js/player-save.js?v=8cb378c4';
+import { normalizeQuestSnapshot } from '../public/js/player-save.js?v=5cdc92c6';
 import {
   SPIRIT_MEMORY, SUMMERS_DAY_FIRST_OFFER_COOLDOWN_MS as FOUR_HOURS, SUMMERS_DAY_QUEST_ID as PART1, SUMMERS_DAY_REPEAT_COOLDOWN_MS as HOUR, SUMMERS_DAY_REPEAT_QUEST_ID as PART2,
   canOfferSummersDay, createSummersDayRun, ensureSummersDayStory, failInterruptedSummersDay, finishSummersDay, markSummersDayOffered, noteSpiritMemoryNo, spiritMemoryLine,

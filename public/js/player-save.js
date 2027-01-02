@@ -12,7 +12,7 @@ import { normalizeHomeState } from './homes.js?v=4984e897';
 import { normalizeMailboxState } from './mailbox.js?v=5629e4f6';
 import { normalizeTesterLabState } from './tester-lab.js?v=537e0ead';
 import { normalizeFeatureSlices } from './feature-host.js?v=658580e9';
-import { keptWinterWalk } from './winter-walk.js';
+import { keptWinterWalk } from './winter-walk.js?v=825030e3';
 import { adoptHiddenSums, normalizeQuestOfferState } from './quest-offers.js?v=1178b682';
 import { cleanBuild } from './save-build.js?v=588eae75';
 

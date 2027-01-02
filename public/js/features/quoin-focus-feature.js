@@ -14,7 +14,7 @@
  * Canvas data: quoinFocus (the ignored kinds, "" for none), quoinFocusGrey (how many are drawn grey),
  * quoinFocusFull (the full meters whose quoins are left now, "" for none).
  */
-import { flashColorMatrixFilter } from '../street-render.js?v=6602d02a';
+import { flashColorMatrixFilter } from '../street-render.js?v=2190874e';
 import { energyMax, moodMax } from '../metabolics.js?v=48f784bf';
 import { QUOIN_TOUCH } from '../quoins.js?v=73c94511';
 import { isPartyStreet } from '../party-spaces.js?v=d3bbc51d';

@@ -42,7 +42,7 @@ import {
   holdSpeechSide,
   speechTipOnSide,
   texelsPerUnit,
-} from '../public/js/speech-placement.js?v=0371ea0c';
+} from '../public/js/speech-placement.js?v=8f66f47b';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GSJS = join(ROOT, '../glitch-GameServerJS');

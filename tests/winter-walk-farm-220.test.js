@@ -42,7 +42,7 @@ import {
   winterMoteKind,
   winterWalkProgress,
   winterWalkRun,
-} from '../public/js/winter-walk.js?v=42d94f39';
+} from '../public/js/winter-walk.js?v=825030e3';
 import { collectQuoin, createQuoinState } from '../public/js/quoins.js?v=73c94511';
 
 const root = join(import.meta.dirname, '..');

@@ -11,7 +11,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { HAS_SITE, SITE_DIR, sitePath, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
-import { GIANT_SAYS_MAX, GIANT_SCREEN, LOVE_GIANTS, giantCutArt } from '../public/js/giant-love.js?v=550457af';
+import { GIANT_SAYS_MAX, GIANT_SCREEN, LOVE_GIANTS, giantCutArt } from '../public/js/giant-love.js?v=81bd781e';
 
 const skip = skipWithoutSite || (!HAS_PHP && 'needs the php CLI');
 const mod = HAS_SITE ? await import(pathToFileURL(sitePath('console/giants.js')).href) : {};

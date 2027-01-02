@@ -35,7 +35,7 @@
 
 import { OVERLAY_USES, playCountdownArt, playWindowOverlay, windowOverlayFit } from '../overlays.js?v=fdf747d6';
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
-import { parseSeasonDate } from '../seasons.js?v=69e99682';
+import { parseSeasonDate } from '../seasons.js?v=05dd1fae';
 import { fireworksUnder, viewport } from './spirit-loneliness-feature.js?v=db02ea15';
 import {
   DRAGON_AT,
@@ -52,7 +52,7 @@ import {
   qaClockOffset,
   recordMidnight,
   takeTrip,
-} from '../new-ur.js?v=7b0d2987';
+} from '../new-ur.js?v=de16e575';
 
 export const NEW_UR_FEATURE_ID = 'new-ur';
 

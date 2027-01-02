@@ -22,8 +22,8 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readImage } from '../tools/builder/art-image.mjs';
-import { pieceArt } from '../public/js/home-decor.js?v=204f5fe2';
-import { deadArtSpots, pickTarget, resetPickMasks } from '../public/js/pick.js?v=a6de310b';
+import { pieceArt } from '../public/js/home-decor.js?v=715632c8';
+import { deadArtSpots, pickTarget, resetPickMasks } from '../public/js/pick.js?v=458da753';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

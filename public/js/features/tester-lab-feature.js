@@ -16,16 +16,16 @@
  */
 
 import { LEDGER_TEXT, currantsLedgerChoice } from '../currants-ledger.js?v=e2f78e52';
-import { ENCUMBERED_TEXT, encumberedChoice } from '../encumbered.js?v=79861887';
+import { ENCUMBERED_TEXT, encumberedChoice } from '../encumbered.js?v=c09c4c51';
 import { HOME_SWAP_TEXT, homeSwapChoice } from '../home-swap.js?v=0606863d';
-import { PLACES_SIGN_TEXT, placesSignChoice } from '../places-signpost.js?v=0a0b647e';
+import { PLACES_SIGN_TEXT, placesSignChoice } from '../places-signpost.js?v=4f7772f4';
 import { madeChoice } from '../made-for-you.js?v=dbbbd7b4';
 import { LAB_COATS, LAB_COAT_RAIL } from '../lab-coats.js?v=96930e6d';
 import { MADE_TEXT } from './made-for-you-feature.js?v=b282a26c';
 import { addItem, ensureItem, itemIcon } from '../inventory.js?v=f2b875a0';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
-import { offMapStreet } from '../map-graph.js?v=7f2bc442';
+import { offMapStreet } from '../map-graph.js?v=0461e44d';
 import { MODEL_STREET, isLabHome, modelHome } from '../model-home.js?v=1c3fabc7';
 import { isRetiredSnowPlace } from '../snow-homes.js?v=2b7b128e';
 import { STREET_INDEX } from '../street-loader.js?v=59ab0eb2';
@@ -45,8 +45,8 @@ import { lotHouseArt } from '../lot-houses.js?v=27435189';
 import { ownStaffPlaque } from '../staff-plaque.js?v=ceaf91e1';
 import { enterEventRoom, openGuestInviteCard, openHostEventPlan } from './host-event-feature.js?v=fe0ccb59';
 import { hallStreetJob } from '../group-hall-street.js?v=e3313d1f';
-import { hallRoomJob as hallClubJob } from '../group-hall-social.js?v=6e35a121';
-import { libraryJob } from '../group-hall-library.js?v=e2c6f224';
+import { hallRoomJob as hallClubJob } from '../group-hall-social.js?v=28f20fa4';
+import { libraryJob } from '../group-hall-library.js?v=f4c6260c';
 import { hallRoomJob as machineRoomJob } from '../group-hall-room.js?v=455924f5';
 import { mapsYouMadeCard } from '../tester-lab-maps.js?v=be0e7b3f';
 import {

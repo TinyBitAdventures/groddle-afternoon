@@ -2,8 +2,8 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, statSync } from 'node:fs';
-import { FEATURE_ADVERTS, HOLIDAY_ADVERTS, advertSeason, advertsFor, hangAdverts } from '../public/js/subway-adverts.js?v=df51aeb5';
-import { SEASON_IDS, parseSeasonDate } from '../public/js/seasons.js?v=69e99682';
+import { FEATURE_ADVERTS, HOLIDAY_ADVERTS, advertSeason, advertsFor, hangAdverts } from '../public/js/subway-adverts.js?v=f3021856';
+import { SEASON_IDS, parseSeasonDate } from '../public/js/seasons.js?v=05dd1fae';
 import { CAR_TSID, carStreet } from '../public/js/subway.js?v=0e5cd8a5';
 
 const pub = new URL('../public/', import.meta.url);

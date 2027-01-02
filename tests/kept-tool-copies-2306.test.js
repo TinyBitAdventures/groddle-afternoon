@@ -19,7 +19,7 @@ import {
   keptGives,
   keptWhy,
   normalizeKept,
-} from '../public/js/kept-items.js?v=99d9e3d2';
+} from '../public/js/kept-items.js?v=bbd9c621';
 import {
   ITEM_CATALOG,
   addItem,
@@ -27,7 +27,7 @@ import {
   createInventory,
   removeItem,
 } from '../public/js/inventory.js?v=f2b875a0';
-import { layoutPack, normalizePrefs } from '../public/js/pack-slots.js?v=faee49b7';
+import { layoutPack, normalizePrefs } from '../public/js/pack-slots.js?v=0b3145e8';
 import {
   bindToolInventory,
   createToolConditionState,
@@ -42,8 +42,8 @@ import {
   packPicks,
   takeCopies,
   unkeptCopyPicks,
-} from '../public/js/copy-picks.js?v=1bbd017b';
-import { bagsFeature } from '../public/js/features/bags-feature.js?v=d3d169e7';
+} from '../public/js/copy-picks.js?v=11cea385';
+import { bagsFeature } from '../public/js/features/bags-feature.js?v=4d9f4c75';
 
 // —— Minimal fake DOM for Auctions & Mail feature tests ——
 function fakeEl(tag = 'div') {
@@ -291,7 +291,7 @@ describe('#2306 Auctions end-to-end with kept Toolbox + unkept pack Hoe', () => 
       }
       return new Response(JSON.stringify(out), { status: 200, headers: { 'content-type': 'application/json' } });
     };
-    ({ auctionsFeature } = await import('../public/js/features/auctions-feature.js?v=fa53a83d'));
+    ({ auctionsFeature } = await import('../public/js/features/auctions-feature.js?v=9d865366'));
   });
 
   async function mountAuctions(engine) {

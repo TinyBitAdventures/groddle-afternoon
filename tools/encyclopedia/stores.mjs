@@ -13,7 +13,7 @@
  * vendor standing on it (street-ecology.json `vendors`).
  */
 import { join } from 'node:path';
-import { SEASONAL_STOCK, SEASONS } from '../../public/js/seasons.js?v=69e99682';
+import { SEASONAL_STOCK, SEASONS } from '../../public/js/seasons.js?v=05dd1fae';
 import { esc, fmt } from './parts.mjs';
 
 const PUB = join(import.meta.dirname, '..', '..', 'public');

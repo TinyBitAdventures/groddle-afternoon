@@ -19,7 +19,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { normalizeQuestSnapshot } from '../public/js/player-save.js?v=8cb378c4';
+import { normalizeQuestSnapshot } from '../public/js/player-save.js?v=5cdc92c6';
 import {
   WINTER_WALK_OFFER_WAIT_MS,
   WINTER_WALK_QUEST_ID,
@@ -30,7 +30,7 @@ import {
   noteWinterMoteTaken,
   noteWinterWalkEnd,
   winterWalkRun,
-} from '../public/js/winter-walk.js?v=42d94f39';
+} from '../public/js/winter-walk.js?v=825030e3';
 import { OFFER_OVERRIDES, QUEST_ROOMS, isBuiltRoom } from '../public/js/quest-rooms/catalog.js?v=c1d5dc9c';
 
 const root = join(import.meta.dirname, '..');

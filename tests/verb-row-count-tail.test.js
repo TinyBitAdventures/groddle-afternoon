@@ -8,7 +8,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { splitCountTail, verbLabelMarkup, verbRowInner } from '../public/js/ui/verb-menu.js?v=87d91eac';
+import { splitCountTail, verbLabelMarkup, verbRowInner } from '../public/js/ui/verb-menu.js?v=97431108';
 
 const css = readFileSync(new URL('../public/style.css', import.meta.url), 'utf8');
 const text = (html) => html.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&');
