@@ -38,7 +38,7 @@ export const FAMILIAR_FPS = 30;
  * rock is fitted into never shows a neighbour cell), and `hires` is the
  * same sheet at 3x from pet_rock.swf (tools/vector-sprites/familiar.json):
  * the rock is always drawn larger than its art (68 to 100+ px for 51 px), so
- * the 1x sheet read soft. background-size stays in 1x units (G402).
+ * the 1x sheet read soft. Sizes here stay in 1x units (G402).
  */
 export const PET_ROCK_SHEETS = Object.freeze({
   idle: Object.freeze({
@@ -66,23 +66,25 @@ export const ACHIEVEMENT_ROCK_WH = 68;
 export const FAMILIAR_DIALOG_TOP = 30;
 
 /**
- * Background geometry for one frame of a pet_rock sheet fitted into a
- * `size` x `size` box (ItemIconView keeps the aspect and centres the art).
+ * One frame of a pet_rock sheet fitted into a `size` x `size` box (ItemIconView keeps the aspect and
+ * centres the art): the whole cell to take from the sheet (`sx`, `sy`, `sw`, `sh`, 1x sheet px) and where
+ * it goes in the box (`dx`, `dy`, `dw`, `dh`, CSS px), which is the same for every frame (#2340).
  */
-export function petRockFrameStyle(frame = 0, size = QUEST_ROCK_WH, state = 'idle') {
+export function petRockFrame(frame = 0, size = QUEST_ROCK_WH, state = 'idle') {
   const sheet = PET_ROCK_SHEETS[state] || PET_ROCK_SHEETS.idle;
   const i = ((Math.floor(Number(frame) || 0) % sheet.frames) + sheet.frames) % sheet.frames;
   const scale = size / Math.max(sheet.bbox.w, sheet.bbox.h);
-  const offX = (size - sheet.bbox.w * scale) / 2;
-  const offY = (size - sheet.bbox.h * scale) / 2;
-  const col = i % sheet.cols;
-  const row = Math.floor(i / sheet.cols);
-  const round = (n) => Math.round(n * 100) / 100;
   return {
     frame: i,
-    scale: round(scale),
-    backgroundSize: `${round(sheet.sheetW * scale)}px ${round(sheet.sheetH * scale)}px`,
-    backgroundPosition: `${round(offX - (col * sheet.cellW + sheet.bbox.x) * scale)}px ${round(offY - (row * sheet.cellH + sheet.bbox.y) * scale)}px`,
+    scale,
+    sx: (i % sheet.cols) * sheet.cellW,
+    sy: Math.floor(i / sheet.cols) * sheet.cellH,
+    sw: sheet.cellW,
+    sh: sheet.cellH,
+    dx: (size - sheet.bbox.w * scale) / 2 - sheet.bbox.x * scale,
+    dy: (size - sheet.bbox.h * scale) / 2 - sheet.bbox.y * scale,
+    dw: sheet.cellW * scale,
+    dh: sheet.cellH * scale,
   };
 }
 
@@ -313,10 +315,24 @@ function tickRocks() {
   }
 }
 
+/**
+ * Draw the rock's frame on its canvas, one canvas px a screen px. #2340: it was a CSS background moved a
+ * cell at a time, and a cell is 90.98 px wide in the 80 px rock: Firefox rounds such a step to whole
+ * screen px, so at most zoom levels the rock shook a pixel sideways a few times a second.
+ */
 function paintRock(rock) {
-  const st = petRockFrameStyle(rock.frame, rock.size, rock.state);
-  rock.el.style.backgroundSize = st.backgroundSize;
-  rock.el.style.backgroundPosition = st.backgroundPosition;
+  const { canvas, size } = rock;
+  const img = sheetImage(rock.state);
+  const g = canvas.getContext?.('2d');
+  if (!g || !img?.complete || !img.naturalWidth) return;
+  const px = Math.max(1, Math.round(size * (globalThis.devicePixelRatio || 1)));
+  if (canvas.width !== px) canvas.width = canvas.height = px;
+  const f = petRockFrame(rock.frame, size, rock.state);
+  const from = img.naturalWidth / (PET_ROCK_SHEETS[rock.state] || PET_ROCK_SHEETS.idle).sheetW;
+  const to = px / size;
+  g.imageSmoothingQuality = 'high';
+  g.clearRect(0, 0, px, px);
+  g.drawImage(img, f.sx * from, f.sy * from, f.sw * from, f.sh * from, f.dx * to, f.dy * to, f.dw * to, f.dh * to);
 }
 
 /**
@@ -325,10 +341,12 @@ function paintRock(rock) {
  */
 export function mountPetRock(el, { size = QUEST_ROCK_WH, state = 'idle' } = {}) {
   if (!el) return el;
-  const sheet = PET_ROCK_SHEETS[state] || PET_ROCK_SHEETS.idle;
   let rock = [...rocks].find((r) => r.el === el);
   if (!rock) {
-    rock = { el, frame: 0, size, state };
+    const canvas = el.querySelector(':scope > canvas') || document.createElement('canvas');
+    canvas.style.cssText = 'display:block;width:100%;height:100%';
+    el.append(canvas);
+    rock = { el, canvas, frame: 0, size, state };
     rocks.add(rock);
   }
   rock.size = size;
@@ -336,11 +354,8 @@ export function mountPetRock(el, { size = QUEST_ROCK_WH, state = 'idle' } = {}) 
   el.classList.add('pet-rock');
   el.style.width = `${size}px`;
   el.style.height = `${size}px`;
-  // The sheet's content key (js/data-urls.js): element.style's image properties are not seen by the hook.
-  el.style.backgroundImage = `url("${keyedArt(sheet.hires || sheet.src)}")`;
-  el.style.backgroundRepeat = 'no-repeat';
   paintRock(rock);
-  decodePetRockSheet(state);
+  decodePetRockSheet(state).then(() => paintRock(rock));
   if (!rockTimer && typeof setInterval === 'function') rockTimer = setInterval(tickRocks, 1000 / FAMILIAR_FPS);
   return el;
 }
@@ -348,14 +363,8 @@ export function mountPetRock(el, { size = QUEST_ROCK_WH, state = 'idle' } = {}) 
 /** One Image per sheet, kept so a later decode() is a quick check. */
 const sheetImages = new Map();
 
-/**
- * Decode the rock's sheet (the 3x one is 2088 x 2907) before it is drawn:
- * Chrome paints a card first and the big sheet (and the glow around it)
- * a beat later otherwise. Asked again on each card, as the browser drops
- * decoded pictures that are off screen. Resolves when ready (never rejects).
- */
-export function decodePetRockSheet(state = 'idle') {
-  if (typeof Image !== 'function') return Promise.resolve();
+function sheetImage(state) {
+  if (typeof Image !== 'function') return null;
   const sheet = PET_ROCK_SHEETS[state] || PET_ROCK_SHEETS.idle;
   const url = keyedArt(sheet.hires || sheet.src);
   let img = sheetImages.get(url);
@@ -365,7 +374,18 @@ export function decodePetRockSheet(state = 'idle') {
     img.src = url;
     sheetImages.set(url, img);
   }
-  return typeof img.decode === 'function' ? img.decode().catch(() => {}) : Promise.resolve();
+  return img;
+}
+
+/**
+ * Decode the rock's sheet (the 3x one is 2088 x 2907) before it is drawn:
+ * Chrome paints a card first and the big sheet (and the glow around it)
+ * a beat later otherwise. Asked again on each card, as the browser drops
+ * decoded pictures that are off screen. Resolves when ready (never rejects).
+ */
+export function decodePetRockSheet(state = 'idle') {
+  const img = sheetImage(state);
+  return typeof img?.decode === 'function' ? img.decode().catch(() => {}) : Promise.resolve();
 }
 
 /** The longest a rock card waits for its sheet before it shows anyway. */

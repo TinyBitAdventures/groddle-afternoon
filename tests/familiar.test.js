@@ -12,6 +12,7 @@ import { fileURLToPath } from 'node:url';
 
 import {
   ACHIEVEMENT_DROP,
+  ACHIEVEMENT_ROCK_WH,
   PET_ROCK_SHEETS,
   QUEST_ROCK_WH,
   RAY_SETS,
@@ -24,7 +25,7 @@ import {
   familiarLook,
   holdForRockSheet,
   locationViewport,
-  petRockFrameStyle,
+  petRockFrame,
   raySpinSeconds,
   rayWedgePaths,
   raysSvg,
@@ -33,7 +34,7 @@ import {
   skillLearnedModel,
   truncateLabel,
   vogLayout,
-} from '../public/js/familiar.js?v=3e8b85a8';
+} from '../public/js/familiar.js?v=0a5f9e39';
 import { CARD_ART_LAYERS } from '../public/js/imagination-data.js?v=97e742bd';
 import {
   _resetFamiliarDialog,
@@ -41,7 +42,7 @@ import {
   familiarDialogFeature,
   familiarDialogOpen,
   queueSkillLearned,
-} from '../public/js/features/familiar-dialog-feature.js?v=12472ae5';
+} from '../public/js/features/familiar-dialog-feature.js?v=c4c64cc6';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PUBLIC = join(root, 'public');
@@ -75,19 +76,36 @@ describe('pet_rock art (CC0 OGA sheet)', () => {
     const cy = sheet.bbox.y + sheet.bbox.h / 2;
     assert.ok(cx - side / 2 >= 0 && cx + side / 2 <= sheet.cellW, 'no neighbour cell across');
     assert.ok(cy - side / 2 >= 0 && cy + side / 2 <= sheet.cellH, 'no neighbour cell down');
-    assert.match(read('js/familiar.js'), /backgroundImage = `url\("\$\{keyedArt\(sheet\.hires \|\| sheet\.src\)\}"\)`/);
+    assert.match(read('js/familiar.js'), /const url = keyedArt\(sheet\.hires \|\| sheet\.src\);/);
   });
 
   it('fits the rock into its box like ItemIconView and steps through the grid', () => {
-    const f0 = petRockFrameStyle(0, 80);
-    assert.equal(f0.scale, Math.round((80 / 51) * 100) / 100);
+    const f0 = petRockFrame(0, 80);
+    assert.equal(f0.scale, 80 / 51);
     assert.equal(f0.frame, 0);
-    const f13 = petRockFrameStyle(13, 80);
-    assert.equal(f13.frame, 13);
-    assert.notEqual(f13.backgroundPosition, f0.backgroundPosition);
-    assert.equal(petRockFrameStyle(193, 80).frame, 0, 'frames wrap');
-    assert.equal(petRockFrameStyle(-1, 80).frame, 192);
+    const f13 = petRockFrame(13, 80);
+    assert.deepEqual([f13.frame, f13.sx, f13.sy], [13, 58, 57]);
+    assert.equal(petRockFrame(193, 80).frame, 0, 'frames wrap');
+    assert.equal(petRockFrame(-1, 80).frame, 192);
     assert.equal(QUEST_ROCK_WH, 80, 'QuestConversationUI.as 34 ROCK_WH');
+  });
+
+  it('#2340: every frame goes to the same place, whole cells on whole sheet pixels, so the rock cannot shake', () => {
+    const { frames, hires, sheetW } = PET_ROCK_SHEETS.idle;
+    for (const size of [QUEST_ROCK_WH, ACHIEVEMENT_ROCK_WH, 113]) {
+      const place = (f) => [f.dx, f.dy, f.dw, f.dh, f.sw, f.sh];
+      const first = place(petRockFrame(0, size));
+      for (let i = 0; i < frames; i += 1) {
+        const f = petRockFrame(i, size);
+        assert.deepEqual(place(f), first, `frame ${i} at ${size}`);
+        assert.ok(Number.isInteger(f.sx) && Number.isInteger(f.sy) && f.sx + f.sw <= sheetW);
+      }
+    }
+    assert.match(hires, /@3x\.webp$/);
+    // The canvas draws it: no CSS background is stepped.
+    const src = read('js/familiar.js');
+    assert.doesNotMatch(src, /backgroundPosition|backgroundImage/);
+    assert.match(src, /g\.drawImage\(img, f\.sx \* from/);
   });
 });
 
@@ -472,7 +490,7 @@ describe('the rock card waits for its sheet (Austin 2026-11-13: the glow popped 
   it('decoding is a no-op without a DOM, and the look and the stylesheet use the hold', async () => {
     await decodePetRockSheet();
     assert.match(read('js/familiar.js'), /\(look === 'familiar' \|\| look === 'vog'\) && \(grow \|\| was !== look\)\) holdForRockSheet\(modal\)/);
-    assert.match(read('js/familiar.js'), /decodePetRockSheet\(state\);/);
+    assert.match(read('js/familiar.js'), /decodePetRockSheet\(state\)\.then\(\(\) => paintRock\(rock\)\);/);
     assert.match(read('style.css'), /\.quest-dialogue\[data-rock-wait="true"\] \.quest-dialogue-card \{ opacity: 0; \}/);
   });
 });
