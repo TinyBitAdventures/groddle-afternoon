@@ -135,11 +135,18 @@ try {
     // —— What a visit shows: the save's rows with the kept state laid over them ——
     $out['visitRows'] = HomeIcons::overlay($db, OWNER, Neighbours::iconRows(Neighbours::state($db, OWNER)));
 
+    // —— I1650: what visitors did on the street fills the owner's Magic Rock for tomorrow: 10 an act, once a game day each ——
+    $pool = static fn (): int => (int) $db->value('SELECT COALESCE(SUM(amount), 0) FROM ' . $db->table(\Groddle\Minn\HomePool::TABLE) . ' WHERE owner_id = ?', [OWNER]);
+    $out['pool'] = $pool();
+    $out['boAgain'] = $act(BO, $street + ['act' => 'ruminate']);
+    $out['poolAgain'] = $pool();
+
     // —— Who may: a blocked player, the house without a key, then with one; a wrong place, a gone Icon ——
     $out['deeBlocked'] = $act(DEE, $street + ['act' => 'ruminate']);
     $out['boHouseNoKey'] = $act(BO, ['icon' => 'icon4', 'place' => 'house', 'act' => 'ruminate']);
     $db->execute('INSERT INTO ' . $db->table(Neighbours::KEYS) . ' (owner_id, holder_id, granted_at) VALUES (?, ?, ?)', [OWNER, BO, gmdate('Y-m-d H:i:s', $now)]);
     $out['boHouseKey'] = $act(BO, ['icon' => 'icon4', 'place' => 'house', 'act' => 'ruminate']);
+    $out['poolHouse'] = $pool();
     $out['wrongPlace'] = $act(BO, ['icon' => 'icon3', 'place' => 'house', 'act' => 'ruminate']);
     $out['bad'] = $act(BO, ['icon' => 'icon3', 'place' => 'street', 'act' => 'pickup']);
 

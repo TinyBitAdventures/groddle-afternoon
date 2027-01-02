@@ -145,6 +145,25 @@ export function plainWords(s) {
 }
 
 /**
+ * A row's explanation as the text its footer keeps: words on one line, or (I1671, a list) a line for each,
+ * with a line's <b> kept as **bold** for paintDetail. Everything else is plain words.
+ */
+export function tipText(tip) {
+  if (!Array.isArray(tip)) return plainWords(tip);
+  return tip.map((line) => plainWords(String(line ?? '').replace(/<\/?b>/g, '**'))).filter(Boolean).join('\n');
+}
+
+/** The footer's words: plain, or lines with their bold (tipText). Drawn the same when shown and when measured. */
+function paintDetail(detail, text) {
+  const t = String(text ?? '');
+  if (!/\n|\*\*/.test(t)) {
+    detail.textContent = t;
+    return;
+  }
+  detail.innerHTML = escapeText(t).replace(/\*\*([^*\n]+)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>');
+}
+
+/**
  * #2057 (Femke, a phone 402 px wide): a verb that ends with its count, "Pour: Yellow Crumb Flower Seed (15)",
  * lost the count to the row's ellipsis. A short bracket with a number in it at the end of the words (the
  * count, "(3/16)", "(1,000 currants)") is split off so it always shows and the words before it take the
@@ -195,7 +214,7 @@ export function verbRowAttrs({ tip = '', reason = '', disabled = false, back = f
     // A level of choices (a bag's sorts: `current` true or false on each) is a radio group.
     typeof current === 'boolean' ? `role="menuitemradio" aria-checked="${current}"` : typeof on === 'boolean' ? `role="menuitemcheckbox" aria-checked="${on}"` : 'role="menuitem"',
     disabled ? 'aria-disabled="true"' : '',
-    tip ? `data-vm-tip="${escapeText(plainWords(tip))}"` : '',
+    tip ? `data-vm-tip="${escapeText(tipText(tip))}"` : '',
     disabled && reason ? `data-vm-reason="${escapeText(plainWords(reason))}"` : '',
     back ? 'data-vm-back' : '',
     disabled && wait ? 'data-vm-wait' : '',
@@ -229,7 +248,7 @@ export function makeVerbRow(doc, row) {
     btn.setAttribute('role', 'menuitem');
   }
   if (row.disabled) btn.setAttribute('aria-disabled', 'true');
-  if (row.tip) btn.dataset.vmTip = plainWords(row.tip);
+  if (row.tip) btn.dataset.vmTip = tipText(row.tip);
   if (row.disabled && row.reason) btn.dataset.vmReason = plainWords(row.reason);
   if (row.back) btn.dataset.vmBack = '';
   // #586: greyed only while the street answers a verb on this thing (verbMenuWaiting).
@@ -387,8 +406,11 @@ function setDetail(el, row) {
   if (!detail) return;
   const { text, bad } = row ? rowDetail(row) : { text: el.dataset.vmDefault || '', bad: Boolean(el.dataset.vmDefaultBad) };
   const shown = text || el.dataset.vmDefault || '';
-  if (detail.textContent !== shown) {
-    detail.textContent = shown;
+  const lines = /\n|\*\*/.test(shown);
+  if (lines ? detail.dataset.vmLines !== shown : detail.textContent !== shown) {
+    if (lines) detail.dataset.vmLines = shown;
+    else if (detail.dataset) delete detail.dataset.vmLines;
+    paintDetail(detail, shown);
     // A capped footer (fitVerbMenuRows) starts each line at its top.
     detail.scrollTop = 0;
   }
@@ -537,13 +559,13 @@ export function lockVerbMenuSize(el) {
   }
   const key = `${rows.length}|${lines.join('\u0001')}`;
   if (el.dataset.vmLock === key) return;
-  const was = { text: detail.textContent, hidden: detail.hidden };
+  const was = { text: detail.textContent, html: detail.innerHTML, hidden: detail.hidden };
   detail.style.minHeight = '';
   // Measured at full height (fitVerbMenuRows may have capped it for the last thing).
   detail.style.maxHeight = '';
   let h = 0;
   for (const text of lines) {
-    detail.textContent = text;
+    paintDetail(detail, text);
     detail.hidden = false;
     h = Math.max(h, detail.offsetHeight);
   }
@@ -553,7 +575,8 @@ export function lockVerbMenuSize(el) {
     if (detail.dataset) detail.dataset.vmLockH = String(Math.ceil(h));
     el.dataset.vmLock = key;
   }
-  detail.textContent = was.text;
+  if (/<br>|<b>/.test(was.html || '')) detail.innerHTML = was.html;
+  else detail.textContent = was.text;
   detail.hidden = was.hidden && !lines.some(Boolean);
 }
 

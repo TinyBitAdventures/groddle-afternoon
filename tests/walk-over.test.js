@@ -11,6 +11,7 @@ import { besideStandX,
   FAILED_LINE,
   PICKUP_RANGE,
   baseVerb,
+  gardenPlotDist,
   inVerbReach,
   movingLine,
   verbRange,
@@ -121,6 +122,19 @@ describe('the walk (moveAvatarToLIVandDoVerbOrAction, AvatarController.beginPath
     assert.equal(inVerbReach({ dist: 5000, range: null }), true);
     assert.equal(inVerbReach({ dist: 10, range: 300, behind: true }), false);
     assert.equal(inVerbReach({ dist: 10, range: 300, serverFar: true }), false);
+  });
+
+  it('I1652: a 5 by 3 home bed is worked whole from beside it, as Glitch measured to the garden\'s middle', () => {
+    // The plots of a large home bed, 5 across about 206 px each way of its middle (garden-view.js).
+    const plots = [-2, -1, 0, 1, 2].map((c) => c * 82);
+    const reach = (from) => plots.filter((px) => inVerbReach({
+      range: DEFAULT_VERB_RANGE,
+      dist: gardenPlotDist({ dist: Math.max(0, Math.abs(px - from) - 40), range: DEFAULT_VERB_RANGE, x: from, y: 0, bed: { x: 0, y: 0 } }),
+    })).length;
+    assert.equal(reach(274), 5);
+    assert.ok(reach(320) < 5 && reach(320) > 0, 'past 300 px of the middle only the near plots');
+    assert.equal(gardenPlotDist({ dist: 400, range: 300, x: 0, y: 0 }), 400, 'no bed: the plot alone');
+    assert.equal(gardenPlotDist({ dist: 120, range: 300, x: 900, y: 0, bed: { x: 0, y: 0 } }), 120, 'a plot in reach is as near as it was');
   });
 
   it('the client\'s lines, lower-case verb as its labels were', () => {

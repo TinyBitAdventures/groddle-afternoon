@@ -240,6 +240,8 @@ import { copyIcon } from '../books.js?v=fba540f4';
 export const NEIGHBOURS_MP_FEATURE_ID = 'neighbours-mp';
 const OWN_VERBS = new Set([VISIT_VERB.id, KEY_VERB.id, 'neighbour_noop']);
 const BUTLER_VERB_IDS = new Set(Object.values(BV).map((v) => v.id));
+/** I1669: the longest a friend's loading card stays up to have its Features: line read. */
+const CARD_LIST_MS = 1000;
 const CLASS_DOOR = 'mp_home_door';
 const CLASS_GATE = 'mp_home_gate';
 const CLASS_FRONT = 'mp_home_front_door';
@@ -587,6 +589,8 @@ function createSession(engine, client) {
     if (!resume && engine.confirmIncubationLeave && !(await engine.confirmIncubationLeave(visitSceneTsid(Number(ownerId) || 0, room, floor)))) return false;
     busy = true;
     const roomPlace = homeKindRow(room)?.rooms ? placeName(room, floor) : '';
+    // I1669: what grows on their street, asked for now so the card can say it.
+    if (!random && room === 'street') Promise.resolve(engine.query?.('homeYardAhead', ownerId, engine)).catch(() => {});
     // I1426: a link's visit is asked for as one from a profile, and is any other after that.
     const fetchVia = link ? HOME_LINK_VIA : roomPlace || via;
     let view;
@@ -811,6 +815,10 @@ function createSession(engine, client) {
     else {
       const polType = room === 'street' ? 'exterior' : room === 'tower' ? 'tower' : 'interior';
       const customName = room === 'tower' ? String(tower?.name || '').trim() : '';
+      // I1669: Features: on a home street's card, as on your own: whoever's it is, whatever name they show.
+      let holds = null;
+      const asked = room === 'street' ? engine.query?.('homeYardAhead', visit.owner, engine) : null;
+      const early = asked ? () => Promise.resolve(asked).then((features) => (holds = features ? { features } : null)) : undefined;
       await runStreetTransition(fx, {
         fromLabel: from.label,
         fromHub: from.hub,
@@ -818,6 +826,8 @@ function createSession(engine, client) {
         toHub: 'Homes',
         // `through`: a Quarter lot's front or an apartment door the visit came by (features/quarter-feature.js).
         pol: Object.assign(cardDoor(room, through), { type: polType, ownerName: visit.name, ...(customName ? { customName } : {}), ...(seen ? { visit: seen } : {}), ...cardPeople(room) }),
+        // The same list at both ends, or none: a slow answer leaves the card as it was.
+        ...(early ? { early, details: () => holds, listHoldMs: CARD_LIST_MS } : {}),
         onMid: async () => {
           setup();
           if (scene?.background) {

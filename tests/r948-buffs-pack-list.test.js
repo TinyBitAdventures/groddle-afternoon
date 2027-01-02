@@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { BUFF_ITEM_CATALOG, PACK_BUFF_ITEMS, listBuffItemsInPack } from '../public/js/buffs.js?v=d3197e7b';
+import { BUFF_ITEM_CATALOG, PACK_BUFF_ITEMS, listBuffItemsInPack, packBuffLines, packMenuBuff } from '../public/js/buffs.js?v=d3197e7b';
 import { CONSUME_BUFFS, GANDLEVERY_MUNCH, SYSTEM_BUFF_ITEMS } from '../public/js/buff-triggers.js?v=161df41b';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=d68f2301';
 
@@ -70,6 +70,26 @@ describe('#948 Buffs window, From your pack', () => {
     for (const buff of ['sugar_rush', 'smug_healthy_glow', 'full_of_pie', 'chocolate_high']) assert.match(seasons, new RegExp(`applyBuff\\?\\.\\('${buff}'`), `seasons-feature applies ${buff}`);
     assert.match(read('js/features/crabs-feature.js'), /engine\.applyBuff\(CRAB_STATE_OF_MIND\)/);
     assert.match(read('js/features/item-verbs-feature.js'), /if \(out\.buff\) engine\.applyBuff\(out\.buff\);/);
+  });
+
+  it('I1671: the pack menu names every buff Glitch\'s own tooltip did ("Grants ...")', { skip: existsSync(GSJS) ? false : 'needs ../glitch-GameServerJS beside the game' }, () => {
+    let seen = 0;
+    for (const f of readdirSync(GSJS).filter((n) => n.endsWith('.js'))) {
+      const words = /Grants ('[^"]+)/.exec(readFileSync(join(GSJS, f), 'utf8'))?.[1];
+      if (!words) continue;
+      const cls = f.slice(0, -3);
+      const buff = packMenuBuff(cls);
+      assert.ok(buff, `${cls}: no buff on its pack menu`);
+      const names = words.replace(/[.']+$/, '').split("' and '").map((n) => n.replace(/^'/, ''));
+      assert.deepEqual([buff.name, buff.then?.name].filter(Boolean).map((n) => n.replace(/'$/, '')), names, cls);
+      seen += 1;
+    }
+    assert.ok(seen >= 27, `${seen} tooltips read`);
+    assert.deepEqual(packBuffLines(packMenuBuff('flaming_humbaba')), ['<b>Flaming Grinder</b> for 30s', 'Refine any ore without using energy']);
+    assert.deepEqual(packBuffLines(packMenuBuff('hooch')), ['<b>Smashed</b> for 4 min', 'Lose energy, gain mood every minute', 'Then <b>Hungover</b> for 5 min']);
+    assert.equal(packMenuBuff('spinach'), null, 'eating Spinach starts nothing: Activate does');
+    assert.equal(packMenuBuff('older_spice'), null, 'its buff is its Gaze at\'s');
+    assert.deepEqual(packBuffLines(null), []);
   });
 
   it('every GameServerJS eat, drink, munch or imbibe that applies a buff is listed', { skip: existsSync(GSJS) ? false : 'needs ../glitch-GameServerJS beside the game' }, () => {

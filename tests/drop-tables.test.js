@@ -5,6 +5,7 @@
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import {
   DROP_ITEMS,
   DROP_TABLES,
@@ -107,6 +108,19 @@ describe('drops feature wiring', () => {
     const engine = { interactables: [], player: { x: 0, y: 0 } };
     assert.equal(packageForEvent('trant_bean:pet', engine), 'light_green_thumb_pet');
     assert.equal(packageForEvent('trant_egg:pet', engine), 'lgt_egg_plant_pet');
+    // I1654: an Egg Plant rolls its egg, and the ordinary petting present only when no egg came.
+    const petted = [];
+    const petter = { learnedSkills: ['light_green_thumb_1'], pc: { imaginationUpgrades: ['lightgreenthumb_pet_drop_1'] }, setData: (k, v) => k === 'dropPackage' && petted.push(v) };
+    dropsFeature._reset();
+    dropsFeature._setRng(() => 0.9999);
+    dropsFeature.onEvent('trant_egg:pet', 1, petter);
+    assert.deepEqual(petted.map((v) => v.replace(/@.*:/, ' ')), ['lgt_egg_plant_pet miss', 'light_green_thumb_pet miss']);
+    petted.length = 0;
+    dropsFeature.onEvent('trant_bean:pet', 1, petter);
+    assert.deepEqual(petted.map((v) => v.replace(/@.*:/, ' ')), ['light_green_thumb_pet miss'], 'the other trees roll once');
+    assert.equal(packageDropChance('light_green_thumb_pet', ['light_green_thumb_1'], []), null, 'no upgrade, no ordinary present');
+    assert.match(readFileSync(new URL('../public/js/features/drops-feature.js', import.meta.url), 'utf8'), /pkg === EGG_PET_PACKAGE && !egg\?\.hit/, 'never beside an egg');
+    dropsFeature._reset();
     assert.equal(packageForEvent('trant_fruit:water', engine), 'light_green_thumb_water');
     assert.equal(packageForEvent('wood_tree:harvest', engine), 'wood_tree_harvest');
     assert.equal(packageForEvent('garden_plot:water', engine), 'croppery_water');

@@ -199,6 +199,9 @@ function nearestGardenType(engine) {
   return best?.state?.garden?.gardenType === 'herb' ? 'herb' : 'default';
 }
 
+const EGG_PET_PACKAGE = 'lgt_egg_plant_pet';
+const PET_PACKAGE = 'light_green_thumb_pet';
+
 /** The package a game event completed, or null. */
 export function packageForEvent(counter, engine) {
   const m = String(counter || '').match(/^([a-z0-9_]+):([a-z_]+)$/);
@@ -209,7 +212,7 @@ export function packageForEvent(counter, engine) {
   }
   if (cls === 'wood_tree' && ['pet', 'water', 'harvest'].includes(verb)) return `wood_tree_${verb}`;
   if (/^trant_[a-z]+$/.test(cls)) {
-    if (verb === 'pet') return cls === 'trant_egg' ? 'lgt_egg_plant_pet' : 'light_green_thumb_pet';
+    if (verb === 'pet') return cls === 'trant_egg' ? EGG_PET_PACKAGE : PET_PACKAGE;
     if (verb === 'water') return 'light_green_thumb_water';
     if (verb === 'harvest') return 'gardening_harvest';
   }
@@ -380,7 +383,11 @@ export const dropsFeature = {
       return;
     }
     const pkg = packageForEvent(counter, engine);
-    if (pkg) rollDropFor(engine, pkg);
+    if (!pkg) return;
+    const egg = rollDropFor(engine, pkg);
+    // I1654: no chocolate egg came, so the ordinary petting present has its turn. It gives nothing without
+    // a petting upgrade (light_green_thumb_pet), and never comes beside an egg.
+    if (pkg === EGG_PET_PACKAGE && !egg?.hit) rollDropFor(engine, PET_PACKAGE);
   },
 
   /** QA / tests. */

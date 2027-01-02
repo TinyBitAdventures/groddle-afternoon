@@ -139,6 +139,18 @@ export function inVerbReach({ dist, range, behind = false, serverFar = false }) 
 }
 
 /**
+ * PURE (I1652): how far a garden plot is for its verb. Glitch measured a plot's act from your feet to the
+ * middle of the whole garden, 300 px, and never looked at the plot (main.js doGardenAction 6522-6531:
+ * garden.x and garden.y). Here a plot is a thing of its own, so the far end of a large bed was further off
+ * than Glitch ever made it. In reach of the plot itself it is the plot's distance, as before; past that,
+ * the nearer of the plot and the bed's middle (`bed`: its bottom centre), so no reach is lost.
+ */
+export function gardenPlotDist({ dist, range, x, y, bed = null }) {
+  if (range == null || dist <= range || !Number.isFinite(bed?.x) || !Number.isFinite(bed?.y)) return dist;
+  return Math.min(dist, Math.hypot(bed.x - x, bed.y - y));
+}
+
+/**
  * PURE: what ends a walk-over does (AvatarController endPath: every end but a new street
  * measures again). 'measure' runs the verb if in reach, else says FAILED_LINE; 'drop' forgets it.
  */

@@ -578,6 +578,22 @@ export function streetFeaturesFromTargets(targets = []) {
 }
 
 /**
+ * PURE (I1669): what a friend's home street holds, for its loading card, from the site's answer about their yard
+ * (GET homes/<owner>/yard): on a visit none of it is built yet when the card has to say it. `animals`, `rocks`
+ * ({ classId }), `nodes` ({ classTsid }), `patches` ({ kind, tree }: a grown one is its tree) and `gardens`
+ * ({ gardenType, cols, rows }). The same lines as your own home's card (homeToFeatures).
+ */
+export function homeYardFeatures({ animals = [], rocks = [], nodes = [], patches = [], gardens = [] } = {}) {
+  return homeToFeatures(streetFeaturesFromTargets([
+    ...animals.map((a) => ({ classId: a.classId })),
+    ...patches.map((p) => ({ classId: p.tree || (p.kind === 'patch_dark' ? 'patch_dark' : 'patch') })),
+    ...rocks.map((r) => ({ classId: r.classId })),
+    ...nodes.map((n) => ({ classId: n.classTsid })),
+    ...gardens.map((garden) => ({ classId: 'garden_new', state: { garden } })),
+  ]));
+}
+
+/**
  * #478 (G993): the homeToFeatures input before the street is built, from what enterStreet spawns
  * it from (street-ecology.js populationForStreet), in the same order streetFeaturesFromTargets
  * counts the built street: its animals, trees, vendor, shrine, garden beds, rocks, then its

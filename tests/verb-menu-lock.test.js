@@ -5,7 +5,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { lockVerbMenuSize } from '../public/js/ui/verb-menu.js?v=87d91eac';
+import { lockVerbMenuSize, tipText, verbRowAttrs } from '../public/js/ui/verb-menu.js?v=87d91eac';
 
 const root = join(import.meta.dirname, '..');
 const game = readFileSync(join(root, 'public/game.js'), 'utf8');
@@ -26,6 +26,16 @@ describe('verb menu footer lock', () => {
     assert.equal(detail.style.minHeight, '48px', 'two lines');
     assert.equal(detail.textContent, 'Move to Bigger Bag');
     assert.ok(el.dataset.vmLock);
+  });
+  it('I1671: a list is a line each with its names in bold; markup from anywhere else stays words', () => {
+    assert.equal(tipText(['+5 mood', '<b>Smashed</b> for 4 min', '', 'a <i>b</i>']), '+5 mood\n**Smashed** for 4 min\na b');
+    assert.equal(tipText('a <b>b</b>\nc'), 'a b c', 'one line, as before');
+    assert.match(verbRowAttrs({ tip: ['a', '"<img>"'] }), /data-vm-tip="a\n&quot;&quot;"/);
+    const { el, detail } = fakeMenu(['+5 mood\n**Smashed** for 4 min\n<b>x']);
+    const drawn = [];
+    Object.defineProperty(detail, 'innerHTML', { get: () => '', set: (v) => drawn.push(v) });
+    lockVerbMenuSize(el);
+    assert.deepEqual(drawn, ['+5 mood<br><b>Smashed</b> for 4 min<br>&lt;b&gt;x']);
   });
   it('measures once per set of rows', () => {
     const { el, detail } = fakeMenu(['a', 'b']);

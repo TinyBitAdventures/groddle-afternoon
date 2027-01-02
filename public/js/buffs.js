@@ -263,6 +263,32 @@ export const PACK_BUFF_ITEMS = Object.freeze([
   ...Object.entries(SEASON_FOOD_BUFFS).flatMap(([buffId, classes]) => classes.map((classTsid) => Object.freeze({ classTsid, buffId, verb: 'Eat', use: 'pack', refusedWhileActive: false }))),
 ].filter((row, i, all) => all.findIndex((r) => r.classTsid === row.classTsid) === i));
 
+/**
+ * PURE (I1671): the buff an item's own Eat or Drink starts, for its pack menu: { name, seconds, hint, then }, or
+ * null. `then` is the one that follows it (ON_EXPIRE). Glitch's tooltips named both ("Grants 'Smashed' and
+ * 'Hungover'", items/hooch.js); how long and what it does are beside the name here.
+ */
+export function packMenuBuff(classTsid) {
+  const row = PACK_BUFF_ITEMS.find((r) => r.classTsid === classTsid && r.use === 'pack');
+  const catalog = getBuffCatalog();
+  const def = row && catalog[row.buffId];
+  if (!def) return null;
+  const next = catalog[ON_EXPIRE[row.buffId]];
+  const seconds = (d) => Math.max(0, Number(d?.duration) || 0);
+  return { name: def.name, seconds: seconds(def), hint: row.effectHint || def.desc || '', then: next ? { name: next.name, seconds: seconds(next) } : null };
+}
+
+/** PURE (I1671): packMenuBuff as the menu's lines, each name in bold (ui/verb-menu.js tipText). */
+export function packBuffLines(buff) {
+  if (!buff) return [];
+  const long = (s) => (!s ? '' : s % 60 === 0 ? ` for ${s / 60} min` : ` for ${s}s`);
+  return [
+    `<b>${buff.name}</b>${long(buff.seconds)}`,
+    buff.hint,
+    buff.then ? `Then <b>${buff.then.name}</b>${long(buff.then.seconds)}` : '',
+  ].filter(Boolean);
+}
+
 export function listBuffItemsInPack(inv = {}) {
   const catalog = getBuffCatalog();
   return PACK_BUFF_ITEMS.map((row) => {

@@ -20,6 +20,9 @@
  *    takes one of each egg for the Egg Hunter Trophy (players/
  *    inc_achievements.js 392-420). So it is not a dated event here either:
  *    EGG_HUNT below describes it, and it is never in activeSeasons.
+ *    The package took the ordinary petting present's place in the last source; before the egg hunt an Egg
+ *    Plant gave those too (player film, June 2012: a Lemon Juice). Here the ordinary present has its turn
+ *    when no egg comes (Austin 2027-01-01, I1654; features/drops-feature.js). The eggs' chances are the source's.
  *
  * The remake drives each event from the real-world date instead (windows
  * below), one date for every player: the date on Ur's own clock, Pacific

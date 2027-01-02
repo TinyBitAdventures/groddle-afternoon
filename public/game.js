@@ -566,6 +566,8 @@ import {
   activateBuffItem,
   buffItemRefusal,
   getBuffItemInfo,
+  packBuffLines,
+  packMenuBuff,
   packOwnBuff,
   listBuffItemsInPack,
   tickBuffs,
@@ -1069,7 +1071,7 @@ import { PATH_END_ALLOWANCE, createUserPath, stepUserPath, walkInterrupts } from
 import { clickWalk, createDoubleClick, createWalkMark, somethingOpen, typingInField } from './js/click-walk.js?v=51f8f102';
 import { TABLET_CONTROLS_KEYS_LINE, TOUCH_JUMP_EVENT, climbGoalStep, createFloatStick, createTabletControls, hasTouchControls, installTouchControls, installTouchInput, isPhoneDevice, isTabletDevice, phoneChipShift, touchPrompt, touchTapPlan } from './js/touch-controls.js?v=cf6209e4';
 import { installPinchZoom } from './js/touch-pinch.js?v=123407e6';
-import { FAILED_LINE, besideStandX, inVerbReach, movingLine, verbRange, walkOverEnd, walkOverGoals } from './js/walk-over.js?v=b560d9bb';
+import { FAILED_LINE, besideStandX, gardenPlotDist, inVerbReach, movingLine, verbRange, walkOverEnd, walkOverGoals } from './js/walk-over.js?v=b560d9bb';
 import { hellBuffDesc, POOPED_SIGN, poopedSign } from './js/hell.js?v=500c9a3c';
 import { climbBobY, ladderAnimState, ladderSwap } from './js/ladder-anim.js?v=6f093007';
 import { VECTOR_AVATAR } from './js/avatar-vector-sheets.js?v=79e10294';
@@ -7919,9 +7921,8 @@ function renderPackPopover(classTsid, anchor = null) {
   const effectWords = (effects) => Object.entries(effects || {})
     .filter(([, amount]) => Number(amount))
     .map(([stat, amount]) => `${amount > 0 ? '+' : ''}${amount} ${stat === 'xp' ? 'iMG' : stat}`);
-  const buffWords = useInfo.buff
-    ? `${useInfo.buff.def.name}${useInfo.buff.durationSeconds ? ` for ${useInfo.buff.durationSeconds}s` : ''}`
-    : '';
+  // I1671: the buff this starts, how long and what it does, on lines of their own.
+  const buffLines = packBuffLines(packMenuBuff(classTsid));
   const foodMemory = useInfo.food
     ? `<span class="pack-food-memory${useInfo.food.quote.img > 0 ? ' has-bonus' : ''}">${Math.round(useInfo.food.fullness.percent)}% full today</span>`
     : '';
@@ -7929,7 +7930,6 @@ function renderPackPopover(classTsid, anchor = null) {
   const featureKind = features.query('packKindNote', classTsid, engine);
   const featureNote = featureKind ? `<span class="pack-tool-mode">${escapeHtml(featureKind)}</span>` : '';
   const kindNote = [conditionNote, featureNote, foodMemory, bearState ? escapeHtml(bearState) : ''].filter(Boolean).join(' · ');
-  const buffNote = useInfo.buff?.effectHint || '';
   const recipeNote = slot.isTool
     ? `${toolRecipes.length} ${toolRecipes.length === 1 ? 'recipe' : 'recipes'} with this tool`
     : relatedRecipes.length
@@ -7998,13 +7998,12 @@ function renderPackPopover(classTsid, anchor = null) {
   // The rows, sorted once below by their source verb's sort_on (#1263, js/pack-verb-order.js).
   const useEffects = effectWords(useInfo.effects);
   const useGain = useInfo.effects?.energy > 0 ? `+${useInfo.effects.energy}` : useEffects[0] || '';
-  const useTip = [
-    useEffects.join(', '),
-    buffWords,
+  const effectLine = useEffects.join(', ');
+  const useNotes = [
     useInfo.food ? `${useInfo.food.status}, ${Math.round(useInfo.food.fullness.percent)}% full today` : '',
-    buffNote,
     useInfo.usable && !slot.isTool ? `Shift-click the stack to ${String(useInfo.verb).toLowerCase()} one straight away` : '',
-  ].filter(Boolean).join(' · ');
+  ];
+  const useTip = buffLines.length ? [effectLine, ...buffLines, ...useNotes] : [effectLine, ...useNotes].filter(Boolean).join(' · ');
   if (musicblockDef) {
     rows.push({ attrs: 'data-pack-play data-musicblock-collection', cls: 'pack-pop-primary', label: 'Play tune', sortVerb: 'play', cost: 2, tip: [`+2 mood, fresh tune +${musicblockDef.freshXp} iMG`, collectionNote].filter(Boolean).join(' · ') });
   }
@@ -8013,7 +8012,7 @@ function renderPackPopover(classTsid, anchor = null) {
     rows.push({ attrs: 'data-pack-use', cls: 'pack-pop-primary', label: `${useInfo.verb}${useInfo.singleAction || slot.count <= 1 ? '' : ' one'}`, sortVerb: useInfo.verb, gain: useInfo.effects?.energy < 0 ? '' : useGain, cost: useInfo.effects?.energy < 0 ? -useInfo.effects.energy : 0, disabled: !gateOk, reason: useInfo.food?.gate?.reason || '', tip: useTip });
   }
   if ((useInfo.paradise || useInfo.buff || useInfo.showDisabled) && !useInfo.usable) {
-    rows.push({ attrs: 'data-pack-use data-pack-use-block', cls: 'pack-pop-primary', label: useInfo.verb, sortVerb: useInfo.verb, disabled: true, reason: useInfo.reason, tip: buffWords });
+    rows.push({ attrs: 'data-pack-use data-pack-use-block', cls: 'pack-pop-primary', label: useInfo.verb, sortVerb: useInfo.verb, disabled: true, reason: useInfo.reason, tip: buffLines });
   }
   if (isParadiseTicket(classTsid)) rows.push({ attrs: 'data-pack-eat-ticket', cls: 'pack-bear-action', label: 'Eat one', tip: PARADISE_TICKET_EAT.tooltip });
   if (eatMany) rows.push({ attrs: 'data-pack-eat-many', cls: 'pack-eat-more', label: `${eatMany.verb} more`, sortAfter: true, next: true, tip: `Choose how many to ${eatVerbLower}` });
@@ -14182,7 +14181,9 @@ function verbReachFrom(target, verbId, at = player) {
   if (!target?.sprite || target.sprite.destroyed) return false;
   // A target marked reachAnywhere (Radiant Glare's bulbs, #318) takes its verb at any distance.
   const range = target.reachAnywhere ? null : verbWalkRange(target, verbId);
-  const dist = interactDistance(target, at.x, at.y);
+  // I1652: a garden's far plots are as near as the middle of their bed.
+  const bed = target.classId === 'garden_plot' ? target.state?.gardenEntity?.sprite : null;
+  const dist = gardenPlotDist({ dist: interactDistance(target, at.x, at.y), range, x: at.x, y: at.y, bed: bed?.destroyed ? null : bed });
   const serverFar = Boolean(features.query('verbOutOfReach', target, verbId, engine, { x: at.x, y: at.y }));
   const behind = !/^pc_/.test(String(target.classId || '')) && behindFloorFromPlayer(target, at);
   return inVerbReach({ dist, range, behind, serverFar });

@@ -861,6 +861,7 @@
   --overlay-scrim: rgba(36, 22, 10, 0.4);
   --scrim: var(--overlay-scrim);
   --scrim-strong: rgba(36, 22, 10, 0.6);
+  --scrim-ground: rgb(18 14 10 / 0.82);    /* #ground-scrim: behind the words over a street's ground */
   --overlay-dim: rgba(0, 0, 0, 0.4);
   --shadow: rgba(64, 40, 16, 0.16);
 
@@ -1700,7 +1701,7 @@ header .sub {
   inset: auto 0 0;
   z-index: var(--z-world);
   pointer-events: none;
-  background: linear-gradient(transparent, rgb(18 14 10 / 0.82) 72px);
+  background: linear-gradient(transparent, var(--scrim-ground) 72px);
 }
 /* The world canvas takes the keyboard (tabIndex 0) so keys walk the avatar; when focus comes back to
    it by keyboard (Esc from chat, Tab) the browser's ring would outline the whole screen. The game
@@ -15422,6 +15423,8 @@ body:has(#quest-dialogue:not([hidden])) .prompt-stack { z-index: calc(var(--z-mo
 [data-ui="modern"] #verb-menu .vm-detail.bad,
 [data-ui="modern"] .ctx-menu .vm-detail.bad,
 [data-ui="modern"] #pack-popover .vm-detail.bad { color: var(--danger); }
+/* I1671: a buff's name in the lines under a drink. */
+[data-ui="modern"] #pack-popover .vm-detail b { color: var(--text); font-weight: var(--fw-heavy); }
 /* The tail at the thing: under the card, or over it when the menu flipped below. */
 [data-ui="modern"] #verb-menu .vm-ptr {
   position: absolute;

@@ -124,9 +124,9 @@ export const YARD_POOL = Object.freeze({
   'wood_tree:pet': 3, // wood_tree.js 1018 onTendComplete
   'wood_tree:water': 3, // wood_tree.js 1018 onTendComplete
   // HOMES2: the rest of the source's payments. A full Firefly Jar on a home street (firefly_jar.js:383
-  // onAttract, pc.location: the whistler's street). Heli Kitties, Batterflies and Icons pay too, but none
-  // can be at a home in the remake yet (animal-husbandry-feature ANIMAL_CLASSES, giant-icons.js), so no act
-  // reaches these: they wait for Austin's word on letting them live at home.
+  // onAttract, pc.location: the whistler's street). Heli Kitties and Batterflies pay too, but neither
+  // can be at a home in the remake yet (animal-husbandry-feature ANIMAL_CLASSES), so no act reaches those. An
+  // Icon out on a home street pays through the site's own Icon route (src/HomeIcons.php poolPay, I1650).
   'firefly_jar:full': 25, // firefly_jar.js:383
   'npc_kitty_chicken:squeeze': 4, // npc_kitty_chicken.js:1720 (the Heli Kitty)
   'npc_batterfly:massage': 4, // npc_batterfly.js:1340 onMassageComplete

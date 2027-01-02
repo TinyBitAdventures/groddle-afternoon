@@ -87,6 +87,14 @@ describe('#697: one shared count per Icon placed in a home (HomeIcons)', { skip 
     assert.deepEqual(r.visitRows.map((x) => [x.id, x.actions, x.tither]), [['icon3', 13, null], ['icon4', 20, null]]);
   });
 
+  it('I1650: a visitor\'s use or tithe on the street adds 10 to the owner\'s Magic Rock, once a game day for each act', () => {
+    // Bo's ruminate, Cy's tithe and Cy's revere; nothing for the owner's reflect or a refused bestowment.
+    assert.equal(r.pool, 30);
+    assert.equal(r.boAgain.ok, true);
+    assert.equal(r.poolAgain, 30, 'the same act again that day');
+    assert.equal(r.poolHouse, 30, 'nothing for an Icon in the house');
+  });
+
   it('who may: not a blocked player; the house\'s Icon only with a key; the place must be the Icon\'s', () => {
     assert.deepEqual([r.deeBlocked.http, r.deeBlocked.code], [403, 'groddle_icon_blocked']);
     assert.deepEqual([r.boHouseNoKey.http, r.boHouseNoKey.code], [403, 'groddle_icon_house']);

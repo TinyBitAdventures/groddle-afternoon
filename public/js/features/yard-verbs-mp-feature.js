@@ -119,7 +119,7 @@ import { quoteWoodTreeHarvest, woodTreeStatusLabel } from '../woodcutting.js?v=a
 import { animalStatusLabel } from '../animals.js?v=d5298338';
 import { namedAnimalLabel } from '../animal-husbandry.js?v=09b1b4f7';
 import { frameTexture, onLoaded, sourceFromUrl, textureFromUrl } from '../textures.js?v=11bd5173';
-import { BOG_CELLAR_BED, balconySpotDepth, balconySpotY, createBackYardState, createModelYardState, createTreeYardState, homeStreetLayout, isBalcony, isBogCellar, isModelYard, modelSpotY, normalizeCultivationState } from '../home-cultivation.js?v=e4f865dc';
+import { BOG_CELLAR_BED, balconySpotDepth, balconySpotY, createBackYardState, createModelYardState, createTreeYardState, cultivationDef, homeStreetLayout, isBalcony, isBogCellar, isModelYard, modelSpotY, normalizeCultivationState } from '../home-cultivation.js?v=e4f865dc';
 import { INSIDE_HOUSE, NEIGHBOUR_COUNTERS, insideQuery, readVisitScene } from '../neighbours-mp.js?v=d745bceb';
 import { savedThrough, saveStore } from '../save-store.js?v=26cb01ad';
 import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, homesFeature, wearHomeCultivation, yardRowShifts } from './homes-feature.js?v=2ee66be3';
@@ -178,6 +178,7 @@ import {
   visitorNode,
   visitorRock,
 } from '../yard-stock-mp.js?v=5b758058';
+import { homeYardFeatures } from '../exploration.js';
 import { treehouseYard } from '../treehouse.js?v=45817143';
 import { standOnFeet } from '../sprite-feet.js?v=c11b1587';
 import { animalFloorY, nearestSurfaceY } from '../walk-surface.js?v=b3938bb1';
@@ -192,6 +193,8 @@ const WOOD_SHEET = Object.freeze({ url: 'assets/sprites/wood_tree_maturity_6_var
 const SCAN_MS = 300;
 const OWN_FETCH_MS = 30000;
 const ASK_MS = 8000;
+/** I1669: how long the answer a loading card asked for serves the yard it opens on. */
+const AHEAD_MS = 15000;
 /** R3: after the owner applies pushed acts, the site is asked to drop them this long later (one ask a batch). */
 const DROP_AFTER_MS = 3000;
 const STOCK_TEXT_BUSY = 'Someone is already on it. Try again in a moment.';
@@ -788,6 +791,42 @@ function createSession(engine, client) {
     return view;
   }
 
+  /** I1669: the owner's street asked for while its loading card is up: { owner, at, answer }, used once by loadVisit. */
+  let ahead = null;
+
+  function askAhead(owner) {
+    if (ahead?.owner !== owner || Date.now() - ahead.at > AHEAD_MS) {
+      ahead = { owner, at: Date.now(), answer: site.yard(owner, 'street') };
+      // Nobody may be waiting when it fails: loadVisit asks again for itself.
+      ahead.answer.catch(() => {});
+    }
+    return ahead.answer;
+  }
+
+  /** What the card says is there ([] for a bare street), or null when the site did not say. */
+  async function streetHolds(owner) {
+    const view = yardView(await askAhead(owner), 'street');
+    if (!view) return null;
+    return homeYardFeatures({
+      animals: view.animals,
+      rocks: view.stock.rocks,
+      nodes: view.stock.nodes,
+      patches: view.patches.map(({ plot: saved }) => {
+        const plot = JSON.parse(JSON.stringify(saved));
+        growIfReady(plot, Date.now());
+        return { kind: plot.kind, tree: plot.stage === 'tree' ? plot.tree?.classId || '' : '' };
+      }),
+      gardens: normalizeCultivationState(view.cult).items.filter((i) => !i.depleted).map((i) => cultivationDef(i.protoClass)).filter((d) => d?.kind === 'garden'),
+    });
+  }
+
+  /** The site's answer for a visit: the one the card asked for, when it came a moment ago, else a new one. */
+  async function visitAnswer(owner, place) {
+    const asked = place === 'street' && ahead?.owner === owner && Date.now() - ahead.at <= AHEAD_MS ? ahead.answer : null;
+    if (asked) ahead = null;
+    return (asked && (await asked.catch(() => null))) || site.yard(owner, place);
+  }
+
   async function loadVisit(tsid) {
     const scene = readVisitScene(tsid);
     const place = visitPlace(scene);
@@ -795,7 +834,7 @@ function createSession(engine, client) {
     if ((refusedUntil.get(tsid) || 0) > Date.now()) return;
     loading = tsid;
     try {
-      const view = yardView(await site.yard(scene.owner, place), place);
+      const view = yardView(await visitAnswer(scene.owner, place), place);
       if (view && engine.streetTsid === tsid) draw(view, tsid, view.name || 'someone');
     } catch (err) {
       // G1018: not let in (or no back yard to show): asked again in a while, not every tick.
@@ -1630,6 +1669,7 @@ function createSession(engine, client) {
     verbsFor,
     runVerb,
     askYard,
+    streetHolds,
     tick(dtMs, now) {
       const tsid = engine.streetTsid;
       const scene = readVisitScene(tsid);
@@ -1783,6 +1823,11 @@ export const yardVerbsMpFeature = {
     }
     engine?.toast?.(T.notYours(session.visit.name), 2400);
     return true;
+  },
+
+  /** I1669: what stands on a player's home street, for the loading card on the way there (features/neighbours-mp-feature.js). */
+  homeYardAhead(owner) {
+    return session && Number(owner) > 0 ? session.streetHolds(Number(owner)) : null;
   },
 
   /** #930: a Firefly at a visited hive went into the visitor's jar (resource-nodes-feature). */

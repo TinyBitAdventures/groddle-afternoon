@@ -1296,7 +1296,9 @@ async function streetTransition(el, opts) {
     const qaHold = Number(new URLSearchParams(globalThis.location?.search || '').get('loadcardhold')) || 0;
     // #478: a Home to: list in view holds the card the rest of its reading time (loadCardHoldMs).
     const shown = listShownAt ? now() - listShownAt : 0;
-    const hold = qaHold || loadCardHoldMs(listText, opts.holdMs ?? LOAD_HOLD_MS, shown);
+    // I1669: `listHoldMs` caps it (a friend's card waits a second at most for its Features: line).
+    const base = opts.holdMs ?? LOAD_HOLD_MS;
+    const hold = qaHold || Math.max(base, Math.min(loadCardHoldMs(listText, base, shown), opts.listHoldMs ?? Infinity));
     el.dataset.stHoldMs = String(Math.round(hold));
     const steps = 6;
     setStatus(LOAD_STATUS.splines);
